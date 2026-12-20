@@ -293,16 +293,9 @@ The rule of [section 4](#4-the-structural-flaw-rates-that-only-fall) says when t
 
 ## 9. Make it run: six scripts
 
-Every code block and every number of this post comes from a script in the [code panel](codebox). All need NumPy and the `nnfs` package and are seeded:
+Every code block and every number of this post comes from these scripts. All need NumPy and the `nnfs` package and are seeded.
 
-```text
-python posts/25-adagrad/snippets/adagrad.py
-python posts/25-adagrad/snippets/seeds_adagrad.py
-python posts/25-adagrad/snippets/seeds_momentum.py
-python posts/25-adagrad/snippets/seeds_sgd.py
-python posts/25-adagrad/snippets/seeds_decay.py
-python posts/25-adagrad/snippets/what_can_go_wrong.py
-```
+The scripts, in the [code panel](codebox): [`adagrad.py`](codebox), [`seeds_adagrad.py`](codebox), [`seeds_momentum.py`](codebox), [`seeds_sgd.py`](codebox), [`seeds_decay.py`](codebox) and [`what_can_go_wrong.py`](codebox).
 
 `adagrad.py` holds the classes, the `train` function, the small examples of sections [1](#1-the-question-what-does-one-learning-rate-cost), [3](#3-a-worked-example-the-cache-grows-forever) and [8](#8-when-adagrad-is-the-right-choice), and the documented run; it takes about 7 seconds. The layer, activation and loss classes are those of posts [16](nn-016) and [19](nn-019) and `Optimizer_SGD` is that of [post 24](nn-024), all unchanged. The four `seeds_` scripts import from it and make five full runs each, 35 to 50 seconds apiece. `what_can_go_wrong.py` runs the mistakes of [section 10](#10-what-can-go-wrong) in about 10 seconds.
 

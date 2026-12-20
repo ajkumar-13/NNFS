@@ -322,13 +322,7 @@ That last point is the practical rule. The size a consistent step grows to is $\
 
 ## 9. Make it run: five scripts
 
-```text
-python posts/24-momentum/snippets/ravine.py
-python posts/24-momentum/snippets/momentum_sgd.py
-python posts/24-momentum/snippets/seed_spread.py
-python posts/24-momentum/snippets/beta_sweep.py
-python posts/24-momentum/snippets/what_can_go_wrong.py
-```
+The scripts, in the [code panel](codebox): [`ravine.py`](codebox), [`momentum_sgd.py`](codebox), [`seed_spread.py`](codebox), [`beta_sweep.py`](codebox) and [`what_can_go_wrong.py`](codebox).
 
 `momentum_sgd.py` holds the classes, the `train` function and the documented run, and needs NumPy and the `nnfs` package; it takes about 15 seconds. `seed_spread.py` and `beta_sweep.py` import from it and make ten full runs each, about 70 seconds apiece. `ravine.py` and `what_can_go_wrong.py` work on the two-parameter ravine in float64, are not random, and finish in about a second. The network classes are those of posts [16](nn-016) and [19](nn-019), unchanged.
 

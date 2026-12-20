@@ -187,12 +187,9 @@ The four subtractions stand after the four backward calls. Updating each dense l
 
 ## 6. Make it run: forward, backward, update
 
-Two scripts hold every code block and every printed number of this post. Both need only NumPy, are seeded, and finish in under a second:
+Two scripts hold every code block and every printed number of this post. Both need only NumPy, are seeded, and finish in under a second.
 
-```text
-python posts/20-assembling-full-backpropagation/snippets/assemble.py
-python posts/20-assembling-full-backpropagation/snippets/what_can_go_wrong.py
-```
+The scripts, in the [code panel](codebox): [`assemble.py`](codebox) and [`what_can_go_wrong.py`](codebox).
 
 `assemble.py` defines the classes and runs sections 2 to 5 in order. The classes are those of posts [16](nn-016), [18](nn-018) and [19](nn-019), unchanged. `what_can_go_wrong.py` runs the mistakes of [section 7](#7-what-can-go-wrong) on the same batch.
 

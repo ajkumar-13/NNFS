@@ -300,13 +300,9 @@ The check passes on all ten, with between 58 and 653 gates closed. The largest r
 
 ## 10. Make it run: the script and its check
 
-Three scripts hold every code block and every printed number of this post. Each runs in under a second, is seeded, and needs NumPy and the `nnfs` package, which supplies the spiral data:
+Three scripts hold every code block and every printed number of this post. Each runs in under a second, is seeded, and needs NumPy and the `nnfs` package, which supplies the spiral data.
 
-```text
-python posts/21-coding-the-full-backpropagation/snippets/forward_backward.py
-python posts/21-coding-the-full-backpropagation/snippets/gradient_check.py
-python posts/21-coding-the-full-backpropagation/snippets/what_can_go_wrong.py
-```
+The scripts, in the [code panel](codebox): [`forward_backward.py`](codebox), [`gradient_check.py`](codebox) and [`what_can_go_wrong.py`](codebox).
 
 `forward_backward.py` is sections 2 to 8: the classes, the script, and the prints. It calls `nnfs.init()`, so its arrays are float32. `gradient_check.py` is [section 9](#9-the-gradient-check-on-the-whole-network), in float64. `what_can_go_wrong.py` imports the check and runs [section 11](#11-what-can-go-wrong).
 
