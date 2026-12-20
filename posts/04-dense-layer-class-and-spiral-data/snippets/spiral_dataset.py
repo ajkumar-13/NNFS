@@ -1,8 +1,5 @@
 """Post 04, section 2: generate the spiral dataset and look at what comes back.
 
-Run from the series root:
-    python posts/04-dense-layer-class-and-spiral-data/snippets/spiral_dataset.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import numpy as np

@@ -1,7 +1,5 @@
 """Post 04, section 3: a class, two instances, and what self refers to.
 
-Run from the series root:
-    python posts/04-dense-layer-class-and-spiral-data/snippets/classes_and_instances.py
 """
 
 

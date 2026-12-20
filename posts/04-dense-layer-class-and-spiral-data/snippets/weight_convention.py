@@ -1,8 +1,5 @@
 """Post 04, section 4: one layer stored in both weight layouts gives the same numbers.
 
-Run from the series root:
-    python posts/04-dense-layer-class-and-spiral-data/snippets/weight_convention.py
-
 The batch, the weights and the biases are those of the first layer in post 03.
 """
 import numpy as np

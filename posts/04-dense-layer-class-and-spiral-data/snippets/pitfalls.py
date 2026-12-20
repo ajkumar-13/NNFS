@@ -1,8 +1,5 @@
 """Post 04, section 8: each failure the post warns about, triggered on purpose.
 
-Run from the series root:
-    python posts/04-dense-layer-class-and-spiral-data/snippets/pitfalls.py
-
 Every block prints the error message or the wrong result that the section quotes.
 """
 import numpy as np

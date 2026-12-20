@@ -1,8 +1,5 @@
 """Post 04, section 2.1: how many spiral points can a straight-line model get right?
 
-Run from the series root:
-    python posts/04-dense-layer-class-and-spiral-data/snippets/linear_baseline.py
-
 A single Layer_Dense(2, 3) with nothing after it but softmax is a linear classifier. It is
 trained here to convergence with tools that later posts build (softmax in post 06, the loss in
 post 08, the gradient in post 19, the update in post 22). The training loop is not the subject

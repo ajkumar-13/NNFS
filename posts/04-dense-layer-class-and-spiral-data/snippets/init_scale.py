@@ -1,8 +1,5 @@
 """Post 04, section 5.1: what the number in front of randn does as layers are stacked.
 
-Run from the series root:
-    python posts/04-dense-layer-class-and-spiral-data/snippets/init_scale.py
-
 Six Layer_Dense layers of 64 neurons each are stacked on the spiral data with nothing between
 them, once for each weight scale, and the spread (standard deviation) of every layer's output
 is printed. The random draws are the same for every scale, so only the scale differs.

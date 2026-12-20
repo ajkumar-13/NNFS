@@ -1,8 +1,5 @@
 """Post 04, sections 5 and 6: the Layer_Dense class, one layer on the spiral data, then two.
 
-Run from the series root:
-    python posts/04-dense-layer-class-and-spiral-data/snippets/dense_layer.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import numpy as np
