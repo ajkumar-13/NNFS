@@ -1,8 +1,5 @@
 """Post 24, section 7: decay only against decay plus momentum 0.9, over five seeds.
 
-Run from the series root:
-    python posts/24-momentum/snippets/seed_spread.py
-
 The setup and the 10,001 epochs are those of momentum_sgd.py. Each run calls np.random.seed(s)
 after nnfs.init(), so the data and the initial weights both change with the seed. Seed 0
 reproduces the documented run.

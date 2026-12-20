@@ -1,8 +1,5 @@
 """Post 24, section 8: the momentum coefficients 0.5 and 0.99 over the five seeds of seed_spread.py.
 
-Run from the series root:
-    python posts/24-momentum/snippets/beta_sweep.py
-
 Same setup, same 10,001 epochs, same decay of 1e-3. seed_spread.py holds the rows for no
 momentum and for 0.9; this script adds 0.5 and 0.99.
 

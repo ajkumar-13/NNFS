@@ -1,8 +1,5 @@
 """Post 24, sections 1 to 3 and 8: momentum on a ravine with two parameters.
 
-Run from the series root:
-    python posts/24-momentum/snippets/ravine.py
-
 The loss is L(x, y) = (x**2 + 100 * y**2) / 2: a gentle slope along x, the floor of the ravine,
 and steep walls along y. Its gradient is (x, 100 * y) and its minimum is at (0, 0). Every path
 starts at (10, 1) and is produced by the Optimizer_SGD class of momentum_sgd.py, driven through

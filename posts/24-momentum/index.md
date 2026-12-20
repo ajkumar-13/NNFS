@@ -1,8 +1,8 @@
 # 24 - Momentum
 
-> **TL;DR.** Gradient descent uses the current gradient and nothing else, so it bounces between the walls of a narrow valley and crawls across flat ground. **Momentum** keeps a velocity for every parameter, $v \leftarrow \beta v - \alpha g$, and steps by it: parts of consecutive steps that oppose each other cancel, and parts that agree add up to as much as $1/(1 - \beta)$ times one step. On the spiral run of [post 23](../23-learning-rate-decay/index.md), adding `momentum=0.9` takes the final loss from 0.7612 to 0.1209 and the accuracy from 64.7 to 95.7 percent on seed 0. Over five seeds the loss is lower every time, the accuracy is higher in four, and the accuracy ranges from 68.7 to 98.0 percent.
+> **TL;DR.** Gradient descent uses the current gradient and nothing else, so it bounces between the walls of a narrow valley and crawls across flat ground. **Momentum** keeps a velocity for every parameter, $v \leftarrow \beta v - \alpha g$, and steps by it: parts of consecutive steps that oppose each other cancel, and parts that agree add up to as much as $1/(1 - \beta)$ times one step. On the spiral run of [post 23](nn-023), adding `momentum=0.9` takes the final loss from 0.7612 to 0.1209 and the accuracy from 64.7 to 95.7 percent on seed 0. Over five seeds the loss is lower every time, the accuracy is higher in four, and the accuracy ranges from 68.7 to 98.0 percent.
 >
-> **Prerequisites:** [Post 22](../22-gradient-descent-optimiser/index.md), [Post 23](../23-learning-rate-decay/index.md).
+> **Prerequisites:** [Post 22 - Gradient-descent optimiser](nn-022), [Post 23 - Learning-rate decay](nn-023).
 > **Safe to skip?** Skip it if the reader can write the velocity update from memory, say where the learning rate enters it in each of the two common conventions, and add it to an optimiser class as one buffer per parameter array.
 >
 > **After reading, you will be able to:**
@@ -19,13 +19,13 @@
 
 ## 1. The question: what does gradient descent lose by forgetting?
 
-The optimiser of [post 22](../22-gradient-descent-optimiser/index.md) takes one piece of information at each step, the current gradient, moves against it by the learning rate, and forgets it. [Post 23](../23-learning-rate-decay/index.md) made the learning rate shrink over time and changed nothing else. Two failures follow from having no memory.
+The optimiser of [post 22](nn-022) takes one piece of information at each step, the current gradient, moves against it by the learning rate, and forgets it. [Post 23](nn-023) made the learning rate shrink over time and changed nothing else. Two failures follow from having no memory.
 
 **Narrow valleys produce zig-zags.** Picture a loss surface shaped like a long ravine: steep walls on two sides and a gentle slope along the floor. Almost everywhere the gradient is dominated by the walls, so a step moves mostly across the ravine and only a little along it. If the step is long enough to cross the floor, the next gradient points back at the wall just left, and the optimiser bounces from side to side.
 
 **Flat ground stalls.** Where the gradient is small the step is small, however many steps before it pointed the same way. A decay schedule makes this worse late in training, because the learning rate has shrunk as well.
 
-Both can be measured on the smallest surface that has a ravine, $L(x, y) = (x^2 + 100 y^2)/2$. Its gradient is $(x, 100y)$, its minimum is at the origin, $x$ runs along the floor and $y$ across it. `snippets/ravine.py` starts at $(10, 1)$, where the loss is 100, with a learning rate of 0.019:
+Both can be measured on the smallest surface that has a ravine, $L(x, y) = (x^2 + 100 y^2)/2$. Its gradient is $(x, 100y)$, its minimum is at the origin, $x$ runs along the floor and $y$ across it. [`ravine.py`](codebox) starts at $(10, 1)$, where the loss is 100, with a learning rate of 0.019:
 
 ```text
 step   no momentum: step, position             momentum 0.9: step, position
@@ -83,10 +83,10 @@ Here $\theta$ is any trainable parameter, a weight or a bias, and $g_t = \partia
 
 - $v_t$ is the **velocity**: one number per parameter, so the velocity of an array has the shape of that array.
 - $\beta$ is the **momentum coefficient**, a number in $[0, 1)$, `momentum` in the code. It is the fraction of the previous velocity that survives a step.
-- $\alpha$ is the **current** learning rate of [post 23](../23-learning-rate-decay/index.md), so a decay schedule still applies.
+- $\alpha$ is the **current** learning rate of [post 23](nn-023), so a decay schedule still applies.
 - The velocity before the first step is zero, so the first step is $-\alpha g_1$, a plain gradient step, whatever $\beta$ is.
 
-**With $\beta = 0$** the rule is $v_t = -\alpha g_t$ and $\theta_t = \theta_{t-1} - \alpha g_t$: the update of [post 22](../22-gradient-descent-optimiser/index.md). `ravine.py` runs the class of [section 5](#5-the-optimiser-class-with-momentum) against the two lines above written out, and with `momentum=0.0` against `theta -= alpha * g`:
+**With $\beta = 0$** the rule is $v_t = -\alpha g_t$ and $\theta_t = \theta_{t-1} - \alpha g_t$: the update of [post 22](nn-022). `ravine.py` runs the class of [section 5](#5-the-optimiser-class-with-momentum) against the two lines above written out, and with `momentum=0.0` against `theta -= alpha * g`:
 
 ```text
 beta 0.9: largest gap between class and formula over 100 steps 0.0e+00
@@ -99,7 +99,7 @@ momentum 0.0 against theta -= alpha * g: largest gap 0.0e+00
 beta 0.90  t=1: 1.000  t=2: 1.900  t=3: 2.710  t=10: 6.513  t=50: 9.948  t=1000: 10.000   1 / (1 - beta) = 10
 ```
 
-This is the speed that builds up along a consistent direction: with $\beta = 0.9$ the step grows to ten times a plain gradient step, and with 0.99 to a hundred times. Unrolled, $v_t = -\alpha \sum_{k \ge 0} \beta^k g_{t-k}$ at a constant rate: a weighted sum of all past gradients in which a gradient $k$ steps old counts $\beta^k$. The weights add up to $1/(1 - \beta)$, which is why that number is quoted as the horizon of the velocity; with $\beta = 0.9$ the latest ten gradients carry 0.651 of the total weight. It is a sum and not an average: there is no factor $(1 - \beta)$ in front of the gradient, as there will be in Adam ([post 27](../27-adam-optimiser/index.md)). The figure below draws both the growth and the weights.
+This is the speed that builds up along a consistent direction: with $\beta = 0.9$ the step grows to ten times a plain gradient step, and with 0.99 to a hundred times. Unrolled, $v_t = -\alpha \sum_{k \ge 0} \beta^k g_{t-k}$ at a constant rate: a weighted sum of all past gradients in which a gradient $k$ steps old counts $\beta^k$. The weights add up to $1/(1 - \beta)$, which is why that number is quoted as the horizon of the velocity; with $\beta = 0.9$ the latest ten gradients carry 0.651 of the total weight. It is a sum and not an average: there is no factor $(1 - \beta)$ in front of the gradient, as there will be in Adam ([post 27](nn-027)). The figure below draws both the growth and the weights.
 
 ![Left, the size of the velocity under a gradient that never changes, against the step on logarithmic axes, for beta 0.5, 0.9 and 0.99: it levels off at 2, 10 and 100 plain steps, and the values printed at t = 1, 2, 3, 10, 50 and 1,000 are marked. Right, stems for the weight 0.9 to the k of a gradient k steps old, k from 0 to 29: the latest ten carry 0.651 of a total weight of 10.](diagrams/03-velocity-horizon.svg)
 
@@ -132,7 +132,7 @@ With a learning rate that changes they are two different algorithms, and the sec
 
 ## 4. Where the velocity lives
 
-The optimiser of [post 23](../23-learning-rate-decay/index.md) held only numbers of its own: the learning rate, the decay, and the step counter. Momentum adds state **per parameter**: one velocity array for each weight array and one for each bias array.
+The optimiser of [post 23](nn-023) held only numbers of its own: the learning rate, the decay, and the step counter. Momentum adds state **per parameter**: one velocity array for each weight array and one for each bias array.
 
 This series attaches that state to the layer, as `layer.weight_momentums` and `layer.bias_momentums`, each with the shape of the parameter it belongs to. The optimiser creates the two arrays the first time it meets a layer and reads and replaces them on every later call. Two things follow:
 
@@ -145,7 +145,7 @@ Keeping the buffers inside the optimiser, keyed by parameter, is the other commo
 
 ## 5. The optimiser class with momentum
 
-The class of [post 23](../23-learning-rate-decay/index.md) gains one constructor argument, one attribute, and a new body for `update_params`. `pre_update_params` and `post_update_params` are unchanged.
+The class of [post 23](nn-023) gains one constructor argument, one attribute, and a new body for `update_params`. `pre_update_params` and `post_update_params` are unchanged.
 
 ```python
 class Optimizer_SGD:
@@ -196,15 +196,15 @@ Sign by sign, the code is the formula of [section 3](#3-the-momentum-formula): t
 
 **The buffer always holds the latest velocity.** The line that computes `weight_updates` reads the velocity of the previous step, and the next line stores the new one under the same name. The same array object is then added to the weights, which is harmless because nothing modifies it afterwards.
 
-**The `if self.momentum:` guard keeps the behaviour of [post 23](../23-learning-rate-decay/index.md).** With the default `momentum=0.0` no buffer is created and the update is `-current_learning_rate * gradient`, as before.
+**The `if self.momentum:` guard keeps the behaviour of [post 23](nn-023).** With the default `momentum=0.0` no buffer is created and the update is `-current_learning_rate * gradient`, as before.
 
-**Each call handles one layer completely.** `update_params(dense1)` computes and applies both updates of `dense1` before `dense2` is touched. That is safe for the reason [post 20](../20-assembling-full-backpropagation/index.md) gave: by the time the optimiser runs, every gradient of the backward pass is already stored.
+**Each call handles one layer completely.** `update_params(dense1)` computes and applies both updates of `dense1` before `dense2` is touched. That is safe for the reason [post 20](nn-020) gave: by the time the optimiser runs, every gradient of the backward pass is already stored.
 
 ---
 
 ## 6. The training loop
 
-The loop is the one of [post 23](../23-learning-rate-decay/index.md). Only the constructor call differs: `Optimizer_SGD(learning_rate=1.0, decay=1e-3, momentum=0.9)`.
+The loop is the one of [post 23](nn-023). Only the constructor call differs: `Optimizer_SGD(learning_rate=1.0, decay=1e-3, momentum=0.9)`.
 
 ```python
     for epoch in range(epochs):
@@ -229,13 +229,13 @@ The loop is the one of [post 23](../23-learning-rate-decay/index.md). Only the c
         optimizer.post_update_params()
 ```
 
-The three-call contract of [post 23](../23-learning-rate-decay/index.md) absorbs the new feature without a change to the loop, which is what the contract is for. In `snippets/momentum_sgd.py` the loop sits inside a function, `train`, so that the same lines serve every run of this post; the function also records, for each step, whether it points against the step before.
+The three-call contract of [post 23](nn-023) absorbs the new feature without a change to the loop, which is what the contract is for. In [`momentum_sgd.py`](codebox) the loop sits inside a function, `train`, so that the same lines serve every run of this post; the function also records, for each step, whether it points against the step before.
 
 ---
 
 ## 7. What happens when it runs
 
-The setup is the shared one of Part VI, printed by every script: `nnfs.init()` (float32), `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, the combined softmax and loss, weights of scale 0.01, 10,001 full-batch epochs, and seed 0, the seed `nnfs.init()` sets. `momentum_sgd.py` runs it twice, with the optimiser of [post 23](../23-learning-rate-decay/index.md) and with momentum added:
+The setup is the shared one of Part VI, printed by every script: `nnfs.init()` (float32), `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, the combined softmax and loss, weights of scale 0.01, 10,001 full-batch epochs, and seed 0, the seed `nnfs.init()` sets. `momentum_sgd.py` runs it twice, with the optimiser of [post 23](nn-023) and with momentum added:
 
 ```text
 decay only (post 23)
@@ -259,7 +259,7 @@ decay and momentum 0.9        0.1209    0.9567      4.690 ( 1765)      2,856    
 
 "Step against the last" counts the steps whose dot product with the previous step, over all 387 parameters, is negative. Without momentum that is 8,188 of 10,000 pairs: for most of the run the optimiser undoes part of its previous step, which is the zig-zag of [section 1](#1-the-question-what-does-gradient-descent-lose-by-forgetting) on a real network. With momentum it is 1,128.
 
-One seed is not a result. `snippets/seed_spread.py` repeats both runs for seeds 0 to 4, set with `np.random.seed` after `nnfs.init()`, so the data and the initial weights both change:
+One seed is not a result. [`seed_spread.py`](codebox) repeats both runs for seeds 0 to 4, set with `np.random.seed` after `nnfs.init()`, so the data and the initial weights both change:
 
 ```text
 seed  optimiser      loss@1000  final loss  accuracy  peak loss  loss rose  step against the last
@@ -295,7 +295,7 @@ beta    x      |y|        loss      travel across  travel along  across steps th
 
 A coefficient of 0.5 damps the bounce best (the travel across falls from 18.999 to 4.872), 0.9 gives the lowest loss because it gains most along the floor, and 0.99 ends with about 23 times the loss of no momentum at all: it travels 96.638 across a ravine whose walls started 1 away.
 
-On the spiral, `snippets/beta_sweep.py` runs 0.5 and 0.99 over the same five seeds, with the same decay; the rows for 0 and 0.9 are those of [section 7](#7-what-happens-when-it-runs).
+On the spiral, [`beta_sweep.py`](codebox) runs 0.5 and 0.99 over the same five seeds, with the same decay; the rows for 0 and 0.9 are those of [section 7](#7-what-happens-when-it-runs).
 
 | $\beta$ | Horizon $1/(1 - \beta)$ | Final loss, five seeds | Accuracy, five seeds | Mean accuracy | Steps against the last |
 |:---:|:---:|:---:|:---:|:---:|:---:|
@@ -330,7 +330,7 @@ python posts/24-momentum/snippets/beta_sweep.py
 python posts/24-momentum/snippets/what_can_go_wrong.py
 ```
 
-`momentum_sgd.py` holds the classes, the `train` function and the documented run, and needs NumPy and the `nnfs` package; it takes about 15 seconds. `seed_spread.py` and `beta_sweep.py` import from it and make ten full runs each, about 70 seconds apiece. `ravine.py` and `what_can_go_wrong.py` work on the two-parameter ravine in float64, are not random, and finish in about a second. The network classes are those of posts [16](../16-coding-backpropagation/index.md) and [19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md), unchanged.
+`momentum_sgd.py` holds the classes, the `train` function and the documented run, and needs NumPy and the `nnfs` package; it takes about 15 seconds. `seed_spread.py` and `beta_sweep.py` import from it and make ten full runs each, about 70 seconds apiece. `ravine.py` and `what_can_go_wrong.py` work on the two-parameter ravine in float64, are not random, and finish in about a second. The network classes are those of posts [16](nn-016) and [19](nn-019), unchanged.
 
 ---
 
@@ -338,7 +338,7 @@ python posts/24-momentum/snippets/what_can_go_wrong.py
 
 **The loss shoots up before it comes down.** A velocity that has built up keeps going when the surface turns. In `seed_spread.py` the run without momentum never exceeds its starting loss of 1.0986, and the run with `momentum=0.9` peaks between 1.476 and 4.690 across the five seeds; on seed 0 the peak of 4.690 comes at epoch 1,765, long after the loss had fallen below 0.5. Every one of those runs recovered. A log that shows a sudden spike under momentum is not by itself a bug, and a spike that does not recover points to a step limit $\alpha / (1 - \beta)$ that is too large.
 
-The other four are measured on the ravine by `snippets/what_can_go_wrong.py`, with a learning rate of 0.019 and $\beta = 0.9$.
+The other four are measured on the ravine by [`what_can_go_wrong.py`](codebox), with a learning rate of 0.019 and $\beta = 0.9$.
 
 **The buffer recreated on every step.** Zeroing the buffers in each call, instead of once, throws the history away:
 
@@ -396,7 +396,7 @@ With nothing forgotten there is no friction. Between steps 1,000 and 2,000 the l
 3. **Raising $\beta$ without lowering $\alpha$.** The step can grow to $\alpha/(1 - \beta)$: ten times at 0.9, a hundred times at 0.99.
 4. **Forgetting that decay still applies.** The velocity line reads `current_learning_rate`, the decayed rate, and `pre_update_params` must still be called first.
 5. **Reusing layers across runs.** The buffer stays on the layer and the next run starts with a velocity that is not its own.
-6. **Reading Adam's $\beta_1$ as this $\beta$.** Adam multiplies the gradient by $(1 - \beta_1)$ before adding it; classical momentum does not ([post 27](../27-adam-optimiser/index.md)).
+6. **Reading Adam's $\beta_1$ as this $\beta$.** Adam multiplies the gradient by $(1 - \beta_1)$ before adding it; classical momentum does not ([post 27](nn-027)).
 
 ---
 
@@ -413,5 +413,5 @@ With nothing forgotten there is no friction. Between steps 1,000 and 2,000 the l
 
 ## What to read next
 
-- **[Post 25 - AdaGrad](../25-adagrad/index.md):** one learning rate per parameter, scaled by the history of its squared gradients.
-- **[Post 27 - Adam](../27-adam-optimiser/index.md):** the velocity of this post, as a moving average, joined to per-parameter scaling.
+- **[Post 25 - AdaGrad](nn-025):** one learning rate per parameter, scaled by the history of its squared gradients.
+- **[Post 27 - Adam](nn-027):** the velocity of this post, as a moving average, joined to per-parameter scaling.

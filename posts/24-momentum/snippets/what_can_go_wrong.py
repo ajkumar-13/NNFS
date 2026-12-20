@@ -1,8 +1,5 @@
 """Post 24, section 10: four mistakes with a velocity buffer, measured on the ravine of ravine.py.
 
-Run from the series root:
-    python posts/24-momentum/snippets/what_can_go_wrong.py
-
 Each mistake is a subclass of Optimizer_SGD or a misuse of it, run from (10, 1) with a learning
 rate of 0.019 and a momentum coefficient of 0.9. Nothing here is random; float64 throughout.
 

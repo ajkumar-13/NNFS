@@ -382,8 +382,8 @@
         "decay"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In `snippets/momentum_sgd.py`, remove the decay from the second optimiser of the `runs` list, so that it reads `Optimizer_SGD(learning_rate=1.0, momentum=0.9)`, and run the script. Report the loss and the accuracy it prints for that run at epoch 10000.",
+      "updated": "2026-12-20",
+      "prompt": "In `momentum_sgd.py`, remove the decay from the second optimiser of the `runs` list, so that it reads `Optimizer_SGD(learning_rate=1.0, momentum=0.9)`, and run the script. Report the loss and the accuracy it prints for that run at epoch 10000.",
       "answer": {
         "parts": [
           {

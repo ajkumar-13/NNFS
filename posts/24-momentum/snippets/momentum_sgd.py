@@ -1,8 +1,5 @@
 """Post 24, sections 5 to 7: Optimizer_SGD with momentum, the training loop, and the documented run.
 
-Run from the series root:
-    python posts/24-momentum/snippets/momentum_sgd.py
-
 Contents: the network classes of posts 16 and 19, unchanged; Optimizer_SGD of post 23 with a
 momentum argument added; train(), one full-batch run of the shared setup of Part VI that also
 records what the path does; and the documented run, decay only against decay plus momentum 0.9.
