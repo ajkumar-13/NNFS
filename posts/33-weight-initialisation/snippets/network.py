@@ -1,8 +1,5 @@
 """Post 33: Layer_Dense with the init argument, and the classes the other scripts of this post share.
 
-Run from the series root:
-    python posts/33-weight-initialisation/snippets/network.py
-
 Contents: Layer_Dense of post 30 with one new argument, init, and the lines that turn it into a
 weight scale; Activation_ReLU (post 16), Activation_Tanh (post 17), Activation_Softmax, Loss,
 Loss_CategoricalCrossentropy and the combined class (post 19, Loss as extended in post 30),

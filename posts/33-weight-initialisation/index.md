@@ -2,7 +2,7 @@
 
 > **TL;DR.** A dense layer multiplies the mean square of its input by $n_\text{in} \cdot \text{Var}(W)$, and a ReLU after it keeps half of that. With the fixed scale 0.01 of posts 04 to 32 and 64 neurons per layer, the factor is 0.0032 per layer, forward and backward: ten such layers start at a loss of exactly $\ln 3$, and neither plain gradient descent nor Adam moved them in 200 epochs. Glorot initialisation sets the factor to 1 for an activation that is linear near zero, He initialisation sets it to 1 for ReLU, and `Layer_Dense` gains an `init` argument that chooses between them. On the series' own one-hidden-layer spiral network both raised training accuracy over the 0.01 scale, on 19 and on 20 of 20 seeds, and He was not ahead of Glorot there.
 >
-> **Prerequisites:** [Post 04](../04-dense-layer-class-and-spiral-data/index.md), [Post 06](../06-activation-functions-relu-and-softmax/index.md).
+> **Prerequisites:** [Post 04 - The Dense layer class and spiral data](nn-004), [Post 06 - Activation functions: ReLU and Softmax](nn-006).
 > **Safe to skip?** Skip it if the reader can already derive the weight variances $2/(n_\text{in} + n_\text{out})$ and $2/n_\text{in}$ from the factor by which one layer scales its signal, and can tell a vanished forward pass from an exploded one by the first two losses of a run.
 >
 > **After reading, you will be able to:**
@@ -19,7 +19,7 @@
 
 ## 1. The question: why does a fixed scale work in a shallow network and fail in a deep one?
 
-Every dense layer of posts 04 to 32 drew its weights as `0.01 * np.random.randn(n_inputs, n_neurons)`, mean 0 and standard deviation 0.01, and set its biases to zero. [Post 04](../04-dense-layer-class-and-spiral-data/index.md), [section 5.1](../04-dense-layer-class-and-spiral-data/index.md#51-__init__-allocates-the-state), measured six stacked 64-neuron layers with nothing between them: at 0.01 the outputs shrink about 12 times per layer, to a standard deviation of $2.2 \times 10^{-8}$; at 1.0 they grow 8 times per layer; at $1/\sqrt{64} = 0.125$ they keep their size.
+Every dense layer of posts 04 to 32 drew its weights as `0.01 * np.random.randn(n_inputs, n_neurons)`, mean 0 and standard deviation 0.01, and set its biases to zero. [Post 04](nn-004), section 5.1, measured six stacked 64-neuron layers with nothing between them: at 0.01 the outputs shrink about 12 times per layer, to a standard deviation of $2.2 \times 10^{-8}$; at 1.0 they grow 8 times per layer; at $1/\sqrt{64} = 0.125$ they keep their size.
 
 The question here is: **which weight scale lets a signal, and the gradient that returns through the same weights, keep its size through any number of layers, and what does a network look like when the scale is wrong?** The answer is a derivation with four assumptions and a factor of one half for ReLU, each factor measured on ten stacked layers, and one new argument of `Layer_Dense`.
 
@@ -44,7 +44,7 @@ The cross terms with $j \ne j'$ vanish: two independent weights of mean 0 have $
 
 $$\text{Var}(z_k) = n_\text{in} \cdot \text{Var}(W) \cdot \overline{x^2}, \qquad \overline{x^2} = \frac{1}{n_\text{in}} \sum_{j=1}^{n_\text{in}} x_j^2$$
 
-**One linear layer multiplies the mean square of its input by $n_\text{in} \cdot \text{Var}(W)$.** The quantity on the right is the mean square of the inputs, not their variance. The two agree only when the inputs have mean 0, a third assumption that textbook versions of the argument add and that the outputs of a ReLU do not satisfy. `snippets/variance_factors.py` feeds one input row of 64 values with mean 1 to 100,000 neurons:
+**One linear layer multiplies the mean square of its input by $n_\text{in} \cdot \text{Var}(W)$.** The quantity on the right is the mean square of the inputs, not their variance. The two agree only when the inputs have mean 0, a third assumption that textbook versions of the argument add and that the outputs of a ReLU do not satisfy. [`variance_factors.py`](codebox) feeds one input row of 64 values with mean 1 to 100,000 neurons:
 
 ```text
 input: mean 1.0008, mean square 1.0790, variance 0.0775
@@ -56,17 +56,17 @@ he       2.0000          1.9963                                27.8063
 
 The mean-square column reproduces the factor to the third decimal. The variance column is off by a factor of 14, the ratio of the input's mean square to its variance.
 
-After $L$ linear layers of the same width the factor is applied $L$ times, $(n_\text{in} \cdot \text{Var}(W))^L$. Above 1 the signal grows exponentially with depth, **exploding activations**; below 1 it shrinks exponentially, **vanishing activations**. With the scale 0.01 and 64 inputs the factor is $64 \cdot 0.01^2 = 0.0064$, whose square root 0.08 is the shrinkage per layer of [post 04](../04-dense-layer-class-and-spiral-data/index.md). The factor is 1 when
+After $L$ linear layers of the same width the factor is applied $L$ times, $(n_\text{in} \cdot \text{Var}(W))^L$. Above 1 the signal grows exponentially with depth, **exploding activations**; below 1 it shrinks exponentially, **vanishing activations**. With the scale 0.01 and 64 inputs the factor is $64 \cdot 0.01^2 = 0.0064$, whose square root 0.08 is the shrinkage per layer of [post 04](nn-004). The factor is 1 when
 
 $$\text{Var}(W) = \frac{1}{n_\text{in}}$$
 
-that is, a standard deviation of $1/\sqrt{n_\text{in}}$, the scale LeCun, Bottou, Orr and Müller (1998) recommend and the 0.125 of [post 04](../04-dense-layer-class-and-spiral-data/index.md)'s third column.
+that is, a standard deviation of $1/\sqrt{n_\text{in}}$, the scale LeCun, Bottou, Orr and Müller (1998) recommend and the 0.125 of [post 04](nn-004)'s third column.
 
 ---
 
 ## 3. Glorot initialisation: the backward pass has a factor too
 
-The gradient travels through the same weights in the other direction. `Layer_Dense.backward` computes `dinputs = np.dot(dvalues, self.weights.T)` ([post 16](../16-coding-backpropagation/index.md)), which for one input is a sum over the layer's $n_\text{out}$ neurons:
+The gradient travels through the same weights in the other direction. `Layer_Dense.backward` computes `dinputs = np.dot(dvalues, self.weights.T)` ([post 16](nn-016)), which for one input is a sum over the layer's $n_\text{out}$ neurons:
 
 $$\frac{\partial L}{\partial x_j} = \sum_{k=1}^{n_\text{out}} w_{kj} \, \frac{\partial L}{\partial z_k}$$
 
@@ -80,7 +80,7 @@ So there are two conditions, $n_\text{in} \cdot \text{Var}(W) = 1$ for the signa
 
 $$\text{Var}(W) = \frac{2}{n_\text{in} + n_\text{out}}$$
 
-This is **Glorot initialisation**, also called **Xavier initialisation** after its first author's given name. The paper proposes it as a uniform distribution on $(-a, a)$ with $a = \sqrt{6/(n_\text{in} + n_\text{out})}$. A uniform distribution on $(-a, a)$ has variance $a^2/3$, which is the value above. This series draws from a normal distribution with that variance instead, as its released projects do; only the variance enters the derivation, and `snippets/network.py` prints 0.015625 for both forms at $n_\text{in} = n_\text{out} = 64$.
+This is **Glorot initialisation**, also called **Xavier initialisation** after its first author's given name. The paper proposes it as a uniform distribution on $(-a, a)$ with $a = \sqrt{6/(n_\text{in} + n_\text{out})}$. A uniform distribution on $(-a, a)$ has variance $a^2/3$, which is the value above. This series draws from a normal distribution with that variance instead, as its released projects do; only the variance enters the derivation, and [`network.py`](codebox) prints 0.015625 for both forms at $n_\text{in} = n_\text{out} = 64$.
 
 The derivation treats the activation as the identity, a fair description of one with slope 1 at zero and outputs centred on zero. Tanh is the standard example: it keeps 0.9806 of the mean square of inputs with standard deviation 0.1, and 0.3942 at standard deviation 1. A sigmoid, with slope $1/4$ at zero and outputs centred on $1/2$, meets neither condition. ReLU fails the description in a way that can be computed.
 
@@ -133,7 +133,7 @@ the gate keeps half of the mean square of the gradient, and the backward factor 
 
 ## 5. Ten layers, measured forward and backward
 
-`snippets/ten_layers.py` builds the stack of the first figure on the spiral data: ten `Layer_Dense` layers of 64 neurons, each followed by `Activation_ReLU`, then `Layer_Dense(64, 3)` and the combined softmax and loss. Unlike [post 04](../04-dense-layer-class-and-spiral-data/index.md)'s `init_scale.py` it has an activation after every layer, ten layers, and float64 without `nnfs.init()`; it first repeats [post 04](../04-dense-layer-class-and-spiral-data/index.md)'s six linear layers and prints the same $2.2 \times 10^{-8}$. The three schemes get the same standard normal draws, so only the scale differs. On seed 0:
+[`ten_layers.py`](codebox) builds the stack of the first figure on the spiral data: ten `Layer_Dense` layers of 64 neurons, each followed by `Activation_ReLU`, then `Layer_Dense(64, 3)` and the combined softmax and loss. Unlike [post 04](nn-004)'s `init_scale.py` it has an activation after every layer, ten layers, and float64 without `nnfs.init()`; it first repeats [post 04](nn-004)'s six linear layers and prints the same $2.2 \times 10^{-8}$. The three schemes get the same standard normal draws, so only the scale differs. On seed 0:
 
 ```text
 layer   small       xavier      he          fraction of zeros (the same for all three)
@@ -166,15 +166,15 @@ he       1          1.006      1          0.9692 to 1.0153    1          0.9896 
 
 **Backward, the factors are the same three numbers,** measured on the mean square of `dinputs` from one dense layer to the one before it. Assumptions 3 and 4 are not exact, and on this stack the means are still within 2 percent of the prediction.
 
-**The weight gradients are small in every layer at once.** `dweights` of a layer is the product of what arrives from below and what arrives from above ([post 16](../16-coding-backpropagation/index.md)), so a layer near the input has a full-size signal and a shrunken gradient, and a layer near the output the reverse. On seed 0 the root mean square of `dweights` under 0.01 is between $1.0 \times 10^{-16}$ and $7.8 \times 10^{-16}$ in all eleven layers; under Glorot it is $1.8 \times 10^{-5}$ to $2.5 \times 10^{-5}$ in layers 2 to 10; under He it is between 0.0023 and 0.016 in all eleven. A vanished network has no layer that still learns.
+**The weight gradients are small in every layer at once.** `dweights` of a layer is the product of what arrives from below and what arrives from above ([post 16](nn-016)), so a layer near the input has a full-size signal and a shrunken gradient, and a layer near the output the reverse. On seed 0 the root mean square of `dweights` under 0.01 is between $1.0 \times 10^{-16}$ and $7.8 \times 10^{-16}$ in all eleven layers; under Glorot it is $1.8 \times 10^{-5}$ to $2.5 \times 10^{-5}$ in layers 2 to 10; under He it is between 0.0023 and 0.016 in all eleven. A vanished network has no layer that still learns.
 
-**Tanh is the mirror case, and a milder one.** The same stack with `Activation_Tanh` of [post 17](../17-backpropagation-through-activation-functions/index.md) gives a forward factor of 0.94 to 0.99 with Glorot. He's variance is twice too large for tanh: saturation holds the forward factor to 1.02 to 1.10, and the backward factor is 1.16 to 1.83 per layer.
+**Tanh is the mirror case, and a milder one.** The same stack with `Activation_Tanh` of [post 17](nn-017) gives a forward factor of 0.94 to 0.99 with Glorot. He's variance is twice too large for tanh: saturation holds the forward factor to 1.02 to 1.10, and the backward factor is 1.16 to 1.83 per layer.
 
 ---
 
 ## 6. The `init` argument of `Layer_Dense`
 
-The class is that of [post 30](../30-l1-and-l2-regularisation/index.md) with one new argument and the lines that turn it into a scale. `forward`, `backward` and the four regulariser attributes are unchanged. The constructor now begins:
+The class is that of [post 30](nn-030) with one new argument and the lines that turn it into a scale. `forward`, `backward` and the four regulariser attributes are unchanged. The constructor now begins:
 
 ```python
     def __init__(self, n_inputs, n_neurons, init="he",
@@ -196,7 +196,7 @@ The class is that of [post 30](../30-l1-and-l2-regularisation/index.md) with one
 
 This is the spelling of the released project `nn-p02`, which needs the argument: the same four names, the same default, the same error. The projects `nn-p01`, `nn-p03` and `nn-p04` keep the fixed 0.01 and have no such argument.
 
-**The default is `"he"`, and that changes what an unchanged script computes.** A script of posts 04 to 32 that calls `Layer_Dense(2, 64)` with this class draws weights 100 times larger in its first layer and gets other results. Every number of those posts was produced with 0.01, and reproducing one requires `init="small"`. `snippets/network.py` shows the three scales on the same draws, and the first line is a row that [post 04](../04-dense-layer-class-and-spiral-data/index.md) prints:
+**The default is `"he"`, and that changes what an unchanged script computes.** A script of posts 04 to 32 that calls `Layer_Dense(2, 64)` with this class draws weights 100 times larger in its first layer and gets other results. Every number of those posts was produced with 0.01, and reproducing one requires `init="small"`. [`network.py`](codebox) shows the three scales on the same draws, and the first line is a row that [post 04](nn-004) prints:
 
 ```text
 init='small'   [0.01764052 0.00400157 0.00978738]
@@ -210,7 +210,7 @@ init='he'      [1.76405235 0.40015721 0.97873798]
 
 The training runs of this section and the next share one setup, printed by the scripts: `nnfs.init()` once (seed 0, float32, and its own `np.dot`); per run `np.random.seed(s)`, `spiral_data(samples=100, classes=3)`, a number of hidden `Layer_Dense` layers of 64 neurons with ReLU, `Layer_Dense(64, 3)`, the combined softmax and loss, and full-batch epochs.
 
-**Too small: gradients near zero and a plateau from the first epoch.** `snippets/symptoms.py` gives ten hidden layers the scale 0.01:
+**Too small: gradients near zero and a plateau from the first epoch.** [`symptoms.py`](codebox) gives ten hidden layers the scale 0.01:
 
 ```text
 seed 0, first pass: loss 1.0986123 (ln 3 = 1.0986123), largest |dweights| over the 11 layers 2.3e-15
@@ -219,7 +219,7 @@ one step of Optimizer_SGD(learning_rate=1.0): 0 of 37,184 weights changed; spaci
 
 The first loss is $\ln C$ for $C$ classes, the loss of answering $1/C$ for every sample: 1.0986 for three classes, 0.6931 for two, 2.3026 for ten. The largest gradient is $2.3 \times 10^{-15}$, and a step of that size is below the distance between neighbouring float32 numbers near 0.01, so the subtraction returns the old weight: not one of the 37,184 weights changes. After 200 updates the loss is still 1.0986 and the accuracy 0.3333 on each of seeds 0 to 4, under `Optimizer_SGD(learning_rate=1.0)` and under `Optimizer_Adam(learning_rate=0.02, decay=1e-5)` alike. No error is raised at any point.
 
-**How deep is too deep depends on the optimiser.** Each extra hidden layer divides the first gradient by about 18, the square root of $1/0.0032$. Plain gradient descent takes steps proportional to the gradient and feels every one of those divisions; `snippets/depth_sgd.py` runs it for 501 epochs on seeds 0 to 4:
+**How deep is too deep depends on the optimiser.** Each extra hidden layer divides the first gradient by about 18, the square root of $1/0.0032$. Plain gradient descent takes steps proportional to the gradient and feels every one of those divisions; [`depth_sgd.py`](codebox) runs it for 501 epochs on seeds 0 to 4:
 
 | Hidden layers | Loss at epoch 500, 0.01 | Loss at epoch 500, He |
 |:---:|:---:|:---:|
@@ -229,7 +229,7 @@ The first loss is $\ln C$ for $C$ classes, the loss of answering $1/C$ for every
 
 With one hidden layer the two scales are close after 501 epochs. With two, He is below a loss of 1.0 after 77 to 133 epochs on every seed and 0.01 has barely left $\ln 3$; with three, 0.01 has not moved in the fourth decimal.
 
-Adam divides each gradient by a running size of that gradient ([post 27](../27-adam-optimiser/index.md)), so the scale of the gradient cancels until it falls to the size of Adam's $\epsilon = 10^{-7}$. `snippets/depth_small.py` and `snippets/depth_he.py`, 501 epochs, seeds 0 to 4:
+Adam divides each gradient by a running size of that gradient ([post 27](nn-027)), so the scale of the gradient cancels until it falls to the size of Adam's $\epsilon = 10^{-7}$. [`depth_small.py`](codebox) and [`depth_he.py`](codebox), 501 epochs, seeds 0 to 4:
 
 | Hidden layers | Largest first gradient, 0.01 | Runs with 0.01 that never go below 1.0 | Loss at epoch 500, 0.01 | Loss at epoch 500, He |
 |:---:|:---:|:---:|:---:|:---:|
@@ -254,7 +254,7 @@ seed  loss, first pass  largest |output|  largest |dweights|  first NaN loss, SG
    1           10.7027           6.7e+07             3.4e+06  epoch 1                      10.6917  0.5373
 ```
 
-The first loss is not NaN, on any of the ten seeds the script runs. The softmax of [post 06](../06-activation-functions-relu-and-softmax/index.md) subtracts the row maximum before exponentiating, so logits of $10^7$ produce a one-hot row without overflow, and the loss of [post 08](../08-loss-categorical-cross-entropy/index.md) clips at $10^{-7}$, so a confidently wrong sample costs $-\ln 10^{-7} = 16.118$. About two thirds of the samples are wrong, and the loss is near $16.118 \cdot 2/3 = 10.745$: between 10.38 and 11.19 on the ten seeds. The NaN arrives one update later. Gradients of $10^6$ under a learning rate of 1.0 move the weights to $10^6$, the next forward pass overflows float32, and the loss of epoch 1, the second epoch, is NaN on all ten seeds, with the warnings `overflow encountered in cast` and `invalid value encountered in dot`. Adam, whose steps are bounded by the learning rate, produces no NaN. Its loss after three updates is still between 9.51 and 11.23, and after 200 it is between 0.16 and 2.26.
+The first loss is not NaN, on any of the ten seeds the script runs. The softmax of [post 06](nn-006) subtracts the row maximum before exponentiating, so logits of $10^7$ produce a one-hot row without overflow, and the loss of [post 08](nn-008) clips at $10^{-7}$, so a confidently wrong sample costs $-\ln 10^{-7} = 16.118$. About two thirds of the samples are wrong, and the loss is near $16.118 \cdot 2/3 = 10.745$: between 10.38 and 11.19 on the ten seeds. The NaN arrives one update later. Gradients of $10^6$ under a learning rate of 1.0 move the weights to $10^6$, the next forward pass overflows float32, and the loss of epoch 1, the second epoch, is NaN on all ten seeds, with the warnings `overflow encountered in cast` and `invalid value encountered in dot`. Adam, whose steps are bounded by the learning rate, produces no NaN. Its loss after three updates is still between 9.51 and 11.23, and after 200 it is between 0.16 and 2.26.
 
 | First two losses | Largest gradient | Reading |
 |---|---|---|
@@ -268,7 +268,7 @@ One forward pass and the table of [section 5](#5-ten-layers-measured-forward-and
 
 ## 8. What changes for the series' own network
 
-The network of Part VI has one hidden layer, so the factor of [section 4](#4-he-initialisation-relu-keeps-half-of-the-mean-square) is applied once and no signal vanishes. The scale still matters. `snippets/spiral_wins.py` repeats the documented run of [post 28](../28-generalization-and-testing/index.md), `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`, 10,001 epochs, with nothing changed but `init` on both layers. Accuracies are measured forward-only after the last update, and the test set is 100 points per class drawn after training. Run without arguments it trains seed 0, and its `small` columns are the figures of [post 28](../28-generalization-and-testing/index.md):
+The network of Part VI has one hidden layer, so the factor of [section 4](#4-he-initialisation-relu-keeps-half-of-the-mean-square) is applied once and no signal vanishes. The scale still matters. [`spiral_wins.py`](codebox) repeats the documented run of [post 28](nn-028), `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`, 10,001 epochs, with nothing changed but `init` on both layers. Accuracies are measured forward-only after the last update, and the test set is 100 points per class drawn after training. Run without arguments it trains seed 0, and its `small` columns are the figures of [post 28](nn-028):
 
 ```text
 seed  train acc: small     he  xavier   test acc: small     he  xavier
@@ -306,20 +306,16 @@ An initialisation sets the scale once, before the first update, and nothing keep
 
 ## 10. Make it run: the scripts
 
-Every code block and every number of this post comes from a script in `snippets/`, run from the series root, for example:
-
-```text
-python posts/33-weight-initialisation/snippets/ten_layers.py
-```
+Every code block and every number of this post comes from a script in the [code panel](codebox):
 
 | Script | Contents | Time |
 |---|---|---|
-| `network.py` | `Layer_Dense` with `init`, the other classes unchanged, the shared training loop; prints [section 6](#6-the-init-argument-of-layer_dense) | 1 s |
-| `variance_factors.py` | the factors of sections 2 to 4 on random numbers | 1 s |
-| `ten_layers.py` | ten layers under three schemes, forward and backward, ReLU and tanh ([section 5](#5-ten-layers-measured-forward-and-backward)) | 10 s |
-| `symptoms.py` | ten hidden layers at scale 0.01 and at scale 1.0 ([section 7](#7-symptoms-of-a-wrong-scale)) | 30 to 40 s |
-| `depth_sgd.py`, `depth_small.py`, `depth_he.py` | depth sweeps over five seeds ([section 7](#7-symptoms-of-a-wrong-scale)) | 25 to 40 s each |
-| `spiral_wins.py` | the run of [post 28](../28-generalization-and-testing/index.md) under each scheme, seed by seed, with ranges and counts ([section 8](#8-what-changes-for-the-series-own-network)) | 25 s for seed 0; 7 min for seeds 0 to 19 |
+| [`network.py`](codebox) | `Layer_Dense` with `init`, the other classes unchanged, the shared training loop; prints [section 6](#6-the-init-argument-of-layer_dense) | 1 s |
+| [`variance_factors.py`](codebox) | the factors of sections 2 to 4 on random numbers | 1 s |
+| [`ten_layers.py`](codebox) | ten layers under three schemes, forward and backward, ReLU and tanh ([section 5](#5-ten-layers-measured-forward-and-backward)) | 10 s |
+| [`symptoms.py`](codebox) | ten hidden layers at scale 0.01 and at scale 1.0 ([section 7](#7-symptoms-of-a-wrong-scale)) | 30 to 40 s |
+| [`depth_sgd.py`](codebox), [`depth_small.py`](codebox), [`depth_he.py`](codebox) | depth sweeps over five seeds ([section 7](#7-symptoms-of-a-wrong-scale)) | 25 to 40 s each |
+| [`spiral_wins.py`](codebox) | the run of [post 28](nn-028) under each scheme, seed by seed, with ranges and counts ([section 8](#8-what-changes-for-the-series-own-network)) | 25 s for seed 0; 7 min for seeds 0 to 19 |
 
 The first three run in float64 without `nnfs.init()`. The training scripts call it once and reseed for each run; the depth scripts and `spiral_wins.py` take seeds as arguments. All need NumPy and the `nnfs` package.
 
@@ -371,5 +367,5 @@ ValueError: unknown init: 'He'
 
 ## What to read next
 
-- **[Post 34 - Sigmoid and binary cross-entropy](../34-sigmoid-and-binary-cross-entropy/index.md):** the output layer and the loss for two classes, used by the project whose initialisation failure [section 7](#7-symptoms-of-a-wrong-scale) quotes.
-- **[Post 27 - Adam optimiser](../27-adam-optimiser/index.md):** the normalisation by gradient size that lets a small initial scale survive a few more layers.
+- **[Post 34 - Sigmoid and binary cross-entropy](nn-034):** the output layer and the loss for two classes, used by the project whose initialisation failure [section 7](#7-symptoms-of-a-wrong-scale) quotes.
+- **[Post 27 - Adam optimiser](nn-027):** the normalisation by gradient size that lets a small initial scale survive a few more layers.

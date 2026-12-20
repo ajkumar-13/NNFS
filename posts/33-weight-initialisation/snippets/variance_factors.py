@@ -1,8 +1,5 @@
 """Post 33, sections 2 to 5: the factors of the variance argument, each checked on random numbers.
 
-Run from the series root:
-    python posts/33-weight-initialisation/snippets/variance_factors.py
-
 1. One linear layer: the mean square of z against n_in * Var(W) * the mean square of x.
 2. What ReLU, tanh and a leaky ReLU keep of the mean square of a zero-mean normal input.
 3. One linear layer backwards: the mean square of the gradient against n_out * Var(W).

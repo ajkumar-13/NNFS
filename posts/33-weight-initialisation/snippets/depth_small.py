@@ -1,8 +1,5 @@
 """Post 33, section 7: how deep a ReLU network trains from the 0.01 scale under Adam.
 
-Run from the series root:
-    python posts/33-weight-initialisation/snippets/depth_small.py
-
 Setup, as train_stack() in network.py builds it: nnfs.init() once, then per run np.random.seed(s),
 spiral_data(samples=100, classes=3), 2, 4, 5 or 6 hidden Layer_Dense layers of 64 neurons with
 ReLU, Layer_Dense(64, 3), softmax and cross-entropy, Optimizer_Adam(learning_rate=0.02, decay=1e-5),

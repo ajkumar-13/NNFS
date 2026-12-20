@@ -1,8 +1,5 @@
 """Post 33, sections 2 to 5: ten stacked 64-neuron layers under the three schemes, forward and backward.
 
-Run from the series root:
-    python posts/33-weight-initialisation/snippets/ten_layers.py
-
 The stack: spiral_data(samples=100, classes=3), ten Layer_Dense layers of 64 neurons, each followed
 by an activation, then Layer_Dense(64, 3) and the combined softmax and loss. After np.random.seed(s)
 the draws are the data and then the weights, layer by layer, so the three schemes see the same

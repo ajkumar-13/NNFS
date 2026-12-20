@@ -1,8 +1,5 @@
 """Post 33, section 7: the symptoms of a wrong weight scale, each produced on purpose.
 
-Run from the series root:
-    python posts/33-weight-initialisation/snippets/symptoms.py
-
 Setup, as train_stack() in network.py builds it: nnfs.init() once (seed 0, float32, float32 np.dot),
 then per run np.random.seed(s), spiral_data(samples=100, classes=3), ten Layer_Dense layers of 64
 neurons with ReLU, Layer_Dense(64, 3), the combined softmax and loss, full-batch epochs.

@@ -1,8 +1,8 @@
 """Post 33, section 8: the three values of init on the series' spiral network, compared seed by seed.
 
-Run from the series root:
-    python posts/33-weight-initialisation/snippets/spiral_wins.py
-    python posts/33-weight-initialisation/snippets/spiral_wins.py 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+Arguments:
+    (none)  seed 0 alone, about 25 seconds
+    seeds   the seeds to run, such as 0 1 2 ... 19 (about 7 minutes for twenty)
 
 Every run is the documented run of post 28 with init="small", "he" or "xavier" on both layers; the
 setup is printed by the script. With init="small" it is post 28's run itself, and seed 0 reproduces
