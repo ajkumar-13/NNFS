@@ -319,8 +319,8 @@
         "run-the-script"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In `snippets/assemble.py`, change the line `learning_rate = 0.01` to `learning_rate = 0.1` and run the script. Report the loss it prints after the update, to six decimal places.",
+      "updated": "2026-12-20",
+      "prompt": "In `assemble.py`, change the line `learning_rate = 0.01` to `learning_rate = 0.1` and run the script. Report the loss it prints after the update, to six decimal places.",
       "answer": {
         "value": 1.094503,
         "tolerance": 2e-06,

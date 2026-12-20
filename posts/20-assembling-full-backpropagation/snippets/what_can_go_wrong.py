@@ -1,8 +1,5 @@
 """Post 20, section 7: the ways the assembled pass goes wrong.
 
-Run from the series root:
-    python posts/20-assembling-full-backpropagation/snippets/what_can_go_wrong.py
-
 Contents: the logits handed to the first backward call; the ReLU left out of the backward pass;
 the gradient added instead of subtracted; the loss handed to a dense layer; predictions without
 labels; and an update order that looks wrong and is not.

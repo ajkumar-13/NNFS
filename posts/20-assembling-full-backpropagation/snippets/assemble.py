@@ -1,8 +1,5 @@
 """Post 20, sections 2 to 6: the three classes wired into one forward pass, one backward pass and one update.
 
-Run from the series root:
-    python posts/20-assembling-full-backpropagation/snippets/assemble.py
-
 Contents: the classes of posts 16, 18 and 19, unchanged; a 2 -> 3 -> 3 network on a batch of four samples walked
 forward and then backward; the same backward pass replayed on loose arrays; one gradient-descent
 update of the four parameter arrays; and the same step for ten seeds.
