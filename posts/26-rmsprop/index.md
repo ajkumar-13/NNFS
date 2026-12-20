@@ -2,7 +2,7 @@
 
 > **TL;DR.** RMSProp changes one statement of AdaGrad: the cache becomes an exponential moving average of the squared gradients, $G \leftarrow \rho G + (1 - \rho) g^2$, instead of their running sum, so it never exceeds the largest squared gradient seen and can fall again. On the shared spiral run AdaGrad's mean update shrinks about twelvefold between epochs 100 and 10,000, RMSProp's less than twofold. The price is noise: over ten seeds RMSProp ends at 77.00 to 95.00 percent accuracy against AdaGrad's 75.67 to 92.67 and is ahead in seven, but its loss spikes late in training, and in eight seeds its accuracy falls below 70 percent somewhere in the last 1,000 epochs.
 >
-> **Prerequisites:** [Post 25](../25-adagrad/index.md).
+> **Prerequisites:** [Post 25 - AdaGrad](nn-025).
 > **Safe to skip?** Skip it if the reader can already write the RMSProp cache update from memory, say why that cache is bounded where AdaGrad's sum is not, and say how far the first update moves a parameter when the cache starts at zero.
 >
 > **After reading, you will be able to:**
@@ -19,7 +19,7 @@
 
 ## 1. The question: what one-line change bounds AdaGrad's cache?
 
-AdaGrad ([post 25](../25-adagrad/index.md)) ended with one flaw: its cache $G_t = \sum_{s \le t} g_s^2$ can only grow. The factor that scales each step, $\alpha / (\sqrt{G_t} + \epsilon)$, can therefore only shrink, whatever the gradient says later.
+AdaGrad ([post 25](nn-025)) ended with one flaw: its cache $G_t = \sum_{s \le t} g_s^2$ can only grow. The factor that scales each step, $\alpha / (\sqrt{G_t} + \epsilon)$, can therefore only shrink, whatever the gradient says later.
 
 The structural cause is that **the cache has unbounded memory**. Every gradient ever seen still contributes to the sum with full weight, no matter how old. A parameter whose gradient was large for the first thousand updates and small for the next ten thousand is still scaled by the early turbulence.
 
@@ -51,7 +51,7 @@ Three properties make this the fix AdaGrad needed.
 
 **The cache follows the gradient.** If $g_t^2$ stays at a constant value $c$, subtracting $c$ from both sides of the recursion gives $G_t - c = \rho \, (G_{t-1} - c)$: the gap to $c$ shrinks by the factor $\rho$ at every step. From the zero start, $G_t = c \, (1 - \rho^t)$, which approaches $c$ and never passes it.
 
-**Old values fade geometrically.** Unrolling the recursion gives $G_t = (1 - \rho) \sum_{k=0}^{t-1} \rho^k g_{t-k}^2$: the squared gradient from $k$ steps ago carries the weight $(1 - \rho) \rho^k$, which is $\rho^k$ times the weight of the newest one. `snippets/ema_cache.py` prints how fast that is:
+**Old values fade geometrically.** Unrolling the recursion gives $G_t = (1 - \rho) \sum_{k=0}^{t-1} \rho^k g_{t-k}^2$: the squared gradient from $k$ steps ago carries the weight $(1 - \rho) \rho^k$, which is $\rho^k$ times the weight of the newest one. [`ema_cache.py`](codebox) prints how fast that is:
 
 ```text
 rho     1/(1-rho)  rho^10      rho^100     rho^1000    rho^(1/(1-rho))  weight of the newest 1/(1-rho)
@@ -109,7 +109,7 @@ The step itself is the one AdaGrad takes:
 
 $$\theta_t = \theta_{t-1} - \frac{\alpha}{\sqrt{G_t} + \epsilon} \, g_t$$
 
-Only the definition of $G_t$ changes. As in [post 25](../25-adagrad/index.md) and in the code, $\epsilon$ stands outside the square root.
+Only the definition of $G_t$ changes. As in [post 25](nn-025) and in the code, $\epsilon$ stands outside the square root.
 
 | Piece | Comes from | What it does |
 |---|---|---|
@@ -161,7 +161,7 @@ class Optimizer_RMSprop:
         self.iterations += 1
 ```
 
-**What differs from `Optimizer_Adagrad`.** Three things, and nothing else. The constructor takes one more argument, `rho`, and stores it. The default `learning_rate` is `0.02` where AdaGrad's is `1.0`. And the cache statement, once for the weights and once for the biases, is an assignment of the moving average where AdaGrad's is `+=` of the squared gradient. The decay in `pre_update_params`, the lazy creation of `weight_cache` and `bias_cache` on the layer, the division by the root of the cache and the counter are those of [post 25](../25-adagrad/index.md), so the class obeys the same three-call contract.
+**What differs from `Optimizer_Adagrad`.** Three things, and nothing else. The constructor takes one more argument, `rho`, and stores it. The default `learning_rate` is `0.02` where AdaGrad's is `1.0`. And the cache statement, once for the weights and once for the biases, is an assignment of the moving average where AdaGrad's is `+=` of the squared gradient. The decay in `pre_update_params`, the lazy creation of `weight_cache` and `bias_cache` on the layer, the division by the root of the cache and the counter are those of [post 25](nn-025), so the class obeys the same three-call contract.
 
 **The default learning rate is small because it is a distance.** By [section 4](#4-the-update-rule) a parameter moves about `learning_rate` per update. A rate of `1.0`, the default of `Optimizer_SGD`, would move every weight by about 1 at each step, in a network whose weights start near 0.01. [Section 11](#11-what-can-go-wrong) measures what that does.
 
@@ -171,7 +171,7 @@ class Optimizer_RMSprop:
 
 ## 6. The training loop
 
-The loop is the one of [post 22](../22-gradient-descent-optimiser/index.md), and the update is the three-call contract that every optimiser class of Part VI shares:
+The loop is the one of [post 22](nn-022), and the update is the three-call contract that every optimiser class of Part VI shares:
 
 ```python
         # Update: the three-call contract.
@@ -181,7 +181,7 @@ The loop is the one of [post 22](../22-gradient-descent-optimiser/index.md), and
         optimizer.post_update_params()
 ```
 
-Only the constructor differs. `snippets/rmsprop.py` wraps the shared setup of Part VI in a function `train(optimizer, seed=0)` and runs it twice, once with [post 25](../25-adagrad/index.md)'s AdaGrad settings and once with this post's:
+Only the constructor differs. [`rmsprop.py`](codebox) wraps the shared setup of Part VI in a function `train(optimizer, seed=0)` and runs it twice, once with [post 25](nn-025)'s AdaGrad settings and once with this post's:
 
 ```python
     documented_run("AdaGrad", Optimizer_Adagrad(learning_rate=1.0, decay=1e-4))
@@ -196,7 +196,7 @@ The setup is printed by the script: `nnfs.init()` (float32, seed 0), `spiral_dat
 
 ### 7.1 The documented run and its caches
 
-At seven epochs the script reads the caches of all 387 parameters straight after the update. `scale` is `current_learning_rate / (sqrt(cache) + epsilon)`, the number each gradient is multiplied by, and `|update|` is the distance the parameter moved. The last two lines of each run set apart the parameters of dead hidden neurons ([post 17](../17-backpropagation-through-activation-functions/index.md)): their gradient is exactly zero, so they do not move, whatever their scale.
+At seven epochs the script reads the caches of all 387 parameters straight after the update. `scale` is `current_learning_rate / (sqrt(cache) + epsilon)`, the number each gradient is multiplied by, and `|update|` is the distance the parameter moved. The last two lines of each run set apart the parameters of dead hidden neurons ([post 17](nn-017)): their gradient is exactly zero, so they do not move, whatever their scale.
 
 ```text
 == AdaGrad: Optimizer_Adagrad, learning_rate 1.0, decay 0.0001
@@ -226,7 +226,7 @@ dead hidden neurons at epoch 10,000: 31 of 64 (the same as at epoch 1,000); thei
 the other 201 parameters: 73 caches smaller; median scale 1.266 at epoch 1,000 and 0.920 at epoch 10,000
 ```
 
-On this seed AdaGrad ends at a loss of 0.3847 and 84.00 percent accuracy, the figures of [post 25](../25-adagrad/index.md), and RMSProp at 0.2379 and 90.00 percent. The caches behave as sections [2](#2-the-exponential-moving-average) and [3](#3-adagrad-against-rmsprop-side-by-side) predict.
+On this seed AdaGrad ends at a loss of 0.3847 and 84.00 percent accuracy, the figures of [post 25](nn-025), and RMSProp at 0.2379 and 90.00 percent. The caches behave as sections [2](#2-the-exponential-moving-average) and [3](#3-adagrad-against-rmsprop-side-by-side) predict.
 
 **AdaGrad's caches only grow.** The median cache rises at every watched epoch, from 0.0671 at epoch 10 to 0.1725 at epoch 10,000, the largest from 8.155 to 122.9, and not one of the 387 is smaller at epoch 10,000 than at epoch 1,000. The median scale falls from 3.858 to 1.204, partly through the cache and partly through the decay, which halves the rate; that median includes the 204 frozen parameters of the dead neurons, and among the other 183 it falls from 1.319 at epoch 1,000 to 0.409. The mean update shrinks from $1.18 \times 10^{-2}$ at epoch 100 to $9.42 \times 10^{-4}$ at epoch 10,000, a factor of 12.5. The steps have not died in 10,001 epochs, but they only ever get shorter.
 
@@ -265,7 +265,7 @@ One seed is one draw. `seeds_adagrad.py`, `seeds_rmsprop.py` and their `_more` c
 
 *Over the last 1,000 epochs AdaGrad's runs barely move; RMSProp's, which mostly end higher, dip and spike on most seeds.*
 
-Whether momentum or per-parameter scaling matters more on the spiral is a comparison this post does not run; [post 27](../27-adam-optimiser/index.md) puts the optimisers of Part VI side by side.
+Whether momentum or per-parameter scaling matters more on the spiral is a comparison this post does not run; [post 27](nn-027) puts the optimisers of Part VI side by side.
 
 ---
 
@@ -299,17 +299,17 @@ In all five seeds $\rho = 0.999$ ends at the higher accuracy, by 2.00 to 16.00 p
 
 **What RMSProp keeps from AdaGrad** is the per-parameter division by the root of a cache of squared gradients. **What it changes** is how the cache is filled. **What it still lacks** is twofold.
 
-It has no memory of direction. The cache averages $g^2$, which has lost the sign; the step uses the current gradient alone. Momentum ([post 24](../24-momentum/index.md)) is the piece that averages $g$ itself.
+It has no memory of direction. The cache averages $g^2$, which has lost the sign; the step uses the current gradient alone. Momentum ([post 24](nn-024)) is the piece that averages $g$ itself.
 
 It starts its cache at zero and does nothing about it. After the first update the cache is $(1 - \rho) g^2$, so the first step has the size $\alpha / \sqrt{1 - \rho}$ for every parameter, whatever its gradient. The script prints the factor: 3.16 for $\rho = 0.9$, 10.00 for 0.99 and 31.62 for 0.999. With the documented settings that is $0.02 \cdot 31.62 = 0.632$ per parameter, in a network initialised at a scale of 0.01. [Section 7.1](#71-the-documented-run-and-its-caches) shows it: the mean first update is 0.584, a little under 0.632 because $\epsilon$ is not negligible beside the smallest gradients, and the loss jumps from 1.0986 to 2.8219 at epoch 1 before it recovers.
 
-Adam ([post 27](../27-adam-optimiser/index.md)) supplies both missing pieces:
+Adam ([post 27](nn-027)) supplies both missing pieces:
 
 | Adam piece | Introduced in |
 |---|---|
-| EMA of $g$ with factor $\beta_1$ (momentum) | [post 24](../24-momentum/index.md), in a different form |
+| EMA of $g$ with factor $\beta_1$ (momentum) | [post 24](nn-024), in a different form |
 | EMA of $g^2$ with factor $\beta_2$ (the cache) | this post, where the factor is $\rho$ |
-| Bias correction, a division by $1 - \beta^t$ | [post 27](../27-adam-optimiser/index.md) |
+| Bias correction, a division by $1 - \beta^t$ | [post 27](nn-027) |
 
 The correction divides the cache by $1 - \beta_2^t$, which is $1 - \rho$ at the first step and cancels the factor above, so Adam's first step has size $\alpha$. RMSProp with a momentum term added is close to Adam without that correction.
 
@@ -317,20 +317,11 @@ The correction divides the cache by $1 - \beta_2^t$, which is $1 - \rho$ at the 
 
 ## 10. Make it run: eight scripts
 
-Every code block and every number of this post comes from these scripts, run from the series root. All but the first need the `nnfs` package for the spiral data.
+Every code block and every number of this post comes from these scripts. All but the first need the `nnfs` package for the spiral data.
 
-```text
-python posts/26-rmsprop/snippets/ema_cache.py
-python posts/26-rmsprop/snippets/rmsprop.py
-python posts/26-rmsprop/snippets/seeds_adagrad.py
-python posts/26-rmsprop/snippets/seeds_rmsprop.py
-python posts/26-rmsprop/snippets/seeds_adagrad_more.py
-python posts/26-rmsprop/snippets/seeds_rmsprop_more.py
-python posts/26-rmsprop/snippets/seeds_rho.py
-python posts/26-rmsprop/snippets/what_can_go_wrong.py
-```
+The scripts, in the [code panel](codebox): [`ema_cache.py`](codebox), [`rmsprop.py`](codebox), [`seeds_adagrad.py`](codebox), [`seeds_rmsprop.py`](codebox), [`seeds_adagrad_more.py`](codebox), [`seeds_rmsprop_more.py`](codebox), [`seeds_rho.py`](codebox) and [`what_can_go_wrong.py`](codebox).
 
-`ema_cache.py` holds the hand-made streams of sections [2](#2-the-exponential-moving-average), [3](#3-adagrad-against-rmsprop-side-by-side) and [9](#9-rmsprop-as-the-bridge-to-adam) and finishes at once. `rmsprop.py` defines the classes of posts [16](../16-coding-backpropagation/index.md), [19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) and [25](../25-adagrad/index.md) unchanged, `Optimizer_RMSprop`, and `train`, and prints [section 7.1](#71-the-documented-run-and-its-caches) in about 15 seconds. It calls `nnfs.init()` once, when it is loaded, and reseeds with `np.random.seed` for every run. The five `seeds_` scripts import from it and make five full runs each, about 35 seconds apiece; the ten seeds are split over two files per optimiser to keep each script short. `what_can_go_wrong.py` runs [section 11](#11-what-can-go-wrong) in under 10 seconds.
+`ema_cache.py` holds the hand-made streams of sections [2](#2-the-exponential-moving-average), [3](#3-adagrad-against-rmsprop-side-by-side) and [9](#9-rmsprop-as-the-bridge-to-adam) and finishes at once. `rmsprop.py` defines the classes of posts [16](nn-016), [19](nn-019) and [25](nn-025) unchanged, `Optimizer_RMSprop`, and `train`, and prints [section 7.1](#71-the-documented-run-and-its-caches) in about 15 seconds. It calls `nnfs.init()` once, when it is loaded, and reseeds with `np.random.seed` for every run. The five `seeds_` scripts import from it and make five full runs each, about 35 seconds apiece; the ten seeds are split over two files per optimiser to keep each script short. `what_can_go_wrong.py` runs [section 11](#11-what-can-go-wrong) in under 10 seconds.
 
 ---
 
@@ -431,5 +422,5 @@ With a cache of 122.9, the largest that AdaGrad left in [section 7.1](#71-the-do
 
 ## What to read next
 
-- **[Post 27 - Adam](../27-adam-optimiser/index.md):** momentum's average of the gradient on top of RMSProp's average of its square, with the bias correction that tames the first step.
-- **[Post 24 - Momentum](../24-momentum/index.md):** the memory of direction that RMSProp lacks, and the other half of Adam.
+- **[Post 27 - Adam](nn-027):** momentum's average of the gradient on top of RMSProp's average of its square, with the bias correction that tames the first step.
+- **[Post 24 - Momentum](nn-024):** the memory of direction that RMSProp lacks, and the other half of Adam.

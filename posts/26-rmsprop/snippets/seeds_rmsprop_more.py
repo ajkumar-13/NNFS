@@ -1,8 +1,5 @@
 """Post 26, section 7: the documented RMSProp setting on seeds 5 to 9.
 
-Run from the series root:
-    python posts/26-rmsprop/snippets/seeds_rmsprop_more.py
-
 Needs NumPy and the nnfs package. The classes, train() and seed_table() are imported from
 rmsprop.py in the same directory. Five full runs of 10,001 epochs: about 35 seconds. The ten seeds
 are split over two files so that each stays well inside two minutes on a slow machine.

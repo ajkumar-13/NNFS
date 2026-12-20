@@ -1,8 +1,5 @@
 """Post 26, sections 2, 3 and 9: the exponential moving average as a cache, on hand-made gradients.
 
-Run from the series root:
-    python posts/26-rmsprop/snippets/ema_cache.py
-
 Contents: how fast an old sample fades for three decay factors; AdaGrad's sum against RMSProp's
 average for a gradient of constant size; the same two caches when the gradient shrinks; and the
 size of RMSProp's first step.

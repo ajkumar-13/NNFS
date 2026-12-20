@@ -1,8 +1,5 @@
 """Post 26, sections 5 to 7: Optimizer_RMSprop, and the documented run beside post 25's AdaGrad run.
 
-Run from the series root:
-    python posts/26-rmsprop/snippets/rmsprop.py
-
 Contents: the layer, activation and loss classes of posts 16 and 19, unchanged; Optimizer_Adagrad
 of post 25, unchanged; Optimizer_RMSprop; the shared training run of Part VI as one function; and
 the two documented runs with their caches read at seven epochs.

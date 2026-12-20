@@ -1,8 +1,5 @@
 """Post 26, section 11: four ways to misuse Optimizer_RMSprop, measured.
 
-Run from the series root:
-    python posts/26-rmsprop/snippets/what_can_go_wrong.py
-
 Contents: the learning rate of plain gradient descent given to RMSProp, on five seeds; rho = 1;
 epsilon = 0 on a parameter whose gradient is zero; and a cache left on a layer by another
 optimiser. The late spikes of the documented run are printed by rmsprop.py.
