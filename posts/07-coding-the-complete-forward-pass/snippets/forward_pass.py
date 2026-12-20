@@ -1,8 +1,5 @@
 """Post 07, section 3: the complete forward pass, spiral data through Dense, ReLU, Dense, Softmax.
 
-Run from the series root:
-    python posts/07-coding-the-complete-forward-pass/snippets/forward_pass.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import numpy as np

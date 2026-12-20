@@ -1,8 +1,5 @@
 """Post 07, section 5: why the untrained output is uniform, and what that baseline is worth.
 
-Run from the series root:
-    python posts/07-coding-the-complete-forward-pass/snippets/uniform_baseline.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import numpy as np

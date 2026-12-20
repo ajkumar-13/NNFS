@@ -1,8 +1,5 @@
 """Post 07, section 9: each failure the post warns about, triggered on purpose.
 
-Run from the series root:
-    python posts/07-coding-the-complete-forward-pass/snippets/pitfalls.py
-
 Every block prints the error message or the wrong result that the section quotes.
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """

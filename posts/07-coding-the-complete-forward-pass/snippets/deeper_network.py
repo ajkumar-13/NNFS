@@ -1,8 +1,5 @@
 """Post 07, section 7: the same three classes wired into a deeper, wider network.
 
-Run from the series root:
-    python posts/07-coding-the-complete-forward-pass/snippets/deeper_network.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import numpy as np

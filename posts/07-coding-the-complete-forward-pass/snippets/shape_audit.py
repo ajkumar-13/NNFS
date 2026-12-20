@@ -1,8 +1,5 @@
 """Post 07, section 4: the shape of every array the forward pass creates.
 
-Run from the series root:
-    python posts/07-coding-the-complete-forward-pass/snippets/shape_audit.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import numpy as np
