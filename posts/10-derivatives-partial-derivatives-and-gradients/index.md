@@ -1,8 +1,8 @@
 # 10 - Derivatives, partial derivatives, and gradients
 
-> **TL;DR.** Gradient descent ([post 09](../09-introduction-to-optimisation/index.md)) needs the gradient of the loss, and a gradient is a vector of partial derivatives, each of which is an ordinary derivative taken with every other variable held fixed. This post builds the three ideas in order: the **derivative** (the slope of a single-variable function), the **partial derivative** (the same slope along one axis of a multi-variable function), and the **gradient** (all the partial derivatives packed into one vector, which points in the direction of steepest ascent). It then measures them with **finite differences**: for $x^3$ at $x = 2$ a forward difference with $h = 10^{-3}$ gives 12.006001 and a central difference 12.000001 against the exact 12, and shrinking $h$ helps the central difference only down to about $10^{-5}$, below which rounding error takes over.
+> **TL;DR.** Gradient descent ([post 09](nn-009)) needs the gradient of the loss, and a gradient is a vector of partial derivatives, each of which is an ordinary derivative taken with every other variable held fixed. This post builds the three ideas in order: the **derivative** (the slope of a single-variable function), the **partial derivative** (the same slope along one axis of a multi-variable function), and the **gradient** (all the partial derivatives packed into one vector, which points in the direction of steepest ascent). It then measures them with **finite differences**: for $x^3$ at $x = 2$ a forward difference with $h = 10^{-3}$ gives 12.006001 and a central difference 12.000001 against the exact 12, and shrinking $h$ helps the central difference only down to about $10^{-5}$, below which rounding error takes over.
 >
-> **Prerequisites:** [Post 09](../09-introduction-to-optimisation/index.md).
+> **Prerequisites:** [Post 09 - Introduction to optimisation](nn-009).
 > **Safe to skip?** Skip it if the reader can already differentiate $5x^3 + 2x$, find both partial derivatives of $x^2 y + 3y$, say what one component of a loss gradient means for one weight, and explain why a finite difference gets worse when its step is made too small.
 >
 > **After reading, you will be able to:**
@@ -20,21 +20,21 @@
 
 ## 1. The question: what is a gradient, and why this calculus specifically?
 
-[Post 09](../09-introduction-to-optimisation/index.md) ended with the gradient-descent update rule: every parameter moves a small step against its own slope of the loss. With $\theta$ standing for the parameters, the rule reads
+[Post 09](nn-009) ended with the gradient-descent update rule: every parameter moves a small step against its own slope of the loss. With $\theta$ standing for the parameters, the rule reads
 
 $$\theta \leftarrow \theta - \alpha \, \nabla L.$$
 
-Three symbols carry weight in that line. The learning rate $\alpha$ is a positive scalar, covered from [post 22](../22-gradient-descent-optimiser/index.md) onward. The parameters $\theta$ are the weights and biases held by the `Layer_Dense` class. The third symbol, $\nabla L$, is the **gradient** of the loss with respect to the parameters. Computing $\nabla L$ is what backpropagation does (posts 12 to 21), but understanding what it *is* requires three building blocks of calculus:
+Three symbols carry weight in that line. The learning rate $\alpha$ is a positive scalar, covered from [post 22](nn-022) onward. The parameters $\theta$ are the weights and biases held by the `Layer_Dense` class. The third symbol, $\nabla L$, is the **gradient** of the loss with respect to the parameters. Computing $\nabla L$ is what backpropagation does (posts 12 to 21), but understanding what it *is* requires three building blocks of calculus:
 
 | Building block | Question it answers | Where it appears next |
 |---|---|---|
-| **Derivative** | How does $f(x)$ change with $x$, for a function of a single variable? | Activation derivatives ([post 17](../17-backpropagation-through-activation-functions/index.md)), loss derivatives ([post 18](../18-backpropagation-through-the-loss-function/index.md)) |
+| **Derivative** | How does $f(x)$ change with $x$, for a function of a single variable? | Activation derivatives ([post 17](nn-017)), loss derivatives ([post 18](nn-018)) |
 | **Partial derivative** | How does $f(w_1, w_2, \dots)$ change with one of its variables, the others held fixed? | Layer derivatives (posts 13 to 15), every weight update |
-| **Gradient** | What is the vector of all the partial derivatives, taken together? | The right-hand side of every optimiser update ([post 22](../22-gradient-descent-optimiser/index.md) onward) |
+| **Gradient** | What is the vector of all the partial derivatives, taken together? | The right-hand side of every optimiser update ([post 22](nn-022) onward) |
 
-Differential calculus is far older than neural networks. Newton and Leibniz developed it independently, Newton in the mid-1660s and Leibniz in the mid-1670s. Leibniz published first, in 1684, and Newton's own treatise on the method, written in 1671, was printed only in 1736; the artificial neuron of [post 01](../01-neurons-and-layers/index.md) dates from 1943. The neural-network use of the subject is narrow: only the derivatives of polynomials, of ReLU, of the exponential inside softmax and sigmoid, and of the logarithm inside cross-entropy will appear in this series. This post covers polynomials and ReLU, and [section 7](#7-what-can-go-wrong) names the post in which each of the others is derived.
+Differential calculus is far older than neural networks. Newton and Leibniz developed it independently, Newton in the mid-1660s and Leibniz in the mid-1670s. Leibniz published first, in 1684, and Newton's own treatise on the method, written in 1671, was printed only in 1736; the artificial neuron of [post 01](nn-001) dates from 1943. The neural-network use of the subject is narrow: only the derivatives of polynomials, of ReLU, of the exponential inside softmax and sigmoid, and of the logarithm inside cross-entropy will appear in this series. This post covers polynomials and ReLU, and [section 7](#7-what-can-go-wrong) names the post in which each of the others is derived.
 
-A fourth idea rides along with the three. A derivative can also be *measured*, by evaluating the function at two nearby points and taking the slope between them. That finite-difference estimate ([section 2.5](#25-measuring-a-derivative-finite-differences)) is how every rule in this post is checked in [section 6](#6-make-it-run-finite-differences-against-the-rules), and it returns in [post 21](../21-coding-the-full-backpropagation/index.md) as the test of a complete backward pass.
+A fourth idea rides along with the three. A derivative can also be *measured*, by evaluating the function at two nearby points and taking the slope between them. That finite-difference estimate ([section 2.5](#25-measuring-a-derivative-finite-differences)) is how every rule in this post is checked in [section 6](#6-make-it-run-finite-differences-against-the-rules), and it returns in [post 21](nn-021) as the test of a complete backward pass.
 
 ---
 
@@ -132,7 +132,7 @@ The error that comes from stopping the limit early is called the **truncation er
 
 ## 3. Partial derivatives
 
-A real neural network has many parameters. The loss is a function of all of them at once; for the 21-parameter network of [post 09](../09-introduction-to-optimisation/index.md),
+A real neural network has many parameters. The loss is a function of all of them at once; for the 21-parameter network of [post 09](nn-009),
 
 $$L = f(w_1, w_2, \dots, w_{21}).$$
 
@@ -172,7 +172,7 @@ Three terms involve $z$; differentiate each with respect to $z$ and sum.
 
 $$\frac{d}{dz} \text{ReLU}(z) = \begin{cases} 1 & \text{if } z > 0 \\ 0 & \text{if } z \le 0 \end{cases}$$
 
-For $z > 0$ the function is $z$ itself, with slope 1 by the power rule; for $z < 0$ it is the constant 0, with slope 0. This is the exact formula backpropagation will use for the ReLU layer in [post 17](../17-backpropagation-through-activation-functions/index.md). At $z = 0$ the two sides disagree and the derivative is undefined; by convention the series' code, like the major frameworks, uses 0 there ([section 7](#7-what-can-go-wrong)). The zero slope over the whole negative side is what makes the dead neuron of [post 06](../06-activation-functions-relu-and-softmax/index.md) possible: a neuron whose input is negative for every sample passes back no gradient, so its weights stop updating.
+For $z > 0$ the function is $z$ itself, with slope 1 by the power rule; for $z < 0$ it is the constant 0, with slope 0. This is the exact formula backpropagation will use for the ReLU layer in [post 17](nn-017). At $z = 0$ the two sides disagree and the derivative is undefined; by convention the series' code, like the major frameworks, uses 0 there ([section 7](#7-what-can-go-wrong)). The zero slope over the whole negative side is what makes the dead neuron of [post 06](nn-006) possible: a neuron whose input is negative for every sample passes back no gradient, so its weights stop updating.
 
 ### 3.2. Why the variable-freezing trick works
 
@@ -200,7 +200,7 @@ For example 2 of [section 3.1](#31-worked-examples) the gradient is $\nabla f = 
 
 ### 4.1. Two properties that matter for training
 
-**The gradient points in the direction of steepest ascent.** Moving in parameter space (the space whose axes are the parameters $w_1, \dots, w_n$) along $\nabla f$ increases $f$ as fast as possible per unit step. The reason is that the rate of change of $f$ per unit distance in the direction of a unit vector $\mathbf{u}$ is the dot product $\nabla f \cdot \mathbf{u}$, called the directional derivative. By the geometric form of the dot product ([post 02](../02-numpy-and-the-dot-product/index.md), [section 2](../02-numpy-and-the-dot-product/index.md#2-the-dot-product-formally)) that product equals $\|\nabla f\| \cos\phi$, where $\|\nabla f\|$ is the length of the gradient and $\phi$ is the angle between the gradient and $\mathbf{u}$. The cosine is largest, 1, when the step lines up with $\nabla f$; it is zero at right angles to the gradient and $-1$ in the opposite direction. Therefore moving along $-\nabla f$ decreases $f$ as fast as possible per unit step, which is the geometric reason gradient descent uses the *negative* gradient.
+**The gradient points in the direction of steepest ascent.** Moving in parameter space (the space whose axes are the parameters $w_1, \dots, w_n$) along $\nabla f$ increases $f$ as fast as possible per unit step. The reason is that the rate of change of $f$ per unit distance in the direction of a unit vector $\mathbf{u}$ is the dot product $\nabla f \cdot \mathbf{u}$, called the directional derivative. By the geometric form of the dot product ([post 02](nn-002), section 2) that product equals $\|\nabla f\| \cos\phi$, where $\|\nabla f\|$ is the length of the gradient and $\phi$ is the angle between the gradient and $\mathbf{u}$. The cosine is largest, 1, when the step lines up with $\nabla f$; it is zero at right angles to the gradient and $-1$ in the opposite direction. Therefore moving along $-\nabla f$ decreases $f$ as fast as possible per unit step, which is the geometric reason gradient descent uses the *negative* gradient.
 
 [Section 6.3](#63-partial-derivatives-and-the-gradient-checked) measures this for example 2 at $(1, 2, 3)$. The gradient $(27, 2, 12)$ has length $\sqrt{877} \approx 29.61$; $f$ rises at 29.61 per unit distance along it, falls at 29.61 against it, does not change at right angles to it, and not one of 10,000 random directions climbs faster.
 
@@ -214,7 +214,7 @@ $\theta$ is the vector of all the parameters and $\nabla L$ is the vector, of th
 
 ### 4.2. Reading a gradient component-by-component
 
-For the 21-parameter network of [post 09](../09-introduction-to-optimisation/index.md) (6 weights and 3 biases in the first layer, 9 weights and 3 biases in the second), the loss gradient is a vector of 21 numbers. Component $k$ is the partial derivative of the loss with respect to one specific weight or bias:
+For the 21-parameter network of [post 09](nn-009) (6 weights and 3 biases in the first layer, 9 weights and 3 biases in the second), the loss gradient is a vector of 21 numbers. Component $k$ is the partial derivative of the loss with respect to one specific weight or bias:
 
 $$\nabla L = \left( \frac{\partial L}{\partial w_1},\ \frac{\partial L}{\partial w_2},\ \dots,\ \frac{\partial L}{\partial w_{21}} \right).$$
 
@@ -233,7 +233,7 @@ The whole training loop is the repeated application of those three rules across 
 A boundary section.
 
 - **It is not the function value.** Knowing $\nabla L$ does not reveal what $L$ is, only how it would change for small parameter moves.
-- **It is not unique to a parameterisation.** Writing the same loss in terms of a new parameter $u$, with $w = 2u$, makes the derivative with respect to $u$ twice the derivative with respect to $w$: for $L = (w - 1)^2$ at $w = 2$ the first is 4 and the second is 2. The chain rule of [post 11](../11-the-chain-rule/index.md) explains the factor. The optimiser's behaviour follows whichever parameterisation is used.
+- **It is not unique to a parameterisation.** Writing the same loss in terms of a new parameter $u$, with $w = 2u$, makes the derivative with respect to $u$ twice the derivative with respect to $w$: for $L = (w - 1)^2$ at $w = 2$ the first is 4 and the second is 2. The chain rule of [post 11](nn-011) explains the factor. The optimiser's behaviour follows whichever parameterisation is used.
 - **It is not the direction to the global minimum.** It is the direction of *local* steepest descent, and it need not even point at the nearest minimum. The bowl $f(x, y) = x^2 + 10y^2$ has its only minimum at the origin, yet at $(1, 1)$ the negative gradient is $(-2, -20)$, while the origin lies in the direction $(-1, -1)$. Global minimisation is a separate problem; gradient descent walks downhill into whichever minimum its path leads to.
 - **It is not free in cost.** Computing $\nabla L$ for a deep network takes a backward pass that costs about as much as a forward pass, up to a small constant factor. Posts 12 to 21 derive that efficient algorithm, backpropagation. The naive alternative, a finite difference for every parameter, has a cost that scales with the number of parameters ([section 7](#7-what-can-go-wrong)).
 
@@ -245,19 +245,19 @@ The pieces line up cleanly:
 
 | Calculus object | What it computes for the network | Where it lives in code |
 |---|---|---|
-| Derivative $f'(x)$ | Per-element activation slope (for ReLU, 0 or 1) | `Activation_ReLU.backward` ([post 17](../17-backpropagation-through-activation-functions/index.md)) |
-| Partial derivative $\partial L / \partial w$ | Sensitivity of the loss to one weight | one entry of a layer's `dweights` array (from [post 16](../16-coding-backpropagation/index.md) on) |
+| Derivative $f'(x)$ | Per-element activation slope (for ReLU, 0 or 1) | `Activation_ReLU.backward` ([post 17](nn-017)) |
+| Partial derivative $\partial L / \partial w$ | Sensitivity of the loss to one weight | one entry of a layer's `dweights` array (from [post 16](nn-016) on) |
 | Gradient $\nabla L$ | The full vector of partial derivatives | every layer's `dweights` and `dbiases`, taken together |
 
-The chain rule, introduced in [post 11](../11-the-chain-rule/index.md), is what lets the partial derivatives of layered functions be computed by composing the partial derivatives of the pieces. Without the chain rule, computing the partial derivative of the loss with respect to a single first-layer weight would require expanding the entire forward pass into one giant expression and differentiating it. With the chain rule, the same number can be computed by multiplying together small per-layer derivatives, which is exactly what backpropagation does.
+The chain rule, introduced in [post 11](nn-011), is what lets the partial derivatives of layered functions be computed by composing the partial derivatives of the pieces. Without the chain rule, computing the partial derivative of the loss with respect to a single first-layer weight would require expanding the entire forward pass into one giant expression and differentiating it. With the chain rule, the same number can be computed by multiplying together small per-layer derivatives, which is exactly what backpropagation does.
 
-Working every partial derivative out by hand is useful for a single neuron ([post 12](../12-backprop-through-a-single-neuron/index.md)) and a single layer ([post 13](../13-backprop-through-a-layer/index.md)). For a whole stack it is the labour that backpropagation automates, and the algorithm, not the hand derivation, is what the later posts rely on.
+Working every partial derivative out by hand is useful for a single neuron ([post 12](nn-012)) and a single layer ([post 13](nn-013)). For a whole stack it is the labour that backpropagation automates, and the algorithm, not the hand derivation, is what the later posts rely on.
 
 ---
 
 ## 6. Make it run: finite differences against the rules
 
-Nothing later in the series imports the code of this post; it exists to check the calculus above. Three scripts under `snippets/` produce every number the post quotes. Each runs from the series root in under a second and prints the same output on every run:
+Nothing later in the series imports the code of this post; it exists to check the calculus above. Three scripts in the [code panel](codebox) produce every number the post quotes. Each runs in under a second and prints the same output on every run:
 
 - `python posts/10-derivatives-partial-derivatives-and-gradients/snippets/finite_differences.py` runs sections [2.4](#24-what-a-derivative-is-not), [2.5](#25-measuring-a-derivative-finite-differences), [6.1](#61-forward-against-central-and-the-sweep-over-the-step-size), and [6.2](#62-the-rules-checked). It needs only the standard library.
 - `python posts/10-derivatives-partial-derivatives-and-gradients/snippets/partials_and_gradient.py` runs sections [3](#3-partial-derivatives), [4](#4-the-gradient), and [6.3](#63-partial-derivatives-and-the-gradient-checked). It needs NumPy and seeds its random directions with `np.random.seed(0)`.
@@ -322,7 +322,7 @@ The cause is **rounding error**. A float64 number carries about 16 significant d
 
 The total error therefore has two parts that pull in opposite directions: truncation error, which falls as $h$ shrinks, and rounding error, which rises. The best step is where they meet. For the central difference, $h^2 = 10^{-15} / h$ gives $h = 10^{-5}$; for the forward difference, $6h = 10^{-15} / h$ gives $h \approx 1.3 \times 10^{-8}$. The measured minima sit at those powers of ten: $2.1 \times 10^{-10}$ at $h = 10^{-5}$ for the central difference and $7.3 \times 10^{-8}$ at $h = 10^{-8}$ for the forward one. The central difference is more accurate at a given large step, and its best achievable error is 344 times smaller as well.
 
-The working rule for float64 arithmetic, with inputs and outputs of ordinary size, is a central difference with $h$ near $10^{-5}$. That is the step the gradient check of [post 21](../21-coding-the-full-backpropagation/index.md) uses.
+The working rule for float64 arithmetic, with inputs and outputs of ordinary size, is a central difference with $h$ near $10^{-5}$. That is the step the gradient check of [post 21](nn-021) uses.
 
 ### 6.2. The rules, checked
 
@@ -343,7 +343,7 @@ x^3 + 2x^2 + 6    12.75     12.750000000   2.3e-10
 largest gap between a rule and its central difference: 3.3e-09
 ```
 
-Every rule agrees with its measurement to better than $10^{-8}$. The last row is the one a hand calculation most often gets wrong. Expanded, $(2x + 1)^2 = 4x^2 + 4x + 1$ and its derivative is $8x + 4$, which is 16 at $x = 1.5$. Applying the power rule to the bracket as if it were a bare $x$ gives $2(2x + 1) = 8$, half the measured slope; the missing factor of 2 is what the chain rule of [post 11](../11-the-chain-rule/index.md) supplies.
+Every rule agrees with its measurement to better than $10^{-8}$. The last row is the one a hand calculation most often gets wrong. Expanded, $(2x + 1)^2 = 4x^2 + 4x + 1$ and its derivative is $8x + 4$, which is 16 at $x = 1.5$. Applying the power rule to the bracket as if it were a bare $x$ gives $2(2x + 1) = 8$, half the measured slope; the missing factor of 2 is what the chain rule of [post 11](nn-011) supplies.
 
 ### 6.3. Partial derivatives and the gradient, checked
 
@@ -386,7 +386,7 @@ random directions steeper than the gradient direction: 0
 random directions that go uphill: 4973 of 10000
 ```
 
-No direction beats the gradient, and the steepest of the 10,000 random directions only approaches it. About half of the random directions go uphill, 4,973 of 10,000 here. That is the direction-blindness that defeated random perturbation in [post 09](../09-introduction-to-optimisation/index.md): a random step is as likely to raise the loss as to lower it, while the gradient names the best direction without trying any.
+No direction beats the gradient, and the steepest of the 10,000 random directions only approaches it. About half of the random directions go uphill, 4,973 of 10,000 here. That is the direction-blindness that defeated random perturbation in [post 09](nn-009): a random step is as likely to raise the loss as to lower it, while the gradient names the best direction without trying any.
 
 Finally, one step of size $\alpha = 0.001$ against the gradient takes $f$ from 32 down to 31.1454, and the same step along the gradient takes it up to 32.8999. The first-order prediction for both, from the rate-not-delta reading of [section 2.4](#24-what-a-derivative-is-not), is a change of $\alpha \|\nabla f\|^2 = 0.877$.
 
@@ -394,7 +394,7 @@ Finally, one step of size $\alpha = 0.001$ against the gradient takes $f$ from 3
 
 ## 7. What can go wrong?
 
-`snippets/what_can_go_wrong.py` reproduces four ways in which a derivative, or the estimate of one, misleads. It first repeats the sweep of [section 6.1](#61-forward-against-central-and-the-sweep-over-the-step-size) in float32, the precision that `nnfs.init()` gives the series' arrays ([post 04](../04-dense-layer-class-and-spiral-data/index.md), [section 2](../04-dense-layer-class-and-spiral-data/index.md#2-the-spiral-dataset)):
+[`what_can_go_wrong.py`](codebox) reproduces four ways in which a derivative, or the estimate of one, misleads. It first repeats the sweep of [section 6.1](#61-forward-against-central-and-the-sweep-over-the-step-size) in float32, the precision that `nnfs.init()` gives the series' arrays ([post 04](nn-004), section 2):
 
 ```text
 == The sweep over h in float32: f(x) = x^3 at x = 2, exact derivative 12
@@ -428,11 +428,11 @@ dL/du at u = 1: 4.000000   (the same point, since w = 2u = 2)
 central-difference gradient of a 21-parameter function: 42 evaluations of the function
 ```
 
-- **The step is too small, or the arithmetic is float32.** [Section 6.1](#61-forward-against-central-and-the-sweep-over-the-step-size) showed the float64 case: below $h = 10^{-5}$ a smaller step makes the central difference worse. A float32 number keeps only about 7 significant digits (machine epsilon $1.2 \times 10^{-7}$), and the same sweep breaks down far sooner. The step $h = 10^{-5}$ that left an error of $2.1 \times 10^{-10}$ in float64 leaves $1.6 \times 10^{-2}$ here, the best central error on the grid is $8.4 \times 10^{-5}$ at $h = 10^{-2}$, and at $h = 10^{-7}$ the forward difference returns exactly 0 because `2.0 + 1e-7 == 2.0` in float32. A numerical check of a derivative is therefore run in float64, in a process that has not called `nnfs.init()`: after that call `np.dot` returns float32 even for float64 copies of the arrays ([post 21](../21-coding-the-full-backpropagation/index.md), [section 11](../21-coding-the-full-backpropagation/index.md#11-what-can-go-wrong)).
-- **The function has a corner.** At $z = 0$ the slope of ReLU is 1 on the right and 0 on the left, and strictly the derivative does not exist. Code has to return something, and `Activation_ReLU.backward` ([post 17](../17-backpropagation-through-activation-functions/index.md)) returns 0 at exactly 0. A central difference that straddles the corner returns 0.5, which is neither slope, so a numerical check that lands within $h$ of a corner disagrees with a correct backward pass. The absolute value in the L1 penalty of [post 30](../30-l1-and-l2-regularisation/index.md) has the same kind of corner at $w = 0$. Subgradient methods, which extend gradient descent to functions with many corners, are out of scope for this series.
+- **The step is too small, or the arithmetic is float32.** [Section 6.1](#61-forward-against-central-and-the-sweep-over-the-step-size) showed the float64 case: below $h = 10^{-5}$ a smaller step makes the central difference worse. A float32 number keeps only about 7 significant digits (machine epsilon $1.2 \times 10^{-7}$), and the same sweep breaks down far sooner. The step $h = 10^{-5}$ that left an error of $2.1 \times 10^{-10}$ in float64 leaves $1.6 \times 10^{-2}$ here, the best central error on the grid is $8.4 \times 10^{-5}$ at $h = 10^{-2}$, and at $h = 10^{-7}$ the forward difference returns exactly 0 because `2.0 + 1e-7 == 2.0` in float32. A numerical check of a derivative is therefore run in float64, in a process that has not called `nnfs.init()`: after that call `np.dot` returns float32 even for float64 copies of the arrays ([post 21](nn-021), section 11).
+- **The function has a corner.** At $z = 0$ the slope of ReLU is 1 on the right and 0 on the left, and strictly the derivative does not exist. Code has to return something, and `Activation_ReLU.backward` ([post 17](nn-017)) returns 0 at exactly 0. A central difference that straddles the corner returns 0.5, which is neither slope, so a numerical check that lands within $h$ of a corner disagrees with a correct backward pass. The absolute value in the L1 penalty of [post 30](nn-030) has the same kind of corner at $w = 0$. Subgradient methods, which extend gradient descent to functions with many corners, are out of scope for this series.
 - **The gradient is compared across parameterisations.** The same loss at the same point has slope 2 with respect to $w$ and slope 4 with respect to $u = w/2$. A gradient is a statement about one particular set of variables, and rescaling a parameter rescales its component ([section 4.3](#43-what-the-gradient-is-not)).
-- **A numerical gradient is used for training.** It needs two evaluations of the loss for every parameter: 42 forward passes for the 21 parameters of the [post 09](../09-introduction-to-optimisation/index.md) network, and 2,000,000 for a network with a million parameters, all for a single update. Backpropagation delivers every partial derivative for about the price of one more pass. Finite differences are for checking a backward pass, not for replacing it.
-- **A rule this post does not cover is needed.** The power and sum rules handle polynomials and nothing else. Every further derivative the series needs is derived in the post that uses it: the chain rule for nested functions in [post 11](../11-the-chain-rule/index.md), the slopes of sigmoid and tanh in [post 17](../17-backpropagation-through-activation-functions/index.md), the derivative of $-\log x$ (which is $-1/x$) in [post 18](../18-backpropagation-through-the-loss-function/index.md), and the exponentials inside softmax in [post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md). None of them has to be memorised in advance.
+- **A numerical gradient is used for training.** It needs two evaluations of the loss for every parameter: 42 forward passes for the 21 parameters of the [post 09](nn-009) network, and 2,000,000 for a network with a million parameters, all for a single update. Backpropagation delivers every partial derivative for about the price of one more pass. Finite differences are for checking a backward pass, not for replacing it.
+- **A rule this post does not cover is needed.** The power and sum rules handle polynomials and nothing else. Every further derivative the series needs is derived in the post that uses it: the chain rule for nested functions in [post 11](nn-011), the slopes of sigmoid and tanh in [post 17](nn-017), the derivative of $-\log x$ (which is $-1/x$) in [post 18](nn-018), and the exponentials inside softmax in [post 19](nn-019). None of them has to be memorised in advance.
 - **A derivative is confused with a differential.** The two are closely related. The derivative $f'(x)$ is the slope; the differential $dy = f'(x)\,dx$ uses that slope to estimate the change in $y$ for a small change $dx$ in $x$. This is the rate-not-delta distinction of [section 2.4](#24-what-a-derivative-is-not) under another name.
 - **The gradient is expected to be a row, or a column.** Textbooks differ on whether a gradient is written as a row vector or as a column vector, and the choice is pure convention. The series sidesteps it: every gradient array has the shape of the parameter array it belongs to (`dweights` has the shape of `weights`), and the update needs only an element-wise multiplication and a subtraction.
 
@@ -456,7 +456,7 @@ central-difference gradient of a 21-parameter function: 42 evaluations of the fu
 
 ## Common pitfalls
 
-1. **Forgetting the chain rule when a variable is buried inside.** $\frac{d}{dx}(2x + 1)^2$ is not $2 \cdot (2x + 1)$; it is $8x + 4$, twice as large ([section 6.2](#62-the-rules-checked)). [Post 11](../11-the-chain-rule/index.md) covers this. Until then, the power rule applies only when the thing raised to a power is the variable itself.
+1. **Forgetting the chain rule when a variable is buried inside.** $\frac{d}{dx}(2x + 1)^2$ is not $2 \cdot (2x + 1)$; it is $8x + 4$, twice as large ([section 6.2](#62-the-rules-checked)). [Post 11](nn-011) covers this. Until then, the power rule applies only when the thing raised to a power is the variable itself.
 2. **Confusing $f(x)$ with $f'(x)$.** They take the same input and answer different questions: $f(x)$ is the height of the curve at $x$, and $f'(x)$ is its slope there. A loss can be large where its slope is zero and small where its slope is steep.
 3. **Mishandling a frozen variable in a partial derivative.** A term with no trace of the live variable contributes zero: $3y^2$ adds nothing to $\partial f / \partial x$. A frozen variable that *multiplies* the live one stays as a constant factor: $\partial (2yz) / \partial y$ is $2z$, not 0 and not 2.
 4. **Treating the gradient as a scalar.** It is a vector with one component per parameter. The learning rate is a single number that multiplies every component, and the subtraction is then component by component, so each weight moves by its own amount.
@@ -477,5 +477,5 @@ central-difference gradient of a 21-parameter function: 42 evaluations of the fu
 
 ## What to read next
 
-- **[Post 11 - The chain rule](../11-the-chain-rule/index.md):** the rule that composes derivatives through a stack of functions, and the engine behind backpropagation.
-- **[Post 21 - Coding the full backpropagation](../21-coding-the-full-backpropagation/index.md):** where the central difference of [section 2.5](#25-measuring-a-derivative-finite-differences) returns as the gradient check that tests a complete backward pass.
+- **[Post 11 - The chain rule](nn-011):** the rule that composes derivatives through a stack of functions, and the engine behind backpropagation.
+- **[Post 21 - Coding the full backpropagation](nn-021):** where the central difference of [section 2.5](#25-measuring-a-derivative-finite-differences) returns as the gradient check that tests a complete backward pass.

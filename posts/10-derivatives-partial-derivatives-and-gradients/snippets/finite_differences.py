@@ -1,8 +1,5 @@
 """Post 10: the forward and the central difference, and the sweep over the step size h.
 
-Run from the series root:
-    python posts/10-derivatives-partial-derivatives-and-gradients/snippets/finite_differences.py
-
 Contents: the derivative as a rate and not a change (section 2.4); the forward and the central
 difference of f(x) = x^3 at x = 2 with h = 0.001, next to the algebra of section 2.5; the sweep
 over h from 1e-1 down to 1e-16 in float64 (section 6.1); and the rules of sections 2.1 and 2.2

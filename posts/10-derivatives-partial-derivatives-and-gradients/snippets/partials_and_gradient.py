@@ -1,8 +1,5 @@
 """Post 10: partial derivatives and the gradient, each checked against a central difference.
 
-Run from the series root:
-    python posts/10-derivatives-partial-derivatives-and-gradients/snippets/partials_and_gradient.py
-
 Contents: the partial derivatives of examples 1 and 2 of section 3.1 at one point, by the
 freezing rule and by a central difference along each axis (section 6.3); the same partial at a
 different frozen value (section 3.2); the gradient, its length, and the rate of change of f

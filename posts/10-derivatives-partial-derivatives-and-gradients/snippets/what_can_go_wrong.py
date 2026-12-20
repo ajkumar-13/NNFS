@@ -1,8 +1,5 @@
 """Post 10, section 7: the places where a derivative or its numerical estimate misleads.
 
-Run from the series root:
-    python posts/10-derivatives-partial-derivatives-and-gradients/snippets/what_can_go_wrong.py
-
 Contents: the sweep over h repeated in float32, the precision nnfs.init() switches to; ReLU at
 its corner, where the forward, backward and central differences disagree; the gradient of the
 same loss under two parameterisations; and the number of function evaluations a numerical
