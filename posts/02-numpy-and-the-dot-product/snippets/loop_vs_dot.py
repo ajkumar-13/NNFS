@@ -1,7 +1,5 @@
 """Time one batched layer call two ways: nested Python loops and np.dot.
 
-Run from the series root:  python posts/02-numpy-and-the-dot-product/snippets/loop_vs_dot.py
-
 The two results are compared before any time is reported. The times depend on the machine and
 change from run to run; what the post quotes is the size of the gap.
 """
