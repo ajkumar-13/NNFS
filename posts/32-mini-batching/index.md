@@ -25,7 +25,7 @@ Every training loop of posts 22 to 31 has the same shape: one forward pass over 
 
 **Memory, on large data.** A full-batch forward pass holds one row of activations per sample. For the 60,000 training images of MNIST that is modest: the inputs take 188.2 MB in float32 and a first hidden layer of 128 neurons another 30.7 MB. For 1,281,167 images of $224 \times 224 \times 3$ values, the size of a common image benchmark, the inputs alone take 771 GB. Whether memory binds depends on the dataset; for MNIST it does not.
 
-**One update per pass, always.** Twenty full-batch epochs are 20 updates, however large the dataset. The released project `nn-p01` trains on MNIST for 20 epochs in batches of 128 rows, which is 469 updates per epoch and 9,380 in all, and its published result is 98.00 percent test accuracy (9,800 of 10,000 images). Each of those updates uses a gradient computed from 128 rows instead of 60,000. [Section 2](#2-the-three-regimes) measures how good such a gradient is, and [section 6](#6-what-the-trade-does-to-training-measured) measures what the trade does to training.
+**One update per pass, always.** Twenty full-batch epochs are 20 updates, however large the dataset. The released project [MNIST from scratch](nn-p01) trains on MNIST for 20 epochs in batches of 128 rows, which is 469 updates per epoch and 9,380 in all, and its published result is 98.00 percent test accuracy (9,800 of 10,000 images). Each of those updates uses a gradient computed from 128 rows instead of 60,000. [Section 2](#2-the-three-regimes) measures how good such a gradient is, and [section 6](#6-what-the-trade-does-to-training-measured) measures what the trade does to training.
 
 ---
 
@@ -131,7 +131,7 @@ Steps 3, 4 and 5 are the loop body of [post 22](nn-022) with `X_batch` and `y_ba
 
 **The last batch is usually shorter.** $60{,}000 / 128 = 468.75$, so the 469th batch holds 96 rows; with 300 rows and $B = 32$ the tenth batch holds 12. The slice `X_shuf[start:start + batch_size]` stops at the end of the array without an error, and every class of the series takes its row count from the array it is given, so the short batch needs no special case. Its gradient is noisier than the others, by the formula of [section 2](#2-the-three-regimes), and its update counts as one update like any other.
 
-**The loop of `nn-p01` is this loop.** The project indexes `X[order[start:start + batch_size]]` instead of making shuffled copies, which gives the same batches without a second copy of the data. It averages its epoch figures in the same way, over a loss that includes its L2 penalty and with dropout active.
+**The loop of the [MNIST project](nn-p01) is this loop.** The project indexes `X[order[start:start + batch_size]]` instead of making shuffled copies, which gives the same batches without a second copy of the data. It averages its epoch figures in the same way, over a loss that includes its L2 penalty and with dropout active.
 
 ---
 
@@ -191,7 +191,7 @@ with $t$ the number of updates so far, in the code `iterations`. The rate has ha
 | 32 | 100,010 | $10^{-3}$ | 0.0099 |
 | 32 | 100,010 | $10^{-4}$ | 0.0909 |
 
-A decay that is to end a run at the same rate is divided by the number of updates per epoch, here 10. This is the reason `nn-p01` uses $10^{-4}$: its rate falls from 0.001 to 0.000516 over its 9,380 updates, and with $10^{-3}$ it would end at 0.000096.
+A decay that is to end a run at the same rate is divided by the number of updates per epoch, here 10. This is the reason the [MNIST project](nn-p01) uses $10^{-4}$: its rate falls from 0.001 to 0.000516 over its 9,380 updates, and with $10^{-3}$ it would end at 0.000096.
 
 [`decay.py`](codebox) measures what an unchanged decay does, on the setup of [section 4](#4-the-complete-loop-with-adam-a-documented-run) with 1,000 epochs and a deliberately strong decay of $10^{-2}$, which takes the rate to about a tenth after 1,000 full-batch updates. Ranges are over seeds 0 to 4, forward-only after the last update:
 
@@ -256,7 +256,7 @@ The batch size is a hyperparameter of the training schedule ([post 29](nn-029)),
 | Noise | the noise grows as $B$ shrinks, and the usable learning rate shrinks with it ([section 6](#6-what-the-trade-does-to-training-measured)) |
 | Updates | the number of updates per epoch falls as $B$ grows; with a fixed epoch budget a large batch takes few steps |
 
-Between the bounds the choice is wide. On the spiral, 32 and 100 were hard to separate at equal updates, and 8 was clearly too small for a rate of 0.02. A reasonable procedure is to start from a customary value, such as the 128 that `nn-p01` uses for 60,000 images, and to compare a factor of two to four on either side on validation data over several seeds, with the learning rate tuned for each.
+Between the bounds the choice is wide. On the spiral, 32 and 100 were hard to separate at equal updates, and 8 was clearly too small for a rate of 0.02. A reasonable procedure is to start from a customary value, such as the 128 that the [MNIST project](nn-p01) uses for 60,000 images, and to compare a factor of two to four on either side on validation data over several seeds, with the learning rate tuned for each.
 
 **Powers of two are a convention.** 32, 64, 128 and 256 are the customary values. Goodfellow, Bengio and Courville (2016, section 8.1.3) note that some hardware, GPUs in particular, runs faster with particular array sizes. No such effect appears in the NumPy code of this series: in the runs of [`timing.py`](codebox) the time per row at $B = 100$ and at $B = 128$ differed by less than the variation between runs. Nothing in the mathematics prefers 128 to 100, and with $B = 100$ the 60,000 MNIST images give 600 batches with no short one.
 

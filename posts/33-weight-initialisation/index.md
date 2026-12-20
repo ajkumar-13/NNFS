@@ -194,7 +194,7 @@ The class is that of [post 30](nn-030) with one new argument and the lines that 
         self.biases = np.zeros((1, n_neurons))
 ```
 
-This is the spelling of the released project `nn-p02`, which needs the argument: the same four names, the same default, the same error. The projects `nn-p01`, `nn-p03` and `nn-p04` keep the fixed 0.01 and have no such argument.
+This is the spelling of the released project [binary classifier on two moons](nn-p02), which needs the argument: the same four names, the same default, the same error. The projects [MNIST](nn-p01), [Fashion-MNIST](nn-p03) and [California housing](nn-p04) keep the fixed 0.01 and have no such argument.
 
 **The default is `"he"`, and that changes what an unchanged script computes.** A script of posts 04 to 32 that calls `Layer_Dense(2, 64)` with this class draws weights 100 times larger in its first layer and gets other results. Every number of those posts was produced with 0.01, and reproducing one requires `init="small"`. [`network.py`](codebox) shows the three scales on the same draws, and the first line is a row that [post 04](nn-004) prints:
 
@@ -244,7 +244,7 @@ With Adam the 0.01 scale trains through four hidden layers on all five seeds, lo
 
 *Under plain gradient descent the 0.01 scale stays at ln 3 from three hidden layers; under Adam it first loses runs at five.*
 
-The released project `nn-p02` documents the failure on two 16-neuron hidden layers under Adam. Its published evaluation reports, for two moons at noise 0.1, 200 of 200 held-out points with He against 174 of 200, 87.0 percent, with the 0.01 scale on seed 0, and 197 to 200 against at most 181 over seeds 0 to 9.
+The released project [binary classifier on two moons](nn-p02) documents the failure on two 16-neuron hidden layers under Adam. Its published evaluation reports, for two moons at noise 0.1, 200 of 200 held-out points with He against 174 of 200, 87.0 percent, with the 0.01 scale on seed 0, and 197 to 200 against at most 181 over seeds 0 to 9.
 
 **Too large: a finite first loss, then NaN.** With every weight drawn at scale 1.0, a plain `randn`, the factor per ReLU layer is $64/2 = 32$. The same script, ten hidden layers:
 
@@ -294,7 +294,7 @@ xavier over he     11 (1)     17 (0)
 
 **Test accuracy follows for Glorot and not for He.** Glorot is ahead of 0.01 on 15 of the 20 seeds. He is ahead on 12 and level on one: on 8 of the first ten seeds and on 4 of the next ten.
 
-**He is not ahead of Glorot on this ReLU network.** Glorot has the higher test accuracy on 17 of the 20 seeds, and in training accuracy the two are level, 11 seeds to 8. This does not contradict [section 5](#5-ten-layers-measured-forward-and-backward). With one hidden layer there is no depth over which Glorot's half per layer could compound, and the two schemes differ mainly in the first layer, where two inputs give He a standard deviation of 1 and Glorot one of $\sqrt{2/66} = 0.17$. The evaluation of `nn-p02` reports the same for its two hidden layers: Glorot at 197 to 200 of 200, as He. The case for He over Glorot on ReLU is the factor of one half per layer, and it is a case about depth.
+**He is not ahead of Glorot on this ReLU network.** Glorot has the higher test accuracy on 17 of the 20 seeds, and in training accuracy the two are level, 11 seeds to 8. This does not contradict [section 5](#5-ten-layers-measured-forward-and-backward). With one hidden layer there is no depth over which Glorot's half per layer could compound, and the two schemes differ mainly in the first layer, where two inputs give He a standard deviation of 1 and Glorot one of $\sqrt{2/66} = 0.17$. The evaluation of the [two-moons project](nn-p02) reports the same for its two hidden layers: Glorot at 197 to 200 of 200, as He. The case for He over Glorot on ReLU is the factor of one half per layer, and it is a case about depth.
 
 ---
 

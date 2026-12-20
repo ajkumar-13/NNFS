@@ -33,7 +33,7 @@ The answer is the sigmoid, binary cross-entropy, and yes.
 | Last layer after 16 hidden neurons | 34 parameters | 17 parameters |
 | Gradient at the logits | $(\hat{\mathbf{y}} - \mathbf{y})/N$ | $(\hat{y} - y)/N$ |
 
-The saving is one column of the last layer and nothing more. [Section 7](#7-one-sigmoid-output-or-two-softmax-outputs) shows that the two heads are the same model and measures them side by side. The one-output form is the one the released project `nn-p02` trains, and this post is its theory.
+The saving is one column of the last layer and nothing more. [Section 7](#7-one-sigmoid-output-or-two-softmax-outputs) shows that the two heads are the same model and measures them side by side. The one-output form is the one the released project [binary classifier on two moons](nn-p02) trains, and this post is its theory.
 
 ---
 
@@ -169,7 +169,7 @@ def bce_from_logits(z, y):
     return np.maximum(z, 0) - z * y + np.log1p(np.exp(-np.abs(z)))
 ```
 
-This is the third row of each block: 40 at $z = 40$, where the clipped form says 16.12. On 100,000 logits in $[-16, 16]$, where the clip is idle, the two forms agree to $1.4 \times 10^{-9}$; the remainder is the rounding of $1 - \hat{y}$ near 1 in the probability route. The class of [section 5](#5-the-combined-class) keeps the clipped form, as [post 19](nn-019) kept it for softmax and as `nn-p02` does, so that the numbers of the series stay comparable.
+This is the third row of each block: 40 at $z = 40$, where the clipped form says 16.12. On 100,000 logits in $[-16, 16]$, where the clip is idle, the two forms agree to $1.4 \times 10^{-9}$; the remainder is the rounding of $1 - \hat{y}$ near 1 in the probability route. The class of [section 5](#5-the-combined-class) keeps the clipped form, as [post 19](nn-019) kept it for softmax and as the [two-moons project](nn-p02) does, so that the numbers of the series stay comparable.
 
 ---
 
@@ -252,7 +252,7 @@ On the worked batch this returns the loss 1.1157 and stores `dinputs` $(-0.0298,
 
 **Predictions.** The predicted class is 1 where $\hat{y} \ge 0.5$, which is where $z \ge 0$: `(loss_activation.output >= 0.5)`. On the worked batch that gives $(1, 0, 1, 0)$ against labels $(1, 0, 0, 1)$, an accuracy of 0.50. The threshold 0.5 picks the more probable class. Where the two kinds of error cost differently another threshold can be chosen afterwards, on validation data ([post 29](nn-029)), and the loss and the gradient are unaffected.
 
-The class of `nn-p02` has the same arithmetic line for line, the subtraction `dvalues - y_true` and the single division by `samples` included. It differs in three names (the sigmoid attribute, `logits` for the first argument of `forward`, the clipped prediction) and in carrying a docstring.
+The class of the [two-moons project](nn-p02) has the same arithmetic line for line, the subtraction `dvalues - y_true` and the single division by `samples` included. It differs in three names (the sigmoid attribute, `logits` for the first argument of `forward`, the clipped prediction) and in carrying a docstring.
 
 ---
 
@@ -325,7 +325,7 @@ largest |column z_1 + column z_2|:      2.8e-17
 
 The probabilities, the losses and the gradients agree. The softmax gradient at $z_2$ is the sigmoid gradient, and the gradient at $z_1$ is its negative, so the two softmax logits are pushed apart by equal and opposite amounts. Adding 100 to both logits changes the softmax output by $8.9 \times 10^{-16}$: one direction of the two-logit space does nothing, and the sigmoid head is the softmax head with that direction removed.
 
-**Trained, the two classify alike here.** The same function does not guarantee the same training run, since the two heads have different parameters and Adam scales each one separately. [`seeds.py`](codebox) trains the network of `nn-p02` with each head. The setup, printed by the script: no `nnfs.init()`, float64 weights; for each seed $s$, 1,000 two-moons points at noise 0.1 from `np.random.default_rng(s)`, split 800 to 200; `np.random.seed(s)`; `Layer_Dense(2, 16)`, ReLU, `Layer_Dense(16, 16)`, ReLU, `Layer_Dense(16, 1)` or `Layer_Dense(16, 2)`; the He initialisation of [post 33](nn-033) through `init="he"`; the L2 penalty of [post 30](nn-030) at $10^{-4}$ on the two hidden weight arrays; `Optimizer_Adam(learning_rate=0.01)` of [post 27](nn-027); 2,000 full-batch epochs. A seed fixes the data, the split and the weights, and the two heads share the initial weights of the hidden layers.
+**Trained, the two classify alike here.** The same function does not guarantee the same training run, since the two heads have different parameters and Adam scales each one separately. [`seeds.py`](codebox) trains the network of the [two-moons project](nn-p02) with each head. The setup, printed by the script: no `nnfs.init()`, float64 weights; for each seed $s$, 1,000 two-moons points at noise 0.1 from `np.random.default_rng(s)`, split 800 to 200; `np.random.seed(s)`; `Layer_Dense(2, 16)`, ReLU, `Layer_Dense(16, 16)`, ReLU, `Layer_Dense(16, 1)` or `Layer_Dense(16, 2)`; the He initialisation of [post 33](nn-033) through `init="he"`; the L2 penalty of [post 30](nn-030) at $10^{-4}$ on the two hidden weight arrays; `Optimizer_Adam(learning_rate=0.01)` of [post 27](nn-027); 2,000 full-batch epochs. A seed fixes the data, the split and the weights, and the two heads share the initial weights of the hidden layers.
 
 | Head | Parameters | Training points correct, of 800 | Test points correct, of 200 | Seeds with 200 of 200 | Test data loss |
 |---|:---:|:---:|:---:|:---:|:---:|
@@ -338,7 +338,7 @@ The figure below draws the test counts and the test losses of both heads seed by
 
 *The two heads end on the same test count on nine seeds; which has the lower test loss changes from seed to seed.*
 
-Seed by seed the test counts are equal on nine seeds and the sigmoid head has one point more on seed 3; the test loss is lower with the sigmoid head on five seeds and with the softmax head on five. One test point of 200 on one seed is no evidence for either. The training data loss does differ: it is lower with the softmax head on eight of the ten seeds. The sigmoid counts are, seed by seed, the ones `nn-p02` publishes for this setup, 200 of 200 on seed 0 with a test loss of 0.0045.
+Seed by seed the test counts are equal on nine seeds and the sigmoid head has one point more on seed 3; the test loss is lower with the sigmoid head on five seeds and with the softmax head on five. One test point of 200 on one seed is no evidence for either. The training data loss does differ: it is lower with the softmax head on eight of the ten seeds. The sigmoid counts are, seed by seed, the ones the [two-moons project](nn-p02) publishes for this setup, 200 of 200 on seed 0 with a test loss of 0.0045.
 
 **Which head for which task.**
 
@@ -347,7 +347,7 @@ Seed by seed the test counts are equal on nine seeds and the sigmoid head has on
 | Two classes | 1 neuron | sigmoid and binary cross-entropy (this post) |
 | $K \ge 3$ classes, one per sample | $K$ neurons | softmax and categorical cross-entropy ([post 19](nn-019)) |
 | $K$ labels, any number per sample | $K$ neurons | one sigmoid and one binary cross-entropy per output |
-| A real number | 1 or more neurons | no activation, mean squared error (`nn-p04`) |
+| A real number | 1 or more neurons | no activation, mean squared error (the [California housing project](nn-p04)) |
 
 For two classes either head is correct, and the choice is one of convenience: one output and scalar labels, or the same code path as a multi-class problem. The choice matters for **multi-label** data: softmax makes the outputs sum to 1 and so asserts exactly one label, and the class of [section 5](#5-the-combined-class) does not cover several outputs as written ([section 9](#9-what-can-go-wrong)). A dense layer followed directly by the sigmoid head, with no hidden layer, is **logistic regression**.
 

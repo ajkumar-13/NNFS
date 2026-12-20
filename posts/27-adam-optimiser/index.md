@@ -200,7 +200,7 @@ class Optimizer_Adam:
 
 **$\epsilon$ is outside the square root**, as in the classes of posts [25](nn-025) and [26](nn-026).
 
-The released projects `nn-p01` to `nn-p04` all train with this class. Their copies have the same arguments, defaults and arithmetic; those of `nn-p01`, `nn-p03` and `nn-p04` also refuse, when the optimiser is built, a learning rate or an epsilon that is not positive, a negative decay, and a $\beta$ outside $[0, 1)$.
+The released projects [MNIST](nn-p01) to [California housing](nn-p04) all train with this class. Their copies have the same arguments, defaults and arithmetic; those of [MNIST](nn-p01), [Fashion-MNIST](nn-p03) and [California housing](nn-p04) also refuse, when the optimiser is built, a learning rate or an epsilon that is not positive, a negative decay, and a $\beta$ outside $[0, 1)$.
 
 ---
 
@@ -320,7 +320,7 @@ Across a factor of 100 in the learning rate every one of the fifteen runs trains
 
 ## 8. Why Adam became the default
 
-Adam is the optimiser most code reaches for first, and the four projects of this series do the same: `nn-p01` and `nn-p03` train with the default learning rate of 0.001, `nn-p02` and `nn-p04` with 0.01, all with the default $\beta_1$, $\beta_2$ and $\epsilon$. The reasons are in the update rule and not in a table of final accuracies.
+Adam is the optimiser most code reaches for first, and the four projects of this series do the same: [MNIST](nn-p01) and [Fashion-MNIST](nn-p03) train with the default learning rate of 0.001, [two moons](nn-p02) and [California housing](nn-p04) with 0.01, all with the default $\beta_1$, $\beta_2$ and $\epsilon$. The reasons are in the update rule and not in a table of final accuracies.
 
 **The learning rate has a meaning.** The step of each parameter is about $\alpha$ when its recent gradients agree in sign, and smaller when they disagree, because $m$ then averages towards zero while $v$ does not: for a gradient that flips between $+1$ and $-1$ at every update, `bias_correction.py` prints a step of 0.0526 learning rates. It can also be larger than $\alpha$: for a parameter whose gradient was zero for a long time and then appears, the step approaches $(1 - \beta_1) / \sqrt{1 - \beta_2} = 3.16$ learning rates, the upper bound Kingma and Ba give. The step does not grow with the size of the gradient ([section 3.2](#32-what-the-correction-does-to-the-step)). A rate chosen for one layer, or one problem, is therefore a reasonable guess for another. In gradient descent the step is $\alpha g$, and $g$ can differ by orders of magnitude between layers.
 
@@ -457,4 +457,4 @@ A change of optimiser needs fresh layers, or the old buffers deleted.
 ## What to read next
 
 - **[Post 28 - Generalization and testing](nn-028):** the network trained here is run on spiral points it has never seen, and training accuracy stops being the whole story.
-- **[Post 32 - Mini-batching](nn-032):** the same `Optimizer_Adam` updating once per batch instead of once per epoch, as the projects `nn-p01`, `nn-p03` and `nn-p04` use it.
+- **[Post 32 - Mini-batching](nn-032):** the same `Optimizer_Adam` updating once per batch instead of once per epoch, as the projects [MNIST](nn-p01), [Fashion-MNIST](nn-p03) and [California housing](nn-p04) use it.

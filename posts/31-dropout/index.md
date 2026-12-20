@@ -87,7 +87,7 @@ The method has one hyperparameter, the **dropout rate** $p$: the probability tha
 
 The columns are closed forms: the mean is $64(1 - p)$, the standard deviation $\sqrt{64 p (1 - p)}$, and the chance that a sample passes untouched is $(1 - p)^{64}$. Even at $p = 0.1$ only about one sample in 850 sees the whole layer.
 
-The original papers used $p = 0.5$ for hidden layers and a smaller rate, 0.2, on the inputs, in networks with hundreds or thousands of neurons per layer. This post uses 0.1, the rate of the released projects of this series (`nn-p01`, `nn-p03`), and [section 8](#8-results-on-the-spiral) also runs 0.2 and 0.5. The rate is a hyperparameter like $\lambda$ or the learning rate, and it is chosen on validation data ([post 29](nn-029)), never on the test set.
+The original papers used $p = 0.5$ for hidden layers and a smaller rate, 0.2, on the inputs, in networks with hundreds or thousands of neurons per layer. This post uses 0.1, the rate of the released projects of this series ([MNIST](nn-p01), [Fashion-MNIST](nn-p03)), and [section 8](#8-results-on-the-spiral) also runs 0.2 and 0.5. The rate is a hyperparameter like $\lambda$ or the learning rate, and it is chosen on validation data ([post 29](nn-029)), never on the test set.
 
 ---
 
@@ -174,7 +174,7 @@ dinputs: [ 0.125 -0.25   0.375  0.5   -0.   ]
 output: [7. 7. 7. 7. 7.]  equals the input: True  random stream untouched: True
 ```
 
-The default is `training=True`, so a call that omits the argument drops. The class matches the reference implementation in `nn-p01` except for one check: the project's constructor rejects a rate outside $[0, 1)$, and this class does not ([section 11](#11-what-can-go-wrong)).
+The default is `training=True`, so a call that omits the argument drops. The class matches the reference implementation in the [MNIST project](nn-p01) except for one check: the project's constructor rejects a rate outside $[0, 1)$, and this class does not ([section 11](#11-what-can-go-wrong)).
 
 ---
 
@@ -328,7 +328,7 @@ mask off minus test 4.33 to 9.67 (mean 7.67) points; mask on minus test 2.64 to 
 
 Seed by seed, the test accuracy with dropout is higher on three seeds, by 0.33, 0.67 and 2.67 points, equal on one, and lower by 0.33 points on one. One test point is 0.33 points, and a test accuracy on 300 points scatters by about 2.2 points ([post 28](nn-028), section 4), so this is not a measured gain. Two things did move on all five seeds. The gap narrowed, to 4.33 to 9.67 points from 8.33 to 17.33, with the mask-off training accuracy falling to 92.00 to 94.33 percent from 97.00 to 99.33. And the test loss fell. On a layer with neurons to spare, dropout at 0.1 did what a regulariser is described as doing, less fit and a smaller gap, and left the test accuracy where it was. These are five seeds at one width and one rate.
 
-**What these runs support.** On the spiral, with one hidden layer of 64 neurons trained full-batch, dropout at 0.1 to 0.5 is the wrong tool: the network is not too large for the problem ([post 28](nn-028) found that 128 neurons test better than 64), and removing part of it at random on every pass costs more fit than it buys. The runs do not show that dropout is ineffective in general. The released project `nn-p01` trains two hidden layers of 128 neurons on 60,000 images with $p = 0.1$ and an L2 penalty and publishes a test accuracy of 98.00 percent, with a training accuracy of 98.47 percent measured through the mask in the last epoch; it has no run without dropout, so that figure does not measure what dropout contributed either.
+**What these runs support.** On the spiral, with one hidden layer of 64 neurons trained full-batch, dropout at 0.1 to 0.5 is the wrong tool: the network is not too large for the problem ([post 28](nn-028) found that 128 neurons test better than 64), and removing part of it at random on every pass costs more fit than it buys. The runs do not show that dropout is ineffective in general. The released project [MNIST from scratch](nn-p01) trains two hidden layers of 128 neurons on 60,000 images with $p = 0.1$ and an L2 penalty and publishes a test accuracy of 98.00 percent, with a training accuracy of 98.47 percent measured through the mask in the last epoch; it has no run without dropout, so that figure does not measure what dropout contributed either.
 
 ---
 
@@ -408,7 +408,7 @@ The first case fails loudly. The second is silent: the evaluation pass was the i
 
 **The seed set inside the loop.** A `np.random.seed(0)` before each forward pass, put there to make a run repeatable, restarts the stream: the script prints the same mask, `[2. 2. 2. 2. 0. 2.]`, for three epochs in a row. The seed is set once, before the data and the weights are drawn.
 
-**A drop rate of 1.** The class stores a keep probability of 0, draws a mask of zeros and divides it by 0: every output is `nan`. NumPy warns and does not stop. The class of `nn-p01` rejects a rate outside $[0, 1)$ in its constructor; the class of this post is the shorter one of the cheatsheet and does not.
+**A drop rate of 1.** The class stores a keep probability of 0, draws a mask of zeros and divides it by 0: every output is `nan`. NumPy warns and does not stop. The class of the [MNIST project](nn-p01) rejects a rate outside $[0, 1)$ in its constructor; the class of this post is the shorter one of the cheatsheet and does not.
 
 **Taking a drop rate of 0 for the baseline.** `Layer_Dropout(0.0)` keeps every entry and scales by 1, so it should be the network without the layer. Under `nnfs.init()` it is not, bit for bit:
 

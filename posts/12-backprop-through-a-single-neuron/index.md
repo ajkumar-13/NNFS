@@ -54,7 +54,7 @@ The inputs and the target are data. They do not change during training and are t
 
 ### 2.1. Why squared error here and not cross-entropy
 
-Squared error is the loss for a real-valued target ([post 08](nn-008), section 2.2), and its derivative is one line: $\partial L / \partial \hat{y} = 2(\hat{y} - y)$. Averaged over a batch it is the mean squared error of the regression project `nn-p04`. Cross-entropy returns in [post 18](nn-018).
+Squared error is the loss for a real-valued target ([post 08](nn-008), section 2.2), and its derivative is one line: $\partial L / \partial \hat{y} = 2(\hat{y} - y)$. Averaged over a batch it is the mean squared error of the regression project [California housing](nn-p04). Cross-entropy returns in [post 18](nn-018).
 
 ---
 

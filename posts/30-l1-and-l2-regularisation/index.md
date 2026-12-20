@@ -402,7 +402,7 @@ Each cell is the largest relative error with the largest absolute gap in bracket
 weight_regularizer_l2 = -0.01: regularization_loss 0.0  largest |dweights| 0.0
 ```
 
-Three of the four released projects of this series (`nn-p01`, `nn-p03`, `nn-p04`) add a check to the constructor that rejects negative strengths; the class of this post does not have it.
+Three of the four released projects of this series ([MNIST](nn-p01), [Fashion-MNIST](nn-p03), [California housing](nn-p04)) add a check to the constructor that rejects negative strengths; the class of this post does not have it.
 
 **The penalty counted on one side of a comparison.** On seed 0 with L2, `seeds_l2.py` prints a training data loss of 0.1396, a penalty of 0.0637 and a test data loss of 0.4823. The loop's `loss` is $0.1396 + 0.0637 = 0.2033$. Set against the test data loss it understates the gap in loss by the penalty; adding the penalty to the test loss instead inflates a number that is supposed to score predictions.
 
