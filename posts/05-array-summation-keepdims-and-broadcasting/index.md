@@ -2,7 +2,7 @@
 
 > **TL;DR.** A NumPy reduction such as `np.sum(a, axis=k)` removes axis `k` from the shape, and `keepdims=True` keeps it as an axis of size 1, so a per-row result of shape `(N, 1)` stays lined up with the rows it came from. Broadcasting compares two shapes from the last axis backwards, pads the shorter one with 1s on the left, and stretches every size-1 axis, which is why a `(1, 3)` bias row adds to all 300 rows of a `(300, 3)` output and why a 1-D `(n,)` array always acts as a row against a 2-D array, never as a column. A per-row reduction without `keepdims` therefore lines up with the columns: NumPy raises an error when the shapes do not fit, and returns wrong numbers without one when they do.
 >
-> **Prerequisites:** [Post 02](../02-numpy-and-the-dot-product/index.md).
+> **Prerequisites:** [Post 02 - NumPy and the dot product](nn-002).
 > **Safe to skip?** Skip it if the reader can already give the shape of `np.sum(a, axis=1, keepdims=True)` for a `(3, 4)` array, decide without running code whether `(5, 3)` and `(5,)` broadcast, and say why `a - np.max(a, axis=1)` is wrong for a square `a`.
 >
 > **After reading, you will be able to:**
@@ -24,7 +24,7 @@ Most numerical bugs make themselves known: a shape mismatch raises a `ValueError
 
 The question therefore has two halves. First, what do `axis` and `keepdims` do to the shape of a *reduction*, an operation such as `np.sum`, `np.max`, or `np.mean` that collapses many numbers into fewer? Second, which pairs of shapes will NumPy combine *element-wise*, entry by entry, and what does it do when the two shapes differ? The mechanism behind the second half is called *broadcasting*.
 
-Softmax ([post 06](../06-activation-functions-relu-and-softmax/index.md)), categorical cross-entropy ([post 08](../08-loss-categorical-cross-entropy/index.md)), the bias gradient ([post 16](../16-coding-backpropagation/index.md)), and almost every loss function the series meets require a correct reduction along a chosen axis, and most of them then combine the result with the array it came from. Settling these mechanics now is cheaper than debugging them inside a forward pass later.
+Softmax ([post 06](nn-006)), categorical cross-entropy ([post 08](nn-008)), the bias gradient ([post 16](nn-016)), and almost every loss function the series meets require a correct reduction along a chosen axis, and most of them then combine the result with the array it came from. Settling these mechanics now is cheaper than debugging them inside a forward pass later.
 
 Neither mechanism is new, and neither is specific to NumPy. NumPy emerged in 2005 as the unification of two earlier Python array packages, Numeric, from the mid-1990s, and Numarray, and the design of this line of tools was informed by older languages such as APL, whose notation Iverson published in 1962. The libraries that came after kept its conventions: the array types of PyTorch, TensorFlow, and JAX often mimic the NumPy interface (Harris et al., 2020). The rules in [section 4](#4-the-broadcasting-rules) are therefore not a NumPy quirk; the same shape reasoning carries over to each of those frameworks.
 
@@ -42,7 +42,7 @@ a = np.array([[1, 2, 3],
               [7, 8, 9]])
 ```
 
-`np.sum` reduces the array along one or more axes. Three behaviours are worth distinguishing. Every code block in this section and the next is an excerpt of `snippets/axis_keepdims.py`, and [section 7](#7-make-it-run-the-four-rules-as-one-short-function) gives the command that runs it.
+`np.sum` reduces the array along one or more axes. Three behaviours are worth distinguishing. Every code block in this section and the next is an excerpt of [`axis_keepdims.py`](codebox), and [section 7](#7-make-it-run-the-four-rules-as-one-short-function) gives the command that runs it.
 
 ### 2.1. No `axis`: flatten everything
 
@@ -189,9 +189,9 @@ ValueError: operands could not be broadcast together with shapes (4,3) (4,)
  [-2 -1  0]]
 ```
 
-The error is the lucky outcome. The layer output of [post 04](../04-dense-layer-class-and-spiral-data/index.md) has 300 rows and 3 columns, so a forgotten `keepdims` in a per-row reduction on it would stop the program at once. The silent case arrives when the number of rows equals the number of columns: a quick test on 3 samples of a 3-class problem, a 10-by-10 table of counts, any square intermediate. Code that has only ever been tried on a small square example can therefore look correct with the bug in place.
+The error is the lucky outcome. The layer output of [post 04](nn-004) has 300 rows and 3 columns, so a forgotten `keepdims` in a per-row reduction on it would stop the program at once. The silent case arrives when the number of rows equals the number of columns: a quick test on 3 samples of a 3-class problem, a 10-by-10 table of counts, any square intermediate. Code that has only ever been tried on a small square example can therefore look correct with the bug in place.
 
-`snippets/axis_keepdims.py` makes the boundary exact by running the line without `keepdims` on every shape from `(1, 1)` to `(4, 4)` and comparing it with the correct result:
+[`axis_keepdims.py`](codebox) makes the boundary exact by running the line without `keepdims` on every shape from `(1, 1)` to `(4, 4)` and comparing it with the correct result:
 
 ```text
         1 col   2 cols  3 cols  4 cols
@@ -266,7 +266,7 @@ A boundary section, because the distinction matters in code.
 
 ## 5. Broadcasting in a neural-network forward pass
 
-The bias addition from [post 04](../04-dense-layer-class-and-spiral-data/index.md) is the textbook example. The dot product produces a `(300, 3)` matrix of layer outputs. The bias is stored as a `(1, 3)` row vector. Adding them looks like a shape mismatch and works anyway:
+The bias addition from [post 04](nn-004) is the textbook example. The dot product produces a `(300, 3)` matrix of layer outputs. The bias is stored as a `(1, 3)` row vector. Adding them looks like a shape mismatch and works anyway:
 
 ```python
 out = np.dot(X, W) + b          # X: (300, 2), W: (2, 3), b: (1, 3)
@@ -276,11 +276,11 @@ out = np.dot(X, W) + b          # X: (300, 2), W: (2, 3), b: (1, 3)
 print(np.dot(X, W).shape, b.shape, out.shape)
 ```
 
-In `snippets/broadcasting.py`, `X` and `W` are seeded random stand-ins for the spiral batch and the weights of [post 04](../04-dense-layer-class-and-spiral-data/index.md)'s `Layer_Dense(2, 3)`, and `b` is set to `[[0.1, 0.2, 0.3]]` instead of zeros so that the addition changes something. The line prints `(300, 3) (1, 3) (300, 3)`.
+In [`broadcasting.py`](codebox), `X` and `W` are seeded random stand-ins for the spiral batch and the weights of [post 04](nn-004)'s `Layer_Dense(2, 3)`, and `b` is set to `[[0.1, 0.2, 0.3]]` instead of zeros so that the addition changes something. The line prints `(300, 3) (1, 3) (300, 3)`.
 
 The bias of shape `(1, 3)` is implicitly replicated 300 times down the row axis. Every sample sees the same three bias values added to its three neuron outputs. No `for` loop. No `np.tile`. One operator. The script checks both halves of that statement: adding an explicit `np.tile(b, (300, 1))` copy gives an identical array, and `np.broadcast_to(b, (300, 3))`, which exposes the stretched operand, shares its memory with the three numbers of `b`, so the 300 rows are never written out.
 
-The same pattern returns throughout the series, in three variants. Softmax in [post 06](../06-activation-functions-relu-and-softmax/index.md) subtracts a per-row max and then divides by a per-row sum; both reductions use `axis=1, keepdims=True`, so each result is an `(N, 1)` column that broadcasts back against the original 2-D array. The bias gradient in [post 16](../16-coding-backpropagation/index.md) is `np.sum(dvalues, axis=0, keepdims=True)`, a reduction over the batch axis kept as a `(1, n_neurons)` row so that it matches the stored bias. Categorical cross-entropy in [post 08](../08-loss-categorical-cross-entropy/index.md) reduces along `axis=1` and keeps the 1-D result on purpose, one loss per sample, because that result is averaged and never broadcast back. Beyond this series, batch normalisation (`cnn-014`, Convolutional Neural Networks from Scratch) subtracts a per-channel mean and divides by a per-channel standard deviation, which takes a reduction over every axis except the channel axis and a reshape before the result broadcasts back. Internalising the pattern now pays back across the rest of the series.
+The same pattern returns throughout the series, in three variants. Softmax in [post 06](nn-006) subtracts a per-row max and then divides by a per-row sum; both reductions use `axis=1, keepdims=True`, so each result is an `(N, 1)` column that broadcasts back against the original 2-D array. The bias gradient in [post 16](nn-016) is `np.sum(dvalues, axis=0, keepdims=True)`, a reduction over the batch axis kept as a `(1, n_neurons)` row so that it matches the stored bias. Categorical cross-entropy in [post 08](nn-008) reduces along `axis=1` and keeps the 1-D result on purpose, one loss per sample, because that result is averaged and never broadcast back. Beyond this series, batch normalisation (`cnn-014`, Convolutional Neural Networks from Scratch) subtracts a per-channel mean and divides by a per-channel standard deviation, which takes a reduction over every axis except the channel axis and a reshape before the result broadcasts back. Internalising the pattern now pays back across the rest of the series.
 
 ---
 
@@ -296,7 +296,7 @@ For a 2-D array `a` with $N$ rows (samples) and $n_\text{features}$ columns:
 | `np.sum(a, axis=0, keepdims=True)` | $(N, n_\text{features})$ | axis 0, kept at size 1 | $(1, n_\text{features})$ | broadcasts cleanly back against `a` |
 | `np.sum(a, axis=1, keepdims=True)` | $(N, n_\text{features})$ | axis 1, kept at size 1 | $(N, 1)$ | broadcasts cleanly back against `a` |
 
-`snippets/broadcasting.py` prints this diary for a `(3, 4)` array, so $N = 3$ and $n_\text{features} = 4$: the shapes are `()`, `(4,)`, `(3,)`, `(1, 4)`, and `(3, 1)`, plus `(1, 1)` for `np.sum(c, keepdims=True)`, which keeps both axes at size 1. It also subtracts each result from the array. Every subtraction succeeds except the one with `np.sum(c, axis=1)`, whose 3 entries cannot line up with 4 columns.
+[`broadcasting.py`](codebox) prints this diary for a `(3, 4)` array, so $N = 3$ and $n_\text{features} = 4$: the shapes are `()`, `(4,)`, `(3,)`, `(1, 4)`, and `(3, 1)`, plus `(1, 1)` for `np.sum(c, keepdims=True)`, which keeps both axes at size 1. It also subtracts each result from the array. Every subtraction succeeds except the one with `np.sum(c, axis=1)`, whose 3 entries cannot line up with 4 columns.
 
 A 1-D array of shape $(n_\text{features},)$ and a row vector of shape $(1, n_\text{features})$ print with one pair of brackets and with two. They broadcast identically against a 2-D $(N, n_\text{features})$ array, which is why the per-feature sum in the second row of the diary lines up with the columns of `a` even without `keepdims`. The trouble starts only when an operation requires the result to be a column, in which case the 1-D form does the wrong thing, silently whenever the shapes allow it.
 
@@ -304,7 +304,7 @@ A 1-D array of shape $(n_\text{features},)$ and a row vector of shape $(1, n_\te
 
 ## 7. Make it run: the four rules as one short function
 
-Three scripts under `snippets/` produce every array, shape, and error message quoted in this post. Each needs only NumPy, runs from the series root in a second or two, and prints the same output on every run:
+Three scripts in the [code panel](codebox) produce every array, shape, and error message quoted in this post. Each needs only NumPy, runs in a second or two, and prints the same output on every run:
 
 - `python posts/05-array-summation-keepdims-and-broadcasting/snippets/axis_keepdims.py` runs sections [2](#2-array-summation-with-axis) and [3](#3-keepdimstrue-preserving-the-reduced-axis): the reductions of the 3-by-3 array, `keepdims`, the per-row max subtraction with and without it, and the non-square case that raises.
 - `python posts/05-array-summation-keepdims-and-broadcasting/snippets/broadcasting.py` runs sections 4 to 6: the compatibility table, the bias addition, and the shape diary.
@@ -348,15 +348,15 @@ Eight pairs are an illustration, not a test, so the script then tries every shap
 
 ## 8. What can go wrong?
 
-Every item below is run by `snippets/broadcast_traps.py`, and the outputs quoted are the ones it prints.
+Every item below is run by [`broadcast_traps.py`](codebox), and the outputs quoted are the ones it prints.
 
-- **A column meets a 1-D array, and both stretch.** A single-output layer returns predictions of shape `(4, 1)`; the labels arrive as `(4,)`. Their difference is not `(4, 1)`. The 1-D array is padded to `(1, 4)`, the column stretches across and the row stretches down, and the result has shape `(4, 4)`: every prediction minus every label. For predictions `0.9, 0.2, 0.8, 0.4` and labels `1, 0, 1, 0`, the mean squared difference over those 16 entries is 0.3375; with the labels reshaped to `(4, 1)` it is 0.0625, the mean over the 4 pairs that belong together. No error is raised in either case. [Post 34](../34-sigmoid-and-binary-cross-entropy/index.md) meets exactly this pair of shapes and reshapes its labels to `(N, 1)` so that the two match.
+- **A column meets a 1-D array, and both stretch.** A single-output layer returns predictions of shape `(4, 1)`; the labels arrive as `(4,)`. Their difference is not `(4, 1)`. The 1-D array is padded to `(1, 4)`, the column stretches across and the row stretches down, and the result has shape `(4, 4)`: every prediction minus every label. For predictions `0.9, 0.2, 0.8, 0.4` and labels `1, 0, 1, 0`, the mean squared difference over those 16 entries is 0.3375; with the labels reshaped to `(4, 1)` it is 0.0625, the mean over the 4 pairs that belong together. No error is raised in either case. [Post 34](nn-034) meets exactly this pair of shapes and reshapes its labels to `(N, 1)` so that the two match.
 - **Broadcasting cannot be switched off.** NumPy has no setting that disables it. `np.add(a, row, out=out)` with a `(3,)` `row` and a `(3, 3)` `out` still broadcasts the row; the `out` argument only has to be able to hold the result. The guard that works is an explicit assertion on the shape that was meant, such as `assert max_vals.shape == (3, 1)`, which fails with a readable message the moment a 1-D `(3,)` array turns up.
 - **The wrong result looks plausible.** The silent failure is easy to miss because the wrong result still has a plausible shape and plausible numbers; the per-row max subtraction of [section 3.1](#31-the-silent-bug-example-per-row-max-subtraction) returns nine small integers either way. Nothing in the output points at the reduction, so the first sign tends to be indirect, such as rows of probabilities that no longer sum to 1. Checking `.shape` on the reduced array and checking one property the result must have ([section 3.2](#32-when-the-mistake-is-silent-and-when-it-is-loud)) finds it directly.
-- **In-place operators need room on the left.** `a + row` and `row + a` both have shape `(3, 3)` and equal values, but `row += a` raises `ValueError: non-broadcastable output operand with shape (3,) doesn't match the broadcast shape (3,3)`, because the result has to be stored in `row`. The same rule decides how biases are stored: a bias of shape `(3,)` cannot take the `(1, 3)` gradient of [post 16](../16-coding-backpropagation/index.md) in place (`doesn't match the broadcast shape (1,3)`), while the `(1, 3)` bias that `Layer_Dense` stores takes it without complaint.
+- **In-place operators need room on the left.** `a + row` and `row + a` both have shape `(3, 3)` and equal values, but `row += a` raises `ValueError: non-broadcastable output operand with shape (3,) doesn't match the broadcast shape (3,3)`, because the result has to be stored in `row`. The same rule decides how biases are stored: a bias of shape `(3,)` cannot take the `(1, 3)` gradient of [post 16](nn-016) in place (`doesn't match the broadcast shape (1,3)`), while the `(1, 3)` bias that `Layer_Dense` stores takes it without complaint.
 - **`np.mean`, `np.max`, and `np.std` share the trap.** They take the same `axis` and `keepdims` arguments and follow the same rules: each returns shape `(3, 1)` for the 3-by-3 array with `axis=1, keepdims=True` and `(3,)` without. The bug of [section 3.1](#31-the-silent-bug-example-per-row-max-subtraction) happens whenever any of them is fed back into a broadcasting operation.
 - **Avoiding `keepdims=True` to save time or memory.** There is nothing to save. The output is the same numbers with one extra dimension of length 1: both forms of the row sum hold 3 elements, and no extra data is allocated.
-- **Using `keepdims=True` where the 1-D form is the right one.** The 1-D form should be preferred when the result is the final output of a script or a reduction that will not be broadcast again, such as the per-sample losses of [post 08](../08-loss-categorical-cross-entropy/index.md). A kept axis carries its own risk there: an `(N, 1)` result that later meets an `(N,)` array is the first item of this list. For intermediates inside a layer, `keepdims=True` is the safer default.
+- **Using `keepdims=True` where the 1-D form is the right one.** The 1-D form should be preferred when the result is the final output of a script or a reduction that will not be broadcast again, such as the per-sample losses of [post 08](nn-008). A kept axis carries its own risk there: an `(N, 1)` result that later meets an `(N,)` array is the first item of this list. For intermediates inside a layer, `keepdims=True` is the safer default.
 - **Naming an axis the array does not have.** `np.sum(a, axis=2)` on a 2-D array raises `AxisError: axis 2 is out of bounds for array of dimension 2`. This one is loud, and the message says exactly what is wrong.
 
 ---
@@ -380,7 +380,7 @@ Every item below is run by `snippets/broadcast_traps.py`, and the outputs quoted
 2. **Expecting `(n,)` to broadcast as a column.** It will not. To get column behaviour, use `(n, 1)` explicitly, either via `keepdims=True` or `.reshape(-1, 1)`.
 3. **Using `*` and expecting matrix multiplication.** `*` is element-wise (with broadcasting). For matrix multiplication, use `np.dot`, `@`, or `np.matmul`.
 4. **Allowing broadcasting along a dimension that was not intended.** An `(N, 3)` array plus an `(N,)` array pads the second to `(1, N)` and then fails unless `N` is 3 or 1; with `N = 3` it runs and adds along the wrong axis. An `(N, 1)` array combined with an `(N,)` array never fails and returns `(N, N)`. Be deliberate about which operand is a row and which is a column.
-5. **Storing biases with shape `(n_neurons,)` instead of `(1, n_neurons)`.** Both work for the forward pass, but the explicit `(1, n_neurons)` shape is clearer about intent and matches the `(1, n_neurons)` gradient of [post 16](../16-coding-backpropagation/index.md), so the in-place update works; a `(n_neurons,)` bias raises on that update.
+5. **Storing biases with shape `(n_neurons,)` instead of `(1, n_neurons)`.** Both work for the forward pass, but the explicit `(1, n_neurons)` shape is clearer about intent and matches the `(1, n_neurons)` gradient of [post 16](nn-016), so the in-place update works; a `(n_neurons,)` bias raises on that update.
 6. **Trusting a print to confirm the shape.** `[12 15 18]` and `[[12 15 18]]` differ by one pair of brackets and by one axis: the shapes are `(3,)` and `(1, 3)`. Always check `arr.shape`.
 
 ---
@@ -397,5 +397,5 @@ Every item below is run by `snippets/broadcast_traps.py`, and the outputs quoted
 
 ## What to read next
 
-- **[Post 06 - Activation functions: ReLU and Softmax](../06-activation-functions-relu-and-softmax/index.md):** the first real consumers of `keepdims=True`, in softmax's per-row max subtraction and per-row normalisation.
-- **[Post 08 - Loss: categorical cross-entropy](../08-loss-categorical-cross-entropy/index.md):** the per-sample loss, a reduction along `axis=1` that is kept 1-D on purpose because it is averaged and never broadcast back.
+- **[Post 06 - Activation functions: ReLU and Softmax](nn-006):** the first real consumers of `keepdims=True`, in softmax's per-row max subtraction and per-row normalisation.
+- **[Post 08 - Loss: categorical cross-entropy](nn-008):** the per-sample loss, a reduction along `axis=1` that is kept 1-D on purpose because it is averaged and never broadcast back.

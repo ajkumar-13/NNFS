@@ -1,8 +1,5 @@
 """Post 05, section 8: the ways a reduction or a broadcast goes wrong, each one run.
 
-Run from the series root:
-    python posts/05-array-summation-keepdims-and-broadcasting/snippets/broadcast_traps.py
-
 Needs only NumPy. Nothing here is random, so the output is the same on every run.
 """
 import numpy as np

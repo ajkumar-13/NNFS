@@ -1,8 +1,5 @@
 """Post 05, sections 2 and 3: reductions along an axis, keepdims, and the per-row max bug.
 
-Run from the series root:
-    python posts/05-array-summation-keepdims-and-broadcasting/snippets/axis_keepdims.py
-
 Needs only NumPy. Nothing here is random, so the output is the same on every run.
 """
 import numpy as np

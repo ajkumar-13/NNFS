@@ -1,8 +1,5 @@
 """Post 05, sections 4 to 7: the broadcasting rules written out by hand and checked against NumPy.
 
-Run from the series root:
-    python posts/05-array-summation-keepdims-and-broadcasting/snippets/broadcasting.py
-
 Needs only NumPy. The one random array is drawn from a generator seeded with 0, so the output is
 the same on every run.
 """
