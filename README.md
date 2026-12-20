@@ -121,4 +121,6 @@ projects/        four applied projects, each a package under src/ with tests, do
 poster/          the whole series on one page, light and dark
 ```
 
+The [poster](poster/one-page-of-neural-networks-from-scratch.svg) sets out the series in eight panels on one A2 sheet.
+
 Every script a post names opens in that post's code panel: press Run and it prints the numbers the post quotes. Everything runs on a laptop CPU. The projects use a locked environment with Python 3.13 and NumPy 2.3.5, the only third-party package a project imports. Nothing is downloaded implicitly: the MNIST, Fashion-MNIST, and California housing projects each fetch their data with one script, which keeps a file only if its SHA-256 is the expected one, and the two-moons data are generated. No project uses scikit-learn. Each project's README gives its own commands.
