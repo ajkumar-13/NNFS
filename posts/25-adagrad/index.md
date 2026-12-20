@@ -2,7 +2,7 @@
 
 > **TL;DR.** AdaGrad (Duchi, Hazan and Singer, 2011) keeps a cache for every parameter, the running sum of that parameter's squared gradients, and divides the parameter's step by the square root of it, so a gradient 100 times larger no longer means a step 100 times larger. The cache never shrinks, so every effective learning rate can only fall; under a constant gradient it falls as $1/\sqrt{t}$. On the spiral data `Optimizer_Adagrad(learning_rate=1.0, decay=1e-4)` ends at a loss of 0.3847 and an accuracy of 84.0 percent on seed 0, and over five seeds its accuracy is above plain gradient descent on all five and above momentum on three.
 >
-> **Prerequisites:** [Post 24](../24-momentum/index.md).
+> **Prerequisites:** [Post 24 - Momentum](nn-024).
 > **Safe to skip?** Skip it if the reader can already write the AdaGrad update with its cache from memory, say what the first step of every parameter is, and explain why the effective learning rate of a parameter can never rise.
 >
 > **After reading, you will be able to:**
@@ -19,13 +19,13 @@
 
 ## 1. The question: what does one learning rate cost?
 
-Gradient descent ([post 22](../22-gradient-descent-optimiser/index.md)), its decay schedule ([post 23](../23-learning-rate-decay/index.md)) and momentum ([post 24](../24-momentum/index.md)) all multiply every gradient of the network by the same number, the learning rate $\alpha$. The question here is: **what does that one number cost when the gradients of different parameters differ in scale, and what can replace it?**
+Gradient descent ([post 22](nn-022)), its decay schedule ([post 23](nn-023)) and momentum ([post 24](nn-024)) all multiply every gradient of the network by the same number, the learning rate $\alpha$. The question here is: **what does that one number cost when the gradients of different parameters differ in scale, and what can replace it?**
 
 A loss of two weights shows the cost:
 
 $$L(w_1, w_2) = \frac{w_1^2}{100} + w_2^2$$
 
-Its minimum is at $(0, 0)$. At $(w_1, w_2) = (1, 1)$ the partial derivatives are $2 w_1 / 100 = 0.02$ and $2 w_2 = 2.0$, a factor of 100 apart. `snippets/adagrad.py` runs gradient descent on this loss from that point, with the `Optimizer_SGD` of [post 24](../24-momentum/index.md):
+Its minimum is at $(0, 0)$. At $(w_1, w_2) = (1, 1)$ the partial derivatives are $2 w_1 / 100 = 0.02$ and $2 w_2 = 2.0$, a factor of 100 apart. [`adagrad.py`](codebox) runs gradient descent on this loss from that point, with the `Optimizer_SGD` of [post 24](nn-024):
 
 ```text
 gradient descent, alpha =  0.1: first steps 0.002 and 0.2; after 100 steps w1 = 0.8186, w2 = 2.037e-10
@@ -87,7 +87,7 @@ A single parameter receives the gradient $g = 0.5$ at every update, with $\alpha
 
 The cache is $G_t = 0.25\,t$, so the effective learning rate is $2/\sqrt{t}$ and the step at update $t$, the rate times the gradient, is $1/\sqrt{t}$. The first step is 1, the size of $\alpha$, and the step at update 10,000 is 0.01. The last column is the sum of those steps, which approaches $2\sqrt{t}$: a hundred times the updates buy ten times the distance. Gradient descent with the same $\alpha$ and the same gradient moves 0.5 at every step, 5,000 in all.
 
-This resembles the schedule of [post 23](../23-learning-rate-decay/index.md), with two differences. It is **per parameter**: the rate of each parameter falls according to its own gradients. Two parameters with constant gradients of size 2.0 and 0.2 hold caches of 4,000 and 40 after 1,000 updates and effective rates of 0.0158 and 0.158. And it is **implicit**: no `decay` argument sets it, the bookkeeping of the optimiser produces it. The figure below draws the rates of those two parameters beside the one of the table, and the distance the table's parameter moves.
+This resembles the schedule of [post 23](nn-023), with two differences. It is **per parameter**: the rate of each parameter falls according to its own gradients. Two parameters with constant gradients of size 2.0 and 0.2 hold caches of 4,000 and 40 after 1,000 updates and effective rates of 0.0158 and 0.158. And it is **implicit**: no `decay` argument sets it, the bookkeeping of the optimiser produces it. The figure below draws the rates of those two parameters beside the one of the table, and the distance the table's parameter moves.
 
 ![Two log-log charts over 1 to 10,000 updates with a learning rate of 1. Left, the effective learning rate for three constant gradients, three parallel lines: for 0.2 it falls from 5 to 0.05, for 0.5 from 2 to 0.02, through the table's values, and for 2.0 from 0.5 to 0.005; at update 1,000 the caches are 40 and 4,000 and the rates 0.158 and 0.0158. Right, for the gradient 0.5, the distance moved: AdaGrad through the table's values to 198.54, gradient descent 0.5 per step to 5,000.](diagrams/02-constant-gradient.svg)
 
@@ -105,13 +105,13 @@ $$\frac{\alpha}{\sqrt{G_t}} = \frac{\alpha}{g_\text{rms} \sqrt{t}}$$
 
 Halving a rate takes four times as many updates. With $\alpha = 1$, a parameter whose gradients have a typical size of 1 is down to a rate of 0.01 after 10,000 updates, and one whose gradients have a typical size of 0.01 is still at 1. Large gradients and long runs are where the shrinking dominates, and the gradients that count are all of them: a parameter that saw large gradients early keeps them in its cache when it later needs to move again.
 
-The result is a parameter that still receives a gradient and barely follows it. That differs from the dead neuron of [post 17](../17-backpropagation-through-activation-functions/index.md), whose gradient is zero, but neither condition repairs itself. [Post 26](../26-rmsprop/index.md) replaces the sum by an exponential moving average, a cache that forgets and can therefore shrink.
+The result is a parameter that still receives a gradient and barely follows it. That differs from the dead neuron of [post 17](nn-017), whose gradient is zero, but neither condition repairs itself. [Post 26](nn-026) replaces the sum by an exponential moving average, a cache that forgets and can therefore shrink.
 
 ---
 
 ## 5. The optimiser class
 
-The update rule has no velocity, so AdaGrad is a new class beside `Optimizer_SGD`, not an extension of it. The constructor, `pre_update_params` and `post_update_params` are those of [post 24](../24-momentum/index.md) with `momentum` replaced by `epsilon`:
+The update rule has no velocity, so AdaGrad is a new class beside `Optimizer_SGD`, not an extension of it. The constructor, `pre_update_params` and `post_update_params` are those of [post 24](nn-024) with `momentum` replaced by `epsilon`:
 
 ```python
 class Optimizer_Adagrad:
@@ -148,9 +148,9 @@ class Optimizer_Adagrad:
         self.iterations += 1
 ```
 
-**The contract is unchanged.** One `pre_update_params`, one `update_params` per layer, one `post_update_params`, as in [post 23](../23-learning-rate-decay/index.md). The decay schedule is still there, and it multiplies the cache's own shrinking: the $\alpha$ of the formulas is `current_learning_rate`.
+**The contract is unchanged.** One `pre_update_params`, one `update_params` per layer, one `post_update_params`, as in [post 23](nn-023). The decay schedule is still there, and it multiplies the cache's own shrinking: the $\alpha$ of the formulas is `current_learning_rate`.
 
-**The caches live on the layer.** Like the `weight_momentums` of [post 24](../24-momentum/index.md), `weight_cache` and `bias_cache` are created on the first call, with the shapes of `weights` and `biases`, and one optimiser object serves any number of layers. They are also never reset: a second optimiser object handed the same layers finds the old caches and continues from them.
+**The caches live on the layer.** Like the `weight_momentums` of [post 24](nn-024), `weight_cache` and `bias_cache` are created on the first call, with the shapes of `weights` and `biases`, and one optimiser object serves any number of layers. They are also never reset: a second optimiser object handed the same layers finds the old caches and continues from them.
 
 **The order inside `update_params` matters.** The cache is updated first, so the current gradient is already in the denominator of its own step. That is what makes the first step $\alpha$ in size; with the old cache it would be $\alpha g / \epsilon$, ten million times the gradient.
 
@@ -160,7 +160,7 @@ class Optimizer_Adagrad:
 
 ## 6. The training loop
 
-The loop is the one of [post 24](../24-momentum/index.md). `snippets/adagrad.py` wraps it in a function, so that the same lines serve every run of this post; `dead` counts the hidden neurons whose output is zero for all 300 samples, and `watch` is a hook for printing.
+The loop is the one of [post 24](nn-024). [`adagrad.py`](codebox) wraps it in a function, so that the same lines serve every run of this post; `dead` counts the hidden neurons whose output is zero for all 300 samples, and `watch` is a hook for printing.
 
 ```python
 def train(optimizer, seed=0, epochs=10001, watch=None):
@@ -202,9 +202,9 @@ def train(optimizer, seed=0, epochs=10001, watch=None):
     return float(loss), float(accuracy), dead
 ```
 
-The documented run is `train(Optimizer_Adagrad(learning_rate=1.0, decay=1e-4))`. The script calls `nnfs.init()` once at the top, which makes the arrays float32 and patches `np.dot` ([post 04](../04-dense-layer-class-and-spiral-data/index.md)), and seed 0 is the seed that call sets, so `seed=0` reproduces the series' usual run.
+The documented run is `train(Optimizer_Adagrad(learning_rate=1.0, decay=1e-4))`. The script calls `nnfs.init()` once at the top, which makes the arrays float32 and patches `np.dot` ([post 04](nn-004)), and seed 0 is the seed that call sets, so `seed=0` reproduces the series' usual run.
 
-The decay is $10^{-4}$ where [post 24](../24-momentum/index.md) used $10^{-3}$. Over 10,001 updates the schedule alone leaves $1/(1 + 10^{-4} \cdot 10{,}000) = 0.5$ of the learning rate, against 0.0909 for $10^{-3}$, and that factor multiplies rates the cache is already lowering. Whether the heavier schedule hurts depends on the seed. `snippets/seeds_decay.py` runs `decay=1e-3` on seeds 0 to 4 and ends at losses of 0.5104, 0.4801, 0.3580, 0.5444 and 0.5412; the documented setting gives 0.3847, 0.5319, 0.3792, 0.2191 and 0.4048 ([section 7](#7-what-happens-when-it-runs)). The heavier decay is worse on seeds 0, 3 and 4 and better on seeds 1 and 2.
+The decay is $10^{-4}$ where [post 24](nn-024) used $10^{-3}$. Over 10,001 updates the schedule alone leaves $1/(1 + 10^{-4} \cdot 10{,}000) = 0.5$ of the learning rate, against 0.0909 for $10^{-3}$, and that factor multiplies rates the cache is already lowering. Whether the heavier schedule hurts depends on the seed. [`seeds_decay.py`](codebox) runs `decay=1e-3` on seeds 0 to 4 and ends at losses of 0.5104, 0.4801, 0.3580, 0.5444 and 0.5412; the documented setting gives 0.3847, 0.5319, 0.3792, 0.2191 and 0.4048 ([section 7](#7-what-happens-when-it-runs)). The heavier decay is worse on seeds 0, 3 and 4 and better on seeds 1 and 2.
 
 ---
 
@@ -253,7 +253,7 @@ Among the 183 parameters that still learn, the median rate falls from 2.36 to 0.
 
 *Epoch 0, with the loss $\ln 3$ and a median rate of 10,685, lies left of the log axis. By epoch 10, 32 of the 64 hidden neurons are dead; afterwards the rates fall slowly and never rise.*
 
-One seed is not a result. `seeds_adagrad.py`, `seeds_momentum.py` and `seeds_sgd.py` repeat the run for seeds 0 to 4 with the optimiser of this post and with the documented settings of posts [24](../24-momentum/index.md) and [22](../22-gradient-descent-optimiser/index.md). Each cell holds the final loss, the accuracy, and the number of dead neurons of 64:
+One seed is not a result. `seeds_adagrad.py`, `seeds_momentum.py` and `seeds_sgd.py` repeat the run for seeds 0 to 4 with the optimiser of this post and with the documented settings of posts [24](nn-024) and [22](nn-022). Each cell holds the final loss, the accuracy, and the number of dead neurons of 64:
 
 | Seed | `Optimizer_SGD(learning_rate=1.0)` | `Optimizer_SGD(learning_rate=1.0, decay=1e-3, momentum=0.9)` | `Optimizer_Adagrad(learning_rate=1.0, decay=1e-4)` |
 |:---:|:---:|:---:|:---:|
@@ -263,7 +263,7 @@ One seed is not a result. `seeds_adagrad.py`, `seeds_momentum.py` and `seeds_sgd
 | 3 | 0.3943, 0.8700, 2 | 0.3687, 0.8167, 37 | 0.2191, 0.9267, 22 |
 | 4 | 0.4843, 0.7867, 3 | 0.0865, 0.9800, 23 | 0.4048, 0.7967, 38 |
 
-Seed 0 reproduces the figures of posts [22](../22-gradient-descent-optimiser/index.md) and [24](../24-momentum/index.md): 0.87 and 64.7 percent, 0.12 and 95.7 percent.
+Seed 0 reproduces the figures of posts [22](nn-022) and [24](nn-024): 0.87 and 64.7 percent, 0.12 and 95.7 percent.
 
 **Against plain gradient descent, AdaGrad is ahead on accuracy in all five seeds**, by 1.0 to 28.0 percentage points, and on loss in four of the five (on seed 1 its loss is 0.5319 against 0.5091).
 
@@ -287,13 +287,13 @@ after 1,000 steps: caches 1000 and 10, effective rates 0.0316 and 0.3162, ratio 
 
 The rare parameter has seen ten gradients and still steps ten times as far on its next one. This is the setting of the original paper, which is also where the guarantees of the method are proved: for convex problems, not for a network.
 
-The rule of [section 4](#4-the-structural-flaw-rates-that-only-fall) says when the price is low. The rate of a parameter is $\alpha / (g_\text{rms} \sqrt{t})$, so short runs and small gradients leave the rates large. [Section 7](#7-what-happens-when-it-runs) is the example: after 10,001 updates the parameters that still learn have a median rate of 0.41, where gradients of a typical size of 1 would have left $0.5/\sqrt{10{,}001} = 0.005$. Long runs with gradients arriving at every update are the opposite case, and they are the usual case in deep learning. There the methods of posts [26](../26-rmsprop/index.md) and [27](../27-adam-optimiser/index.md), which bound the cache, are the common choice, and AdaGrad is the clearest place to see what dividing by a gradient history does.
+The rule of [section 4](#4-the-structural-flaw-rates-that-only-fall) says when the price is low. The rate of a parameter is $\alpha / (g_\text{rms} \sqrt{t})$, so short runs and small gradients leave the rates large. [Section 7](#7-what-happens-when-it-runs) is the example: after 10,001 updates the parameters that still learn have a median rate of 0.41, where gradients of a typical size of 1 would have left $0.5/\sqrt{10{,}001} = 0.005$. Long runs with gradients arriving at every update are the opposite case, and they are the usual case in deep learning. There the methods of posts [26](nn-026) and [27](nn-027), which bound the cache, are the common choice, and AdaGrad is the clearest place to see what dividing by a gradient history does.
 
 ---
 
 ## 9. Make it run: six scripts
 
-Every code block and every number of this post comes from a script in `snippets/`. All need NumPy and the `nnfs` package and are seeded:
+Every code block and every number of this post comes from a script in the [code panel](codebox). All need NumPy and the `nnfs` package and are seeded:
 
 ```text
 python posts/25-adagrad/snippets/adagrad.py
@@ -304,7 +304,7 @@ python posts/25-adagrad/snippets/seeds_decay.py
 python posts/25-adagrad/snippets/what_can_go_wrong.py
 ```
 
-`adagrad.py` holds the classes, the `train` function, the small examples of sections [1](#1-the-question-what-does-one-learning-rate-cost), [3](#3-a-worked-example-the-cache-grows-forever) and [8](#8-when-adagrad-is-the-right-choice), and the documented run; it takes about 7 seconds. The layer, activation and loss classes are those of posts [16](../16-coding-backpropagation/index.md) and [19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) and `Optimizer_SGD` is that of [post 24](../24-momentum/index.md), all unchanged. The four `seeds_` scripts import from it and make five full runs each, 35 to 50 seconds apiece. `what_can_go_wrong.py` runs the mistakes of [section 10](#10-what-can-go-wrong) in about 10 seconds.
+`adagrad.py` holds the classes, the `train` function, the small examples of sections [1](#1-the-question-what-does-one-learning-rate-cost), [3](#3-a-worked-example-the-cache-grows-forever) and [8](#8-when-adagrad-is-the-right-choice), and the documented run; it takes about 7 seconds. The layer, activation and loss classes are those of posts [16](nn-016) and [19](nn-019) and `Optimizer_SGD` is that of [post 24](nn-024), all unchanged. The four `seeds_` scripts import from it and make five full runs each, 35 to 50 seconds apiece. `what_can_go_wrong.py` runs the mistakes of [section 10](#10-what-can-go-wrong) in about 10 seconds.
 
 ---
 
@@ -368,7 +368,7 @@ One update takes the weights of the spiral network from a scale of 0.01 to as mu
 | Spiral, seed 0 | loss 0.3847, accuracy 84.0 percent, smallest rate 0.045, 34 of 64 neurons dead |
 | Five seeds | accuracy above plain gradient descent on five, above momentum on three |
 | Best case | sparse gradients; short runs or small gradients |
-| What comes next | a cache that forgets ([post 26](../26-rmsprop/index.md)), then that cache with momentum ([post 27](../27-adam-optimiser/index.md)) |
+| What comes next | a cache that forgets ([post 26](nn-026)), then that cache with momentum ([post 27](nn-027)) |
 
 ---
 
@@ -393,5 +393,5 @@ One update takes the weights of the spiral network from a scale of 0.01 to as mu
 
 ## What to read next
 
-- **[Post 26 - RMSProp](../26-rmsprop/index.md):** the sum of squared gradients becomes an exponential moving average, so the cache can shrink.
-- **[Post 27 - Adam](../27-adam-optimiser/index.md):** that cache combined with the velocity of [post 24](../24-momentum/index.md), with a correction for the first steps.
+- **[Post 26 - RMSProp](nn-026):** the sum of squared gradients becomes an exponential moving average, so the cache can shrink.
+- **[Post 27 - Adam](nn-027):** that cache combined with the velocity of [post 24](nn-024), with a correction for the first steps.

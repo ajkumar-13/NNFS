@@ -1,8 +1,5 @@
 """Post 25, sections 1 to 8: Optimizer_Adagrad, three small examples, and the documented spiral run.
 
-Run from the series root:
-    python posts/25-adagrad/snippets/adagrad.py
-
 Contents: the classes of posts 16 and 19 and the Optimizer_SGD of post 24, unchanged; the new
 Optimizer_Adagrad; the training loop as one function; a two-parameter loss under gradient descent
 and under AdaGrad; a constant gradient followed for 10,000 steps; a frequent and a rare

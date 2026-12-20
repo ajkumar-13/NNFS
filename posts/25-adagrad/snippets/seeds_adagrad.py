@@ -1,8 +1,5 @@
 """Post 25, section 7: the documented AdaGrad setting on five seeds.
 
-Run from the series root:
-    python posts/25-adagrad/snippets/seeds_adagrad.py
-
 Needs NumPy and the nnfs package. The classes and the training loop are imported from adagrad.py
 in the same directory. Five full runs of 10,001 epochs: 35 to 50 seconds.
 """

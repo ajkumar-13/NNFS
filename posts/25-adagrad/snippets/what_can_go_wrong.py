@@ -1,8 +1,5 @@
 """Post 25, section 10: four ways to get AdaGrad wrong, each measured.
 
-Run from the series root:
-    python posts/25-adagrad/snippets/what_can_go_wrong.py
-
 Contents: epsilon moved inside the square root; epsilon set to zero; the cache zeroed on every
 call; and the square root left out. Each mistake is a subclass that changes only update_params.
 

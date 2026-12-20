@@ -1,8 +1,5 @@
 """Post 25, section 6: AdaGrad with ten times the documented decay, on the same five seeds.
 
-Run from the series root:
-    python posts/25-adagrad/snippets/seeds_decay.py
-
 Needs NumPy and the nnfs package. The classes and the training loop are imported from adagrad.py
 in the same directory. Five full runs of 10,001 epochs: 35 to 50 seconds.
 """
