@@ -306,9 +306,9 @@ A 1-D array of shape $(n_\text{features},)$ and a row vector of shape $(1, n_\te
 
 Three scripts in the [code panel](codebox) produce every array, shape, and error message quoted in this post. Each needs only NumPy, runs in a second or two, and prints the same output on every run:
 
-- `python posts/05-array-summation-keepdims-and-broadcasting/snippets/axis_keepdims.py` runs sections [2](#2-array-summation-with-axis) and [3](#3-keepdimstrue-preserving-the-reduced-axis): the reductions of the 3-by-3 array, `keepdims`, the per-row max subtraction with and without it, and the non-square case that raises.
-- `python posts/05-array-summation-keepdims-and-broadcasting/snippets/broadcasting.py` runs sections 4 to 6: the compatibility table, the bias addition, and the shape diary.
-- `python posts/05-array-summation-keepdims-and-broadcasting/snippets/broadcast_traps.py` runs every failure of [section 8](#8-what-can-go-wrong).
+- [`axis_keepdims.py`](codebox) runs sections [2](#2-array-summation-with-axis) and [3](#3-keepdimstrue-preserving-the-reduced-axis): the reductions of the 3-by-3 array, `keepdims`, the per-row max subtraction with and without it, and the non-square case that raises.
+- [`broadcasting.py`](codebox) runs sections 4 to 6: the compatibility table, the bias addition, and the shape diary.
+- [`broadcast_traps.py`](codebox) runs every failure of [section 8](#8-what-can-go-wrong).
 
 The second script also states the rules of [section 4](#4-the-broadcasting-rules) as code. `broadcast_shape` takes two shapes and applies rules 1 to 3 with nothing but tuples and a loop; rule 4, the arithmetic itself, is left to NumPy:
 

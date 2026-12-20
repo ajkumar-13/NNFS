@@ -259,9 +259,9 @@ Working every partial derivative out by hand is useful for a single neuron ([pos
 
 Nothing later in the series imports the code of this post; it exists to check the calculus above. Three scripts in the [code panel](codebox) produce every number the post quotes. Each runs in under a second and prints the same output on every run:
 
-- `python posts/10-derivatives-partial-derivatives-and-gradients/snippets/finite_differences.py` runs sections [2.4](#24-what-a-derivative-is-not), [2.5](#25-measuring-a-derivative-finite-differences), [6.1](#61-forward-against-central-and-the-sweep-over-the-step-size), and [6.2](#62-the-rules-checked). It needs only the standard library.
-- `python posts/10-derivatives-partial-derivatives-and-gradients/snippets/partials_and_gradient.py` runs sections [3](#3-partial-derivatives), [4](#4-the-gradient), and [6.3](#63-partial-derivatives-and-the-gradient-checked). It needs NumPy and seeds its random directions with `np.random.seed(0)`.
-- `python posts/10-derivatives-partial-derivatives-and-gradients/snippets/what_can_go_wrong.py` runs [section 7](#7-what-can-go-wrong). It needs NumPy.
+- [`finite_differences.py`](codebox) runs sections [2.4](#24-what-a-derivative-is-not), [2.5](#25-measuring-a-derivative-finite-differences), [6.1](#61-forward-against-central-and-the-sweep-over-the-step-size), and [6.2](#62-the-rules-checked). It needs only the standard library.
+- [`partials_and_gradient.py`](codebox) runs sections [3](#3-partial-derivatives), [4](#4-the-gradient), and [6.3](#63-partial-derivatives-and-the-gradient-checked). It needs NumPy and seeds its random directions with `np.random.seed(0)`.
+- [`what_can_go_wrong.py`](codebox) runs [section 7](#7-what-can-go-wrong). It needs NumPy.
 
 The two estimates of [section 2.5](#25-measuring-a-derivative-finite-differences) are one line each:
 
