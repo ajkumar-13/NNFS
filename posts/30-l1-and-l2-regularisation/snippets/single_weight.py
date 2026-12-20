@@ -1,8 +1,5 @@
 """Post 30, sections 3 and 9: what each penalty does to one weight when no data gradient acts on it.
 
-Run from the series root:
-    python posts/30-l1-and-l2-regularisation/snippets/single_weight.py
-
 A Layer_Dense(1, 1) is given an input of zero, so its data gradient is zero and backward stores
 the penalty term alone. Part 1 applies plain gradient steps, weights -= learning_rate * dweights.
 Part 2 hands the same layer to Optimizer_Adam. float64: this file does not call nnfs.init().

@@ -1,8 +1,5 @@
 """Post 30, section 11: three mistakes with the penalty, each measured.
 
-Run from the series root:
-    python posts/30-l1-and-l2-regularisation/snippets/what_can_go_wrong.py
-
 The network, the data and the check are those of gradient_check.py (float64, no nnfs.init()),
 with L2 = 0.01 on all four parameter arrays, seed 0. The first two mistakes are subclasses of
 Layer_Dense with one thing wrong in backward; the third is a strength with the wrong sign.

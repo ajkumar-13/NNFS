@@ -1,8 +1,5 @@
 """Post 30: the classes with the two penalties, the training loop, and the shared setup.
 
-Run from the series root:
-    python posts/30-l1-and-l2-regularisation/snippets/network.py
-
 Contents: Layer_Dense of post 16 with four regulariser arguments and the extra terms in backward;
 Loss of post 19 with a regularization_loss method; Activation_ReLU, Activation_Softmax,
 Loss_CategoricalCrossentropy, the combined class and Optimizer_Adam (post 27), all unchanged;

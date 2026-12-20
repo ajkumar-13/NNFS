@@ -1,8 +1,5 @@
 """Post 30, section 7: the same two networks with 1,000 samples per class instead of 100.
 
-Run from the series root:
-    python posts/30-l1-and-l2-regularisation/snippets/jobs/more_data.py
-
 Ten runs of 10,001 full-batch epochs on 3,000 points: no penalty, then L2 at 5e-4 on dense1,
 for seeds 0 to 4. Everything else is the setup of network.py; the test set is a second draw of
 1,000 samples per class. Losses printed are data losses; the penalty has its own column.

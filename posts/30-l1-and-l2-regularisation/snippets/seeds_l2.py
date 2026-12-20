@@ -1,8 +1,5 @@
 """Post 30, section 7: five seeds, L2 at 5e-4 on the weights and biases of dense1.
 
-Run from the series root:
-    python posts/30-l1-and-l2-regularisation/snippets/seeds_l2.py
-
 One row per seed, measured forward-only after the last update. Both loss columns are data losses
 (cross-entropy alone); the penalty of dense1 is printed in its own column. The last four columns
 describe the 128 weights of dense1.

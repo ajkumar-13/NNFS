@@ -1,8 +1,5 @@
 """Post 30, section 6: the penalty gradients checked against central differences, in float64.
 
-Run from the series root:
-    python posts/30-l1-and-l2-regularisation/snippets/gradient_check.py
-
 The classes are imported from network.py. This file does not call nnfs.init(), so np.dot is
 NumPy's own and every array is float64. The network is the small one of post 21's check (2 inputs,
 3 ReLU neurons, 3 classes, parameters redrawn at scale 1) on the spiral data; both dense layers
