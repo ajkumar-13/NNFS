@@ -1,8 +1,5 @@
 """Post 09, section 5.1: gradient descent on one parameter, and what the learning rate does to it.
 
-Run from the series root:
-    python posts/09-introduction-to-optimisation/snippets/learning_rate_1d.py
-
 The loss is f(w) = w ** 2, whose slope at w is 2 * w (post 10 derives it). Starting from w = 5,
 the update rule w = w - learning_rate * slope(w) is applied 100 times for five learning rates.
 Needs nothing beyond the standard library.

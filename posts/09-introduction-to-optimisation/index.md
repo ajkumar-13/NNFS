@@ -2,7 +2,7 @@
 
 > **TL;DR.** Once a loss exists, the parameters have to be moved so that it falls. Drawing fresh parameters at random lowers the spiral classifier's loss from 1.0986 to 1.0981 in 10,000 tries. Nudging them at random and keeping the improvements solves an easy dataset and, over 10,000 iterations on the 21-parameter network, does no worse than **gradient descent** (1.0435 against 1.0776), but it cannot use added parameters: on a 387-parameter network it ends at 1.0730, where gradient descent reaches 0.8737 on the same budget. Gradient descent knows the downhill direction before it steps, $\theta \leftarrow \theta - \alpha \nabla L$, and that knowledge is what scales.
 >
-> **Prerequisites:** [Post 08](../08-loss-categorical-cross-entropy/index.md).
+> **Prerequisites:** [Post 08 - Loss: categorical cross-entropy](nn-008).
 > **Safe to skip?** Skip it if the reader can already say why random search fails as parameters are added, write the gradient-descent update rule, and say what a learning rate that is too large does.
 >
 > **After reading, you will be able to:**
@@ -27,7 +27,7 @@ Eight posts in, the script has every piece of a working classifier:
 - a `Loss_CategoricalCrossentropy` class that turns predictions into a single non-negative number,
 - an end-to-end pipeline that runs all of the above on the spiral dataset.
 
-What is missing is exactly one thing: a way to update the 21 random numbers in `dense1.weights`, `dense1.biases`, `dense2.weights`, and `dense2.biases` so that the loss goes down. With those numbers left as they are, [post 08](../08-loss-categorical-cross-entropy/index.md) measured a loss of 1.0986, which is $\ln 3$, the loss of a uniform guess over three classes, and 102 of 300 points classified correctly.
+What is missing is exactly one thing: a way to update the 21 random numbers in `dense1.weights`, `dense1.biases`, `dense2.weights`, and `dense2.biases` so that the loss goes down. With those numbers left as they are, [post 08](nn-008) measured a loss of 1.0986, which is $\ln 3$, the loss of a uniform guess over three classes, and 102 of 300 points classified correctly.
 
 The 21 parameters of the current architecture are not many by modern standards (ResNet-18, a small image classifier, has about 11.7 million, and GPT-3 has 175 billion), but every one of them needs an update rule. The same rule has to work at all three scales.
 
@@ -45,7 +45,7 @@ The question this post sets up: **what is the right algorithm for moving these 2
 
 ## 2. Strategy 1: random selection
 
-The simplest possible idea is to throw away the parameters every iteration, draw new ones from scratch, compute the loss, and keep whichever set scored best. The network, the data, and the loss object are those of [post 08](../08-loss-categorical-cross-entropy/index.md); `snippets/random_selection.py` adds this loop:
+The simplest possible idea is to throw away the parameters every iteration, draw new ones from scratch, compute the loss, and keep whichever set scored best. The network, the data, and the loss object are those of [post 08](nn-008); [`random_selection.py`](codebox) adds this loop:
 
 ```python
 best_loss = float('inf')
@@ -98,7 +98,7 @@ wider draws, 10,000 each:
   scale 10.0: best loss 1.6709, 100 of 300 correct, 0 of 10,000 draws below log(3)
 ```
 
-Larger parameters make the network confident, and a confident network with random parameters is confidently wrong on most points, which cross-entropy punishes heavily ([post 08](../08-loss-categorical-cross-entropy/index.md), [section 3](../08-loss-categorical-cross-entropy/index.md#3-the-intuition-of-the--log-curve)). At scale 1.0 only 5 draws in 10,000 beat the uniform guess, and the best of them gets 114 of 300. At scale 10.0 none does.
+Larger parameters make the network confident, and a confident network with random parameters is confidently wrong on most points, which cross-entropy punishes heavily ([post 08](nn-008), section 3). At scale 1.0 only 5 draws in 10,000 beat the uniform guess, and the best of them gets 114 of 300. At scale 10.0 none does.
 
 The reason is geometric. Twenty-one parameters define a 21-dimensional space. Drawing a point of that space at random is like throwing a dart at a 21-dimensional board and hoping it lands in a winning region whose volume is a tiny fraction of the whole. The measurement above puts a number on the outermost ring of that target: the region where the network is merely better than not guessing holds 5 darts in 10,000 at scale 1.0. The region where it classifies well is smaller again, and 10,000 or 100,000 throws do not find it.
 
@@ -108,7 +108,7 @@ For modern networks the situation is far worse, and [section 4](#4-why-random-se
 
 ## 3. Strategy 2: random perturbation
 
-A better idea: instead of throwing away the current parameters every iteration, *adjust* them by a small random amount. If the loss goes below the best so far, keep the change. If not, revert. `snippets/random_perturbation.py` wraps the loop in a function so that it can be run on more than one dataset and network:
+A better idea: instead of throwing away the current parameters every iteration, *adjust* them by a small random amount. If the loss goes below the best so far, keep the change. If not, revert. [`random_perturbation.py`](codebox) wraps the loop in a function so that it can be run on more than one dataset and network:
 
 ```python
     # The loss to beat is the loss of the starting parameters.
@@ -186,7 +186,7 @@ spiral, 3 hidden neurons
   every rejected nudge is undone, so the final loss is also the lowest loss seen
 ```
 
-The loss reaches 1.0435 and 122 of 300 correct, 40.7 percent, a little above the 118 of 300 of the straight-line model of [post 04](../04-dense-layer-class-and-spiral-data/index.md). The walk is still finding the occasional improvement near the end, the last at iteration 9,544, but they have become rare: 147 nudges kept in 10,000.
+The loss reaches 1.0435 and 122 of 300 correct, 40.7 percent, a little above the 118 of 300 of the straight-line model of [post 04](nn-004). The walk is still finding the occasional improvement near the end, the last at iteration 9,544, but they have become rare: 147 nudges kept in 10,000.
 
 Two readings of that result are possible, and they call for different fixes. Either the blind search is what holds the loss up, and a method that knew where downhill was would be far below 1.04 by now, or this is simply how far 10,000 iterations go on this network, whatever the method. [Section 4](#4-why-random-search-cannot-scale) puts the question to a measurement.
 
@@ -196,7 +196,7 @@ One property of the method is visible already. It is **direction-blind**: it can
 
 ## 4. Why random search cannot scale
 
-The method that knows the downhill direction is gradient descent, the subject of [section 5](#5-the-gradient-the-missing-piece). `snippets/gradient_descent_preview.py` runs it from the same starting parameters and on the same budget of 10,000 iterations as the random walk, borrowing the computation of the gradient from later posts. Both methods are run on the 21-parameter network and on a wider one with 64 hidden neurons, which has $2 \cdot 64 + 64 + 64 \cdot 3 + 3 = 387$ parameters and is the network [post 22](../22-gradient-descent-optimiser/index.md) trains. Gradient descent has one setting, the learning rate $\alpha$, a positive number that sets the size of each step ([section 5](#5-the-gradient-the-missing-piece) defines it), and it is run with two values: 1, the value [post 22](../22-gradient-descent-optimiser/index.md) starts from, and 0.1.
+The method that knows the downhill direction is gradient descent, the subject of [section 5](#5-the-gradient-the-missing-piece). [`gradient_descent_preview.py`](codebox) runs it from the same starting parameters and on the same budget of 10,000 iterations as the random walk, borrowing the computation of the gradient from later posts. Both methods are run on the 21-parameter network and on a wider one with 64 hidden neurons, which has $2 \cdot 64 + 64 + 64 \cdot 3 + 3 = 387$ parameters and is the network [post 22](nn-022) trains. Gradient descent has one setting, the learning rate $\alpha$, a positive number that sets the size of each step ([section 5](#5-the-gradient-the-missing-piece) defines it), and it is run with two values: 1, the value [post 22](nn-022) starts from, and 0.1.
 
 The two methods do not behave alike from step to step, so the same quantities are reported for both. The random walk undoes every nudge that does not help, so its loss never goes up and its final loss is also the lowest it has seen. Gradient descent keeps every step, and a step can raise the loss; for it the table gives the final loss, the lowest loss seen on the way, and the number of steps on which the loss went up.
 
@@ -254,7 +254,7 @@ That direction is given by **calculus**.
 
 ## 5. The gradient: the missing piece
 
-For a function of several variables, the **gradient** is the vector of its partial derivatives, one slope per variable ([post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) builds both ideas from zero). Write $\theta_1, \theta_2, \dots, \theta_{21}$ for the 21 parameters, weights and biases alike, and $L$ for the loss. Then
+For a function of several variables, the **gradient** is the vector of its partial derivatives, one slope per variable ([post 10](nn-010) builds both ideas from zero). Write $\theta_1, \theta_2, \dots, \theta_{21}$ for the 21 parameters, weights and biases alike, and $L$ for the loss. Then
 
 $$\nabla L = \left(\frac{\partial L}{\partial \theta_1},\ \frac{\partial L}{\partial \theta_2},\ \dots,\ \frac{\partial L}{\partial \theta_{21}}\right).$$
 
@@ -275,11 +275,11 @@ The idea is older than neural networks. Cauchy described it in 1847 as a general
 
 ### 5.1. One parameter, by hand
 
-The rule can be tried without any of that machinery on a loss with a single parameter, $f(w) = w^2$. Its lowest point is at $w = 0$, and its slope at any $w$ is $2w$, a fact [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) derives.
+The rule can be tried without any of that machinery on a loss with a single parameter, $f(w) = w^2$. Its lowest point is at $w = 0$, and its slope at any $w$ is $2w$, a fact [post 10](nn-010) derives.
 
 Start at $w = 5$, where the loss is 25 and the slope is 10. With $\alpha = 0.1$ the rule gives $w \leftarrow 5 - 0.1 \cdot 10 = 4$, and the loss falls to 16. No direction was tried and rejected: the slope was positive, so the step went the other way. With a plus sign in place of the minus the same step climbs, and the loss goes 36, 51.84, 74.65 on the first three steps, rising on every one.
 
-`snippets/learning_rate_1d.py` repeats the step 100 times for five learning rates:
+[`learning_rate_1d.py`](codebox) repeats the step 100 times for five learning rates:
 
 ```python
 for learning_rate in (0.001, 0.01, 0.1, 1.0, 10.0):
@@ -334,7 +334,7 @@ A boundary section, because the algorithm has well-known limitations that later 
 
 The choice of post order is deliberate. Many introductions begin with the calculus and arrive at "and therefore gradient descent" several chapters later. This series goes the other way: **first see why blind methods fail; then learn the tools that make targeted methods possible**.
 
-Motivation arrives first, mechanism second. Posts [10](../10-derivatives-partial-derivatives-and-gradients/index.md) and [11](../11-the-chain-rule/index.md) build the calculus toolkit, posts 12 to 21 derive and code backpropagation, and posts 22 to 27 introduce successively smarter optimisers. By the end of [post 27](../27-adam-optimiser/index.md), the spiral classifier is a real, trained network.
+Motivation arrives first, mechanism second. Posts [10](nn-010) and [11](nn-011) build the calculus toolkit, posts 12 to 21 derive and code backpropagation, and posts 22 to 27 introduce successively smarter optimisers. By the end of [post 27](nn-027), the spiral classifier is a real, trained network.
 
 | Posts | Topic | What it adds |
 |:---:|---|---|
@@ -364,7 +364,7 @@ The metaphor breaks down in high dimensions (a 21-dimensional hill is hard to vi
 
 ## 9. Make it run: four scripts, every number
 
-Every number in this post is printed by a script in `snippets/`. Each runs from the series root, for example `python posts/09-introduction-to-optimisation/snippets/random_selection.py`, and is seeded, so it prints the same output on every run. The three that use the network call `nnfs.init()` (seed 0, `float32`) and need the `nnfs` package (`pip install nnfs`) besides NumPy. The fourth needs only the standard library. The times are those of an idle laptop CPU; a busy machine took up to four times as long.
+Every number in this post is printed by a script in the [code panel](codebox). Each is seeded, so it prints the same output on every run. The three that use the network call `nnfs.init()` (seed 0, `float32`) and need the `nnfs` package besides NumPy. The fourth needs only the standard library. The times are those of an idle laptop CPU; a busy machine took up to four times as long.
 
 | Command | Sections | What it prints | Time |
 |---|---|---|---|
@@ -436,7 +436,7 @@ The two long runs on the 21-parameter network repeat the first 10,000 iterations
   the loss went up on 25,028 of 100,000 steps
 ```
 
-The preview script computes the gradient with nine lines that this post has not derived: the gradient of the loss with respect to the logits from [post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md), the dense-layer gradients from [post 16](../16-coding-backpropagation/index.md), and the ReLU gradient from [post 17](../17-backpropagation-through-activation-functions/index.md). Its update is the rule of [section 5](#5-the-gradient-the-missing-piece), applied to the four parameter arrays. Nothing else in this post depends on those lines; they are there to put a number on what knowing the direction is worth, and [post 22](../22-gradient-descent-optimiser/index.md) rebuilds the same loop from classes.
+The preview script computes the gradient with nine lines that this post has not derived: the gradient of the loss with respect to the logits from [post 19](nn-019), the dense-layer gradients from [post 16](nn-016), and the ReLU gradient from [post 17](nn-017). Its update is the rule of [section 5](#5-the-gradient-the-missing-piece), applied to the four parameter arrays. Nothing else in this post depends on those lines; they are there to put a number on what knowing the direction is worth, and [post 22](nn-022) rebuilds the same loop from classes.
 
 All the runs on the spiral start from the same data and the same initial parameters, because each script replays the random stream from seed 0 before it builds a network. The `seeds` mode keeps that start and reseeds only the stream the nudges are drawn from.
 
@@ -450,10 +450,10 @@ All the runs on the spiral start from the same data and the same initial paramet
 - **One seed is one run.** The tables print a single seeded run of each method. The `seeds` output of [section 4](#4-why-random-search-cannot-scale) shows what that hides for the walk: from one stream of nudges to the next its final loss moves in the second decimal, from 1.0321 to 1.0793 on 21 parameters. A difference of 0.03 between two walk results is therefore not a finding; the 0.2 by which gradient descent leads on 387 parameters is. Gradient descent draws nothing at random once it has started, but its result depends on the starting parameters, and those were not varied here.
 - **The revert restores the wrong values.** Random perturbation must go back to the parameters as they were *before* the nudge. In the loop of [section 3](#3-strategy-2-random-perturbation) those are the `best_...` copies, taken with `.copy()`. Without the copy, `best_dense1_weights` is a second name for the very array that `+=` goes on changing, the revert does nothing, and the walk keeps every bad step.
 - **The plus sign.** Stepping along the gradient instead of against it climbs. The symptom is unmistakable, a loss that rises on every iteration, as in the 36, 51.84, 74.65 of [section 5.1](#51-one-parameter-by-hand).
-- **The gradient is zero away from a minimum.** At a saddle point the loss rises in some directions and falls in others, and the gradient is exactly zero there, so the rule stops moving. In high dimensions saddle points are thought to be far more common than poor local minima, and the momentum of [post 24](../24-momentum/index.md) is one way to keep moving through a flat region.
-- **The gradient cannot be written down.** Then it can be estimated numerically, by nudging one parameter at a time and measuring the change in the loss. [Post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) defines that finite-difference estimate. It costs at least one forward pass per parameter, 21 or 387 per step here, which is why this series uses it only to check the gradients that backpropagation computes.
+- **The gradient is zero away from a minimum.** At a saddle point the loss rises in some directions and falls in others, and the gradient is exactly zero there, so the rule stops moving. In high dimensions saddle points are thought to be far more common than poor local minima, and the momentum of [post 24](nn-024) is one way to keep moving through a flat region.
+- **The gradient cannot be written down.** Then it can be estimated numerically, by nudging one parameter at a time and measuring the change in the loss. [Post 10](nn-010) defines that finite-difference estimate. It costs at least one forward pass per parameter, 21 or 387 per step here, which is why this series uses it only to check the gradients that backpropagation computes.
 
-Every step in this post computes the loss on all 300 points; computing it on a random subset at each step, the mini-batch of [post 32](../32-mini-batching/index.md), is what the word *stochastic* in stochastic gradient descent refers to.
+Every step in this post computes the loss on all 300 points; computing it on a random subset at each step, the mini-batch of [post 32](nn-032), is what the word *stochastic* in stochastic gradient descent refers to.
 
 ---
 
@@ -469,7 +469,7 @@ Every step in this post computes the loss on all 300 points; computing it on a r
 | More parameters | On 387, gradient descent reaches 0.8737 (1.0226 at the steadier $\alpha = 0.1$); the walk stays above 1.04 in every stream |
 | Gradient | The vector of partial derivatives; its negative is the steepest-descent direction |
 | Update rule | $\theta \leftarrow \theta - \alpha \, \nabla L$, with $\alpha$ the learning rate that sets the step size |
-| What comes next | Calculus (posts [10](../10-derivatives-partial-derivatives-and-gradients/index.md) and [11](../11-the-chain-rule/index.md)), backpropagation (12 to 21), optimisers (22 to 27) |
+| What comes next | Calculus (posts [10](nn-010) and [11](nn-011)), backpropagation (12 to 21), optimisers (22 to 27) |
 
 ---
 
@@ -478,7 +478,7 @@ Every step in this post computes the loss on all 300 points; computing it on a r
 1. **Reading one comparison as a verdict on a method.** A result belongs to a method, a network, a step size, a budget and a seed together; [section 4](#4-why-random-search-cannot-scale) reverses its first impression twice by changing one of them.
 2. **Setting the learning rate by intuition.** On the 387-parameter network a learning rate of 1 made the loss rise on 4,628 of 10,000 steps and still ended lower than a rate of 0.1 that never rose. Neither could have been guessed; confirm with a scan over several values or start from a known default (Adam typically uses `1e-3`).
 3. **Reading "subtract the gradient" as subtracting one number.** $\nabla L$ has one component per parameter, and each parameter is moved by its own component. The 21 parameters receive 21 different steps.
-4. **Minimising something that has no slope.** The rule needs a loss that changes smoothly with the parameters. This is why [post 08](../08-loss-categorical-cross-entropy/index.md) built cross-entropy and did not train on accuracy: accuracy stays flat and then jumps, and a flat stretch gives the gradient nothing to report. A low training loss is also not the end of the story; whether it carries over to new data is the subject of [post 28](../28-generalization-and-testing/index.md).
+4. **Minimising something that has no slope.** The rule needs a loss that changes smoothly with the parameters. This is why [post 08](nn-008) built cross-entropy and did not train on accuracy: accuracy stays flat and then jumps, and a flat stretch gives the gradient nothing to report. A low training loss is also not the end of the story; whether it carries over to new data is the subject of [post 28](nn-028).
 
 ---
 
@@ -494,5 +494,5 @@ Every step in this post computes the loss on all 300 points; computing it on a r
 
 ## What to read next
 
-- **[Post 10 - Derivatives, partial derivatives, and gradients](../10-derivatives-partial-derivatives-and-gradients/index.md):** the calculus toolkit behind $\nabla L$, including the finite-difference estimate of a slope.
-- **[Post 22 - Gradient-descent optimiser](../22-gradient-descent-optimiser/index.md):** the update rule of this post as an `Optimizer_SGD` class, trained on the spiral with the gradients of posts 12 to 21.
+- **[Post 10 - Derivatives, partial derivatives, and gradients](nn-010):** the calculus toolkit behind $\nabla L$, including the finite-difference estimate of a slope.
+- **[Post 22 - Gradient-descent optimiser](nn-022):** the update rule of this post as an `Optimizer_SGD` class, trained on the spiral with the gradients of posts 12 to 21.

@@ -1,15 +1,11 @@
 """Post 09, section 2: random selection on the 21-parameter spiral classifier.
 
-Run from the series root:
-    python posts/09-introduction-to-optimisation/snippets/random_selection.py
-    python posts/09-introduction-to-optimisation/snippets/random_selection.py 100000
-
 Every iteration throws the 21 parameters away, draws 21 new ones, and keeps the set with the
 lowest loss seen so far. The default is 10,000 draws at a scale of 0.05; a number on the command
 line sets another budget. The script then makes 10,000 draws each at scales 1.0 and 10.0, to check
 that wider draws do not rescue the method.
 
-Needs NumPy and the nnfs helper package (pip install nnfs). Layer_Dense, Activation_ReLU,
+Needs NumPy and the nnfs helper package. Layer_Dense, Activation_ReLU,
 Activation_Softmax and the two loss classes are the classes of posts 04, 06 and 08, unchanged.
 """
 import sys

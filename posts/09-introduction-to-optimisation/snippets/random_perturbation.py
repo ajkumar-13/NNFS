@@ -1,10 +1,5 @@
 """Post 09, sections 3 and 4: random perturbation, on easy data and on the spiral.
 
-Run from the series root:
-    python posts/09-introduction-to-optimisation/snippets/random_perturbation.py
-    python posts/09-introduction-to-optimisation/snippets/random_perturbation.py long
-    python posts/09-introduction-to-optimisation/snippets/random_perturbation.py seeds
-
 Every iteration adds a small random amount to all parameters, keeps the change if the loss is
 lower than the best so far (starting from the loss of the initial parameters) and undoes it
 otherwise. Three runs of 10,000 iterations each: the 21-parameter network on three side-by-side
@@ -14,7 +9,7 @@ network on the spiral instead (about 15 seconds on a CPU). With the argument see
 spiral runs are repeated from the same start with 20 other streams of nudges and the spread of the
 final loss is printed (about a minute and a half).
 
-Needs NumPy and the nnfs helper package (pip install nnfs). Layer_Dense, Activation_ReLU,
+Needs NumPy and the nnfs helper package. Layer_Dense, Activation_ReLU,
 Activation_Softmax and the two loss classes are the classes of posts 04, 06 and 08, unchanged.
 """
 import contextlib

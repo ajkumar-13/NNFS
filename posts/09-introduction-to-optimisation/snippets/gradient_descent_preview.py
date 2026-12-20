@@ -1,9 +1,5 @@
 """Post 09, sections 4 and 5: what the update rule does with the same budget as the random walk.
 
-Run from the series root:
-    python posts/09-introduction-to-optimisation/snippets/gradient_descent_preview.py
-    python posts/09-introduction-to-optimisation/snippets/gradient_descent_preview.py long
-
 Gradient descent on the spiral for 10,000 steps, from the same start as random_perturbation.py:
 on the 21-parameter network and on the 387-parameter one, each with a learning rate of 1 and of
 0.1. With the argument long, one run of 100,000 steps of the 21-parameter network at a learning
@@ -17,7 +13,7 @@ The gradient is computed by a backward pass that this post has not derived. Its 
 borrowed from later posts (the loss and softmax gradient from post 19, the dense-layer gradients
 from post 16, the ReLU gradient from post 17); post 22 writes the same loop with classes.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Needs NumPy and the nnfs helper package.
 """
 import sys
 
