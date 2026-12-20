@@ -1,8 +1,5 @@
 """Post 23, sections 6.2 and 7.1: a decay that is too large, decay=1e-2, and the plateau test.
 
-Run from the series root:
-    python posts/23-learning-rate-decay/snippets/decay_too_large.py
-
 Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; the training loop of
 train_with_decay.py as a function; five runs of 10,001 epochs with
 Optimizer_SGD(learning_rate=1.0, decay=1e-2), for seeds 0 to 4; and, after each of them, 3,000 more

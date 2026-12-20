@@ -1,8 +1,5 @@
 """Post 23, sections 6 and 7: a constant rate against decay=1e-3, for five seeds.
 
-Run from the series root:
-    python posts/23-learning-rate-decay/snippets/seed_spread.py
-
 Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; the training loop of
 train_with_decay.py as a function; and ten runs of 10,001 epochs, Optimizer_SGD(learning_rate=1.0)
 (the run of post 22) and Optimizer_SGD(learning_rate=1.0, decay=1e-3), each for seeds 0 to 4.

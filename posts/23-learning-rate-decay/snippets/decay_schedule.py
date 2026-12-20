@@ -1,8 +1,5 @@
 """Post 23, sections 2 to 4: the decay schedule and the optimiser class that implements it.
 
-Run from the series root:
-    python posts/23-learning-rate-decay/snippets/decay_schedule.py
-
 Contents: Optimizer_SGD with a decay argument and the three-method contract; the learning rate the
 class uses at given updates for four decay rates; when the rate reaches a half, a quarter, an
 eighth and a tenth; the same budget under an exponential and a step schedule; and the sum of all

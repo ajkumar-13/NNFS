@@ -1,8 +1,5 @@
 """Post 23, section 10: five ways the decay code goes wrong, four of them without raising anything.
 
-Run from the series root:
-    python posts/23-learning-rate-decay/snippets/what_can_go_wrong.py
-
 Contents: the counter incremented once per layer; a hook that is never called; an update that reads
 the base rate; an optimiser object used for a second run; and a negative decay.
 

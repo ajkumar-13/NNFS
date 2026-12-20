@@ -1,8 +1,8 @@
 # 23 - Learning-rate decay
 
-> **TL;DR.** A constant learning rate of 1.0 trains the spiral classifier of [post 22](../22-gradient-descent-optimiser/index.md) in jumps: over five seeds the loss goes up on 4,154 to 4,765 of the 10,000 steps, by as much as 1.10 in a single step. The schedule $\alpha_t = \alpha_0 / (1 + d \cdot t)$, added to `Optimizer_SGD` as two short methods and a counter, removes the jumps at $d = 10^{-3}$ (no rise above 0.0152), and it pays for that with distance: the decayed rates add up to 24 percent of the constant ones. On the documented seed the loss ends at 0.7612 against 0.8737 with the accuracy unchanged at 64.7 percent, but the end value of a curve that jumps is a draw: by the mean loss of the last 1,000 epochs decay is ahead on one of five seeds only, and a decay of $10^{-2}$ stalls every seed near a loss of 1.06.
+> **TL;DR.** A constant learning rate of 1.0 trains the spiral classifier of [post 22](nn-022) in jumps: over five seeds the loss goes up on 4,154 to 4,765 of the 10,000 steps, by as much as 1.10 in a single step. The schedule $\alpha_t = \alpha_0 / (1 + d \cdot t)$, added to `Optimizer_SGD` as two short methods and a counter, removes the jumps at $d = 10^{-3}$ (no rise above 0.0152), and it pays for that with distance: the decayed rates add up to 24 percent of the constant ones. On the documented seed the loss ends at 0.7612 against 0.8737 with the accuracy unchanged at 64.7 percent, but the end value of a curve that jumps is a draw: by the mean loss of the last 1,000 epochs decay is ahead on one of five seeds only, and a decay of $10^{-2}$ stalls every seed near a loss of 1.06.
 >
-> **Prerequisites:** [Post 22](../22-gradient-descent-optimiser/index.md).
+> **Prerequisites:** [Post 22 - Gradient-descent optimiser](nn-022).
 > **Safe to skip?** Skip it if the reader can already write an optimiser whose learning rate follows $\alpha_0 / (1 + d \cdot t)$ with a counter that advances once per update, and can tell from a training log whether a flat loss comes from the rate or from the gradient.
 >
 > **After reading, you will be able to:**
@@ -19,7 +19,7 @@
 
 ## 1. The question: can one learning rate serve the whole run?
 
-[Post 22](../22-gradient-descent-optimiser/index.md) trained the spiral classifier with `Optimizer_SGD(learning_rate=1.0)`, and the rate stayed at 1.0 for all 10,001 epochs. `snippets/seed_spread.py` repeats that run: on the documented seed it ends at a loss of 0.8737 and an accuracy of 64.7 percent. It also counts something that a log of every 100th or 1,000th epoch hides: on 4,628 of the 10,000 steps the loss went up.
+[Post 22](nn-022) trained the spiral classifier with `Optimizer_SGD(learning_rate=1.0)`, and the rate stayed at 1.0 for all 10,001 epochs. [`seed_spread.py`](codebox) repeats that run: on the documented seed it ends at a loss of 0.8737 and an accuracy of 64.7 percent. It also counts something that a log of every 100th or 1,000th epoch hides: on 4,628 of the 10,000 steps the loss went up.
 
 A learning rate has two jobs, and they pull in opposite directions.
 
@@ -52,7 +52,7 @@ The formula comes from one rule: at every update the reciprocal of the rate grow
 
 ### 2.1. What different values of $d$ look like
 
-`snippets/decay_schedule.py` reads the rate off the class of [section 4](#4-the-updated-optimiser-class) at chosen updates, with $\alpha_0 = 1.0$:
+[`decay_schedule.py`](codebox) reads the rate off the class of [section 4](#4-the-updated-optimiser-class) at chosen updates, with $\alpha_0 = 1.0$:
 
 ```text
      t   d=0        d=0.0001   d=0.001    d=0.01     d=0.1
@@ -124,7 +124,7 @@ The sum also explains the form. For noisy gradients, two conditions on the step 
 
 ## 4. The updated optimiser class
 
-The update of [post 22](../22-gradient-descent-optimiser/index.md) is one line per parameter array, called once per layer. Decay needs two more moments in every training step: one before the layers are updated, to compute the rate, and one after all of them are, to count the update. That gives the class three methods that the training loop calls, two of them new:
+The update of [post 22](nn-022) is one line per parameter array, called once per layer. Decay needs two more moments in every training step: one before the layers are updated, to compute the rate, and one after all of them are, to count the update. That gives the class three methods that the training loop calls, two of them new:
 
 ```python
 class Optimizer_SGD:
@@ -148,7 +148,7 @@ class Optimizer_SGD:
         self.iterations += 1
 ```
 
-Against the class of [post 22](../22-gradient-descent-optimiser/index.md), the additions are the `decay` argument, the attributes `current_learning_rate`, `decay` and `iterations`, and the methods `pre_update_params` and `post_update_params`. The two existing lines change in one name each: `update_params` reads `current_learning_rate` where it read `learning_rate`. The figure sets the class beside the calls that the training loop of [section 5](#5-the-training-loop-with-decay) makes to it.
+Against the class of [post 22](nn-022), the additions are the `decay` argument, the attributes `current_learning_rate`, `decay` and `iterations`, and the methods `pre_update_params` and `post_update_params`. The two existing lines change in one name each: `update_params` reads `current_learning_rate` where it read `learning_rate`. The figure sets the class beside the calls that the training loop of [section 5](#5-the-training-loop-with-decay) makes to it.
 
 ![A card with the class Optimizer_SGD. Beside the constructor's attributes stand the symbols alpha_0 for learning_rate, alpha_t for current_learning_rate, d for decay and t for iterations. Tags mark pre_update_params and post_update_params as run once per step and update_params as run once per layer; in update_params the parameters layer.weights and layer.biases are orange and the gradients layer.dweights and layer.dbiases purple. On the left, arrows run from the constructor call, once before the loop, and from the four calls of every step, pre_update_params, update_params for dense1 and for dense2, and post_update_params, to their methods.](diagrams/03-optimizer-class.svg)
 
@@ -156,7 +156,7 @@ Against the class of [post 22](../22-gradient-descent-optimiser/index.md), the a
 
 **Two rate attributes.** `learning_rate` is $\alpha_0$ and is never overwritten. `current_learning_rate` is $\alpha_t$, written by `pre_update_params` and read by `update_params`. It is an attribute and not a return value because `update_params` is called once per layer and every layer of one step must see the same rate.
 
-**The default is no decay.** With `decay=0.0` the guard `if self.decay:` is false, the division is skipped, and `current_learning_rate` keeps its initial value. A loop that calls `update_params` alone, as the loop of [post 22](../22-gradient-descent-optimiser/index.md) does, behaves exactly as before.
+**The default is no decay.** With `decay=0.0` the guard `if self.decay:` is false, the division is skipped, and `current_learning_rate` keeps its initial value. A loop that calls `update_params` alone, as the loop of [post 22](nn-022) does, behaves exactly as before.
 
 **The counter has its own method.** `update_params` runs once per layer, so a counter incremented there would advance twice per step in this network ([section 10](#10-what-can-go-wrong) measures it). `post_update_params` runs once per step.
 
@@ -174,7 +174,7 @@ After a run of 10,001 updates the counter stands at 10,001, and the last update,
 
 ## 5. The training loop with decay
 
-The setup is the one of [post 22](../22-gradient-descent-optimiser/index.md): `nnfs.init()`, which sets the seed to 0 and the dtype to float32, then `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, a ReLU, `Layer_Dense(64, 3)` and the combined softmax and cross-entropy class, with weights of 0.01 times standard normal draws, biases of zero, and 10,001 full-batch epochs. Against that post's loop, the optimiser gets its `decay` argument, the two new calls enclose the updates, and the log prints the rate.
+The setup is the one of [post 22](nn-022): `nnfs.init()`, which sets the seed to 0 and the dtype to float32, then `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, a ReLU, `Layer_Dense(64, 3)` and the combined softmax and cross-entropy class, with weights of 0.01 times standard normal draws, biases of zero, and 10,001 full-batch epochs. Against that post's loop, the optimiser gets its `decay` argument, the two new calls enclose the updates, and the log prints the rate.
 
 ```python
 optimizer = Optimizer_SGD(learning_rate=1.0, decay=1e-3)
@@ -207,7 +207,7 @@ for epoch in range(10001):
               f'acc {accuracy:.4f}  lr {optimizer.current_learning_rate:.4f}')
 ```
 
-`snippets/train_with_decay.py` prints:
+[`train_with_decay.py`](codebox) prints:
 
 ```text
 epoch     0  loss 1.0986  acc 0.3600  lr 1.0000
@@ -231,7 +231,7 @@ The `lr` column is the rate that the update of that epoch used, and it follows t
 
 ### 6.1. Five seeds, with and without decay
 
-One run is one draw of the data and of the initial weights. `snippets/seed_spread.py` trains the network ten times: with the constant rate of [post 22](../22-gradient-descent-optimiser/index.md) and with `decay=1e-3`, each for seeds 0 to 4, where seed 0 is the documented run. `rises` counts the steps on which the loss went up, `largest` is the largest single rise, the next column is the lowest and the highest loss of the last 1,000 epochs, and the last two columns are the mean loss and the mean accuracy of those 1,000 epochs.
+One run is one draw of the data and of the initial weights. [`seed_spread.py`](codebox) trains the network ten times: with the constant rate of [post 22](nn-022) and with `decay=1e-3`, each for seeds 0 to 4, where seed 0 is the documented run. `rises` counts the steps on which the loss went up, `largest` is the largest single rise, the next column is the lowest and the highest loss of the last 1,000 epochs, and the last two columns are the mean loss and the mean accuracy of those 1,000 epochs.
 
 ```text
 seed  setting     loss    acc     rises  largest  loss in the last 1,000 epochs   |gradient|  mean loss  mean acc
@@ -266,7 +266,7 @@ decay has the lower mean loss on seeds [0], the higher mean accuracy on seeds [0
 
 ### 6.2. A smaller and a larger decay
 
-`snippets/decay_too_small.py` and `snippets/decay_too_large.py` run the same five seeds with $d = 10^{-4}$ and with $d = 10^{-2}$:
+[`decay_too_small.py`](codebox) and [`decay_too_large.py`](codebox) run the same five seeds with $d = 10^{-4}$ and with $d = 10^{-2}$:
 
 ```text
 decay 1e-4  final loss 0.4610 to 1.0095   final accuracy 0.4633 to 0.8233   rises 4090 to 4719   largest rise 0.0425 to 0.0722
@@ -285,7 +285,7 @@ On the documented seed the four settings end at 0.8737 ($d = 0$), 0.9710 ($10^{-
 
 **Decay solves overshooting.** A loss that rises after an update means the step went past the bottom of the valley it was in. A smaller rate makes that step shorter, and [section 6.1](#61-five-seeds-with-and-without-decay) shows the effect on every seed.
 
-**Decay does not make training faster.** Every decayed step is shorter than the constant-rate step from the same point would be. Where the constant-rate run was making progress between its jumps, decay slows that progress down, which is what four of the five seeds show. Getting further in the same number of epochs needs steps that are better aimed, not smaller; that is the subject of [post 24](../24-momentum/index.md).
+**Decay does not make training faster.** Every decayed step is shorter than the constant-rate step from the same point would be. Where the constant-rate run was making progress between its jumps, decay slows that progress down, which is what four of the five seeds show. Getting further in the same number of epochs needs steps that are better aimed, not smaller; that is the subject of [post 24](nn-024).
 
 **Decay cannot move an optimiser out of a point where the gradient is zero.** At a local minimum the update is the rate times a gradient of zero, whatever the rate is.
 
@@ -299,7 +299,7 @@ A loss that has stopped falling has two possible causes, since each update is $\
 | The loss falls on every step, by less and less, and `current_learning_rate` is a small fraction of its start | The rate has run out | No: more decay makes it worse; a smaller $d$ or a restored rate helps |
 | The loss is flat, and stays flat when the rate is restored | A minimum, or a region too flat for any stable rate: the gradient is near zero | No schedule helps |
 
-The second and third rows cannot be told apart by the length of the gradient alone. `snippets/decay_too_large.py` shows it on the stalled runs of $d = 10^{-2}$:
+The second and third rows cannot be told apart by the length of the gradient alone. [`decay_too_large.py`](codebox) shows it on the stalled runs of $d = 10^{-2}$:
 
 ```text
 seed  loss    acc     last rate  |gradient|  fall in the last 1,000 epochs   loss after  acc after
@@ -326,12 +326,12 @@ Two extra methods are a lot of structure for a division and an increment. They a
 
 | Optimiser | `pre_update_params` | `update_params` | `post_update_params` |
 |---|---|---|---|
-| Gradient descent ([post 22](../22-gradient-descent-optimiser/index.md)) | not present | $\theta \leftarrow \theta - \alpha g$ | not present |
+| Gradient descent ([post 22](nn-022)) | not present | $\theta \leftarrow \theta - \alpha g$ | not present |
 | With decay (this post) | recompute $\alpha_t$ from $t$ | $\theta \leftarrow \theta - \alpha_t g$ | $t \leftarrow t + 1$ |
-| Momentum ([post 24](../24-momentum/index.md)) | the same | $v \leftarrow \beta v - \alpha_t g$, then $\theta \leftarrow \theta + v$ | the same |
-| AdaGrad ([post 25](../25-adagrad/index.md)) | the same | $G \leftarrow G + g^2$, then $\theta \leftarrow \theta - \alpha_t g / (\sqrt{G} + \epsilon)$ | the same |
-| RMSProp ([post 26](../26-rmsprop/index.md)) | the same | $G \leftarrow \rho G + (1 - \rho) g^2$, then the AdaGrad step | the same |
-| Adam ([post 27](../27-adam-optimiser/index.md)) | the same | moving averages of $g$ and $g^2$, corrected for their zero start, then the step | the same |
+| Momentum ([post 24](nn-024)) | the same | $v \leftarrow \beta v - \alpha_t g$, then $\theta \leftarrow \theta + v$ | the same |
+| AdaGrad ([post 25](nn-025)) | the same | $G \leftarrow G + g^2$, then $\theta \leftarrow \theta - \alpha_t g / (\sqrt{G} + \epsilon)$ | the same |
+| RMSProp ([post 26](nn-026)) | the same | $G \leftarrow \rho G + (1 - \rho) g^2$, then the AdaGrad step | the same |
+| Adam ([post 27](nn-027)) | the same | moving averages of $g$ and $g^2$, corrected for their zero start, then the step | the same |
 
 The four update lines of [section 5](#5-the-training-loop-with-decay) are therefore written once. Replacing the optimiser object replaces the middle column and leaves the loop alone, and the decay of this post comes with every later optimiser at no further cost.
 
@@ -339,24 +339,15 @@ The four update lines of [section 5](#5-the-training-loop-with-decay) are theref
 
 ## 9. Make it run: schedule, training, seeds
 
-Six scripts hold every code block and every printed number of this post. They run from the series root:
+Six scripts in the [code panel](codebox) hold every code block and every printed number of this post: [`decay_schedule.py`](codebox), [`train_with_decay.py`](codebox), [`seed_spread.py`](codebox), [`decay_too_small.py`](codebox), [`decay_too_large.py`](codebox) and [`what_can_go_wrong.py`](codebox).
 
-```text
-python posts/23-learning-rate-decay/snippets/decay_schedule.py
-python posts/23-learning-rate-decay/snippets/train_with_decay.py
-python posts/23-learning-rate-decay/snippets/seed_spread.py
-python posts/23-learning-rate-decay/snippets/decay_too_small.py
-python posts/23-learning-rate-decay/snippets/decay_too_large.py
-python posts/23-learning-rate-decay/snippets/what_can_go_wrong.py
-```
-
-`decay_schedule.py` and `what_can_go_wrong.py` need only NumPy, train nothing and finish in under a second. The other four also need the `nnfs` package for the spiral data and for `nnfs.init()`. `train_with_decay.py` is the documented run and takes about 7 seconds. `seed_spread.py` trains ten networks for 10,001 epochs and takes a little over a minute; `decay_too_small.py` and `decay_too_large.py` train five each and take 40 to 50 seconds. These three call `nnfs.init()` once and `np.random.seed(seed)` before each run, so that each seed draws its own data and its own weights. The dense layer, the ReLU and the combined softmax and loss class are those of posts [16](../16-coding-backpropagation/index.md) and [19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md), unchanged.
+`decay_schedule.py` and `what_can_go_wrong.py` need only NumPy, train nothing and finish in under a second. The other four also need the `nnfs` package for the spiral data and for `nnfs.init()`. `train_with_decay.py` is the documented run and takes about 7 seconds. `seed_spread.py` trains ten networks for 10,001 epochs and takes a little over a minute; `decay_too_small.py` and `decay_too_large.py` train five each and take 40 to 50 seconds. These three call `nnfs.init()` once and `np.random.seed(seed)` before each run, so that each seed draws its own data and its own weights. The dense layer, the ReLU and the combined softmax and loss class are those of posts [16](nn-016) and [19](nn-019), unchanged.
 
 ---
 
 ## 10. What can go wrong?
 
-None of the first four mistakes raises an error. `snippets/what_can_go_wrong.py` runs each for 10,001 updates on two layers whose gradients are set to 1, so that the distance a weight has moved equals the sum of the rates used.
+None of the first four mistakes raises an error. [`what_can_go_wrong.py`](codebox) runs each for 10,001 updates on two layers whose gradients are set to 1, so that the distance a weight has moved equals the sum of the rates used.
 
 ```text
 == Reference: the class of section 4, decay=1e-3, two layers, 10,001 updates
@@ -371,7 +362,7 @@ iterations 20002   last rate 0.0476   distance moved 1522.8
 
 The last rate is $1/(1 + 2 \times 10^{-3} \cdot 10{,}000) = 1/21$. A network with ten layers would decay ten times too fast.
 
-**A hook that is never called.** Without `pre_update_params` the rate is never recomputed, and without `post_update_params` the counter never moves. Either way the run is the constant-rate run of [post 22](../22-gradient-descent-optimiser/index.md), whatever `decay` says:
+**A hook that is never called.** Without `pre_update_params` the rate is never recomputed, and without `post_update_params` the counter never moves. Either way the run is the constant-rate run of [post 22](nn-022), whatever `decay` says:
 
 ```text
 no pre_update_params : iterations 10001   last rate 1.0000   distance moved 10001.0
@@ -444,5 +435,5 @@ A decay that is too large raises nothing either; its stalled runs are measured i
 
 ## What to read next
 
-- **[Post 24 - Momentum](../24-momentum/index.md):** a velocity that carries the direction of earlier steps, so that the steps are better aimed and not only smaller.
-- **[Post 32 - Mini-batching](../32-mini-batching/index.md):** an epoch then holds many updates, and `iterations` counts updates, so a decay chosen for 10,001 full-batch epochs has to be chosen again.
+- **[Post 24 - Momentum](nn-024):** a velocity that carries the direction of earlier steps, so that the steps are better aimed and not only smaller.
+- **[Post 32 - Mini-batching](nn-032):** an epoch then holds many updates, and `iterations` counts updates, so a decay chosen for 10,001 full-batch epochs has to be chosen again.

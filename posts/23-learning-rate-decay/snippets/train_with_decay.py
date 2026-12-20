@@ -1,8 +1,5 @@
 """Post 23, section 5: the documented training run with learning-rate decay.
 
-Run from the series root:
-    python posts/23-learning-rate-decay/snippets/train_with_decay.py
-
 Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; and the training
 loop of post 22 with the two new optimiser calls, run for 10,001 epochs on the spiral data.
 

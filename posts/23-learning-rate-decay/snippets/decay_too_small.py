@@ -1,8 +1,5 @@
 """Post 23, section 6.2: a decay that is too small to change much, decay=1e-4, for five seeds.
 
-Run from the series root:
-    python posts/23-learning-rate-decay/snippets/decay_too_small.py
-
 Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; the training loop of
 train_with_decay.py as a function; and five runs of 10,001 epochs with
 Optimizer_SGD(learning_rate=1.0, decay=1e-4), for seeds 0 to 4.
