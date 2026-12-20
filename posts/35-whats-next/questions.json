@@ -349,7 +349,7 @@
         "recurrence"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
+      "updated": "2026-12-20",
       "prompt": "A reader wants to see a recurrent network's forward and backward pass written out in NumPy, in the style of this series. Which of the sources the post names for recurrence does that?",
       "select": "single",
       "options": [
@@ -378,7 +378,7 @@
           "feedback": "Right: a character-level recurrent network in NumPy, forward and backward, which updates its parameters with AdaGrad."
         }
       ],
-      "explanation": "Section 2.2 separates three kinds of source. The paper introduces the method, the explainer draws it, and the from-scratch source writes it: the sibling series `rnn-from-scratch` and Karpathy's `min-char-rnn`, a character-level recurrent network in about a hundred lines of NumPy.",
+      "explanation": "Section 2.2 separates three kinds of source. The paper introduces the method, the explainer draws it, and the from-scratch source writes it: the sibling series Recurrent Neural Networks from Scratch and Karpathy's `min-char-rnn`, a character-level recurrent network in about a hundred lines of NumPy.",
       "hints": [
         "The post lists a paper, an explainer and a from-scratch source for each architecture. Which kind contains code?"
       ]
@@ -516,7 +516,7 @@
         "choosing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
+      "updated": "2026-12-20",
       "prompt": "A reader wants to classify bird calls from spectrograms: grids of sound energy with time on one axis and frequency on the other, in which the same call can occur at any moment of a recording. Which addition to the dense network should be studied first?",
       "select": "single",
       "options": [
@@ -545,7 +545,7 @@
           "feedback": "That makes training cheaper on suitable hardware. It adds nothing a dense layer lacks on a grid."
         }
       ],
-      "explanation": "Section 7 sends images, spectrograms and other grids to weights shared over positions, the convolutional layer of section 2.1, and to the sibling series `cnn-from-scratch`. A pattern that can occur anywhere in a grid is the case weight sharing was made for. The task is supervised classification, so no new framing is needed.",
+      "explanation": "Section 7 sends images, spectrograms and other grids to weights shared over positions, the convolutional layer of section 2.1, and to the sibling series Convolutional Neural Networks from Scratch. A pattern that can occur anywhere in a grid is the case weight sharing was made for. The task is supervised classification, so no new framing is needed.",
       "hints": [
         "Decide first whether the task needs a new kind of layer or a new source of targets.",
         "The same pattern can occur at any place of the input: which layer reuses its weights across places of a grid?"
@@ -651,10 +651,10 @@
         "training-loop"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
+      "updated": "2026-12-20",
       "prompt": "A colleague writes: \"A network that contains batch normalisation and a recurrent layer can be trained and evaluated with the loop of post 22 exactly as it stands, because every new layer is only a `forward` and a `backward`.\" Say what is right in this claim and name the changes the loop or the layers need that the claim overlooks.",
       "kind": "critique",
-      "solution": "**What is right.** The interface holds. Batch normalisation and a recurrent layer each have a `forward` that stores an output and a `backward` that receives `dvalues` and stores `dinputs`, and the optimiser is handed their parameters through the same three calls (section 1). No new mathematics is needed either: both are built from sums, products and a division, and the chain rule of post 11 gives their gradients.\n\n**What it overlooks.**\n\n1. *Two modes.* Batch normalisation uses the statistics of the mini-batch in training and stored averages in evaluation (section 3.1). The loop of post 22 has one kind of pass. The loop, or a flag it sets, has to tell the layer which mode is running, as the evaluation pass of `nn-p01` already does when it calls its dropout layers with `training=False`. Evaluating with batch statistics makes a sample's prediction depend on the other samples of its batch.\n2. *Carried state.* A recurrent layer keeps a hidden state from one step to the next. Between two unrelated sequences that state has to be reset, or the second sequence starts from the memory of the first. Nothing in the loop of post 22 does that, because no layer of this series keeps anything between calls except what `backward` needs.\n3. *Shared weights.* The recurrent weights are used at every timestep, so their gradient is the sum of the contributions of all timesteps. That sum is formed inside the layer's `backward`, by accumulation over the steps; a `backward` that assigns the contribution of one step, in the manner of `Layer_Dense`, returns a wrong gradient without raising an error. This is a change inside the layer and not in the loop, and a gradient check (post 21) catches it.\n\n**Verdict.** The skeleton survives, and the loop needs small additions: a mode and a reset. \"Exactly as it stands\" is too strong.",
+      "solution": "**What is right.** The interface holds. Batch normalisation and a recurrent layer each have a `forward` that stores an output and a `backward` that receives `dvalues` and stores `dinputs`, and the optimiser is handed their parameters through the same three calls (section 1). No new mathematics is needed either: both are built from sums, products and a division, and the chain rule of post 11 gives their gradients.\n\n**What it overlooks.**\n\n1. *Two modes.* Batch normalisation uses the statistics of the mini-batch in training and stored averages in evaluation (section 3.1). The loop of post 22 has one kind of pass. The loop, or a flag it sets, has to tell the layer which mode is running, as the evaluation pass of the MNIST project already does when it calls its dropout layers with `training=False`. Evaluating with batch statistics makes a sample's prediction depend on the other samples of its batch.\n2. *Carried state.* A recurrent layer keeps a hidden state from one step to the next. Between two unrelated sequences that state has to be reset, or the second sequence starts from the memory of the first. Nothing in the loop of post 22 does that, because no layer of this series keeps anything between calls except what `backward` needs.\n3. *Shared weights.* The recurrent weights are used at every timestep, so their gradient is the sum of the contributions of all timesteps. That sum is formed inside the layer's `backward`, by accumulation over the steps; a `backward` that assigns the contribution of one step, in the manner of `Layer_Dense`, returns a wrong gradient without raising an error. This is a change inside the layer and not in the loop, and a gradient check (post 21) catches it.\n\n**Verdict.** The skeleton survives, and the loop needs small additions: a mode and a reset. \"Exactly as it stands\" is too strong.",
       "rubric": [
         {
           "criterion": "States what is right: the forward and backward interface and the optimiser calls are unchanged",
@@ -696,15 +696,15 @@
         "choosing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "A reader has trained the dense network of `nn-p03` on Fashion-MNIST and sees that most of its errors are confusions between similar garments, such as shirts and pullovers. The reader plans to replace the first dense layer by a convolutional layer and to report whether that helps. Write the plan: say why this addition fits the problem, which parts of the series' code stay as they are, what has to be checked in the new layer before a run is trusted, and how the comparison has to be run for its result to mean anything.",
+      "updated": "2026-12-20",
+      "prompt": "A reader has trained the dense network of the Fashion-MNIST project and sees that most of its errors are confusions between similar garments, such as shirts and pullovers. The reader plans to replace the first dense layer by a convolutional layer and to report whether that helps. Write the plan: say why this addition fits the problem, which parts of the series' code stay as they are, what has to be checked in the new layer before a run is trusted, and how the comparison has to be run for its result to mean anything.",
       "connects": [
         "nn-027",
         "nn-028",
         "cnn-001"
       ],
       "kind": "design",
-      "solution": "**Why convolution fits.** The input is a grid in which neighbouring pixels belong together and the same local pattern, an edge, a collar, a sleeve seam, can occur at different places. A dense layer has a separate weight for every pixel, treats neighbouring pixels as unrelated columns, and must learn a pattern again at every position (section 2.1). A convolutional layer reads small patches and shares one filter across all positions, with far fewer parameters. It is the entry in the table of section 7 for images, and the sibling series `cnn-from-scratch` builds it on this series' classes, starting at `cnn-001`.\n\n**What stays.** Everything outside the new layer: the later dense layers, ReLU, dropout, the combined softmax and cross-entropy loss, `Optimizer_Adam` and its three calls, the mini-batch loop, and the evaluation pass. The new layer only has to offer a `forward` that stores its output and a `backward` that receives `dvalues`, stores `dinputs` and the gradients of its filters and biases. Its backward pass sums the contributions of all positions into each shared weight, and it should pass a gradient check in float64 before any training run is trusted.\n\n**How to compare.**\n\n1. Same data split, same number of epochs, same optimiser settings and the same evaluation on the test set for both networks; only the first layer differs.\n2. Several seeds for each network, not one. Post 27 found one optimiser best on seed 0 and on no other of five seeds, so a single pair of runs cannot say which network is better. The result is stated as a range, or as a count of seeds on which the convolutional network is ahead.\n3. Test accuracy, not training accuracy (post 28), and choices such as the number of filters made on a validation split, not on the test set.\n4. The confusion between similar garments is looked at again: the claim to test is that these particular errors fall, not only that the total does.\n\n**What would count against the plan.** If the ranges of the two networks overlap over the seeds, the honest report is that no difference was shown.",
+      "solution": "**Why convolution fits.** The input is a grid in which neighbouring pixels belong together and the same local pattern, an edge, a collar, a sleeve seam, can occur at different places. A dense layer has a separate weight for every pixel, treats neighbouring pixels as unrelated columns, and must learn a pattern again at every position (section 2.1). A convolutional layer reads small patches and shares one filter across all positions, with far fewer parameters. It is the entry in the table of section 7 for images, and the sibling series Convolutional Neural Networks from Scratch builds it on this series' classes, from its first post.\n\n**What stays.** Everything outside the new layer: the later dense layers, ReLU, dropout, the combined softmax and cross-entropy loss, `Optimizer_Adam` and its three calls, the mini-batch loop, and the evaluation pass. The new layer only has to offer a `forward` that stores its output and a `backward` that receives `dvalues`, stores `dinputs` and the gradients of its filters and biases. Its backward pass sums the contributions of all positions into each shared weight, and it should pass a gradient check in float64 before any training run is trusted.\n\n**How to compare.**\n\n1. Same data split, same number of epochs, same optimiser settings and the same evaluation on the test set for both networks; only the first layer differs.\n2. Several seeds for each network, not one. Post 27 found one optimiser best on seed 0 and on no other of five seeds, so a single pair of runs cannot say which network is better. The result is stated as a range, or as a count of seeds on which the convolutional network is ahead.\n3. Test accuracy, not training accuracy (post 28), and choices such as the number of filters made on a validation split, not on the test set.\n4. The confusion between similar garments is looked at again: the claim to test is that these particular errors fall, not only that the total does.\n\n**What would count against the plan.** If the ranges of the two networks overlap over the seeds, the honest report is that no difference was shown.",
       "rubric": [
         {
           "criterion": "Explains the fit: a grid input, local patterns that recur at different positions, weights shared over positions",
