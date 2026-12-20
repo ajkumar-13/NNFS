@@ -1,8 +1,5 @@
 """Post 31, section 6: the backward pass through a dropout layer, checked with the mask held fixed.
 
-Run from the series root:
-    python posts/31-dropout/snippets/gradient_check.py
-
 A network with a dropout layer is a random function, so a central difference across two forward
 passes would compare two different masks. The check draws one mask, stores it, and differences the
 loss of that one thinned network. This file does not call nnfs.init(), so np.dot is NumPy's own

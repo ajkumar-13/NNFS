@@ -1,8 +1,5 @@
 """Post 31, section 10: the mistakes a dropout layer invites, each one run.
 
-Run from the series root:
-    python posts/31-dropout/snippets/what_can_go_wrong.py
-
 Parts 1 to 4 run in float64 before nnfs.init() is called; parts 5 and 6 call it and train the
 network of network.py twice on seed 0.
 

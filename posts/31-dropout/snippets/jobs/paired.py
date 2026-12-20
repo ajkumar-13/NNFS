@@ -1,8 +1,5 @@
 """Post 31, section 8: every seed-by-seed count of the section, and a fitted network handed to dropout.
 
-Run from the series root:
-    python posts/31-dropout/snippets/jobs/paired.py
-
 Part 1: seeds 0 to 9 without a dropout layer and with Layer_Dropout at 0.1, 0.2 and 0.5, the
 setup of network.py, and after each rate the comparison with the run of the same seed without
 the layer. The rows of seeds 0 to 4 are those of the four seeds_*.py scripts.

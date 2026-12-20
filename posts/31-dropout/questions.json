@@ -488,7 +488,7 @@
         "derivation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
+      "updated": "2026-12-20",
       "prompt": "A network has one hidden layer with activations $a_1, \\dots, a_n$, an inverted-dropout layer with drop rate $p$, and a dense output layer with weights $w_{kj}$ (from hidden neuron $j$ to output $k$) and biases $b_k$ that produces the logits $z_k$. Show that the logits of the full network, with every neuron on, equal the expectation over the masks of the logits of the thinned networks, and say which property of the output layer the argument uses.",
       "kind": "derive",
       "solution": "1. With mask entries $m_j \\in \\{0, 1\\}$, each equal to 1 with probability $1 - p$, the logits of a thinned network are $z_k(m) = \\sum_j \\frac{a_j m_j}{1 - p} w_{kj} + b_k$.\n2. The activations $a_j$ and the parameters do not depend on the mask, so taking the expectation over the masks only acts on $m_j$: $\\mathbb{E}[z_k(m)] = \\sum_j \\frac{a_j \\, \\mathbb{E}[m_j]}{1 - p} w_{kj} + b_k$.\n3. $\\mathbb{E}[m_j] = 1 - p$, which cancels the division: $\\mathbb{E}[z_k(m)] = \\sum_j a_j w_{kj} + b_k$.\n4. The right-hand side is the logit of the full network, mask off.\n5. The step that moved the expectation inside the sum uses the linearity of the output layer in its inputs. With a non-linearity between the dropout layer and the logits the expectation could not be moved inside, and the equality would become an approximation.",
@@ -511,7 +511,7 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 2: the logits are linear in the mask, so with the scale of section 4 their expectation over masks is the logits of the full network. `snippets/ensemble.py` confirms it by listing all 256 masks of an 8-neuron layer, with a largest gap at rounding level.",
+      "explanation": "Section 2: the logits are linear in the mask, so with the scale of section 4 their expectation over masks is the logits of the full network. `ensemble.py` confirms it by listing all 256 masks of an 8-neuron layer, with a largest gap at rounding level.",
       "hints": [
         "Write one logit of a thinned network as a sum over the hidden neurons, mask included.",
         "Only the mask entries are random; take the mean of one of them."

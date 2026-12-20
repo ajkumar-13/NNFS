@@ -1,8 +1,5 @@
 """Post 31, section 8: the 64-neuron runs repeated with a learning rate of 0.002 instead of 0.02.
 
-Run from the series root:
-    python posts/31-dropout/snippets/jobs/smaller_step.py
-
 Ten runs of 10,001 full-batch epochs: no dropout layer, then Layer_Dropout(0.1), for seeds 0 to 4.
 Everything else is the setup of network.py. The question is whether the damage dropout does to
 this network is an effect of the step size.

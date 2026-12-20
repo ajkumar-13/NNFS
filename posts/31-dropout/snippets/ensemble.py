@@ -1,8 +1,5 @@
 """Post 31, section 2: every subnetwork of a small network, enumerated, against the full network.
 
-Run from the series root:
-    python posts/31-dropout/snippets/ensemble.py
-
 A 2-8-3 network with a dropout layer after the ReLU has 2^8 = 256 masks. For each one the
 script computes the logits and the class probabilities of that thinned network (kept neurons
 scaled by 1 / (1 - p)), weights it by the probability of its mask, and compares three averages

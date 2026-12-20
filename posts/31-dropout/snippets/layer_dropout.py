@@ -1,8 +1,5 @@
 """Post 31, sections 3 to 5: the mask, the scale, the expectation and the two modes of Layer_Dropout.
 
-Run from the series root:
-    python posts/31-dropout/snippets/layer_dropout.py
-
 The class is imported from network.py. This file does not call nnfs.init(), so every array is
 float64 and the seed is the one set here.
 

@@ -1,8 +1,5 @@
 """Post 31, section 8: a hidden layer of 512 neurons instead of 64, 100 samples per class.
 
-Run from the series root:
-    python posts/31-dropout/snippets/jobs/wider.py
-
 Ten runs of 10,001 full-batch epochs: no dropout layer, then Layer_Dropout(0.1), for seeds 0 to 4.
 Everything else is the setup of network.py. A width changes how many draws the weights take, so
 the test points of a seed are not those of the 64-neuron runs.

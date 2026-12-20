@@ -1,8 +1,5 @@
 """Post 31: Layer_Dropout, the network it joins, the training loop and the shared setup.
 
-Run from the series root:
-    python posts/31-dropout/snippets/network.py
-
 Contents: Layer_Dropout, new in this post, and No_Dropout for the baseline; the network classes
 of posts 16 and 19 and Optimizer_Adam of post 27, all unchanged, as in post 28's network.py;
 build(), train(), evaluate(), masked_accuracy(), run(), spread() and paired(), which the other
