@@ -1,9 +1,6 @@
 """Post 06, section 4: softmax by hand, the overflow of the naive formula, the max-subtraction fix,
 and temperature.
 
-Run from the series root:
-    python posts/06-activation-functions-relu-and-softmax/snippets/softmax.py
-
 Needs NumPy only. Arrays are float64 unless a line says float32.
 """
 import warnings

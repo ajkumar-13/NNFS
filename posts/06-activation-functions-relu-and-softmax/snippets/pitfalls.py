@@ -1,8 +1,5 @@
 """Post 06, section 7: each way of getting an activation wrong, triggered on purpose.
 
-Run from the series root:
-    python posts/06-activation-functions-relu-and-softmax/snippets/pitfalls.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs), which supplies the spiral data for
 case 8. nnfs.init() is not called, so arrays are float64 unless a line says float32.
 """

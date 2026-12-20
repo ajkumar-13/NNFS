@@ -2,7 +2,7 @@
 
 > **TL;DR.** Without a non-linear function between its layers, a deep network computes nothing that a single linear layer cannot. This post adds the two activations that fix that for the rest of the series: **ReLU**, `max(0, z)`, after every hidden layer, and **softmax** after the output layer of a classifier, where it turns each row of raw scores into probabilities that sum to 1. Softmax subtracts each row's largest score before exponentiating, which leaves the probabilities unchanged and keeps `np.exp` from overflowing.
 >
-> **Prerequisites:** [Post 03](../03-stacking-layers-and-the-forward-pass/index.md), [Post 05](../05-array-summation-keepdims-and-broadcasting/index.md).
+> **Prerequisites:** [Post 03 - Stacking layers and the forward pass](nn-003), [Post 05 - Array summation, keepdims, and broadcasting](nn-005).
 > **Safe to skip?** Skip it if the reader can already say why two dense layers with nothing between them are one layer, write `Activation_ReLU` and an overflow-safe `Activation_Softmax` from memory, and name the activation that belongs on each layer of a classifier.
 >
 > **After reading, you will be able to:**
@@ -21,7 +21,7 @@
 
 ## 1. The question: what has to sit between two layers?
 
-[Post 03](../03-stacking-layers-and-the-forward-pass/index.md) ended with a quiet warning: a stack of dense layers without an activation between them is itself a dense layer. In the weight layout of [post 04](../04-dense-layer-class-and-spiral-data/index.md), where $\mathbf{W}$ has shape $(n_\text{inputs}, n_\text{neurons})$ and the forward call needs no transpose, the two-layer forward pass
+[Post 03](nn-003) ended with a quiet warning: a stack of dense layers without an activation between them is itself a dense layer. In the weight layout of [post 04](nn-004), where $\mathbf{W}$ has shape $(n_\text{inputs}, n_\text{neurons})$ and the forward call needs no transpose, the two-layer forward pass
 
 $$\mathbf{Z}_2 = (\mathbf{X}\mathbf{W}_1 + \mathbf{b}_1)\mathbf{W}_2 + \mathbf{b}_2$$
 
@@ -33,11 +33,11 @@ The fix is small and decisive. An **activation function** is a function applied 
 
 $$\mathbf{A}_2 = f_2(f_1(\mathbf{X}\mathbf{W}_1 + \mathbf{b}_1)\mathbf{W}_2 + \mathbf{b}_2).$$
 
-Here, as in the [notation guide](../../notation_guide.md), $\mathbf{Z}$ stands for a layer's weighted sums and $\mathbf{A} = f(\mathbf{Z})$ for what the activation makes of them. If $f_1$ is a **non-linearity**, a function that is not of the form $az + b$, the substitution that merged the two layers no longer goes through: $f_1$ stands between $\mathbf{W}_1$ and $\mathbf{W}_2$, and the two matrices cannot be multiplied together.
+Here, as throughout the series, $\mathbf{Z}$ stands for a layer's weighted sums and $\mathbf{A} = f(\mathbf{Z})$ for what the activation makes of them. If $f_1$ is a **non-linearity**, a function that is not of the form $az + b$, the substitution that merged the two layers no longer goes through: $f_1$ stands between $\mathbf{W}_1$ and $\mathbf{W}_2$, and the two matrices cannot be multiplied together.
 
 ### 1.1. One network, run both ways
 
-The script `snippets/why_nonlinearity.py` shows the difference on a network small enough to check by hand: one input feature, three hidden neurons, and one output neuron, with every weight and bias written out.
+The script [`why_nonlinearity.py`](codebox) shows the difference on a network small enough to check by hand: one input feature, three hidden neurons, and one output neuron, with every weight and bias written out.
 
 ```python
 # One input feature, three hidden neurons, one output neuron.
@@ -63,7 +63,7 @@ A1        = np.maximum(0, Z1)
 with_relu = np.dot(A1, W2) + b2
 ```
 
-The first computation is the stack of [post 03](../03-stacking-layers-and-the-forward-pass/index.md). The second is the single layer it collapses into, with $\mathbf{W}_\ast = \mathbf{W}_1 \mathbf{W}_2$ and $\mathbf{b}_\ast = \mathbf{b}_1 \mathbf{W}_2 + \mathbf{b}_2$. The third puts `np.maximum(0, Z1)`, the activation of [section 2](#2-relu-formally), between the same two layers. The script prints all three for the nine inputs:
+The first computation is the stack of [post 03](nn-003). The second is the single layer it collapses into, with $\mathbf{W}_\ast = \mathbf{W}_1 \mathbf{W}_2$ and $\mathbf{b}_\ast = \mathbf{b}_1 \mathbf{W}_2 + \mathbf{b}_2$. The third puts `np.maximum(0, Z1)`, the activation of [section 2](#2-relu-formally), between the same two layers. The script prints all three for the nine inputs:
 
 ```text
 W_star = [1.]  b_star = [-2.]
@@ -118,7 +118,7 @@ That kink is everything. A single ReLU adds one bend to the function the network
 
 ### 2.1. Why ReLU and not the older alternatives
 
-The history is short and consequential. The sigmoid, $\sigma(z) = 1/(1 + e^{-z})$, and tanh were the standard hidden-layer activations for decades. Both *saturate*: for inputs far from zero the curve flattens and its slope falls towards zero. That matters because a network learns by sending a correction signal, the gradient of posts 10 to 21, backwards through its layers, and at every activation the signal is multiplied by the slope of that activation. The script `snippets/relu.py` prints the three slopes side by side:
+The history is short and consequential. The sigmoid, $\sigma(z) = 1/(1 + e^{-z})$, and tanh were the standard hidden-layer activations for decades. Both *saturate*: for inputs far from zero the curve flattens and its slope falls towards zero. That matters because a network learns by sending a correction signal, the gradient of posts 10 to 21, backwards through its layers, and at every activation the signal is multiplied by the slope of that activation. The script [`relu.py`](codebox) prints the three slopes side by side:
 
 ```text
 largest sigmoid slope, at z = 0: 0.25
@@ -139,9 +139,9 @@ Nair and Hinton (2010) showed that rectified linear units improve restricted Bol
 
 A boundary section, because the function has well-known limitations that later posts will refine.
 
-- **ReLU is not smooth.** Its slope jumps from 0 to 1 at $z = 0$, so its derivative is not defined there. Implementations pick a value and move on; the backward pass of [post 17](../17-backpropagation-through-activation-functions/index.md) uses 0. It is often said that an input is never exactly zero in practice. In this series it is: the first sample of every spiral arm is the origin ([post 04](../04-dense-layer-class-and-spiral-data/index.md)), so with zero biases all of its weighted sums are exactly 0, and in the forward pass of [section 5](#5-the-forward-pass-end-to-end) that makes 9 of the 900 inputs to the ReLU exact zeros. The value chosen at the kink is therefore used on real data, not only in theory.
-- **ReLU does not centre activations around zero.** All outputs are non-negative, so their average is above zero. `snippets/relu.py` draws 100,000 standard-normal inputs whose mean is 0.002 and whose mean after ReLU is 0.398; the exact value for a standard normal is $1/\sqrt{2\pi} \approx 0.399$. The inputs of the next layer are therefore shifted to one side. Batch normalisation (`cnn-014`, Convolutional Neural Networks from Scratch) subtracts a mean from the values it is applied to, which is one way of removing a shift of this kind.
-- **ReLU does not save dead neurons.** A **dead neuron** is a ReLU neuron whose weighted sum is negative for every sample. It outputs zero everywhere, the correction signal that would repair its weights is multiplied by a slope of zero, and so its weights stop updating. [Section 7](#7-what-can-go-wrong) builds one on the spiral data. This "dying ReLU" problem motivates variants such as Leaky ReLU, which gives negative inputs a small slope in place of zero. GELU (Hendrycks and Gimpel, 2016), a smooth relative of ReLU, does not set negative inputs to exactly zero either. [Post 17](../17-backpropagation-through-activation-functions/index.md) names them; this series does not need them.
+- **ReLU is not smooth.** Its slope jumps from 0 to 1 at $z = 0$, so its derivative is not defined there. Implementations pick a value and move on; the backward pass of [post 17](nn-017) uses 0. It is often said that an input is never exactly zero in practice. In this series it is: the first sample of every spiral arm is the origin ([post 04](nn-004)), so with zero biases all of its weighted sums are exactly 0, and in the forward pass of [section 5](#5-the-forward-pass-end-to-end) that makes 9 of the 900 inputs to the ReLU exact zeros. The value chosen at the kink is therefore used on real data, not only in theory.
+- **ReLU does not centre activations around zero.** All outputs are non-negative, so their average is above zero. [`relu.py`](codebox) draws 100,000 standard-normal inputs whose mean is 0.002 and whose mean after ReLU is 0.398; the exact value for a standard normal is $1/\sqrt{2\pi} \approx 0.399$. The inputs of the next layer are therefore shifted to one side. Batch normalisation (`cnn-014`, Convolutional Neural Networks from Scratch) subtracts a mean from the values it is applied to, which is one way of removing a shift of this kind.
+- **ReLU does not save dead neurons.** A **dead neuron** is a ReLU neuron whose weighted sum is negative for every sample. It outputs zero everywhere, the correction signal that would repair its weights is multiplied by a slope of zero, and so its weights stop updating. [Section 7](#7-what-can-go-wrong) builds one on the spiral data. This "dying ReLU" problem motivates variants such as Leaky ReLU, which gives negative inputs a small slope in place of zero. GELU (Hendrycks and Gimpel, 2016), a smooth relative of ReLU, does not set negative inputs to exactly zero either. [Post 17](nn-017) names them; this series does not need them.
 - **ReLU is not a probability function.** Its outputs can be any non-negative number, including 0, 5, or 10,000. Classification needs something else for the output layer.
 
 ### 2.3. Implementation
@@ -164,7 +164,7 @@ print(np.maximum(0, inputs))   # [1. 0. 3. 0. 0.]
 
 For the same array `np.max(inputs)` is `3.0`: one number where five were needed.
 
-The class stores the result on `self.output` for the next layer to consume, matching the `Layer_Dense` convention, and like `Layer_Dense.forward` it returns nothing. An activation owns no weights and no biases, so the class has nothing to allocate and needs no `__init__`, and the array it stores always has the shape of the array it was given. `snippets/relu.py` passes it a batch of 2 samples and 3 neurons, `[[1.5, -0.3, 0.0], [-2.0, 4.0, -0.1]]`, and prints the shapes and the output:
+The class stores the result on `self.output` for the next layer to consume, matching the `Layer_Dense` convention, and like `Layer_Dense.forward` it returns nothing. An activation owns no weights and no biases, so the class has nothing to allocate and needs no `__init__`, and the array it stores always has the shape of the array it was given. [`relu.py`](codebox) passes it a batch of 2 samples and 3 neurons, `[[1.5, -0.3, 0.0], [-2.0, 4.0, -0.1]]`, and prints the shapes and the output:
 
 ```text
 batch shape: (2, 3) -> output shape: (2, 3)
@@ -200,7 +200,7 @@ The numerator exponentiates one score. The denominator is the sum of the exponen
 | All outputs `< 1` | the numerator is one term of the denominator sum, and with two or more classes the other terms are positive |
 | Outputs sum to 1 | $\sum_k \frac{e^{z_k}}{\sum_j e^{z_j}} = \frac{\sum_k e^{z_k}}{\sum_j e^{z_j}} = 1$ |
 
-One row by hand, as `snippets/softmax.py` prints it for the logits $[1, 2, 3]$:
+One row by hand, as [`softmax.py`](codebox) prints it for the logits $[1, 2, 3]$:
 
 ```text
 1. logits           [1. 2. 3.]
@@ -217,7 +217,7 @@ Two consequences of the exponential are worth reading off the example. The ratio
 
 ### 4.1. Where softmax comes from
 
-The function is older than its name: it is the Boltzmann distribution of statistical physics and the multinomial logistic model of statistics. Bridle's 1990 paper *"Probabilistic Interpretation of Feedforward Classification Network Outputs"* named it softmax and proposed it, as the generalisation of the sigmoid to more than two classes, for the output layer of classification networks, so that the outputs can be read as probabilities. Minimising the cross-entropy loss of [post 08](../08-loss-categorical-cross-entropy/index.md) on softmax outputs is maximum-likelihood estimation of the network's parameters under a categorical distribution, and that pairing is the standard choice for multi-class classification today.
+The function is older than its name: it is the Boltzmann distribution of statistical physics and the multinomial logistic model of statistics. Bridle's 1990 paper *"Probabilistic Interpretation of Feedforward Classification Network Outputs"* named it softmax and proposed it, as the generalisation of the sigmoid to more than two classes, for the output layer of classification networks, so that the outputs can be read as probabilities. Minimising the cross-entropy loss of [post 08](nn-008) on softmax outputs is maximum-likelihood estimation of the network's parameters under a categorical distribution, and that pairing is the standard choice for multi-class classification today.
 
 ### 4.2. The numerical-stability trick
 
@@ -265,9 +265,9 @@ class Activation_Softmax:
         self.output   = probabilities
 ```
 
-The `axis=1, keepdims=True` argument pair is exactly what [post 05](../05-array-summation-keepdims-and-broadcasting/index.md) was for. `axis=1` reduces along the class axis, giving one result per sample; `keepdims=True` returns a column of shape `(N, 1)` that broadcasts correctly when subtracted from the original `(N, K)` matrix. Without `keepdims=True` the maxima come back with shape `(N,)` and line up with the columns, the bug of [post 05](../05-array-summation-keepdims-and-broadcasting/index.md), [section 3.1](../05-array-summation-keepdims-and-broadcasting/index.md#31-the-silent-bug-example-per-row-max-subtraction). On the `(300, 3)` batch of this series that stops the program with a `ValueError`, which is the lucky outcome. On a square batch, with as many samples as classes, it runs, and [section 7](#7-what-can-go-wrong) shows the result: rows that still sum to 1 and hold the wrong probabilities.
+The `axis=1, keepdims=True` argument pair is exactly what [post 05](nn-005) was for. `axis=1` reduces along the class axis, giving one result per sample; `keepdims=True` returns a column of shape `(N, 1)` that broadcasts correctly when subtracted from the original `(N, K)` matrix. Without `keepdims=True` the maxima come back with shape `(N,)` and line up with the columns, the bug of [post 05](nn-005), section 3.1. On the `(300, 3)` batch of this series that stops the program with a `ValueError`, which is the lucky outcome. On a square batch, with as many samples as classes, it runs, and [section 7](#7-what-can-go-wrong) shows the result: rows that still sum to 1 and hold the wrong probabilities.
 
-The two classes of this post differ in one structural way. ReLU treats every entry on its own. Softmax couples the entries of a row: each output depends on every logit in that row, and raising one logit lowers the probability of every other class. The difference returns in the backward pass, where ReLU needs only a mask ([post 17](../17-backpropagation-through-activation-functions/index.md)) and softmax needs a post of its own ([post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md)).
+The two classes of this post differ in one structural way. ReLU treats every entry on its own. Softmax couples the entries of a row: each output depends on every logit in that row, and raising one logit lowers the probability of every other class. The difference returns in the backward pass, where ReLU needs only a mask ([post 17](nn-017)) and softmax needs a post of its own ([post 19](nn-019)).
 
 ### 4.4. Temperature
 
@@ -289,7 +289,7 @@ A low temperature stretches the gaps between the logits and pushes nearly all of
 
 ## 5. The forward pass, end to end
 
-The pieces from posts [04](../04-dense-layer-class-and-spiral-data/index.md) and [05](../05-array-summation-keepdims-and-broadcasting/index.md) plus the two activations from this post now form a complete (untrained) classifier. The script `snippets/forward_pass.py` defines `Layer_Dense` exactly as [post 04](../04-dense-layer-class-and-spiral-data/index.md) wrote it, then the two `Activation_` classes above, and runs them in order:
+The pieces from posts [04](nn-004) and [05](nn-005) plus the two activations from this post now form a complete (untrained) classifier. The script [`forward_pass.py`](codebox) defines `Layer_Dense` exactly as [post 04](nn-004) wrote it, then the two `Activation_` classes above, and runs them in order:
 
 ```python
 nnfs.init()
@@ -320,7 +320,7 @@ print(activation2.output[:5])
  [0.33333233 0.3333324  0.33333528]]
 ```
 
-Every entry of these five rows is within 0.000002 of one third, because the network is untrained and, more to the point, its weights are small. With the 0.01 scale of [post 04](../04-dense-layer-class-and-spiral-data/index.md) the largest logit over all 300 rows is 0.00023 in absolute value, and logits that are nearly equal give probabilities that are nearly equal ([section 4](#4-softmax-formally)). The first row is exactly uniform: that sample is the origin, all its weighted sums are 0, and three equal logits give exactly one third each. The row furthest from uniform is row 99, `[0.33329675 0.33330163 0.33340165]`, still within 0.00007 of one third. Once training starts in [post 22](../22-gradient-descent-optimiser/index.md) the weights move, the logits spread apart, and rows sharpen towards confident predictions of the form `[0.95, 0.03, 0.02]`, an illustration of the pattern and not the output of a script.
+Every entry of these five rows is within 0.000002 of one third, because the network is untrained and, more to the point, its weights are small. With the 0.01 scale of [post 04](nn-004) the largest logit over all 300 rows is 0.00023 in absolute value, and logits that are nearly equal give probabilities that are nearly equal ([section 4](#4-softmax-formally)). The first row is exactly uniform: that sample is the origin, all its weighted sums are 0, and three equal logits give exactly one third each. The row furthest from uniform is row 99, `[0.33329675 0.33330163 0.33340165]`, still within 0.00007 of one third. Once training starts in [post 22](nn-022) the weights move, the logits spread apart, and rows sharpen towards confident predictions of the form `[0.95, 0.03, 0.02]`, an illustration of the pattern and not the output of a script.
 
 Each row sums to 1 up to `float32` rounding: the smallest of the 300 row sums is 0.9999999 and the largest 1.0000001. The hidden layer shows what ReLU does on real data. Of the 900 weighted sums that `dense1` produces, 447 are negative, 9 are exactly zero, and 444 are positive, so ReLU hands 456 zeros to `dense2`, a little over half of its outputs.
 
@@ -349,7 +349,7 @@ For every classification network in this series, and for most of those in use el
 | every hidden layer | **ReLU** | cheap non-linearity, gradient-friendly, the usual default since the early 2010s |
 | output layer (classification) | **Softmax** | probability distribution over classes |
 | output layer (regression) | none (identity) | the prediction is a real number, not a probability |
-| output layer (binary classification) | **sigmoid** | a single probability for "is this class 1?"; covered in [post 34](../34-sigmoid-and-binary-cross-entropy/index.md) |
+| output layer (binary classification) | **sigmoid** | a single probability for "is this class 1?"; covered in [post 34](nn-034) |
 
 A network that follows this default has its activations in the right places without further thought. Departures from the pattern have specific reasons; without one, follow the default. Four placement rules follow from what each function does.
 
@@ -358,13 +358,13 @@ A network that follows this default has its activations in the right places with
 - **The logits get softmax, never ReLU and then softmax.** A ReLU in front of the softmax throws away every negative logit before it can be exponentiated; [section 7](#7-what-can-go-wrong) shows a row of three different negative logits coming out as exactly uniform.
 - **A regression output gets no activation.** The prediction has to be free to take any real value, positive or negative, and passing it through ReLU or softmax would constrain it in a way the task does not want.
 
-During training, softmax is still applied to the logits, exactly as here. What changes in [post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) is the backward pass: differentiating softmax and the cross-entropy loss together gives a formula so short that the full softmax derivative never has to be built. For now, applying the two separately is correct.
+During training, softmax is still applied to the logits, exactly as here. What changes in [post 19](nn-019) is the backward pass: differentiating softmax and the cross-entropy loss together gives a formula so short that the full softmax derivative never has to be built. For now, applying the two separately is correct.
 
 ---
 
 ## 6. Make it run: five short scripts
 
-Every number and every printed block in this post comes from a script in `snippets/`. Each runs from the series root in under a second on a CPU, for example `python posts/06-activation-functions-relu-and-softmax/snippets/softmax.py`, and prints the same output on every run. Three need only NumPy; `forward_pass.py` and `pitfalls.py` also need the `nnfs` package (`pip install nnfs`) for the spiral data.
+Every number and every printed block in this post comes from a script in the [code panel](codebox). Each runs in under a second on a CPU and prints the same output on every run. Three need only NumPy; [`forward_pass.py`](codebox) and [`pitfalls.py`](codebox) also need the `nnfs` package for the spiral data.
 
 | Script | Section | What it prints |
 |---|---|---|
@@ -408,14 +408,14 @@ def naive_softmax(logits):
 
 ## 7. What can go wrong?
 
-Each failure below is triggered on purpose by `snippets/pitfalls.py`, which prints the messages and arrays quoted here.
+Each failure below is triggered on purpose by [`pitfalls.py`](codebox), which prints the messages and arrays quoted here.
 
 - **`np.max` is written where `np.maximum` was meant.** `np.max(inputs)` runs and returns `3.0` for the five-element array of [section 2.3](#23-implementation), a single number in place of an array. With the zero in front, `np.max(0, inputs)` raises `TypeError: only integer scalar arrays can be converted to a scalar index`, because `np.max` reads its second argument as an axis.
 - **`keepdims=True` is left off the softmax.** On a batch of 4 rows and 3 columns NumPy stops with `ValueError: operands could not be broadcast together with shapes (4,3) (4,)`. On a square batch of 3 rows and 3 columns nothing is raised. With `keepdims` missing from the max alone, the rows $[1, 2, 3]$, $[3, 2, 1]$, and $[0, 0, 5]$ come out as `[0.212 0.576 0.212]`, `[0.721 0.265 0.013]`, and `[0.045 0.045 0.909]`: every row sums to 1 and every row is wrong, the first one being `[0.09 0.245 0.665]` when computed correctly. With `keepdims` missing from the sum as well, the row sums are 0.6, 1.848, and 1.023 and one "probability" is 1.566, which at least looks wrong.
 - **`axis=1` is left off as well.** `np.max(inputs)` and `np.sum(exp_values)` then run over the whole batch, which is normalised as if it were one long row. All 12 entries of the 4-row batch sum to 1, and the four row sums are 0.13, 0.13, 0.646, and 0.095. No error is raised.
 - **The max subtraction is skipped.** The naive formula works on small logits and fails on the first large one. In `float32` the row $[90, 91, 89]$ already gives `[nan nan nan]`, where the shifted version gives `[0.245 0.665 0.09]`. The only sign is a pair of `RuntimeWarning` lines, and every number computed from a `nan` is a `nan`.
 - **A ReLU is placed between the last dense layer and the softmax.** The logits $[-2, -1, -3]$ should give `[0.245 0.665 0.09]`. After a ReLU they are $[0, 0, 0]$ and the output is `[0.333 0.333 0.333]`: the network's preference for the second class is gone. For $[2, -1, -3]$ the correct `[0.946 0.047 0.006]` becomes `[0.787 0.107 0.107]`.
-- **A probability underflows to exactly zero.** The table of [section 4](#4-softmax-formally) says every output is positive, which holds for real numbers and not for floats: the softmax of $[0, -800]$ is `[1. 0.]`, with a second entry equal to 0.0. The loss of [post 08](../08-loss-categorical-cross-entropy/index.md) takes the logarithm of a probability, and $\log 0$ is $-\infty$, which is why that post clips its inputs first.
+- **A probability underflows to exactly zero.** The table of [section 4](#4-softmax-formally) says every output is positive, which holds for real numbers and not for floats: the softmax of $[0, -800]$ is `[1. 0.]`, with a second entry equal to 0.0. The loss of [post 08](nn-008) takes the logarithm of a probability, and $\log 0$ is $-\infty$, which is why that post clips its inputs first.
 - **A ReLU neuron dies.** A neuron with weights $(1, 1)$ and bias $-3$ has a negative weighted sum on every one of the 300 spiral samples, the largest being $-1.653$, so 0 of its 300 outputs are non-zero. Nothing downstream can tell it apart from a missing neuron, and [section 2.2](#22-what-relu-is-not) gives the reason it stays that way. A large negative bias produces one directly, as here; during training, an update that pushes a neuron's weights too far can do the same.
 - **A single sample is passed as a 1-D array.** The class reduces along `axis=1`, and a 1-D array has no axis 1: `AxisError: axis 1 is out of bounds for array of dimension 1`. One sample is a batch of one row, shape `(1, 3)`, written with two pairs of brackets.
 
@@ -465,5 +465,5 @@ Each failure below is triggered on purpose by `snippets/pitfalls.py`, which prin
 
 ## What to read next
 
-- **[Post 07 - Coding the complete forward pass](../07-coding-the-complete-forward-pass/index.md):** the four objects of [section 5](#5-the-forward-pass-end-to-end) assembled into one script, with the shape of every intermediate array audited against the architecture.
-- **[Post 19 - Softmax derivatives and the combined backward pass](../19-softmax-derivatives-and-the-combined-backward-pass/index.md):** the backward pass of the softmax written here, and the cancellation that makes it short when it is paired with the cross-entropy loss of [post 08](../08-loss-categorical-cross-entropy/index.md).
+- **[Post 07 - Coding the complete forward pass](nn-007):** the four objects of [section 5](#5-the-forward-pass-end-to-end) assembled into one script, with the shape of every intermediate array audited against the architecture.
+- **[Post 19 - Softmax derivatives and the combined backward pass](nn-019):** the backward pass of the softmax written here, and the cancellation that makes it short when it is paired with the cross-entropy loss of [post 08](nn-008).

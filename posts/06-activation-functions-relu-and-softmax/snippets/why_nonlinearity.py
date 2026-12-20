@@ -1,8 +1,5 @@
 """Post 06, section 1: one small network run twice, without and with a ReLU between its layers.
 
-Run from the series root:
-    python posts/06-activation-functions-relu-and-softmax/snippets/why_nonlinearity.py
-
 Needs NumPy only. Every number is an integer or a half, so the arithmetic is exact.
 """
 import numpy as np

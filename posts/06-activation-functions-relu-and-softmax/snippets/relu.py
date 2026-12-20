@@ -1,8 +1,5 @@
 """Post 06, section 2: the ReLU activation, its class, and the slopes of ReLU, sigmoid and tanh.
 
-Run from the series root:
-    python posts/06-activation-functions-relu-and-softmax/snippets/relu.py
-
 Needs NumPy only.
 """
 import numpy as np

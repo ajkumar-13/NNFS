@@ -1,8 +1,5 @@
 """Post 06, section 5: the first complete forward pass, Dense -> ReLU -> Dense -> Softmax.
 
-Run from the series root:
-    python posts/06-activation-functions-relu-and-softmax/snippets/forward_pass.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import numpy as np
