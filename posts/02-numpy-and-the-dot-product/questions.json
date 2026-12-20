@@ -118,12 +118,12 @@
         "timing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-20",
       "prompt": "Suppose the last line of the script is changed to `compare(500, 20, 30, loop_repeats=3, dot_repeats=20)`. Inside `compare`, the call `np.dot(X, W.T)` then receives `X` of shape $(500, 20)$, one row per sample, and `W` of shape $(30, 20)$, one row per neuron. Give the number of rows and of columns of its result, the number of dot products that one call computes, and the multiply-add count the script prints for this case.",
       "stimulus": {
         "kind": "code",
         "language": "python",
-        "path": "snippets/loop_vs_dot.py",
+        "path": "`loop_vs_dot.py`",
         "caption": "The timing script of this post."
       },
       "answer": {

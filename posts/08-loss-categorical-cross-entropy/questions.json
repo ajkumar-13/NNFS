@@ -493,7 +493,7 @@
         "one-hot-path"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-20",
       "kind": "critique",
       "prompt": "A colleague wants to train with label smoothing and passes the soft label $[0.9, 0.05, 0.05]$, with the prediction $[0.7, 0.1, 0.2]$, to `Loss_CategoricalCrossentropy.forward` unchanged, arguing that a soft label is a two-dimensional label array like a one-hot one. Compute what the class returns and what the cross-entropy $-\\sum_k y_k \\log \\hat{y}_k$ is, explain why the two agree for one-hot rows and not here, say which is larger in general, and give the one-line change that fixes the class.",
       "answer_length": "half a page",
@@ -520,7 +520,7 @@
           "points": 1
         }
       ],
-      "explanation": "Section 9: the one-hot path computes $-\\log \\sum_k y_k \\hat{y}_k$, the logarithm of a weighted average, where the cross-entropy is a weighted average of logarithms. They coincide for every prediction only when one weight is 1 and the rest are 0. Here the class returns 0.4385 and the cross-entropy is 0.5166, the numbers printed by `snippets/pitfalls.py`.",
+      "explanation": "Section 9: the one-hot path computes $-\\log \\sum_k y_k \\hat{y}_k$, the logarithm of a weighted average, where the cross-entropy is a weighted average of logarithms. They coincide for every prediction only when one weight is 1 and the rest are 0. Here the class returns 0.4385 and the cross-entropy is 0.5166, the numbers printed by `pitfalls.py`.",
       "hints": [
         "Write out exactly what `np.sum(y_pred_clipped * y_true, axis=1)` followed by `-np.log` computes for this row.",
         "Compare the logarithm of an average with the average of logarithms, first for a one-hot row and then for a general one."

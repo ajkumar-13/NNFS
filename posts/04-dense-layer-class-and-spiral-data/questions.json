@@ -148,7 +148,7 @@
         "non-linearity"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-20",
       "prompt": "One `Layer_Dense(2, 3)` followed by softmax, trained until it stops improving, gets 118 of the 300 spiral points right. Which single change removes the cause of that ceiling?",
       "select": "single",
       "options": [
@@ -156,7 +156,7 @@
           "key": "a",
           "text": "Training the same layer for ten times as many steps.",
           "correct": false,
-          "feedback": "The fit has already converged: between step 100 and step 1,000 of `snippets/linear_baseline.py` neither the loss, to four decimals, nor the number of correct answers changes. More steps cannot move a fit that has converged."
+          "feedback": "The fit has already converged: between step 100 and step 1,000 of `linear_baseline.py` neither the loss, to four decimals, nor the number of correct answers changes. More steps cannot move a fit that has converged."
         },
         {
           "key": "b",
@@ -307,7 +307,7 @@
         "silent-bug"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-20",
       "prompt": "A layer has 3 inputs and 3 neurons. Its weight matrix was copied from code written in the convention of posts 01 to 03 and never transposed, and the forward pass `np.dot(inputs, self.weights) + self.biases` runs on a batch of shape $(300, 3)$. What happens?",
       "select": "single",
       "options": [
@@ -336,7 +336,7 @@
           "feedback": "Right. A square matrix has the same shape in both layouts, so nothing fails, but each output column now mixes one weight from every neuron."
         }
       ],
-      "explanation": "Section 8 separates the two cases. For a layer that is not square the old layout has a different shape and `np.dot` raises a `ValueError`. For a square layer both layouts are $(3, 3)$: no error is raised, and the output has the right shape and the wrong numbers, which `snippets/pitfalls.py` confirms with `same shape: True | same numbers: False`.",
+      "explanation": "Section 8 separates the two cases. For a layer that is not square the old layout has a different shape and `np.dot` raises a `ValueError`. For a square layer both layouts are $(3, 3)$: no error is raised, and the output has the right shape and the wrong numbers, which `pitfalls.py` confirms with `same shape: True | same numbers: False`.",
       "hints": [
         "Compare the shape of the weight matrix in the two layouts when the number of inputs equals the number of neurons.",
         "Ask whether a random square matrix is equal to its own transpose."
@@ -357,7 +357,7 @@
         "weight-scale"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-20",
       "prompt": "Why does `Layer_Dense` multiply its random weights by 0.01?",
       "select": "single",
       "options": [
@@ -365,7 +365,7 @@
           "key": "a",
           "text": "To keep the layer outputs small at the start of training.",
           "correct": true,
-          "feedback": "Right. Unscaled weights make the outputs grow with every stacked layer: with a scale of 1.0, six 64-neuron layers take their spread from 0.57 to 21,510 in `snippets/init_scale.py`."
+          "feedback": "Right. Unscaled weights make the outputs grow with every stacked layer: with a scale of 1.0, six 64-neuron layers take their spread from 0.57 to 21,510 in `init_scale.py`."
         },
         {
           "key": "b",
@@ -386,7 +386,7 @@
           "feedback": "`np.dot` accepts any finite numbers. The factor is a choice about scale, not a NumPy requirement."
         }
       ],
-      "explanation": "Section 5.1: standard-normal weights are too large once layers are stacked, because each layer multiplies the typical size of its input by about the weight scale times the square root of the number of inputs per neuron. The factor 0.01 keeps the outputs small; `snippets/init_scale.py` measures both cases.",
+      "explanation": "Section 5.1: standard-normal weights are too large once layers are stacked, because each layer multiplies the typical size of its input by about the weight scale times the square root of the number of inputs per neuron. The factor 0.01 keeps the outputs small; `init_scale.py` measures both cases.",
       "hints": [
         "Think about what a second and a third layer would do to outputs that are already large."
       ]
@@ -746,7 +746,7 @@
         "debugging"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-20",
       "kind": "explain",
       "prompt": "A reader copies the class of this post, calls `nnfs.init()`, and prints `dense1.weights[0]` for `dense1 = Layer_Dense(2, 3)`. The script of this post gives `[-0.01306527  0.01658131 -0.00118164]`; the reader's gives `[0.01764052 0.00400157 0.00978738]`, and gives it again on every run. Diagnose the difference: say what the two scripts must be doing differently, why rerunning does not change the reader's result, whether either set of weights is wrong, and how to make the two agree.",
       "answer_length": "one or two paragraphs",
@@ -773,7 +773,7 @@
           "points": 2
         }
       ],
-      "explanation": "Section 8 gives both rows: created after the data, `dense1` receives the six numbers that follow the 300 used by `spiral_data`; created before it, the first six of the stream. `snippets/pitfalls.py` prints both, and shows that setting the seed again replays the same weights while two instances in one run differ.",
+      "explanation": "Section 8 gives both rows: created after the data, `dense1` receives the six numbers that follow the 300 used by `spiral_data`; created before it, the first six of the stream. `pitfalls.py` prints both, and shows that setting the seed again replays the same weights while two instances in one run differ.",
       "hints": [
         "Both scripts start from the same seed. Ask which random numbers each script has already used when the layer is created.",
         "`spiral_data` adds random noise to every point. Count how many numbers that takes."
