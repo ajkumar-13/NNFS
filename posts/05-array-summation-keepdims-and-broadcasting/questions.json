@@ -802,12 +802,12 @@
         "batch-normalisation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-20",
       "kind": "connect",
       "connects": [
         "cnn-014"
       ],
-      "prompt": "Batch normalisation for images (`cnn-014`, Convolutional Neural Networks from Scratch) works on a batch `X` of shape `(8, 3, 6, 6)`: 8 images, 3 channels, 6 rows, 6 columns. It has to subtract from every entry the mean of that entry's channel, and it computes the means with `mu = X.mean(axis=(0, 2, 3))`. (a) Give the shape of `mu`. (b) Apply the broadcasting rules to `X - mu` and say what happens. (c) Say what would happen instead if the images had 6 rows and 3 columns, so that `X` had shape `(8, 3, 6, 3)`. (d) Give two ways to make the subtraction act per channel.",
+      "prompt": "Batch normalisation for images, as Convolutional Neural Networks from Scratch builds it, works on a batch `X` of shape `(8, 3, 6, 6)`: 8 images, 3 channels, 6 rows, 6 columns. It has to subtract from every entry the mean of that entry's channel, and it computes the means with `mu = X.mean(axis=(0, 2, 3))`. (a) Give the shape of `mu`. (b) Apply the broadcasting rules to `X - mu` and say what happens. (c) Say what would happen instead if the images had 6 rows and 3 columns, so that `X` had shape `(8, 3, 6, 3)`. (d) Give two ways to make the subtraction act per channel.",
       "answer_length": "half a page",
       "solution": "1. **Shape of `mu`.** The named axes 0, 2 and 3 disappear and only the channel axis is left, so `mu` has shape `(3,)`.\n2. **`X - mu` for `(8, 3, 6, 6)`.** Rule 1 pads `(3,)` to `(1, 1, 1, 3)`. Rule 2 compares from the right: 6 with 3 is neither equal nor contains a 1, so NumPy raises `ValueError: operands could not be broadcast together with shapes (8,3,6,6) (3,)`. The three means were lined up with the last axis, the image columns, not with the channel axis.\n3. **`X - mu` for `(8, 3, 6, 3)`.** The padded shape `(1, 1, 1, 3)` now meets a last axis of size 3. The pairs are 8 with 1, 3 with 1, 6 with 1, and 3 with 3, all compatible. No error is raised and the result has shape `(8, 3, 6, 3)`, but mean $j$ has been subtracted from image column $j$ of every channel, not from channel $j$. This is the silent case of section 3.2 in four dimensions: the size of the reduced result happens to equal the size of the last axis.\n4. **Two fixes.** Either reshape the means so that the 3 sits on the channel axis, `X - mu.reshape(1, 3, 1, 1)`, or keep the reduced axes when computing them, `X.mean(axis=(0, 2, 3), keepdims=True)`, which has shape `(1, 3, 1, 1)` directly. Both give the pairs 8 with 1, 3 with 3, 6 with 1, and 6 with 1, and a result of shape `(8, 3, 6, 6)`.",
       "rubric": [
