@@ -2,7 +2,7 @@
 
 > **TL;DR.** A deep network is the same single-layer formula applied $L$ times, with each layer's output piped into the next layer's input. This post chains two layers, traces the shapes for a batch of three samples, and shows that a stack with no activation function between its layers is still a single linear layer: the two layers built here hold 27 parameters and compute nothing that one layer of 15 cannot.
 >
-> **Prerequisites:** [Post 01](../01-neurons-and-layers/index.md), [Post 02](../02-numpy-and-the-dot-product/index.md).
+> **Prerequisites:** [Post 01 - Neurons and layers](nn-001), [Post 02 - NumPy and the dot product](nn-002).
 > **Safe to skip?** Skip it if the reader can already chain two `np.dot` calls into a two-layer forward pass, state the shape of every array in it, and say why the result is still one linear layer.
 >
 > **After reading, you will be able to:**
@@ -20,7 +20,7 @@
 
 ## 1. The question: how does one layer feed the next?
 
-[Post 01](../01-neurons-and-layers/index.md) and [post 02](../02-numpy-and-the-dot-product/index.md) built the smallest interesting object in deep learning: a single dense layer, a layer in which every neuron reads every input, takes a weighted sum, and adds its own bias. One such layer is enough to recognise simple linear patterns and not much else. The power of the field comes from stacking, where the output of one layer is fed as the input to the next.
+[Post 01](nn-001) and [post 02](nn-002) built the smallest interesting object in deep learning: a single dense layer, a layer in which every neuron reads every input, takes a weighted sum, and adds its own bias. One such layer is enough to recognise simple linear patterns and not much else. The power of the field comes from stacking, where the output of one layer is fed as the input to the next.
 
 Stacking raises two questions, and this post answers both. How does one layer's output become the next layer's input, and what must be true of the shapes for that to work? And once two layers are chained, has the network gained anything, or is the stack still one linear function?
 
@@ -46,9 +46,9 @@ The output is:
 
 $$\mathbf{Z} = \mathbf{X} \mathbf{W}^\top + \mathbf{b},$$
 
-and has shape $(N, m)$: one row per sample, one column per neuron. Here $n$ and $m$ are short for the $n_\text{inputs}$ and $n_\text{neurons}$ of the [notation guide](../../notation_guide.md).
+and has shape $(N, m)$: one row per sample, one column per neuron. Here $n$ and $m$ are short for $n_\text{inputs}$ and $n_\text{neurons}$.
 
-The transpose is bookkeeping, as discussed in [post 02](../02-numpy-and-the-dot-product/index.md), and exists because posts 01 to 03 store the weights with one row of $\mathbf{W}$ per neuron. PyTorch's `nn.Linear` stores its weight the same way, with shape `(out_features, in_features)`; Keras's `Dense` stores the transpose, `(input_dim, units)`, one column per neuron. [Post 04](../04-dense-layer-class-and-spiral-data/index.md) switches this series to the second layout, shape $(n, m)$, so that the forward call needs no `.T`; until then every batched call carries the transpose. The bias changes there too, from the 1-D array of shape $(m,)$ used here to a row of shape $(1, m)$, and both are added to every row of the output in the same way.
+The transpose is bookkeeping, as discussed in [post 02](nn-002), and exists because posts 01 to 03 store the weights with one row of $\mathbf{W}$ per neuron. PyTorch's `nn.Linear` stores its weight the same way, with shape `(out_features, in_features)`; Keras's `Dense` stores the transpose, `(input_dim, units)`, one column per neuron. [Post 04](nn-004) switches this series to the second layout, shape $(n, m)$, so that the forward call needs no `.T`; until then every batched call carries the transpose. The bias changes there too, from the 1-D array of shape $(m,)$ used here to a row of shape $(1, m)$, and both are added to every row of the output in the same way.
 
 ## 3. The architecture, drawn out
 
@@ -67,15 +67,15 @@ The biases $\mathbf{b}_1$ and $\mathbf{b}_2$ have shape $(3,)$ each, one bias pe
 
 ### 3.1. What stacking does *not* do
 
-A boundary section, because [post 06](../06-activation-functions-relu-and-softmax/index.md) depends on it.
+A boundary section, because [post 06](nn-006) depends on it.
 
 - **Stacking does not add expressive power on its own.** A composition of linear maps is itself a linear map: $\mathbf{X} \mapsto \mathbf{X} \mathbf{W}_1^\top \mathbf{W}_2^\top + (\text{constants})$. Strictly, a dense layer is an affine map, a linear map plus the constant shift of its bias; this series follows common usage and calls it linear. The two layers can be collapsed into a single equivalent layer of the same input and output shape; [section 4](#4-the-forward-pass-chain) works the substitution out line by line and names that layer's weight and bias. Without a non-linearity between them, depth is decorative.
-- **Stacking does not create features automatically.** The intermediate array $\mathbf{Z}_1$ is sometimes called a "representation" (the re-encoding of the input that a layer hands to the next layer), but for a stack of linear layers that representation is just another linear projection of the input. Real feature learning needs the activations introduced in [post 06](../06-activation-functions-relu-and-softmax/index.md).
+- **Stacking does not create features automatically.** The intermediate array $\mathbf{Z}_1$ is sometimes called a "representation" (the re-encoding of the input that a layer hands to the next layer), but for a stack of linear layers that representation is just another linear projection of the input. Real feature learning needs the activations introduced in [post 06](nn-006).
 - **Stacking does not change the cost of `np.dot`.** Each layer is one matrix multiplication, and the total cost is the sum over the layers: layer $\ell$ does $m_\ell \cdot m_{\ell - 1}$ multiplications per sample, so the two layers here do $3 \cdot 4 + 3 \cdot 3 = 21$. Adding a layer adds its own term to that sum. Widening is steeper: a layer that maps $m$ inputs to $m$ neurons does $m^2$ multiplications per sample, so doubling the width of every layer in a stack roughly quadruples the work.
 
-This post leaves the activation function out on purpose. The goal here is to make the forward pass mechanical and to set up the structural argument above; activations enter in [post 06](../06-activation-functions-relu-and-softmax/index.md), where the stack stops being linear.
+This post leaves the activation function out on purpose. The goal here is to make the forward pass mechanical and to set up the structural argument above; activations enter in [post 06](nn-006), where the stack stops being linear.
 
-The universal-approximation results of Cybenko (1989) and Hornik (1991) explain why [post 06](../06-activation-functions-relu-and-softmax/index.md) matters: a network with a single hidden layer, a suitable non-linear activation, and enough neurons in that layer can approximate any continuous function on a closed, bounded region of its input space as closely as desired. Cybenko proved it for sigmoid-shaped activations and Hornik for a much wider class. The non-linearity is doing the heavy lifting, not the depth.
+The universal-approximation results of Cybenko (1989) and Hornik (1991) explain why [post 06](nn-006) matters: a network with a single hidden layer, a suitable non-linear activation, and enough neurons in that layer can approximate any continuous function on a closed, bounded region of its input space as closely as desired. Cybenko proved it for sigmoid-shaped activations and Hornik for a much wider class. The non-linearity is doing the heavy lifting, not the depth.
 
 Depth still matters once activations are in place, but it is not a free win. A deeper network does not always beat a wider one: for a fixed number of parameters, depth against width is a genuine trade-off. Very deep networks gain expressive power but are harder to optimise (vanishing gradients, in particular). This series stays with shallow networks because the implementation is clearer there; the same principles scale.
 
@@ -97,7 +97,7 @@ $$\mathbf{Z}_2 = \mathbf{X} \underbrace{(\mathbf{W}_1^\top \mathbf{W}_2^\top)}_{
 
 The bias multiplies out cleanly because $\mathbf{b}_1$ is the same row for every sample: passing it through layer 2 gives every sample the same extra row $\mathbf{b}_1 \mathbf{W}_2^\top$, a constant that merges with $\mathbf{b}_2$.
 
-The right-hand side is a single dense layer. Its matrix $\mathbf{W}_\ast = \mathbf{W}_1^\top \mathbf{W}_2^\top$ has shape $(4, 3)$ and already faces the input, so it is applied without a transpose; in the one-row-per-neuron layout of this post the same layer stores $\mathbf{W}_\ast^\top = \mathbf{W}_2 \mathbf{W}_1$, of shape $(3, 4)$, three neurons with four weights each. Its bias $\mathbf{b}_\ast$ has shape $(3,)$. The two layers are mathematically one, which is the point [section 3.1](#31-what-stacking-does-not-do) made, and [section 8.1](#81-one-layer-that-does-the-work-of-two) confirms it on numbers. [Post 06](../06-activation-functions-relu-and-softmax/index.md) breaks that linearity by inserting an activation function between $\mathbf{Z}_1$ and the multiplication by $\mathbf{W}_2^\top$, so $\mathbf{Z}_1$ can no longer be substituted away.
+The right-hand side is a single dense layer. Its matrix $\mathbf{W}_\ast = \mathbf{W}_1^\top \mathbf{W}_2^\top$ has shape $(4, 3)$ and already faces the input, so it is applied without a transpose; in the one-row-per-neuron layout of this post the same layer stores $\mathbf{W}_\ast^\top = \mathbf{W}_2 \mathbf{W}_1$, of shape $(3, 4)$, three neurons with four weights each. Its bias $\mathbf{b}_\ast$ has shape $(3,)$. The two layers are mathematically one, which is the point [section 3.1](#31-what-stacking-does-not-do) made, and [section 8.1](#81-one-layer-that-does-the-work-of-two) confirms it on numbers. [Post 06](nn-006) breaks that linearity by inserting an activation function between $\mathbf{Z}_1$ and the multiplication by $\mathbf{W}_2^\top$, so $\mathbf{Z}_1$ can no longer be substituted away.
 
 The collapse never adds anything, and it can take something away. If the hidden layer is narrower than both the input and the output, say a stack of sizes $4 \to 2 \to 3$, every sample is squeezed through two numbers on the way, so its three outputs are computed from those two numbers alone. A single layer from 4 inputs to 3 neurons has no such restriction. A linear stack is at most as powerful as one layer, never more.
 
@@ -156,16 +156,15 @@ The word "forward" refers to the direction of data flow, not of time. The data s
 
 In a trained network, the forward pass is what produces predictions at inference time. In a training loop, the forward pass is the first half of every step; the backward pass that follows (posts 12 to 21) walks through the same layers in the opposite direction, computing the gradient of the loss with respect to every weight and bias. The two halves share their architecture exactly.
 
-Mistakes in the forward pass are of two kinds. Some stop the program: a weight matrix of the wrong size makes `np.dot` raise a `ValueError`, and a shape diary catches these before the code runs. Others run and return wrong numbers of the right shape: a transpose dropped on a square weight matrix, or a bias with the wrong orientation, raises nothing and returns an array of the expected shape, so no later line complains either. [Section 9](#9-what-can-go-wrong) runs both kinds. A shape check cannot expose the second kind. Checking one output entry by hand does, as [section 8](#8-make-it-run-two-layers-in-numpy) does, and so does testing with a batch size of at least two that differs from every layer width, on layers that are not square, so that a wrong orientation cannot line up by accident. [Post 04](../04-dense-layer-class-and-spiral-data/index.md) reduces the room for such slips by wrapping each call in a `Layer_Dense` class that keeps a layer's weights, biases, and output together in one object.
+Mistakes in the forward pass are of two kinds. Some stop the program: a weight matrix of the wrong size makes `np.dot` raise a `ValueError`, and a shape diary catches these before the code runs. Others run and return wrong numbers of the right shape: a transpose dropped on a square weight matrix, or a bias with the wrong orientation, raises nothing and returns an array of the expected shape, so no later line complains either. [Section 9](#9-what-can-go-wrong) runs both kinds. A shape check cannot expose the second kind. Checking one output entry by hand does, as [section 8](#8-make-it-run-two-layers-in-numpy) does, and so does testing with a batch size of at least two that differs from every layer width, on layers that are not square, so that a wrong orientation cannot line up by accident. [Post 04](nn-004) reduces the room for such slips by wrapping each call in a `Layer_Dense` class that keeps a layer's weights, biases, and output together in one object.
 
 ## 8. Make it run: two layers in NumPy
 
-The code of this post is four scripts under `snippets/`. Each needs only NumPy, finishes in under a second, and is run from the series root. The first, `python posts/03-stacking-layers-and-the-forward-pass/snippets/two_layer_forward.py`, is the forward pass itself: five arrays and two lines of arithmetic.
+The code of this post is four scripts in the [code panel](codebox). Each needs only NumPy and finishes in under a second. The first, [`two_layer_forward.py`](codebox), is the forward pass itself: five arrays and two lines of arithmetic.
 
 ```python
 """Post 03: a batch of three samples through two stacked dense layers.
 
-Run from the series root:  python posts/03-stacking-layers-and-the-forward-pass/snippets/two_layer_forward.py
 """
 import numpy as np
 
@@ -210,11 +209,11 @@ Layer 2 outputs: (3, 3)
  [-0.99314  1.41254 -0.35655]]
 ```
 
-The layer-1 block is the output that posts [01](../01-neurons-and-layers/index.md) and [02](../02-numpy-and-the-dot-product/index.md) computed for the same batch and the same layer. In both blocks each row belongs to one sample and each column to one neuron of the layer that produced it. One entry by hand: the first neuron of layer 2 has weights $[0.1, -0.14, 0.5]$ and bias $-1.0$, and the first sample arrives from layer 1 as $[4.8, 1.21, 2.385]$, so its output is $0.1 \cdot 4.8 - 0.14 \cdot 1.21 + 0.5 \cdot 2.385 - 1.0 = 0.5031$, the top-left entry of the layer-2 block. The figure in [section 5](#5-tracing-the-shapes) lays out both blocks beside the arrays that produce them and outlines the row and the column that meet in this entry.
+The layer-1 block is the output that posts [01](nn-001) and [02](nn-002) computed for the same batch and the same layer. In both blocks each row belongs to one sample and each column to one neuron of the layer that produced it. One entry by hand: the first neuron of layer 2 has weights $[0.1, -0.14, 0.5]$ and bias $-1.0$, and the first sample arrives from layer 1 as $[4.8, 1.21, 2.385]$, so its output is $0.1 \cdot 4.8 - 0.14 \cdot 1.21 + 0.5 \cdot 2.385 - 1.0 = 0.5031$, the top-left entry of the layer-2 block. The figure in [section 5](#5-tracing-the-shapes) lays out both blocks beside the arrays that produce them and outlines the row and the column that meet in this entry.
 
 ### 8.1. One layer that does the work of two
 
-`snippets/linear_collapse.py` starts from the same five arrays and builds the single equivalent layer of [section 4](#4-the-forward-pass-chain):
+[`linear_collapse.py`](codebox) starts from the same five arrays and builds the single equivalent layer of [section 4](#4-the-forward-pass-chain):
 
 ```python
 # The single equivalent layer of section 4.
@@ -247,7 +246,7 @@ The figure sets the two forms side by side, with every weight matrix stored one 
 
 *Without an activation between the layers, the 12 parameters of layer 2 buy no function that the 15 parameters of one layer cannot already compute.*
 
-One matrix and one bias vector reproduce the layer-2 numbers of the two-layer network. The largest difference, $8.9 \times 10^{-16}$ in this run, is floating-point rounding: the two routes group the same arithmetic differently, so they agree to about fifteen decimal places and not bit for bit, and the exact size of that residue can vary from one machine to another. The collapse is the property [section 3.1](#31-what-stacking-does-not-do) warned about. Until the activation function arrives in [post 06](../06-activation-functions-relu-and-softmax/index.md), $\mathbf{Z}_2$ is just a linear function of $\mathbf{X}$ wearing a slightly more complicated outfit.
+One matrix and one bias vector reproduce the layer-2 numbers of the two-layer network. The largest difference, $8.9 \times 10^{-16}$ in this run, is floating-point rounding: the two routes group the same arithmetic differently, so they agree to about fifteen decimal places and not bit for bit, and the exact size of that residue can vary from one machine to another. The collapse is the property [section 3.1](#31-what-stacking-does-not-do) warned about. Until the activation function arrives in [post 06](nn-006), $\mathbf{Z}_2$ is just a linear function of $\mathbf{X}$ wearing a slightly more complicated outfit.
 
 The script ends with an experiment that shows a layer doing nothing new without any algebra. It replaces $\mathbf{W}_2$ by the $3 \times 3$ identity matrix, which has ones on its diagonal and zeros elsewhere:
 
@@ -269,7 +268,7 @@ Every entry is the layer-1 output with $\mathbf{b}_2 = [-1.0, 2.0, -0.5]$ added 
 
 ### 8.2. Extending to more layers
 
-The pattern survives any depth without modification. `snippets/deeper_stack.py` builds five layers with random weights and chains them. `np.random.randn(m, n)` fills an array of shape $(m, n)$ with random numbers, and the `np.random.seed(0)` call at the top of the script makes every run draw the same ones.
+The pattern survives any depth without modification. [`deeper_stack.py`](codebox) builds five layers with random weights and chains them. `np.random.randn(m, n)` fills an array of shape $(m, n)$ with random numbers, and the `np.random.seed(0)` call at the top of the script makes every run draw the same ones.
 
 ```python
 # 4 input features, then layers of 6, 5, 3, 4 and 2 neurons.
@@ -315,7 +314,7 @@ The last four lines of the output repeat the argument of [section 4](#4-the-forw
 
 ## 9. What can go wrong?
 
-`snippets/shape_bugs.py` runs five checks on the forward pass of [section 8](#8-make-it-run-two-layers-in-numpy): four mistakes, made one at a time, and one repeat of the correct pass. It prints what NumPy does with each. The arrays `inputs`, `weights1`, `biases1`, `weights2`, and `biases2` are those of [section 8](#8-make-it-run-two-layers-in-numpy).
+[`shape_bugs.py`](codebox) runs five checks on the forward pass of [section 8](#8-make-it-run-two-layers-in-numpy): four mistakes, made one at a time, and one repeat of the correct pass. It prints what NumPy does with each. The arrays `inputs`, `weights1`, `biases1`, `weights2`, and `biases2` are those of [section 8](#8-make-it-run-two-layers-in-numpy).
 
 ```python
 # 1. Layer 2 sized for the 4 original features instead of the 3 outputs of layer 1.
@@ -364,7 +363,7 @@ correct layer-2 output, sample 1: [ 0.5031  -1.04185 -2.03875]
 
 - **A layer sized from the wrong neighbour is caught at once.** Case 1 gives each neuron of layer 2 four weights, one per original feature, when the layer receives the three outputs of layer 1. The inner sizes are 3 and 4, `np.dot` refuses, and the message names both shapes. Errors that stop the program are the cheap ones.
 - **A missing transpose is caught only when the weight matrix is not square.** Case 3 drops `.T` on $\mathbf{W}_1$, shape $(3, 4)$, and NumPy raises. Case 2 drops it on $\mathbf{W}_2$, shape $(3, 3)$, and nothing is raised: the first sample comes out as $[-2.1744, 3.21425, 1.19065]$ where the correct row is $[0.5031, -1.04185, -2.03875]$, because each neuron now reads a column of $\mathbf{W}_2$ in place of its own row. Allocating a weight matrix with its two sizes swapped fails in the same two ways. Square layers are common, since two neighbouring layers of equal width are joined by one, so this check cannot be left to NumPy.
-- **A column of biases is caught only for some batch sizes.** A bias of shape $(3, 1)$ lines up with the rows of the output, not its columns, so sample $i$ receives bias $i$ on every neuron. In case 4 the first sample gets $-1.0$ three times, giving $[0.5031, -4.04185, -2.53875]$: only the first entry is right. With three samples and three neurons that runs silently. With two samples the shapes $(2, 3)$ and $(3, 1)$ cannot be combined and NumPy raises. With one sample it runs again, and the single row is stretched into an output of shape $(3, 3)$ where $(1, 3)$ was expected. A 1-D bias of shape $(m,)$ always lines up with the $m$ columns. [Post 05](../05-array-summation-keepdims-and-broadcasting/index.md) gives the full broadcasting rules.
+- **A column of biases is caught only for some batch sizes.** A bias of shape $(3, 1)$ lines up with the rows of the output, not its columns, so sample $i$ receives bias $i$ on every neuron. In case 4 the first sample gets $-1.0$ three times, giving $[0.5031, -4.04185, -2.53875]$: only the first entry is right. With three samples and three neurons that runs silently. With two samples the shapes $(2, 3)$ and $(3, 1)$ cannot be combined and NumPy raises. With one sample it runs again, and the single row is stretched into an output of shape $(3, 3)$ where $(1, 3)$ was expected. A 1-D bias of shape $(m,)$ always lines up with the $m$ columns. [Post 05](nn-005) gives the full broadcasting rules.
 - **Two forward passes that disagree mean something changed between them.** For the same input and the same weights the forward pass returns the same numbers bit for bit, as case 5 confirms. If two consecutive passes differ, something is being reseeded or an array is being modified in place.
 
 ## 10. Summary
@@ -381,11 +380,11 @@ correct layer-2 output, sample 1: [ 0.5031  -1.04185 -2.03875]
 
 ## Common pitfalls
 
-1. **Forgetting that a stack of linear layers is itself linear.** Until [post 06](../06-activation-functions-relu-and-softmax/index.md) puts an activation between the layers, the network is one matrix and one bias vector in disguise. Activation-free layers add parameters, not capability.
+1. **Forgetting that a stack of linear layers is itself linear.** Until [post 06](nn-006) puts an activation between the layers, the network is one matrix and one bias vector in disguise. Activation-free layers add parameters, not capability.
 2. **Sizing $\mathbf{W}_2$ from the original input instead of from layer 1's output.** $\mathbf{W}_2$ consumes the layer-1 output (length $m_1$), not the original input (length $n$).
 3. **Forgetting the transpose on a later layer, or swapping the two sizes of a weight matrix.** Every `np.dot(Z, W.T)` needs its `.T`, not just the first one. A matrix of shape $(m_{\ell-1}, m_\ell)$ in place of $(m_\ell, m_{\ell-1})$ raises an error when the two sizes differ and runs silently, with the roles of neurons and inputs exchanged, when they are equal.
 4. **Storing biases as a column instead of a 1-D array.** A bias of shape $(m,)$ lines up with the $m$ columns of the output. A bias of shape $(m, 1)$ lines up with the rows: an error for most batch sizes, and a silent wrong answer when $N = m$ or $N = 1$.
-5. **Keeping only the final output.** The backward pass (posts 12 to 21) needs what each layer received: the weight gradient of a layer is computed from that layer's input. From [post 16](../16-coding-backpropagation/index.md) on, `Layer_Dense.forward` stores it as `self.inputs`; a forward pass that throws its intermediates away has to be run again before any gradient can be computed.
+5. **Keeping only the final output.** The backward pass (posts 12 to 21) needs what each layer received: the weight gradient of a layer is computed from that layer's input. From [post 16](nn-016) on, `Layer_Dense.forward` stores it as `self.inputs`; a forward pass that throws its intermediates away has to be run again before any gradient can be computed.
 
 ## Further reading
 
@@ -399,5 +398,5 @@ correct layer-2 output, sample 1: [ 0.5031  -1.04185 -2.03875]
 
 ## What to read next
 
-- **[Post 04 - The Dense layer class and spiral data](../04-dense-layer-class-and-spiral-data/index.md):** wraps the per-layer call of this post in a `Layer_Dense` class and introduces the spiral dataset that the series trains on from there to [post 31](../31-dropout/index.md).
-- **[Post 06 - Activation functions: ReLU and Softmax](../06-activation-functions-relu-and-softmax/index.md):** adds the non-linearity between layers that stops the stack collapsing into one layer, which is what makes depth matter.
+- **[Post 04 - The Dense layer class and spiral data](nn-004):** wraps the per-layer call of this post in a `Layer_Dense` class and introduces the spiral dataset that the series trains on from there to [post 31](nn-031).
+- **[Post 06 - Activation functions: ReLU and Softmax](nn-006):** adds the non-linearity between layers that stops the stack collapsing into one layer, which is what makes depth matter.

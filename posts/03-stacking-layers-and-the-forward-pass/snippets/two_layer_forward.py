@@ -1,6 +1,5 @@
 """Post 03: a batch of three samples through two stacked dense layers.
 
-Run from the series root:  python posts/03-stacking-layers-and-the-forward-pass/snippets/two_layer_forward.py
 """
 import numpy as np
 

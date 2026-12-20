@@ -1,6 +1,5 @@
 """Post 03: four mistakes in a two-layer forward pass, and which of them NumPy reports.
 
-Run from the series root:  python posts/03-stacking-layers-and-the-forward-pass/snippets/shape_bugs.py
 """
 import numpy as np
 

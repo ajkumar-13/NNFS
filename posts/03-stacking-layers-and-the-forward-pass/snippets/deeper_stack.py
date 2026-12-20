@@ -1,6 +1,5 @@
 """Post 03: the same call repeated for five layers, with every shape printed.
 
-Run from the series root:  python posts/03-stacking-layers-and-the-forward-pass/snippets/deeper_stack.py
 """
 import numpy as np
 

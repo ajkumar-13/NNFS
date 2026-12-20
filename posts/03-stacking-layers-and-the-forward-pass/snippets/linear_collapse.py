@@ -1,7 +1,5 @@
 """Post 03: two dense layers with no activation between them are one dense layer.
 
-Run from the series root:  python posts/03-stacking-layers-and-the-forward-pass/snippets/linear_collapse.py
-
 Builds the single equivalent layer of section 4 from the two layers of section 8, checks that it
 reproduces the two-layer output, counts the parameters of both forms, and sets the layer-2
 weights to the identity matrix to show that layer 2 then only adds its bias.
