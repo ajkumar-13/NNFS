@@ -1,8 +1,5 @@
 """Post 15, section 8: five ways in which an input gradient goes wrong, or is checked wrongly.
 
-Run from the series root:
-    python posts/15-gradients-with-respect-to-inputs/snippets/what_can_go_wrong.py
-
 Contents: a closed ReLU gate that removes one path from every sum, and a layer with every
 gate closed; the transpose placed wrongly, which raises an error in a layer with different
 numbers of inputs and neurons and returns wrong numbers silently in a square one; the input

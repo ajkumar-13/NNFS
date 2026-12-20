@@ -1,8 +1,5 @@
 """Post 15, sections 2 to 4 and 7.1: the input gradient of the layer of posts 13 and 14.
 
-Run from the series root:
-    python posts/15-gradients-with-respect-to-inputs/snippets/input_gradient.py
-
 Contents: the forward pass and the upstream gradient of the three-neuron layer; the input
 gradient as a sum over paths, one path per neuron, written as two loops; the same gradient as
 one matrix product, in the one-row-per-neuron layout of posts 13 and 14 and in the layout

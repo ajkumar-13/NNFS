@@ -1,8 +1,5 @@
 """Post 15, sections 5, 6, 7.2 and 7.3: the input gradient of a batch, and the hand-off.
 
-Run from the series root:
-    python posts/15-gradients-with-respect-to-inputs/snippets/batch_and_handoff.py
-
 Contents: the input gradient of the layer of posts 13 and 14 for the three-sample batch of
 post 14, one row per sample, checked against a central difference on all twelve inputs; the
 three lines of a dense layer's backward pass in the layout Layer_Dense stores, each checked
