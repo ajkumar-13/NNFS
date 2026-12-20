@@ -1,8 +1,5 @@
 """Post 18, section 8: the failures of the cross-entropy backward method, measured.
 
-Run from the series root:
-    python posts/18-backpropagation-through-the-loss-function/snippets/what_can_go_wrong.py
-
 Needs only NumPy. Everything is float64.
 """
 import warnings

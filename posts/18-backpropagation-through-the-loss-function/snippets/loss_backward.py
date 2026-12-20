@@ -1,8 +1,5 @@
 """Post 18, sections 2 to 5: the cross-entropy gradient by hand, then as a backward method.
 
-Run from the series root:
-    python posts/18-backpropagation-through-the-loss-function/snippets/loss_backward.py
-
 Needs only NumPy.
 """
 import numpy as np

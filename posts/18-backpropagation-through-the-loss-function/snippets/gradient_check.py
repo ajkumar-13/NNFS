@@ -1,8 +1,5 @@
 """Post 18, sections 6 and 7: the backward method against a central difference, and the 1/N.
 
-Run from the series root:
-    python posts/18-backpropagation-through-the-loss-function/snippets/gradient_check.py
-
 Needs only NumPy. Everything is float64; the seed is fixed.
 """
 import numpy as np
