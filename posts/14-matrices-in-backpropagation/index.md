@@ -1,8 +1,8 @@
 # 14 - Matrices in backpropagation
 
-> **TL;DR.** The twelve per-weight gradients of [post 13](../13-backprop-through-a-layer/index.md) are the entries of one matrix product, $\partial L / \partial \mathbf{W} = (\partial L / \partial \mathbf{Z})^{\top} \mathbf{X}$, and the three bias gradients are one sum of the upstream gradient over the batch axis. This post derives that two-line backward pass, checks that it returns [post 13](../13-backprop-through-a-layer/index.md)'s numbers exactly (43.2, 86.4, 129.6, and 172.8 in every row), and shows that the same two lines serve a batch of any size, because the product sums the per-sample contributions over the axis it contracts. A central-difference check on a three-sample batch agrees with the two lines to a relative error of about $10^{-10}$.
+> **TL;DR.** The twelve per-weight gradients of [post 13](nn-013) are the entries of one matrix product, $\partial L / \partial \mathbf{W} = (\partial L / \partial \mathbf{Z})^{\top} \mathbf{X}$, and the three bias gradients are one sum of the upstream gradient over the batch axis. This post derives that two-line backward pass, checks that it returns [post 13](nn-013)'s numbers exactly (43.2, 86.4, 129.6, and 172.8 in every row), and shows that the same two lines serve a batch of any size, because the product sums the per-sample contributions over the axis it contracts. A central-difference check on a three-sample batch agrees with the two lines to a relative error of about $10^{-10}$.
 >
-> **Prerequisites:** [Post 13](../13-backprop-through-a-layer/index.md).
+> **Prerequisites:** [Post 13 - Backpropagation through a layer of neurons](nn-013).
 > **Safe to skip?** Skip it if the reader can already write the weight and bias gradients of a dense layer as two NumPy lines in either weight layout, give the shape of each, and say why neither line changes when one sample becomes a batch.
 >
 > **After reading, you will be able to:**
@@ -20,21 +20,21 @@
 
 ## 1. The question: how do twelve gradients become one matrix product?
 
-[Post 13](../13-backprop-through-a-layer/index.md) derived twelve weight gradients by writing one expression per weight. That worked for a layer of three neurons over four inputs. A layer of 10,000 neurons over 1,000 inputs has 10,000,000 weights, and no usable implementation computes ten million gradients one Python expression at a time.
+[Post 13](nn-013) derived twelve weight gradients by writing one expression per weight. That worked for a layer of three neurons over four inputs. A layer of 10,000 neurons over 1,000 inputs has 10,000,000 weights, and no usable implementation computes ten million gradients one Python expression at a time.
 
-The remedy is to express the whole computation as a single matrix product. The chain rule does not change; the bookkeeping does. The per-neuron, per-input gradient that [post 13](../13-backprop-through-a-layer/index.md) arrived at,
+The remedy is to express the whole computation as a single matrix product. The chain rule does not change; the bookkeeping does. The per-neuron, per-input gradient that [post 13](nn-013) arrived at,
 
 $$\frac{\partial L}{\partial w_{kj}} = \frac{\partial L}{\partial z_k} \cdot x_j,$$
 
-is the entry in row $k$ and column $j$ of a matrix whose rows are neurons and whose columns are inputs. This post derives the product that fills that matrix, checks it against the numbers of [post 13](../13-backprop-through-a-layer/index.md), and then asks what happens when the single sample becomes a batch. The answer to that second question is the reason the matrix form is used everywhere: the same product, with no change, adds up the contributions of every sample in the batch.
+is the entry in row $k$ and column $j$ of a matrix whose rows are neurons and whose columns are inputs. This post derives the product that fills that matrix, checks it against the numbers of [post 13](nn-013), and then asks what happens when the single sample becomes a batch. The answer to that second question is the reason the matrix form is used everywhere: the same product, with no change, adds up the contributions of every sample in the batch.
 
 ---
 
 ## 2. The weight gradient as a matrix product
 
-This post keeps the layout of [post 13](../13-backprop-through-a-layer/index.md): the weights are stored with **one row per neuron and one column per input**, shape $(m, n)$ for $m$ neurons over $n$ inputs. That is also the layout of posts 01 to 03. The `Layer_Dense` class of [post 04](../04-dense-layer-class-and-spiral-data/index.md) stores the transpose, one column per neuron, and [section 8](#8-the-convention-reconciliation) converts every formula of this post to that layout.
+This post keeps the layout of [post 13](nn-013): the weights are stored with **one row per neuron and one column per input**, shape $(m, n)$ for $m$ neurons over $n$ inputs. That is also the layout of posts 01 to 03. The `Layer_Dense` class of [post 04](nn-004) stores the transpose, one column per neuron, and [section 8](#8-the-convention-reconciliation) converts every formula of this post to that layout.
 
-Single elements keep the lowercase symbols of [post 13](../13-backprop-through-a-layer/index.md): $x_j$ for an input, $w_{kj}$ for the weight from input $j$ to neuron $k$, $z_k$ for a pre-activation, and $a_k$ for an activation. Bold capitals stand for whole arrays. For a single sample the arrays and their shapes are:
+Single elements keep the lowercase symbols of [post 13](nn-013): $x_j$ for an input, $w_{kj}$ for the weight from input $j$ to neuron $k$, $z_k$ for a pre-activation, and $a_k$ for an activation. Bold capitals stand for whole arrays. For a single sample the arrays and their shapes are:
 
 | Quantity | Shape | Meaning |
 |---|:---:|---|
@@ -43,7 +43,7 @@ Single elements keep the lowercase symbols of [post 13](../13-backprop-through-a
 | $\partial L / \partial \mathbf{Z}$ | $(1, m)$ | the upstream gradient: the sensitivity of the loss to each pre-activation ([section 3](#3-where-partial-l--partial-mathbfz-comes-from)) |
 | $\partial L / \partial \mathbf{W}$ | $(m, n)$ | one row per neuron, one column per input |
 
-The entry formula comes from the forward pass. Neuron $k$ computes $z_k = \sum_{j} w_{kj} x_j + b_k$, so the weight $w_{kj}$ appears in exactly one pre-activation, $z_k$, and there it multiplies $x_j$. The local derivative is $\partial z_k / \partial w_{kj} = x_j$, the chain rule ([post 11](../11-the-chain-rule/index.md)) multiplies it by the gradient arriving at $z_k$, and no other path leads from $w_{kj}$ to the loss:
+The entry formula comes from the forward pass. Neuron $k$ computes $z_k = \sum_{j} w_{kj} x_j + b_k$, so the weight $w_{kj}$ appears in exactly one pre-activation, $z_k$, and there it multiplies $x_j$. The local derivative is $\partial z_k / \partial w_{kj} = x_j$, the chain rule ([post 11](nn-011)) multiplies it by the gradient arriving at $z_k$, and no other path leads from $w_{kj}$ to the loss:
 
 $$\frac{\partial L}{\partial w_{kj}} = \frac{\partial L}{\partial z_k} \cdot \frac{\partial z_k}{\partial w_{kj}} = \frac{\partial L}{\partial z_k} \cdot x_j.$$
 
@@ -51,7 +51,7 @@ One factor depends only on the neuron $k$ and the other only on the input $j$. A
 
 $$\frac{\partial L}{\partial \mathbf{W}} = \left(\frac{\partial L}{\partial \mathbf{Z}}\right)^{\top} \mathbf{X}.$$
 
-The shape rule of [post 02](../02-numpy-and-the-dot-product/index.md) confirms it: $(m, 1) \cdot (1, n) \rightarrow (m, n)$. The inner sizes are both 1, they match and disappear, and the outer sizes $m$ and $n$ survive. The result illustrates a rule that holds for every gradient in the series: **a gradient has the shape of the array it updates**. Here that is the stored weight matrix, so the update of [post 09](../09-introduction-to-optimisation/index.md) can be applied element by element as `weights -= lr * dL_dW`.
+The shape rule of [post 02](nn-002) confirms it: $(m, 1) \cdot (1, n) \rightarrow (m, n)$. The inner sizes are both 1, they match and disappear, and the outer sizes $m$ and $n$ survive. The result illustrates a rule that holds for every gradient in the series: **a gradient has the shape of the array it updates**. Here that is the stored weight matrix, so the update of [post 09](nn-009) can be applied element by element as `weights -= lr * dL_dW`.
 
 ### 2.1. Why this is an outer product, not a dot product
 
@@ -60,7 +60,7 @@ Two vectors of the same length can be multiplied in two ways that are easy to co
 - The **dot product** $\mathbf{a} \cdot \mathbf{b} = \sum_i a_i b_i$ returns a single number.
 - The **outer product** $\mathbf{a} \mathbf{b}^{\top}$ returns a matrix whose $(i, j)$ entry is $a_i b_j$.
 
-`snippets/single_sample.py` prints both for the same pair of vectors:
+[`single_sample.py`](codebox) prints both for the same pair of vectors:
 
 ```python
 a = np.array([1.0, 2.0, 3.0])
@@ -78,23 +78,23 @@ outer product:
  [12. 15. 18.]]
 ```
 
-The dot product multiplies matching positions and adds the results: $4 + 10 + 18 = 32$. The outer product multiplies every position of the first vector by every position of the second and adds nothing. The gradient needs the second structure, because each of the $m \times n$ weights needs a number of its own. The outer product also does not require the two vectors to have the same length: the upstream gradient has $m$ entries and the input has $n$. In code it is written `dL_dZ.T @ X`; for two-dimensional arrays `@` is the same product as the `np.dot` of [post 02](../02-numpy-and-the-dot-product/index.md).
+The dot product multiplies matching positions and adds the results: $4 + 10 + 18 = 32$. The outer product multiplies every position of the first vector by every position of the second and adds nothing. The gradient needs the second structure, because each of the $m \times n$ weights needs a number of its own. The outer product also does not require the two vectors to have the same length: the upstream gradient has $m$ entries and the input has $n$. In code it is written `dL_dZ.T @ X`; for two-dimensional arrays `@` is the same product as the `np.dot` of [post 02](nn-002).
 
 ---
 
 ## 3. Where $\partial L / \partial \mathbf{Z}$ comes from
 
-The matrix product consumes the upstream gradient $\partial L / \partial \mathbf{Z}$. That quantity is the chain rule applied to everything between the loss and the layer's pre-activations. In the example of [post 13](../13-backprop-through-a-layer/index.md) the three ReLU outputs $a_k$ are summed to $\hat{y}$ and the loss is $L = \hat{y}^2$, so three factors lie between $L$ and $z_k$:
+The matrix product consumes the upstream gradient $\partial L / \partial \mathbf{Z}$. That quantity is the chain rule applied to everything between the loss and the layer's pre-activations. In the example of [post 13](nn-013) the three ReLU outputs $a_k$ are summed to $\hat{y}$ and the loss is $L = \hat{y}^2$, so three factors lie between $L$ and $z_k$:
 
 $$\frac{\partial L}{\partial z_k} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial a_k} \cdot \frac{\partial a_k}{\partial z_k}.$$
 
 | Factor | Value in the example |
 |---|:---:|
-| $\partial L / \partial \hat{y}$ | $2\hat{y} = 43.2$, one scalar shared by all neurons ([post 13](../13-backprop-through-a-layer/index.md)'s layer sum was $\hat{y} = 21.6$) |
+| $\partial L / \partial \hat{y}$ | $2\hat{y} = 43.2$, one scalar shared by all neurons ([post 13](nn-013)'s layer sum was $\hat{y} = 21.6$) |
 | $\partial \hat{y} / \partial a_k$ | $1$, the derivative of a sum with respect to one of its terms |
 | $\partial a_k / \partial z_k$ | the ReLU gate, $1$ where $z_k > 0$ and $0$ elsewhere; here $1$ for every $k$ |
 
-`snippets/single_sample.py` holds the inputs, weights, and biases of [post 13](../13-backprop-through-a-layer/index.md), with the sample stored as a $(1, 4)$ row `X`, and computes the forward pass and the three factors. The code names are [post 13](../13-backprop-through-a-layer/index.md)'s: `Z`, `A`, `Y` for the layer sum $\hat{y}$, and a gradient named by its fraction.
+[`single_sample.py`](codebox) holds the inputs, weights, and biases of [post 13](nn-013), with the sample stored as a $(1, 4)$ row `X`, and computes the forward pass and the three factors. The code names are [post 13](nn-013)'s: `Z`, `A`, `Y` for the layer sum $\hat{y}$, and a gradient named by its fraction.
 
 ```python
 # Forward pass: the three outputs are summed and the sum is squared.
@@ -143,7 +143,7 @@ print(dL_dW)
  [ 43.2  86.4 129.6 172.8]]
 ```
 
-These are the twelve numbers of [post 13](../13-backprop-through-a-layer/index.md)'s table, arranged as a $(3, 4)$ matrix whose rows are neurons and whose columns are inputs. Column $j$ is $43.2 \cdot x_j$: $43.2$, $86.4$, $129.6$, and $172.8$ for the inputs $1$, $2$, $3$, and $4$. The figure at the top of the post draws this product with the upstream column beside the result and the input row above it, so each entry sits where its two factors meet. The script then rebuilds the same matrix the slow way, with one chain-rule product per weight, and compares:
+These are the twelve numbers of [post 13](nn-013)'s table, arranged as a $(3, 4)$ matrix whose rows are neurons and whose columns are inputs. Column $j$ is $43.2 \cdot x_j$: $43.2$, $86.4$, $129.6$, and $172.8$ for the inputs $1$, $2$, $3$, and $4$. The figure at the top of the post draws this product with the upstream column beside the result and the input row above it, so each entry sits where its two factors meet. The script then rebuilds the same matrix the slow way, with one chain-rule product per weight, and compares:
 
 ```python
 # The same twelve numbers, one chain-rule expression per weight, as post 13 wrote them.
@@ -218,11 +218,11 @@ For the biases the same argument applies with the constant input 1 in place of $
 
 $$\frac{\partial L}{\partial b_k} = \sum_{i=1}^{N} \frac{\partial L}{\partial z_{ik}}.$$
 
-In NumPy that is `np.sum(dL_dZ, axis=0)`: axis 0 is the batch axis, and the sum removes it ([post 05](../05-array-summation-keepdims-and-broadcasting/index.md)). Both gradients are thus summed over the batch in the same way. The weight sum is hidden inside the matrix product, where each term is scaled by an input value; the bias sum has no input to scale it and is written out.
+In NumPy that is `np.sum(dL_dZ, axis=0)`: axis 0 is the batch axis, and the sum removes it ([post 05](nn-005)). Both gradients are thus summed over the batch in the same way. The weight sum is hidden inside the matrix product, where each term is scaled by an input value; the bias sum has no input to scale it and is written out.
 
 ### 6.1. Worked batch example
 
-`snippets/batch.py` uses three samples of four inputs. The upstream gradient is made up for the purpose: every neuron receives 1 from the first sample, 2 from the second, and 3 from the third, so that each sample's share of the result is easy to follow.
+[`batch.py`](codebox) uses three samples of four inputs. The upstream gradient is made up for the purpose: every neuron receives 1 from the first sample, 2 from the second, and 3 from the third, so that each sample's share of the result is easy to follow.
 
 ```python
 X = np.array([[ 1.0,  2.0,  3.0,  2.5],
@@ -282,7 +282,7 @@ Each sample contributes its input row scaled by its upstream value. By hand, the
 
 ### 6.3. Sum or mean?
 
-The matrix product delivers the **sum** of the per-sample contributions. Whether the final gradient is a sum or a mean over the batch is decided earlier, by the loss. The loss of [post 08](../08-loss-categorical-cross-entropy/index.md) is a mean over the batch, so its derivative carries a factor $1/N$, and that factor arrives inside the upstream gradient: every entry of $\partial L / \partial \mathbf{Z}$ is already divided by $N$. The sum of $N$ contributions that each carry $1/N$ is their mean, so the two lines of this post need no division of their own, and dividing again would leave every gradient $N$ times too small ([section 10](#10-what-can-go-wrong)).
+The matrix product delivers the **sum** of the per-sample contributions. Whether the final gradient is a sum or a mean over the batch is decided earlier, by the loss. The loss of [post 08](nn-008) is a mean over the batch, so its derivative carries a factor $1/N$, and that factor arrives inside the upstream gradient: every entry of $\partial L / \partial \mathbf{Z}$ is already divided by $N$. The sum of $N$ contributions that each carry $1/N$ is their mean, so the two lines of this post need no division of their own, and dividing again would leave every gradient $N$ times too small ([section 10](#10-what-can-go-wrong)).
 
 ---
 
@@ -295,9 +295,9 @@ dL_dW = dL_dZ.T @ X              # weight gradient: (m, n)
 dL_db = np.sum(dL_dZ, axis=0)    # bias gradient:   (m,)
 ```
 
-The lines are the same for any layer width and any batch size, and they do not depend on what produced `dL_dZ`. Read as shapes, the first is $(m, N) \cdot (N, n) \rightarrow (m, n)$ and the second reduces $(N, m)$ to $(m,)$. [Post 16](../16-coding-backpropagation/index.md) wraps the pair, in the layout of [section 8](#8-the-convention-reconciliation), inside `Layer_Dense.backward`, and [post 21](../21-coding-the-full-backpropagation/index.md) (Coding the full backpropagation) runs it as part of a complete backward pass.
+The lines are the same for any layer width and any batch size, and they do not depend on what produced `dL_dZ`. Read as shapes, the first is $(m, N) \cdot (N, n) \rightarrow (m, n)$ and the second reduces $(N, m)$ to $(m,)$. [Post 16](nn-016) wraps the pair, in the layout of [section 8](#8-the-convention-reconciliation), inside `Layer_Dense.backward`, and [post 21](nn-021) (Coding the full backpropagation) runs it as part of a complete backward pass.
 
-The two lines cover the layer's parameters and nothing more. They assume that the upstream gradient already includes the derivative of whatever follows the layer, as the ReLU gate was included in [section 3](#3-where-partial-l--partial-mathbfz-comes-from); [post 17](../17-backpropagation-through-activation-functions/index.md) gives each activation a backward step of its own, and posts [18](../18-backpropagation-through-the-loss-function/index.md) and [19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) start the chain at the loss. They also do not produce $\partial L / \partial \mathbf{X}$, the gradient a layer hands to the layer before it, which is the subject of [post 15](../15-gradients-with-respect-to-inputs/index.md).
+The two lines cover the layer's parameters and nothing more. They assume that the upstream gradient already includes the derivative of whatever follows the layer, as the ReLU gate was included in [section 3](#3-where-partial-l--partial-mathbfz-comes-from); [post 17](nn-017) gives each activation a backward step of its own, and posts [18](nn-018) and [19](nn-019) start the chain at the loss. They also do not produce $\partial L / \partial \mathbf{X}$, the gradient a layer hands to the layer before it, which is the subject of [post 15](nn-015).
 
 ---
 
@@ -307,7 +307,7 @@ The series uses two layouts for the weights of a layer, and the two gradient lin
 
 | | Row per neuron | Column per neuron |
 |---|:---:|:---:|
-| Where | posts 01 to 03, and the layer of posts [13](../13-backprop-through-a-layer/index.md) and [14](index.md) | `Layer_Dense`, [post 04](../04-dense-layer-class-and-spiral-data/index.md) onward |
+| Where | posts 01 to 03, and the layer of posts [13](nn-013) and [14](index.md) | `Layer_Dense`, [post 04](nn-004) onward |
 | `weights.shape` | $(m, n)$ | $(n, m)$ |
 | Forward pass on a batch | `X @ weights.T + biases` | `X @ weights + biases` |
 | Weight gradient | `dL_dZ.T @ X`, shape $(m, n)$ | `X.T @ dL_dZ`, shape $(n, m)$ |
@@ -319,9 +319,9 @@ $$\left[\left(\frac{\partial L}{\partial \mathbf{Z}}\right)^{\top} \mathbf{X}\ri
 
 The right-hand side is the form the notation guide gives for the whole series. Its shapes are $(n, N) \cdot (N, m) \rightarrow (n, m)$: the batch axis is again the inner, contracted one, so everything [section 6](#6-extending-to-batches) said about the sum over the batch holds unchanged. The entry for input $j$ and neuron $k$ is still $\sum_i x_{ij} \, \partial L / \partial z_{ik}$; it has only moved from row $k$, column $j$ to row $j$, column $k$.
 
-The row-per-neuron layout keeps each neuron's numbers in one row, which suits a hand derivation; the column-per-neuron layout removes the transpose from the forward pass ([post 04](../04-dense-layer-class-and-spiral-data/index.md), [section 4](../04-dense-layer-class-and-spiral-data/index.md#4-the-weight-matrix-convention-revisited)). The bias line differs for a separate reason: `Layer_Dense` stores its biases as a $(1, m)$ row, and `keepdims=True` ([post 05](../05-array-summation-keepdims-and-broadcasting/index.md)) keeps the summed axis so that the gradient comes out as a $(1, m)$ row as well.
+The row-per-neuron layout keeps each neuron's numbers in one row, which suits a hand derivation; the column-per-neuron layout removes the transpose from the forward pass ([post 04](nn-004), section 4). The bias line differs for a separate reason: `Layer_Dense` stores its biases as a $(1, m)$ row, and `keepdims=True` ([post 05](nn-005)) keeps the summed axis so that the gradient comes out as a $(1, m)$ row as well.
 
-`snippets/conventions.py` holds the same layer in both layouts and runs the batch of [section 6.1](#61-worked-batch-example) through each:
+[`conventions.py`](codebox) holds the same layer in both layouts and runs the batch of [section 6.1](#61-worked-batch-example) through each:
 
 ```python
 # Weight gradient in each layout.
@@ -349,9 +349,9 @@ The numbers of [section 6.1](#61-worked-batch-example) reappear with rows and co
 
 ## 9. Make it run: the two lines against a numerical gradient
 
-Sections [4](#4-numerical-verification-single-input) and [6](#6-extending-to-batches) checked the matrix form against the per-weight chain rule. Both sides of that comparison rest on the same derivation, so a mistake in the derivation would pass unnoticed. `snippets/gradient_check.py` makes an independent check: it measures each gradient with the central difference of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), which needs only the forward pass. It needs NumPy only and runs in under a second from the series root with `python posts/14-matrices-in-backpropagation/snippets/gradient_check.py`.
+Sections [4](#4-numerical-verification-single-input) and [6](#6-extending-to-batches) checked the matrix form against the per-weight chain rule. Both sides of that comparison rest on the same derivation, so a mistake in the derivation would pass unnoticed. [`gradient_check.py`](codebox) makes an independent check: it measures each gradient with the central difference of [post 10](nn-010), which needs only the forward pass. It needs NumPy only and runs in under a second.
 
-The script puts the batch of [section 6.1](#61-worked-batch-example) through the layer of [post 13](../13-backprop-through-a-layer/index.md). Each sample's three ReLU outputs are summed to $\hat{y}_i$ (the column `Y` in the code), and the loss is the mean of $\hat{y}_i^2$ over the batch. By [section 6.3](#63-sum-or-mean) the upstream gradient therefore carries the factor $1/N$: $\partial L / \partial z_{ik} = (2 \hat{y}_i / N)$ times the ReLU gate.
+The script puts the batch of [section 6.1](#61-worked-batch-example) through the layer of [post 13](nn-013). Each sample's three ReLU outputs are summed to $\hat{y}_i$ (the column `Y` in the code), and the loss is the mean of $\hat{y}_i^2$ over the batch. By [section 6.3](#63-sum-or-mean) the upstream gradient therefore carries the factor $1/N$: $\partial L / \partial z_{ik} = (2 \hat{y}_i / N)$ times the ReLU gate.
 
 ```python
 # Forward pass and the upstream gradient, one row per sample.
@@ -365,7 +365,7 @@ dL_dW = dL_dZ.T @ X              # weight gradient: (m, n)
 dL_db = np.sum(dL_dZ, axis=0)    # bias gradient:   (m,)
 ```
 
-The script then measures each of the fifteen parameters in turn: it moves that one parameter by $+h$ and by $-h$, evaluates the loss twice, and divides the difference by $2h$. The arrays are float64 and the step is $h = 10^{-5}$, the choice [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) arrived at for a central difference.
+The script then measures each of the fifteen parameters in turn: it moves that one parameter by $+h$ and by $-h$, evaluates the loss twice, and divides the difference by $2h$. The arrays are float64 and the step is $h = 10^{-5}$, the choice [post 10](nn-010) arrived at for a central difference.
 
 ```text
 dL_dW, matrix form:
@@ -388,7 +388,7 @@ The three rows of the upstream gradient are 12, 10.2, and 5.48, so the first wei
 
 ## 10. What can go wrong?
 
-`snippets/what_can_go_wrong.py` runs six mistakes on the single sample of [section 4](#4-numerical-verification-single-input) and the batch of [section 6.1](#61-worked-batch-example), and prints what NumPy does with each. Several of them raise no error.
+[`what_can_go_wrong.py`](codebox) runs six mistakes on the single sample of [section 4](#4-numerical-verification-single-input) and the batch of [section 6.1](#61-worked-batch-example), and prints what NumPy does with each. Several of them raise no error.
 
 ```text
 == 1. The transpose is left out
@@ -469,5 +469,5 @@ equal: False  transposes of each other: True
 
 ## What to read next
 
-- **[Post 15 - Gradients with respect to inputs](../15-gradients-with-respect-to-inputs/index.md):** the third matrix product of a dense layer, the one that hands the gradient to the layer before.
-- **[Post 16 - Coding backpropagation](../16-coding-backpropagation/index.md):** where the two lines of this post, in the column-per-neuron layout, become part of `Layer_Dense.backward`.
+- **[Post 15 - Gradients with respect to inputs](nn-015):** the third matrix product of a dense layer, the one that hands the gradient to the layer before.
+- **[Post 16 - Coding backpropagation](nn-016):** where the two lines of this post, in the column-per-neuron layout, become part of `Layer_Dense.backward`.
