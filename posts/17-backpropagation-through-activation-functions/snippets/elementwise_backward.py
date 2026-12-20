@@ -1,7 +1,5 @@
 """The one-line element-wise backward for ReLU, sigmoid, and tanh, each checked numerically.
 
-Run from the series root:
-    python posts/17-backpropagation-through-activation-functions/snippets/elementwise_backward.py
 """
 import numpy as np
 

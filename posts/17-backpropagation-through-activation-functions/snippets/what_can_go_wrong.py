@@ -1,7 +1,5 @@
 """Three ways an element-wise backward pass goes wrong, each reproduced on a small array.
 
-Run from the series root:
-    python posts/17-backpropagation-through-activation-functions/snippets/what_can_go_wrong.py
 """
 import numpy as np
 

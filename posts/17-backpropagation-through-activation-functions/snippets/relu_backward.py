@@ -1,7 +1,5 @@
 """ReLU's backward pass: the worked example of section 2 and three checks on it.
 
-Run from the series root:
-    python posts/17-backpropagation-through-activation-functions/snippets/relu_backward.py
 """
 import numpy as np
 

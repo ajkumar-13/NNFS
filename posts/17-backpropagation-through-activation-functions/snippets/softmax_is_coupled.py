@@ -1,7 +1,5 @@
 """Softmax is not element-wise: its Jacobian is full, and the one-line backward gets it wrong.
 
-Run from the series root:
-    python posts/17-backpropagation-through-activation-functions/snippets/softmax_is_coupled.py
 """
 import numpy as np
 

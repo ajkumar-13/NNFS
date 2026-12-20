@@ -2,7 +2,7 @@
 
 > **TL;DR.** An activation's backward step multiplies the incoming gradient by the activation's Jacobian, and the form of that Jacobian decides the code. For an **element-wise** activation (ReLU, sigmoid, tanh) the Jacobian is diagonal, so the step is the single line `dinputs = dvalues * f_prime(Z)`; for ReLU the slope is 0 or 1 and the line becomes a mask, which turns the upstream gradient $[5, 6, 7]$ at inputs $[1, -2, 3]$ into $[5, 0, 7]$. Softmax is **coupled**: all 9 entries of its Jacobian at the same three inputs are non-zero, and applying the element-wise line to it misses the measured gradient by 0.731.
 >
-> **Prerequisites:** [Post 16](../16-coding-backpropagation/index.md).
+> **Prerequisites:** [Post 16 - Coding backpropagation](nn-016).
 > **Safe to skip?** Skip it if the reader can already write the backward of ReLU, sigmoid, and tanh from their derivatives, and say what the off-diagonal entries of the softmax Jacobian do to that recipe.
 >
 > **After reading, you will be able to:**
@@ -23,9 +23,9 @@ A typical block of the forward pass is a dense layer followed by an activation:
 
 $$\mathbf{Z} = \mathbf{X} \mathbf{W} + \mathbf{b}, \qquad \mathbf{A} = f(\mathbf{Z}).$$
 
-[Post 16](../16-coding-backpropagation/index.md) gave `Layer_Dense` and `Activation_ReLU` a `backward` method each. During the backward pass the activation is reached first. It receives the gradient of the loss at its *output*, $\partial L / \partial \mathbf{A}$ (named `dvalues` in code), and must produce the gradient at its *input*, $\partial L / \partial \mathbf{Z}$ (stored as `dinputs`), which the dense layer before it then receives as its own `dvalues`.
+[Post 16](nn-016) gave `Layer_Dense` and `Activation_ReLU` a `backward` method each. During the backward pass the activation is reached first. It receives the gradient of the loss at its *output*, $\partial L / \partial \mathbf{A}$ (named `dvalues` in code), and must produce the gradient at its *input*, $\partial L / \partial \mathbf{Z}$ (stored as `dinputs`), which the dense layer before it then receives as its own `dvalues`.
 
-Take one sample, with pre-activations $z_1, \dots, z_m$ and outputs $a_1, \dots, a_m$. The loss depends on $z_j$ through every output that $z_j$ influences, so the chain rule sums over the outputs, as it summed over the neurons of a layer in [post 15](../15-gradients-with-respect-to-inputs/index.md):
+Take one sample, with pre-activations $z_1, \dots, z_m$ and outputs $a_1, \dots, a_m$. The loss depends on $z_j$ through every output that $z_j$ influences, so the chain rule sums over the outputs, as it summed over the neurons of a layer in [post 15](nn-015):
 
 $$\frac{\partial L}{\partial z_j} = \sum_{k=1}^{m} \frac{\partial L}{\partial a_k} \cdot \frac{\partial a_k}{\partial z_j}.$$
 
@@ -40,11 +40,11 @@ Sections [2](#2-relus-backward-in-detail) and [3](#3-the-general-element-wise-pa
 
 ## 2. ReLU's backward, in detail
 
-ReLU is $f(z) = \max(0, z)$, and [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) found its derivative, a step function:
+ReLU is $f(z) = \max(0, z)$, and [post 10](nn-010) found its derivative, a step function:
 
 $$\frac{d \, \text{ReLU}(z)}{dz} = \begin{cases} 1 & z > 0 \\ 0 & z \le 0. \end{cases}$$
 
-At $z = 0$ the two sides disagree and the derivative is strictly undefined; the series' code uses 0 there, as [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) stated. With only the $k = j$ term left in the sum of [section 1](#1-the-question-what-does-an-activation-do-to-the-gradient-on-its-way-back), the chain rule for neuron $k$ is
+At $z = 0$ the two sides disagree and the derivative is strictly undefined; the series' code uses 0 there, as [post 10](nn-010) stated. With only the $k = j$ term left in the sum of [section 1](#1-the-question-what-does-an-activation-do-to-the-gradient-on-its-way-back), the chain rule for neuron $k$ is
 
 $$\frac{\partial L}{\partial z_k} = \frac{\partial L}{\partial a_k} \cdot \frac{d a_k}{d z_k} = \begin{cases} \dfrac{\partial L}{\partial a_k} & z_k > 0 \\ 0 & z_k \le 0. \end{cases}$$
 
@@ -58,7 +58,7 @@ In words: **the gradient passes through unchanged where the input was positive a
 | 2 | $-2.0$ (not positive) | $6$ | $\mathbf{0}$ |
 | 3 | $3.0$ (positive) | $7$ | $\mathbf{7}$ |
 
-Neuron 2's gradient is zeroed because its input fell in ReLU's flat region: a small change in $z_2$ leaves $a_2$ at 0, so it cannot change the loss, whatever the 6 arriving from above says. For this one sample neuron 2 passes back nothing. If the same happens for every sample, the neuron is the **dead neuron** of [post 06](../06-activation-functions-relu-and-softmax/index.md), and [section 7](#7-what-can-go-wrong) shows what that does to the weights behind it.
+Neuron 2's gradient is zeroed because its input fell in ReLU's flat region: a small change in $z_2$ leaves $a_2$ at 0, so it cannot change the loss, whatever the 6 arriving from above says. For this one sample neuron 2 passes back nothing. If the same happens for every sample, the neuron is the **dead neuron** of [post 06](nn-006), and [section 7](#7-what-can-go-wrong) shows what that does to the weights behind it.
 
 On the positive side nothing is lost. The slope is exactly 1, so the 5 and the 7 arrive at the dense layer at full size.
 
@@ -76,7 +76,7 @@ class Activation_ReLU:
         self.dinputs[self.inputs <= 0] = 0      # no gradient where the input was not positive
 ```
 
-This is the class of [post 16](../16-coding-backpropagation/index.md), unchanged. `forward` caches its input because `backward` runs later and needs to know which inputs were positive. `backward` starts from a copy of `dvalues` and overwrites with 0 every position where the cached input was not positive. The `.copy()` matters: without it `self.dinputs` would be a second name for the caller's array, and the masking line would overwrite it ([section 7](#7-what-can-go-wrong)). The method stores its result in `self.dinputs` and returns nothing, like `Layer_Dense.backward`, because the next component reads the attribute.
+This is the class of [post 16](nn-016), unchanged. `forward` caches its input because `backward` runs later and needs to know which inputs were positive. `backward` starts from a copy of `dvalues` and overwrites with 0 every position where the cached input was not positive. The `.copy()` matters: without it `self.dinputs` would be a second name for the caller's array, and the masking line would overwrite it ([section 7](#7-what-can-go-wrong)). The method stores its result in `self.dinputs` and returns nothing, like `Layer_Dense.backward`, because the next component reads the attribute.
 
 The figure below runs the worked example through the class: the forward method turns the input on the left into the output on the right, and the backward method turns the gradient arriving on the right into the masked gradient on the left.
 
@@ -84,7 +84,7 @@ The figure below runs the worked example through the class: the forward method t
 
 *The backward method reads the input that forward cached and zeroes the gradient where that input was not positive.*
 
-`snippets/relu_backward.py` runs the class on the table above:
+[`relu_backward.py`](codebox) runs the class on the table above:
 
 ```text
 == Section 2.1: the worked example
@@ -131,7 +131,7 @@ For a whole batch this is one **element-wise multiplication** in NumPy, `dinputs
 
 ### 3.1. The slopes of sigmoid and tanh
 
-Both slopes follow from the chain rule of [post 11](../11-the-chain-rule/index.md) and two facts that [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) did not derive. The first is that $e^z$ is its own derivative, which [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) mentioned in its [section 2.4](../10-derivatives-partial-derivatives-and-gradients/index.md#24-what-a-derivative-is-not). The second is that the power rule, stated there for whole-number powers, also holds for the exponent $-1$: the derivative of $u^{-1}$ is $-u^{-2}$.
+Both slopes follow from the chain rule of [post 11](nn-011) and two facts that [post 10](nn-010) did not derive. The first is that $e^z$ is its own derivative, which [post 10](nn-010) mentioned in its section 2.4. The second is that the power rule, stated there for whole-number powers, also holds for the exponent $-1$: the derivative of $u^{-1}$ is $-u^{-2}$.
 
 **Sigmoid.** Write $\sigma(z) = u^{-1}$ with $u = 1 + e^{-z}$. The power rule gives $d\sigma/du = -u^{-2}$, and $du/dz = -e^{-z}$, so
 
@@ -170,7 +170,7 @@ class Activation_Tanh:
         self.dinputs = dvalues * (1 - self.output ** 2)
 ```
 
-`Activation_Sigmoid` returns in [post 34](../34-sigmoid-and-binary-cross-entropy/index.md) as the output activation for binary classification. `Activation_Tanh` is written here for the pattern and is not used again in the series. `snippets/elementwise_backward.py` sends the upstream gradient of [section 2.1](#21-worked-example) through all three:
+`Activation_Sigmoid` returns in [post 34](nn-034) as the output activation for binary classification. `Activation_Tanh` is written here for the pattern and is not used again in the series. [`elementwise_backward.py`](codebox) sends the upstream gradient of [section 2.1](#21-worked-example) through all three:
 
 ```text
 == Section 3: one upstream gradient through three activations
@@ -191,7 +191,7 @@ sigmoid slope      2.50e-01    1.05e-01    6.65e-03    4.54e-05
 tanh slope         1.00e+00    7.07e-02    1.82e-04    8.24e-09
 ```
 
-This is the saturation of [post 06](../06-activation-functions-relu-and-softmax/index.md), which listed the same slopes before the series had a backward pass to use them in. In the backward line the slope is the factor itself: a sigmoid never passes more than a quarter of the gradient it receives, and at $z = 10$ it passes less than a twenty-thousandth.
+This is the saturation of [post 06](nn-006), which listed the same slopes before the series had a backward pass to use them in. In the backward line the slope is the factor itself: a sigmoid never passes more than a quarter of the gradient it receives, and at $z = 10$ it passes less than a twenty-thousandth.
 
 ### 3.2. The Jacobian view
 
@@ -221,7 +221,7 @@ The three classes have the same shape: cache in `forward`, one line of real work
 
 This is a count of arithmetic operations per element, not a timing. `Activation_ReLU.backward` as written also copies `dvalues` and writes its zeros through a boolean mask, and NumPy does neither for free, so the count does not say which of the `backward` calls returns first on a given machine.
 
-The second difference is in what arrives, not in what it costs to compute. On its active side ReLU multiplies the gradient by exactly 1, so the gradient crosses any number of active ReLU layers without shrinking. Sigmoid multiplies by at most 0.25 even at its best point, and tanh by less than 1 everywhere except at $z = 0$. [Post 06](../06-activation-functions-relu-and-softmax/index.md) worked out the consequence: ten sigmoid layers scale a gradient by at most $0.25^{10} \approx 9.5 \times 10^{-7}$ through the activations alone. This is why ReLU is the default for hidden layers, and why sigmoid and tanh are listed here for the pattern and not as a recommendation.
+The second difference is in what arrives, not in what it costs to compute. On its active side ReLU multiplies the gradient by exactly 1, so the gradient crosses any number of active ReLU layers without shrinking. Sigmoid multiplies by at most 0.25 even at its best point, and tanh by less than 1 everywhere except at $z = 0$. [Post 06](nn-006) worked out the consequence: ten sigmoid layers scale a gradient by at most $0.25^{10} \approx 9.5 \times 10^{-7}$ through the activations alone. This is why ReLU is the default for hidden layers, and why sigmoid and tanh are listed here for the pattern and not as a recommendation.
 
 ReLU's own weakness is the zero on the other side, and several variants relax it. Leaky ReLU replaces the flat region with a small slope, commonly 0.01, so its derivative is 1 for $z > 0$ and 0.01 otherwise, and its backward is `dvalues * np.where(self.inputs > 0, 1.0, 0.01)`. Parametric ReLU (He and colleagues, 2015) learns that slope, and GELU (Hendrycks and Gimpel, 2016) replaces the corner with a smooth curve. All of them are element-wise, so each backward is still one line with a different derivative.
 
@@ -233,7 +233,7 @@ Softmax is **not** element-wise. For one sample, each output is
 
 $$a_k = \frac{e^{z_k}}{\sum_{j} e^{z_j}},$$
 
-so $a_k$ depends on every $z_j$ through the denominator. Raising one input raises its own output and, because the outputs must still sum to 1, lowers all the others. `snippets/softmax_is_coupled.py` shows it on the inputs of [section 2.1](#21-worked-example):
+so $a_k$ depends on every $z_j$ through the denominator. Raising one input raises its own output and, because the outputs must still sum to 1, lowers all the others. [`softmax_is_coupled.py`](codebox) shows it on the inputs of [section 2.1](#21-worked-example):
 
 ```text
 == Section 4: one sample through softmax
@@ -249,7 +249,7 @@ Only $z_1$ moved, and all three outputs changed. The Jacobian therefore has entr
 
 $$\frac{\partial a_k}{\partial z_j} = \begin{cases} a_k (1 - a_k) & k = j \\ -a_k a_j & k \ne j. \end{cases}$$
 
-[Post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) derives these entries; here they are only evaluated.
+[Post 19](nn-019) derives these entries; here they are only evaluated.
 
 ```text
 == The Jacobian, entry (k, j) = d a_k / d z_j
@@ -260,7 +260,7 @@ non-zero entries: 9 of 9
 every column sums to zero: True
 ```
 
-All 9 entries are non-zero, and none of the terms in the sum of [section 1](#1-the-question-what-does-an-activation-do-to-the-gradient-on-its-way-back) can be dropped. The diagonal entries $a_k(1 - a_k)$ have the same form as the sigmoid slope, which makes the element-wise line tempting. The script computes both candidates and measures the true gradient with the central difference of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md):
+All 9 entries are non-zero, and none of the terms in the sum of [section 1](#1-the-question-what-does-an-activation-do-to-the-gradient-on-its-way-back) can be dropped. The diagonal entries $a_k(1 - a_k)$ have the same form as the sigmoid slope, which makes the element-wise line tempting. The script computes both candidates and measures the true gradient with the central difference of [post 10](nn-010):
 
 ```python
 full = dvalues @ jacobian                       # sum over k of dL/da_k * d a_k / d z_j
@@ -278,30 +278,30 @@ largest gap, element-wise line against the central difference    : 0.731
 
 The full product agrees with the measurement. The element-wise line is wrong in size and, for the first two inputs, in sign, and it runs without any error, because its result has the right shape.
 
-The cost of doing it properly is a matrix product for every sample: softmax over $K$ classes has a $K \times K$ Jacobian per row of the batch. [Post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) derives the Jacobian and shows that pairing softmax with categorical cross-entropy cancels almost all of it, so that the full matrix never has to be built.
+The cost of doing it properly is a matrix product for every sample: softmax over $K$ classes has a $K \times K$ Jacobian per row of the batch. [Post 19](nn-019) derives the Jacobian and shows that pairing softmax with categorical cross-entropy cancels almost all of it, so that the full matrix never has to be built.
 
 ---
 
 ## 5. Toolkit status
 
-After posts [16](../16-coding-backpropagation/index.md) and [17](index.md) the classes of the series stand as follows.
+After posts [16](nn-016) and [17](index.md) the classes of the series stand as follows.
 
 | Class | `forward` | `backward` |
 |---|:---:|:---:|
-| `Layer_Dense` | [post 04](../04-dense-layer-class-and-spiral-data/index.md) | [post 16](../16-coding-backpropagation/index.md) |
-| `Activation_ReLU` | [post 06](../06-activation-functions-relu-and-softmax/index.md) | [post 16](../16-coding-backpropagation/index.md), explained in detail here |
-| `Activation_Softmax` | [post 06](../06-activation-functions-relu-and-softmax/index.md) | **pending** ([post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md)) |
-| `Loss_CategoricalCrossentropy` | [post 08](../08-loss-categorical-cross-entropy/index.md) | **pending** ([post 18](../18-backpropagation-through-the-loss-function/index.md)) |
+| `Layer_Dense` | [post 04](nn-004) | [post 16](nn-016) |
+| `Activation_ReLU` | [post 06](nn-006) | [post 16](nn-016), explained in detail here |
+| `Activation_Softmax` | [post 06](nn-006) | **pending** ([post 19](nn-019)) |
+| `Loss_CategoricalCrossentropy` | [post 08](nn-008) | **pending** ([post 18](nn-018)) |
 
-Two backward methods are left: the cross-entropy backward of [post 18](../18-backpropagation-through-the-loss-function/index.md), and the softmax backward that [post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) combines with it.
+Two backward methods are left: the cross-entropy backward of [post 18](nn-018), and the softmax backward that [post 19](nn-019) combines with it.
 
 ---
 
 ## 6. Make it run: every backward against a finite difference
 
-Four scripts under `snippets/` produce every number in this post: `relu_backward.py` ([section 2](#2-relus-backward-in-detail)), `elementwise_backward.py` ([section 3](#3-the-general-element-wise-pattern)), `softmax_is_coupled.py` ([section 4](#4-why-softmax-is-different)), and `what_can_go_wrong.py` ([section 7](#7-what-can-go-wrong)). Each needs only NumPy, prints the same output on every run, and runs from the series root in about a second, for example `python posts/17-backpropagation-through-activation-functions/snippets/relu_backward.py`.
+Four scripts in the [code panel](codebox) produce every number in this post: `relu_backward.py` ([section 2](#2-relus-backward-in-detail)), `elementwise_backward.py` ([section 3](#3-the-general-element-wise-pattern)), `softmax_is_coupled.py` ([section 4](#4-why-softmax-is-different)), and `what_can_go_wrong.py` ([section 7](#7-what-can-go-wrong)). Each needs only NumPy, prints the same output on every run, and runs in about a second, for example [`relu_backward.py`](codebox).
 
-A backward method is a claim about a derivative, and [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) gave the tool for testing one: a central difference with $h = 10^{-5}$ in float64. The test needs a scalar loss whose gradient at the activation's output is known. The scripts use $L = \sum \text{dvalues} \cdot f(\mathbf{Z})$, summed over every entry, with `dvalues` a fixed array of random numbers: its gradient with respect to $\mathbf{A} = f(\mathbf{Z})$ is exactly `dvalues`. Each entry of $\mathbf{Z}$ is then nudged by $\pm h$ in turn, and the measured slope is compared with what `backward` stored in `dinputs`. On a seeded $3 \times 4$ batch (`np.random.seed(0)`):
+A backward method is a claim about a derivative, and [post 10](nn-010) gave the tool for testing one: a central difference with $h = 10^{-5}$ in float64. The test needs a scalar loss whose gradient at the activation's output is known. The scripts use $L = \sum \text{dvalues} \cdot f(\mathbf{Z})$, summed over every entry, with `dvalues` a fixed array of random numbers: its gradient with respect to $\mathbf{A} = f(\mathbf{Z})$ is exactly `dvalues`. Each entry of $\mathbf{Z}$ is then nudged by $\pm h$ in turn, and the measured slope is compared with what `backward` stored in `dinputs`. On a seeded $3 \times 4$ batch (`np.random.seed(0)`):
 
 ```text
 == Section 6: each backward against a central difference, h = 1e-5, float64
@@ -310,13 +310,13 @@ sigmoid  largest gap between dinputs and the central difference: 2.2e-11
 tanh     largest gap between dinputs and the central difference: 8.3e-11
 ```
 
-All three agree with the measurement to better than $10^{-10}$. For ReLU the check is only meaningful away from the corner: a central difference taken at $z = 0$ returns 0.5, which is neither slope ([post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 7](../10-derivatives-partial-derivatives-and-gradients/index.md#7-what-can-go-wrong)), and one taken within $h$ of the corner returns some other value between 0 and 1. The smallest $|z|$ in this batch is 0.1032, far more than $h$ from the corner.
+All three agree with the measurement to better than $10^{-10}$. For ReLU the check is only meaningful away from the corner: a central difference taken at $z = 0$ returns 0.5, which is neither slope ([post 10](nn-010), section 7), and one taken within $h$ of the corner returns some other value between 0 and 1. The smallest $|z|$ in this batch is 0.1032, far more than $h$ from the corner.
 
 ---
 
 ## 7. What can go wrong?
 
-`snippets/what_can_go_wrong.py` reproduces three failures, and [section 4](#4-why-softmax-is-different) has already shown a fourth.
+[`what_can_go_wrong.py`](codebox) reproduces three failures, and [section 4](#4-why-softmax-is-different) has already shown a fourth.
 
 ```text
 == 1. The copy is left out
@@ -356,7 +356,7 @@ dbiases: [[0.600 0.000 0.900]]
 | ReLU backward | A masked copy: keep the gradient where the input was positive, zero it elsewhere |
 | Sigmoid and tanh backward | Multiply by $a(1 - a)$ and by $1 - a^2$, read from the cached output |
 | Why ReLU needs least arithmetic | A comparison and no arithmetic; a slope of exactly 1 on the active side |
-| Softmax backward | Full Jacobian; a matrix product per sample; derived in [post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) |
+| Softmax backward | Full Jacobian; a matrix product per sample; derived in [post 19](nn-019) |
 | Practical default | ReLU on every hidden layer; softmax on the output for classification |
 
 ---
@@ -384,5 +384,5 @@ dbiases: [[0.600 0.000 0.900]]
 
 ## What to read next
 
-- **[Post 18 - Backpropagation through the loss function](../18-backpropagation-through-the-loss-function/index.md):** where the first `dvalues` of the backward pass comes from.
-- **[Post 19 - Softmax derivatives and the combined backward pass](../19-softmax-derivatives-and-the-combined-backward-pass/index.md):** the full softmax Jacobian of [section 4](#4-why-softmax-is-different), and the cancellation that avoids building it.
+- **[Post 18 - Backpropagation through the loss function](nn-018):** where the first `dvalues` of the backward pass comes from.
+- **[Post 19 - Softmax derivatives and the combined backward pass](nn-019):** the full softmax Jacobian of [section 4](#4-why-softmax-is-different), and the cancellation that avoids building it.
