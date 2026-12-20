@@ -3,7 +3,7 @@ plain gradient descent and under Adam, seeds 0 to 4.
 
 Run from anywhere:  python posts/33-weight-initialisation/diagrams/src/03-depth-and-optimiser.py
 Writes posts/33-weight-initialisation/diagrams/03-depth-and-optimiser.svg. Takes about two minutes.
-Sources: snippets/depth_sgd.py (about 30 s), depth_small.py and depth_he.py (about 40 s each) are run here as they
+Sources: depth_sgd.py (about 30 s), depth_small.py and depth_he.py (about 40 s each) are run here as they
 are. Each prints one line per depth with, per seed, the loss at epoch 500 and the first epoch below 1.0, and the
 number of runs never below 1.0; every value drawn comes from those lines. The two tables of section 7 and the epoch
 counts the text quotes are recomputed from them and asserted against index.md.

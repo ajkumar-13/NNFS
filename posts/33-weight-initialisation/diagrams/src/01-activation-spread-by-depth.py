@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/33-weight-initialisation/diagrams/src/01-activation-spread-by-depth.py
 Writes posts/33-weight-initialisation/diagrams/01-activation-spread-by-depth.svg.
-Source: snippets/ten_layers.py is run here (about ten seconds). Its section 2 rows (the standard deviation of each
+Source: ten_layers.py is run here (about ten seconds). Its section 2 rows (the standard deviation of each
 layer's activations on seed 0) give the chart, one point per layer; its section 3 rows (the factor per layer on the
 mean square, mean over seeds 0 to 99) give the table. Every printed row drawn is asserted to be in the listings of
 section 5 of index.md, and the predicted factors are recomputed from the formula n_in * Var(W) / 2 of section 4.

@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/30-l1-and-l2-regularisation/diagrams/src/03-train-and-test-per-seed.py
 Writes posts/30-l1-and-l2-regularisation/diagrams/03-train-and-test-per-seed.svg. Takes about a minute.
 
-The three scripts of section 7, snippets/seeds_none.py, seeds_l2.py and seeds_l1.py, are run here as they are, side
+The three scripts of section 7, seeds_none.py, seeds_l2.py and seeds_l1.py, are run here as they are, side
 by side (_runs.py), and their printed rows give every value drawn. The ranges of section 7's first table are
 recomputed from the rows and asserted against index.md, and so are the paired statements of the text: the rise in
 test accuracy and the narrowing of the gap on each seed, and the seed 0 figures.

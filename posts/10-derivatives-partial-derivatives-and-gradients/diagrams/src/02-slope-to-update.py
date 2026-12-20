@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/10-derivatives-partial-derivatives-and-gradients/diagrams/src/02-slope-to-update.py
 Writes posts/10-derivatives-partial-derivatives-and-gradients/diagrams/02-slope-to-update.svg.
-The loss is L(w) = (w - 1)^2, the one-weight loss of section 4.3 and of snippets/what_can_go_wrong.py; the
+The loss is L(w) = (w - 1)^2, the one-weight loss of section 4.3 and of what_can_go_wrong.py; the
 curve, the three tangents and their slopes 2(w - 1) are evaluated here. The slope at w = 2 is also measured
 with that snippet's central_difference and asserted against the line it prints ("dL/dw at w = 2: 2.000000").
 The post fixes no learning rate for this loss, so the update is written with the symbol alpha of section 1

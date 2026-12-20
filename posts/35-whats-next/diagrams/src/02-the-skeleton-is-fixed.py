@@ -29,7 +29,7 @@ from figkit import Figure, Box, rich, span, text_width  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 RAW = (POST / "index.md").read_text(encoding="utf-8")
-INDEX = re.sub(r"[`*]", "", RAW)
+INDEX = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", re.sub(r"[`*]", "", RAW))
 G = "gradient"
 
 
@@ -41,7 +41,7 @@ def said(*pieces):
 
 said("Every layer has a forward that stores its output and a backward that receives dvalues and stores dinputs "
      "(post 16)",
-     "The loop that calls them in order and then hands every layer with parameters to an optimiser is [post 22]",
+     "The loop that calls them in order and then hands every layer with parameters to an optimiser is post 22's",
      "every optimiser answers the same three calls: pre_update_params, update_params(layer) and "
      "post_update_params (post 23, section 8)",
      "Layers: Layer_Dense (post 04), ReLU and softmax (post 06), the sigmoid (posts 17 and 34), dropout (post 31)",

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/05-array-summation-keepdims-and-broadcasting/diagrams/src/01-axis-summation.py
 Writes posts/05-array-summation-keepdims-and-broadcasting/diagrams/01-axis-summation.svg.
-Every sum and shape is computed here with NumPy and checked against what snippets/axis_keepdims.py prints.
+Every sum and shape is computed here with NumPy and checked against what axis_keepdims.py prints.
 
 Layout: on the left, a with its two axes; the keepdims=True results sit where their axis collapsed, the
 (1, 3) column sums under a's columns and the (3, 1) row sums beside a's rows, in square cells like a's. On

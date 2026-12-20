@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/28-generalization-and-testing/diagrams/src/05-three-widths.py   (about 1 to 2 minutes)
 Writes posts/28-generalization-and-testing/diagrams/05-three-widths.svg.
-snippets/narrower.py (about 25 s) and snippets/wider.py (about 70 s) are run here as they are, side by side, and
+narrower.py (about 25 s) and wider.py (about 70 s) are run here as they are, side by side, and
 their printed per-seed rows give the 8- and 128-neuron values; each script's printed range line is asserted to be
 in index.md. The 64-neuron rows are parsed from the section 3 listing of index.md (seed_spread.py, about 45 s; the
 series lint keeps the listing equal to the snippet's output). The comparisons section 6 states (8 neurons: smaller

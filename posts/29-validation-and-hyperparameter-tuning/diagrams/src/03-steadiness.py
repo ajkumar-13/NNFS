@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/29-validation-and-hyperparameter-tuning/diagrams/src/03-steadiness.py
 Writes posts/29-validation-and-hyperparameter-tuning/diagrams/03-steadiness.svg (about half a minute).
-snippets/steadiness.py is run here as it is (25 to 60 seconds); its eight "shuffle r" lines give every value drawn.
+steadiness.py is run here as it is (25 to 60 seconds); its eight "shuffle r" lines give every value drawn.
 The three summary lines that index.md quotes are asserted to be in that output and are recomputed from the
 printed fold accuracies; shuffle 0 is asserted equal to the learning-rate-0.1 row of search.py in section 5.
 """

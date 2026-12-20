@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/18-backpropagation-through-the-loss-function/diagrams/src/03-batch-size.py
 Writes posts/18-backpropagation-through-the-loss-function/diagrams/03-batch-size.svg.
-snippets/gradient_check.py is run here (runpy): the batch of section 3.1 is repeated 1, 10 and 100 times with the
+gradient_check.py is run here (runpy): the batch of section 3.1 is repeated 1, 10 and 100 times with the
 snippet's own arrays and loss object, and the three quantities drawn (the entry [0, 0], the class-0 column summed
 over the rows with the 1/N, and the same sum without it) are checked against the three lines the snippet prints
 and section 6 quotes.

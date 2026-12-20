@@ -4,7 +4,7 @@ sum of the 10,001 rates of a run.
 Run from anywhere:  python posts/23-learning-rate-decay/diagrams/src/02-schedule-and-budget.py
 Writes posts/23-learning-rate-decay/diagrams/02-schedule-and-budget.svg.
 
-snippets/decay_schedule.py is run here (runpy, under a second, nothing trained): every curve is the rate its class
+decay_schedule.py is run here (runpy, under a second, nothing trained): every curve is the rate its class
 Optimizer_SGD hands to update_params at each of the 10,001 updates (its rates_of_a_run), the halving points are the
 updates the snippet prints, and every sum is the snippet's sum. The printed table rows, the halving lines and the sum
 lines are asserted against the snippet's output and against the listings of index.md.

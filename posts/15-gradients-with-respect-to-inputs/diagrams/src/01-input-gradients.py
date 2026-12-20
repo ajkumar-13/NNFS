@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/15-gradients-with-respect-to-inputs/diagrams/src/01-input-gradients.py
 Writes posts/15-gradients-with-respect-to-inputs/diagrams/01-input-gradients.svg.
-snippets/input_gradient.py is run here (runpy): the inputs, the weights, the upstream gradient 43.2 and the two
+input_gradient.py is run here (runpy): the inputs, the weights, the upstream gradient 43.2 and the two
 worked results (dL/dw11 = 43.2 and dL/dx1 = 64.80) are read from it and asserted against the lines it prints and
 the numbers the post states in sections 2 and 4.
 """

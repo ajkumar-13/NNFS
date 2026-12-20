@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/27-adam-optimiser/diagrams/src/01-adam-update.py   (about a second)
 Writes posts/27-adam-optimiser/diagrams/01-adam-update.svg.
 The five lines are those of section 2 of index.md (asserted). The numbers under them are the first update, t = 1,
-of the constant gradient g = 0.5 that snippets/bias_correction.py traces through both averages (run here; its row
+of the constant gradient g = 0.5 that bias_correction.py traces through both averages (run here; its row
 t = 1 is parsed and asserted), and the caption's 3.162 is that script's uncorrected step at t = 1, which index.md
 quotes. The defaults beta_1 = 0.9, beta_2 = 0.999 and epsilon = 1e-7 are read from Optimizer_Adam in adam.py.
 

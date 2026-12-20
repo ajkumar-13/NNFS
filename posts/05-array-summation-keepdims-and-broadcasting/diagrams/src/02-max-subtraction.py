@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/05-array-summation-keepdims-and-broadcasting/diagrams/src/02-max-subtraction.py
 Writes posts/05-array-summation-keepdims-and-broadcasting/diagrams/02-max-subtraction.svg.
 The maxima, the stretched operand (np.broadcast_to, the array NumPy subtracts in effect) and both results are
-computed here with NumPy and checked against what snippets/axis_keepdims.py prints.
+computed here with NumPy and checked against what axis_keepdims.py prints.
 
 Layout: two equation rows, a minus max_vals as broadcast equals the result. In each stretched operand the
 cells max_vals really holds are filled and outlined; the plain cells are the copies broadcasting adds.

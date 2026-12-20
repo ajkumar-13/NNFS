@@ -141,7 +141,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title">The batch keeps its rows through both layers</text>
-<text x="40" y="76" class="t-subtitle">The post's batch, <tspan class="i">N</tspan> = 3, with the values of snippets/two_layer_forward.py.</text>
+<text x="40" y="76" class="t-subtitle">The post's batch, <tspan class="i">N</tspan> = 3, with the values of two_layer_forward.py.</text>
 <rect x="184" y="448" width="48" height="48" class="cell f-blue-soft"/>
 <rect x="232" y="448" width="48" height="48" class="cell f-blue-soft"/>
 <rect x="280" y="448" width="48" height="48" class="cell f-blue-soft"/>

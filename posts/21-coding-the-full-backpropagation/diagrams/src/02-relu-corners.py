@@ -2,11 +2,11 @@
 
 Run from anywhere:  python posts/21-coding-the-full-backpropagation/diagrams/src/02-relu-corners.py
 Writes posts/21-coding-the-full-backpropagation/diagrams/02-relu-corners.svg.
-The data and the network are those of snippets/gradient_check.py, built here with its own build(seed=0,
+The data and the network are those of gradient_check.py, built here with its own build(seed=0,
 redraw=False): seed 0, float64, the 0.01 weights and zero biases of the script. With zero biases, each hidden
 neuron's pre-activation is 0 on a line through the origin, w1 x1 + w2 x2 = 0, drawn from dense1.weights. The
 samples with an entry of Z1 within h = 1e-5 of 0 are computed here, and their counts and distances are asserted
-against what snippets/what_can_go_wrong.py prints (run here as a subprocess, under a second; it calls nnfs.init(),
+against what what_can_go_wrong.py prints (run here as a subprocess, under a second; it calls nnfs.init(),
 which must not touch this process).
 """
 import subprocess

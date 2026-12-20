@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/21-coding-the-full-backpropagation/diagrams/src/03-error-and-gap.py
 Writes posts/21-coding-the-full-backpropagation/diagrams/03-error-and-gap.svg.
-snippets/gradient_check.py and snippets/what_can_go_wrong.py are run here as subprocesses (each under a second):
+gradient_check.py and what_can_go_wrong.py are run here as subprocesses (each under a second):
 every point is a row of the check tables they print, read back from that printout, and each row the post shows
 is asserted to be the line in index.md. Four checks, four arrays each: the passing check of section 9 (seed 0,
 parameters redrawn at scale 1); the check on the script's 0.01 initialisation; the same without the ten samples

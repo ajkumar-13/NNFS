@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/04-dense-layer-class-and-spiral-data/diagrams/src/04-init-scale.py
 Writes posts/04-dense-layer-class-and-spiral-data/diagrams/04-init-scale.svg.
-Every number is one that snippets/init_scale.py prints: the script is run (runpy), its table is plotted, and
+Every number is one that init_scale.py prints: the script is run (runpy), its table is plotted, and
 every label is asserted to appear, as printed, in the script's output.
 """
 import contextlib

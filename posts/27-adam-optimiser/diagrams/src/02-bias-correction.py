@@ -5,7 +5,7 @@ Writes posts/27-adam-optimiser/diagrams/02-bias-correction.svg.
 The curves are the formulas of section 3: the factor 1 / (1 - beta^t) for beta_1 = 0.9 and beta_2 = 0.999, and the
 uncorrected step (1 - beta_1^t) / sqrt(1 - beta_2^t) in learning rates (constant gradient, epsilon left out). The
 dots are the rows of the two listings of section 3 in index.md, parsed here and asserted against the formulas;
-snippets/bias_correction.py is run here for the largest step (6.569 at t = 12) and the last t above 1.1 (1,750).
+bias_correction.py is run here for the largest step (6.569 at t = 12) and the last t above 1.1 (1,750).
 
 Layout: two charts side by side on one log axis of t, the factors left (log scale) and the step right.
 """

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/20-assembling-full-backpropagation/diagrams/src/02-first-gradients.py
 Writes posts/20-assembling-full-backpropagation/diagrams/02-first-gradients.svg.
-snippets/assemble.py is run here (runpy). The left grid and the strip are loss_activation.dinputs and
+assemble.py is run here (runpy). The left grid and the strip are loss_activation.dinputs and
 dense2.dbiases, printed as the snippet prints them (six decimals) and asserted against its printout; the right grid
 is activation1.dinputs, read from the snippet's arrays (the snippet prints only its count of zeros, which is
 asserted), with the closed gates taken from dense1.output <= 0 as the ReLU's backward takes them.

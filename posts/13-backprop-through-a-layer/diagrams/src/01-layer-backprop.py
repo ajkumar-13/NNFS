@@ -3,7 +3,7 @@ neurons, and the fifteen gradients it becomes.
 
 Run from anywhere:  python posts/13-backprop-through-a-layer/diagrams/src/01-layer-backprop.py
 Writes posts/13-backprop-through-a-layer/diagrams/01-layer-backprop.svg.
-Every number is computed by snippets/layer_backward.py (run here): its forward and backward functions on its
+Every number is computed by layer_backward.py (run here): its forward and backward functions on its
 inputs, weights and biases, asserted against the lines the snippet prints (sections 4 and 5 of the post) and
 against its central-difference check.
 """

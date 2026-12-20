@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/06-activation-functions-relu-and-softmax/diagrams/src/03-softmax-stability.py
 Writes posts/06-activation-functions-relu-and-softmax/diagrams/03-softmax-stability.svg.
-snippets/softmax.py is run (runpy) for its naive_softmax and Activation_Softmax. This script then runs both on
+softmax.py is run (runpy) for its naive_softmax and Activation_Softmax. This script then runs both on
 the row itself: np.exp and the naive formula really overflow here (NumPy's RuntimeWarnings are recorded, and
 their text is drawn), and the stable class really returns the probabilities. Every drawn value, warning and
 limit is asserted against item 3 and item 4 of the snippet's printout.

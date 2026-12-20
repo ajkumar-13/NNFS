@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/30-l1-and-l2-regularisation/diagrams/src/02-one-weight-plain-steps.py
 Writes posts/30-l1-and-l2-regularisation/diagrams/02-one-weight-plain-steps.svg. Takes about a second.
 
-snippets/single_weight.py is imported (its main block does not run): its one_weight and plain_steps give the weight
+single_weight.py is imported (its main block does not run): its one_weight and plain_steps give the weight
 after each of 1,000 plain steps from 0.0105, which is what the snippet prints from. Every printed row of the listing
 of section 3 in index.md is asserted against these paths, as are the L1 range after step 10 (0.0005 either side of
 zero, never 0) and the L2 factor 0.998 with 0.0105 * 0.998^t on every step.

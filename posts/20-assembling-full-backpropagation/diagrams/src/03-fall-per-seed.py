@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/20-assembling-full-backpropagation/diagrams/src/03-fall-per-seed.py
 Writes posts/20-assembling-full-backpropagation/diagrams/03-fall-per-seed.svg.
-snippets/assemble.py is run here (runpy) and its one_step function gives every fall drawn: seeds 0 to 9 on the
+assemble.py is run here (runpy) and its one_step function gives every fall drawn: seeds 0 to 9 on the
 batch of four and on the balanced batch of six. The extremes are asserted against the two lines the snippet prints.
 The bias gradient of the last layer on both batches is computed here with the snippet's classes, for the note.
 """

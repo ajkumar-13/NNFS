@@ -6,7 +6,7 @@ Writes posts/33-weight-initialisation/diagrams/02-the-factor-of-two.svg.
 Sources: the curves are the standard normal density, the distribution section 4 states for z (zero-centred,
 symmetric; the ratios do not depend on its standard deviation). The closed forms are those of section 4 (1/2 for
 the mean square, 1/2 - 1/(2 pi) for the variance), recomputed here by integrating the density; the measured values
-come from snippets/variance_factors.py, run here (about a second), and each printed line drawn is asserted to be
+come from variance_factors.py, run here (about a second), and each printed line drawn is asserted to be
 in the section 4 listing of index.md.
 """
 import math

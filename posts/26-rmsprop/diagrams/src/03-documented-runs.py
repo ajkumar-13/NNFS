@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/26-rmsprop/diagrams/src/03-documented-runs.py   (about 40 seconds)
 Writes posts/26-rmsprop/diagrams/03-documented-runs.svg.
-snippets/rmsprop.py is imported here (runpy, without its main block) and its train function makes the post's two
+rmsprop.py is imported here (runpy, without its main block) and its train function makes the post's two
 documented runs, Optimizer_Adagrad(learning_rate=1.0, decay=1e-4) and Optimizer_RMSprop(learning_rate=0.02,
 decay=1e-5, rho=0.999), with a watch that computes, after every epoch's update, what the snippet's documented_run
 computes at its seven watched epochs: the scale current_learning_rate / (sqrt(cache) + epsilon) and the mean of

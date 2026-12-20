@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/24-momentum/diagrams/src/02-steps-added.py
 Writes posts/24-momentum/diagrams/02-steps-added.svg.
-snippets/ravine.py is run here (runpy, about a second). Every vector drawn and every number in the two tables is a
+ravine.py is run here (runpy, about a second). Every vector drawn and every number in the two tables is a
 step of its paths (start (10, 1), learning rate 0.019), recomputed from run() and asserted against the lines the
 snippet prints: the step table, "steps 1 and 2 without momentum, added" and "step 2 with momentum = ...".
 """

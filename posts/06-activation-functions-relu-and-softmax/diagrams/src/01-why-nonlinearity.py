@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/06-activation-functions-relu-and-softmax/diagrams/src/01-why-nonlinearity.py
 Writes posts/06-activation-functions-relu-and-softmax/diagrams/01-why-nonlinearity.svg.
-snippets/why_nonlinearity.py is run (runpy) for its weights, biases and nine outputs. This script then evaluates
+why_nonlinearity.py is run (runpy) for its weights, biases and nine outputs. This script then evaluates
 both networks itself, from those weights, on a fine grid of inputs, and asserts: that the fine curves agree with
 the nine printed outputs; that the polyline through the nine points is the curve exactly (every kink falls on one
 of them); where the kinks are (x = -b / w of each hidden neuron); and the slopes the snippet prints.

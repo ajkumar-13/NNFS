@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/src/04-combined-class.py
 Writes posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/04-combined-class.svg.
-The code in the two cards is read from snippets/combined_class.py (every line is checked to be there, in order).
+The code in the two cards is read from combined_class.py (every line is checked to be there, in order).
 The snippet is run here (runpy, as __main__): the shapes it produces on its seeded batch of 5 samples and
 4 classes are checked against the symbolic shapes the figure prints, (N, K) for the logits, the cached output
 and dinputs, and a single number for the loss.

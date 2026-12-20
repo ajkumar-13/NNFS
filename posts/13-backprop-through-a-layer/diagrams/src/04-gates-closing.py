@@ -3,8 +3,8 @@ order of size, neuron 1 at iteration 3 and neuron 2 at iteration 12.
 
 Run from anywhere:  python posts/13-backprop-through-a-layer/diagrams/src/04-gates-closing.py
 Writes posts/13-backprop-through-a-layer/diagrams/04-gates-closing.svg.
-snippets/training_loop.py is run here and its printout kept. The loop is then rerun with the snippet's own
-relu, relu_deriv and learning rate, from the arrays of snippets/layer_backward.py, recording Z at every
+training_loop.py is run here and its printout kept. The loop is then rerun with the snippet's own
+relu, relu_deriv and learning rate, from the arrays of layer_backward.py, recording Z at every
 iteration; the rerun must print exactly the lines the snippet printed, so the curves are the snippet's.
 """
 import contextlib

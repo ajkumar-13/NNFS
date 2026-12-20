@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/23-learning-rate-decay/diagrams/src/03-optimizer-class.py
 Writes posts/23-learning-rate-decay/diagrams/03-optimizer-class.svg.
 
-The card's code is the class of snippets/decay_schedule.py, line for line (asserted, and asserted to be the listing of
+The card's code is the class of decay_schedule.py, line for line (asserted, and asserted to be the listing of
 section 4 in index.md and the class of train_with_decay.py). The five calls on the left are the constructor line and
 the four update lines of the loop of section 5 (asserted against index.md and train_with_decay.py). The symbols beside
 the constructor's attributes are those of section 2 (alpha_0, alpha_t, d, t); the class is run here to check that

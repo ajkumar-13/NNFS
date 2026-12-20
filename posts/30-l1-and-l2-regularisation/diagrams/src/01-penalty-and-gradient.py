@@ -5,7 +5,7 @@ Writes posts/30-l1-and-l2-regularisation/diagrams/01-penalty-and-gradient.svg. T
 
 The penalties are the formulas of section 2, lambda * |w| and lambda * w^2, at the strength section 2 uses,
 lambda = 0.01, each formula asserted against index.md. The gradients are not typed in: Layer_Dense of
-snippets/network.py is given the weights of the chart, a zero input and a zero data gradient, so its backward
+network.py is given the weights of the chart, a zero input and a zero data gradient, so its backward
 stores the penalty terms alone (as single_weight.py does), and those are drawn. That gives the class's +lambda at
 w = 0 as well. The gradient table that network.py prints (section 2) is asserted against the same class, and the
 crossing at |w| = 0.5 against it.
@@ -28,11 +28,12 @@ sys.path.insert(0, str(POST / "snippets"))
 from network import Layer_Dense  # noqa: E402
 
 INDEX = (POST / "index.md").read_text(encoding="utf-8")
+INDEX = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", INDEX)  # compare with link markup removed
 LAM = 0.01
 assert "$$L_{\\text{reg}}^{\\text{L1}} = \\lambda \\sum_m |w_m|$$" in INDEX
 assert "$$L_{\\text{reg}}^{\\text{L2}} = \\lambda \\sum_m w_m^2 \\qquad \\frac{\\partial L_{\\text{reg}}^{\\text{L2}}}" \
        "{\\partial w_m} = 2 \\lambda \\, w_m$$" in INDEX
-assert "`snippets/network.py` prints both at $\\lambda = 0.01$" in INDEX
+assert "`network.py` prints both at $\\lambda = 0.01$" in INDEX
 
 
 def class_gradient(ws, l1=0.0, l2=0.0):

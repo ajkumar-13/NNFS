@@ -10,7 +10,7 @@ purple, outer sizes green, and colour is never the only cue: a purple bracket jo
 each equation, and the general rule at the right labels its inner pair and its outer pair in words. The rule
 sits on the top row's shape-label baseline, its inner label on the top row's inner label, so it reads as
 those labels in general. The product B A is drawn colour-only, because the post prints only its shape, and
-a note beside it says so. Whole arrays are bold; the calls in the headings are set in the code face. Values come from snippets/shape_rule.py.
+a note beside it says so. Whole arrays are bold; the calls in the headings are set in the code face. Values come from shape_rule.py.
 """
 import contextlib
 import io

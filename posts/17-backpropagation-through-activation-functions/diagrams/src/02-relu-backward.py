@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/17-backpropagation-through-activation-functions/diagrams/src/02-relu-backward.py
 Writes posts/17-backpropagation-through-activation-functions/diagrams/02-relu-backward.svg.
-snippets/relu_backward.py is run here (runpy). Its Activation_ReLU is called on the worked example of section 2.1,
+relu_backward.py is run here (runpy). Its Activation_ReLU is called on the worked example of section 2.1,
 Z = [[1, -2, 3]] and dvalues = [[5, 6, 7]], and every value drawn is asserted against the lines the snippet prints.
 The code lines in the card are the class as the post lists it in section 2.2, without its comments; they are
 asserted to be lines of the snippet's source.

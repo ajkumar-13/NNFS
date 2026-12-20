@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/26-rmsprop/diagrams/src/01-sum-against-average.py
 Writes posts/26-rmsprop/diagrams/01-sum-against-average.svg.
-snippets/ema_cache.py is run here (runpy, about a second; it prints as it loads, and its output is captured). Its own
+ema_cache.py is run here (runpy, about a second; it prints as it loads, and its output is captured). Its own
 adagrad_cache and rmsprop_cache give every curve: the constant gradient 0.5 for 100,000 steps with rho = 0.9 (left),
 and the gradient 2 for 1,000 steps then 0.1 for 20,000, with rho = 0.9 and 0.999 (right). Every marked value is
 asserted against the snippet's printout and against section 3 of index.md (its table, and the listing of the second

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/12-backprop-through-a-single-neuron/diagrams/src/02-one-step.py
 Writes posts/12-backprop-through-a-single-neuron/diagrams/02-one-step.svg.
-The step is taken with the forward and backward functions of snippets/by_hand.py, which this script runs; the
+The step is taken with the forward and backward functions of by_hand.py, which this script runs; the
 new parameters, z and L are asserted against the lines that snippet prints (section 6 of the post). The terms of
 z and their changes are computed here from the same arrays; each change is asserted to be -0.01 * 12 * x_i^2.
 """

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/28-generalization-and-testing/diagrams/src/03-loss-curves.py   (about 15 to 30 s)
 Writes posts/28-generalization-and-testing/diagrams/03-loss-curves.svg.
-snippets/seed_spread.py's run(0) is called here, as its main block calls it for seed 0: it trains the documented
+seed_spread.py's run(0) is called here, as its main block calls it for seed 0: it trains the documented
 network and records both sets forward-only at the start of every 100th epoch, 101 checks. Every row the snippet
 prints from that record (epochs 0, 100, 300, 700, 1,000, 2,000, 5,000 and 10,000) is formatted as the snippet
 formats it and asserted to be a line of the section 5.1 listing in index.md; the check of lowest test loss (epoch

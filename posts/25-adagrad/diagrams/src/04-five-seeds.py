@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/25-adagrad/diagrams/src/04-five-seeds.py   (about a minute)
 Writes posts/25-adagrad/diagrams/04-five-seeds.svg.
-The three seed scripts of the post, snippets/seeds_sgd.py, seeds_momentum.py and seeds_adagrad.py, are run here
+The three seed scripts of the post, seeds_sgd.py, seeds_momentum.py and seeds_adagrad.py, are run here
 as they are (three processes side by side, each 35 to 50 seconds), and their printed rows give every value drawn.
 Each row is asserted against the cell of section 7's table in index.md, and the counts the section states (AdaGrad
 above gradient descent on all five seeds, above momentum on three) are asserted on the printed accuracies.

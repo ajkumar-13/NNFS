@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/12-backprop-through-a-single-neuron/diagrams/src/03-loss-decay.py
 Writes posts/12-backprop-through-a-single-neuron/diagrams/03-loss-decay.svg.
-The loop of snippets/training_loop.py is repeated here statement for statement, so that every iteration's loss
+The loop of training_loop.py is repeated here statement for statement, so that every iteration's loss
 is available; every line it prints is formatted the same way and asserted against the snippet's own output,
 which this script captures, together with the first iteration with a loss of exactly 0.0 (113). The display
 threshold is the four-decimal format of that print: 0.0001 at iteration 18, 0.0000 from iteration 19.

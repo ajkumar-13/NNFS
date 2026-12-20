@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/23-learning-rate-decay/diagrams/src/04-plateau-test.py
 Writes posts/23-learning-rate-decay/diagrams/04-plateau-test.svg. Takes about a minute.
 
-Every number is printed by snippets/decay_too_large.py, which is run here (about 58 seconds, nothing added to it):
+Every number is printed by decay_too_large.py, which is run here (about 58 seconds, nothing added to it):
 per seed the loss and accuracy after 10,001 epochs with decay=1e-2, the length of the gradient there, and the loss
 and accuracy after 3,000 more epochs at a constant rate of 1.0. Each parsed row is asserted to be a line of the
 listing in index.md. ln 3 is computed here and asserted to be the loss of epoch 0 that train_with_decay.py prints.

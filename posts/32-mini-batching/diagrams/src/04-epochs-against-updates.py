@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/32-mini-batching/diagrams/src/04-epochs-against-updates.py   (about 70 seconds)
 Writes posts/32-mini-batching/diagrams/04-epochs-against-updates.svg.
 
-The three scripts of section 6's table are run here side by side: snippets/head_to_head.py (about 65 seconds),
+The three scripts of section 6's table are run here side by side: head_to_head.py (about 65 seconds),
 batch_100.py (about 30) and batch_8.py (about 25; its first table, the learning rate of the other runs). Each
 row of the figure is one of their five-seed tables, measured forward-only after the last update: the training loss
 and the test accuracy of every seed. Every row's updates, mean training loss and accuracy ranges with means are

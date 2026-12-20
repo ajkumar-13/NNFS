@@ -3,7 +3,7 @@ wrong point does to the slope.
 
 Run from anywhere:  python posts/11-the-chain-rule/diagrams/src/03-three-step-pattern.py
 Writes posts/11-the-chain-rule/diagrams/03-three-step-pattern.svg.
-snippets/chain_rule_checks.py is run here: its chain_derivative, applied to g(x) = 2x^2 and f(z) = 3z^5 as the
+chain_rule_checks.py is run here: its chain_derivative, applied to g(x) = 2x^2 and f(z) = 3z^5 as the
 snippet does, gives the factors 240 and 4 and the slope 960 at x = 1, and the wrong-point product 60 is
 f'(1) * g'(1); each is asserted against the line the snippet prints. The curve is the composition itself,
 asserted equal to the expanded 96x^10 of section 4 at every plotted point.

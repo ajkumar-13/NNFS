@@ -25,7 +25,7 @@ from figkit import Figure, Box, text_width  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 RAW = (POST / "index.md").read_text(encoding="utf-8")
-INDEX = re.sub(r"[`*]", "", RAW)
+INDEX = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", re.sub(r"[`*]", "", RAW))
 
 
 def said(*pieces):
@@ -39,9 +39,9 @@ def said(*pieces):
 COLS = [
     (said("New layer types"), [
         (said("Convolutional layers"), ["one filter's weights reused", "at every position of a grid"],
-         [(said("LeCun et al. (1998)"), "note"), (said("cnn-from-scratch"), "code")]),
+         [(said("LeCun et al. (1998)"), "note"), ("our CNN series", "note")]),
         (said("Recurrent layers"), ["one layer's weights reused at", "every timestep, with a carried state"],
-         [(said("Hochreiter and Schmidhuber (1997)"), "note"), (said("rnn-from-scratch"), "code")]),
+         [(said("Hochreiter and Schmidhuber (1997)"), "note"), ("our RNN series", "note")]),
         (said("Attention and transformers"), ["every position reads every other,", "weighted by a softmax of scores"],
          [(said("Vaswani et al. (2017)"), "note"), ("Karpathy, Let's build GPT", "note")]),
     ]),
@@ -71,15 +71,16 @@ said("one filter's weights reused at every position of a grid",
      "every position reads every other, weighted by a softmax of scores",
      "another formula in pre_update_params", "Learning-rate schedules beyond",
      "Micikevicius et al., 2018", "Sutton and Barto", "MIT Press, 2018", "BERT", "GPT-2", "Masked Autoencoders", "Karpathy", "Let's build GPT",
-     "the networks, losses and optimisers stay")
+     "the networks, losses and optimisers stay",
+     "Convolutional Neural Networks from Scratch", "Recurrent Neural Networks from Scratch")
 assert "### 3.3. Learning-rate schedules" in RAW and "### 4.2. Transfer learning and fine-tuning" in RAW
 assert [len(c[1]) for c in COLS] == [3, 5, 4]
 
 fig = Figure(
     "01-whats-next-map", "Everything after this series is an addition",
     "Three columns of cards. New layer types: convolutional layers, one filter's weights reused at every "
-    "position of a grid, LeCun et al. (1998) and cnn-from-scratch; recurrent layers, one layer's weights reused at "
-    "every timestep with a carried state, Hochreiter and Schmidhuber (1997) and rnn-from-scratch; attention and "
+    "position of a grid, LeCun et al. (1998) and our CNN series; recurrent layers, one layer's weights reused at "
+    "every timestep with a carried state, Hochreiter and Schmidhuber (1997) and our RNN series; attention and "
     "transformers, every position reads every other weighted by a softmax of scores, Vaswani et al. (2017) and "
     "Karpathy's Let's build GPT. New training infrastructure: normalisation, activations rescaled, Ioffe and "
     "Szegedy (2015); residual connections, adds the input of a block to its output, He et al. (2016); "

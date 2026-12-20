@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/14-matrices-in-backpropagation/diagrams/src/02-upstream-gradient.py
 Writes posts/14-matrices-in-backpropagation/diagrams/02-upstream-gradient.svg.
-snippets/single_sample.py is run here (runpy): every forward value (Z, A, Y, L) and every backward factor
+single_sample.py is run here (runpy): every forward value (Z, A, Y, L) and every backward factor
 (dL_dY, dY_dA, dA_dZ) and the product dL_dZ are the snippet's own arrays, checked against what it prints and
 what section 3 states.
 

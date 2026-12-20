@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/25-adagrad/diagrams/src/03-spiral-run.py   (about 10 seconds)
 Writes posts/25-adagrad/diagrams/03-spiral-run.svg.
-snippets/adagrad.py is imported here (runpy, without its main block) and its train function makes the post's own
+adagrad.py is imported here (runpy, without its main block) and its train function makes the post's own
 documented run, the one section 7 prints, with a watch hook that records the loss and the effective rates of all
 387 parameters after every epoch's update, computed as the snippet's own watch computes them. Every row of the
 section 7 table and the two split lines are rebuilt from those records with the snippet's print formats and

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/24-momentum/diagrams/src/01-ravine-paths.py
 Writes posts/24-momentum/diagrams/01-ravine-paths.svg.
-snippets/ravine.py is run here (runpy, about a second): its run() and Optimizer_SGD give both paths, from (10, 1)
+ravine.py is run here (runpy, about a second): its run() and Optimizer_SGD give both paths, from (10, 1)
 with learning rate 0.019, and every number in the right-hand columns is asserted against the line ravine.py
 prints for that coefficient (x after 100 steps, the loss, the travel across and along, the reversals). The contour
 ellipses are the levels of the snippet's own loss(), L(x, y) = (x^2 + 100 y^2) / 2.

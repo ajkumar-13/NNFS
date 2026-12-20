@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/34-sigmoid-and-binary-cross-entropy/diagrams/src/04-heads-per-seed.py
 Writes posts/34-sigmoid-and-binary-cross-entropy/diagrams/04-heads-per-seed.svg. Takes about 40 seconds.
 
-snippets/seeds.py is run here as it is (a subprocess from the series root, about 35 seconds) and its printed rows
+seeds.py is run here as it is (a subprocess from the series root, about 35 seconds) and its printed rows
 give every value drawn: the test points correct of 200 and the test data loss, printed to 4 decimals, of each head
 on each seed. The rows of the section 7 table in index.md are recomputed from them and asserted, and so are the
 seed-by-seed statements of the text (equal counts on nine seeds, one point more for the sigmoid head on seed 3, a

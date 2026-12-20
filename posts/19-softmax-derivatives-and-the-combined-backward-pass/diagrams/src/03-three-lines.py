@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/src/03-three-lines.py
 Writes posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/03-three-lines.svg.
-snippets/worked_example.py is run here (runpy): the softmax output, the labels and dinputs are the snippet's own
+worked_example.py is run here (runpy): the softmax output, the labels and dinputs are the snippet's own
 arrays, the middle state (after the subtraction, before the division) is recomputed from them, and the three lines
 the snippet prints (dinputs, its row sums, the unchanged first row of softmax_output) are checked against its output.
 

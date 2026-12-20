@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/32-mini-batching/diagrams/src/02-gradient-noise.py   (about 5 seconds)
 Writes posts/32-mini-batching/diagrams/02-gradient-noise.svg.
 
-snippets/gradient_noise.py is run here (float64, fixed weights, 2,000 random batches per size). Its printed table is
+gradient_noise.py is run here (float64, fixed weights, 2,000 random batches per size). Its printed table is
 parsed and asserted against the listing of section 2 in index.md. The two curves are the formulas of section 2,
 sigma / sqrt(B) and sigma / sqrt(B) * sqrt((N - B) / (N - 1)), with the printed sigma, 3.0631, and N = 300; each
 printed closed-form column is recomputed from them and asserted. The diamonds are the measured column.

@@ -3,11 +3,11 @@
 Run from anywhere:  python posts/34-sigmoid-and-binary-cross-entropy/diagrams/src/02-three-sigmoids.py
 Writes posts/34-sigmoid-and-binary-cross-entropy/diagrams/02-three-sigmoids.svg. Takes about a second.
 
-snippets/sigmoid_overflow.py is run here (runpy) and its printed table is parsed: every value in the grid is a
+sigmoid_overflow.py is run here (runpy) and its printed table is parsed: every value in the grid is a
 value it prints, and the lines it prints are checked against the listing in index.md. Which cells raised a warning
 is measured here by calling each of the snippet's three functions on one logit at a time. The overflow bound
 709.78 is the snippet's printed line. The two branches of the stable form are checked against
-Activation_Sigmoid.forward in snippets/binary_classes.py.
+Activation_Sigmoid.forward in binary_classes.py.
 
 Layout: a 3 by 7 grid, one row per form, one column per logit. The cells that return nan are filled red and
 outlined; the cells that return a value with an overflow warning have a dashed inner outline; the stable row is

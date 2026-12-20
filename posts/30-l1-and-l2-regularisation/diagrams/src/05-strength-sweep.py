@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/30-l1-and-l2-regularisation/diagrams/src/05-strength-sweep.py
 Writes posts/30-l1-and-l2-regularisation/diagrams/05-strength-sweep.svg. Takes about a minute and a half.
 
-The five scripts of section 8's table, snippets/seeds_none.py, l2_weak.py, seeds_l2.py, l2_strong.py and
+The five scripts of section 8's table, seeds_none.py, l2_weak.py, seeds_l2.py, l2_strong.py and
 l2_too_strong.py, are run as they are, side by side (_runs.py), and their printed rows give every value drawn: one
 tick per seed, a band from the lowest to the highest, and a dot at the mean of the five. The printed mean test
 accuracy is the value column. Every row of section 8's table is recomputed from the printed values and asserted

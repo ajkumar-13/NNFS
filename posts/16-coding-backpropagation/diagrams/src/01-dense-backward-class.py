@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/16-coding-backpropagation/diagrams/src/01-dense-backward-class.py
 Writes posts/16-coding-backpropagation/diagrams/01-dense-backward-class.svg.
-snippets/backward_classes.py is run here (runpy): the code lines on the card are asserted to be lines of the
+backward_classes.py is run here (runpy): the code lines on the card are asserted to be lines of the
 snippet's Layer_Dense (comments dropped), and the shape rule the figure states (every gradient has the shape of
 the array it belongs to) is asserted on the snippet's section 3 layer and section 6 chain, so the symbolic shapes
 (N, n), (N, m), (n, m) and (1, m) are checked against two concrete batches.

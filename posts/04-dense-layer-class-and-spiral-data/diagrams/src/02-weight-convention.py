@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/04-dense-layer-class-and-spiral-data/diagrams/src/02-weight-convention.py
 Writes posts/04-dense-layer-class-and-spiral-data/diagrams/02-weight-convention.svg.
-The weights, the shapes and the output row come from snippets/weight_convention.py (the first layer of post 03).
+The weights, the shapes and the output row come from weight_convention.py (the first layer of post 03).
 """
 import contextlib
 import io

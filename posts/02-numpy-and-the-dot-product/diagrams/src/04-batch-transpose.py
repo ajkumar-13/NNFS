@@ -9,7 +9,7 @@ outputs, every operand centred on one axis with its operator between, so sample 
 of outputs sit on the same line. Above, at the left, the weights as stored (one row per neuron) with an arrow
 labelled transpose down onto weights.T, and beside them the error the call raises without the transpose.
 Column labels of weights.T and the outputs sit under the grids so the arrow lands on weights.T itself.
-Every value is computed here from snippets/batch_layer.py; the error text comes from snippets/silent_failures.py.
+Every value is computed here from batch_layer.py; the error text comes from silent_failures.py.
 """
 import contextlib
 import io

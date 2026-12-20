@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/01-neurons-and-layers/diagrams/src/02-a-layer.py
 Writes posts/01-neurons-and-layers/diagrams/02-a-layer.svg.
-Every number comes from snippets/layer_by_hand.py (section 7), which this script runs.
+Every number comes from layer_by_hand.py (section 7), which this script runs.
 """
 import contextlib
 import io

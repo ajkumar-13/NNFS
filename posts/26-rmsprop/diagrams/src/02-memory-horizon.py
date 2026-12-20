@@ -4,7 +4,7 @@ Run from anywhere:  python posts/26-rmsprop/diagrams/src/02-memory-horizon.py
 Writes posts/26-rmsprop/diagrams/02-memory-horizon.svg.
 The curves are the formula of section 2: unrolled, the cache gives the squared gradient k steps old the weight
 (1 - rho) rho^k, which is rho^k times the weight of the newest. AdaGrad's sum gives every gradient the same weight.
-snippets/ema_cache.py is run here (runpy, about a second, its output captured) and the values the figure marks, rho^k
+ema_cache.py is run here (runpy, about a second, its output captured) and the values the figure marks, rho^k
 at the horizon k = 1/(1 - rho) and 1/e, are asserted against its printout and against the listing of section 2 in
 index.md (which the series lint keeps equal to the snippet's output).
 

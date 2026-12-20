@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/13-backprop-through-a-layer/diagrams/src/02-closed-gate.py
 Writes posts/13-backprop-through-a-layer/diagrams/02-closed-gate.svg.
-Both layers are those of snippets/layer_backward.py (run here): the layer of section 4 and the same layer with
+Both layers are those of layer_backward.py (run here): the layer of section 4 and the same layer with
 neuron 2's four weights negated (the snippet's weights_off). Every value comes from the snippet's forward and
 backward functions and is asserted against the lines the snippet prints for sections 5 and 5.3.
 """

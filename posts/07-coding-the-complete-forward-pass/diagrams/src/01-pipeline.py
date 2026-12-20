@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/07-coding-the-complete-forward-pass/diagrams/src/01-pipeline.py
 Writes posts/07-coding-the-complete-forward-pass/diagrams/01-pipeline.svg.
-snippets/forward_pass.py is run here (runpy): the column count of every band is read from the array it stands for,
+forward_pass.py is run here (runpy): the column count of every band is read from the array it stands for,
 the code lines are asserted to be lines of the snippet, and the output lines are the snippet's own printout.
 """
 import contextlib

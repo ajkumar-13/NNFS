@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/12-backprop-through-a-single-neuron/diagrams/src/01-single-neuron-backprop.py
 Writes posts/12-backprop-through-a-single-neuron/diagrams/01-single-neuron-backprop.svg.
-Every number is computed with the forward, backward and numerical_gradients functions of snippets/by_hand.py,
+Every number is computed with the forward, backward and numerical_gradients functions of by_hand.py,
 which this script runs, and asserted against the lines that snippet prints (sections 3 to 5 of the post).
 """
 import contextlib

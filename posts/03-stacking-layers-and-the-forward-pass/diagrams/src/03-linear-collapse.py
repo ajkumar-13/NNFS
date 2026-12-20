@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/03-stacking-layers-and-the-forward-pass/diagrams/src/03-linear-collapse.py
 Writes posts/03-stacking-layers-and-the-forward-pass/diagrams/03-linear-collapse.svg.
-Every value is computed by snippets/linear_collapse.py (run here) and checked against its printout in section 8.1.
+Every value is computed by linear_collapse.py (run here) and checked against its printout in section 8.1.
 Weights are drawn as this post stores them, one row per neuron: W1 (3, 4), W2 (3, 3), and for the single layer
 W_star transposed = W2 W1, (3, 4), the transpose of the (4, 3) W_star that the snippet prints. The largest difference
 between the two outputs is rounding that can vary between machines, so the figure states no number for it.
@@ -69,7 +69,7 @@ fig = Figure(
     f"A caption line reads: with no activation "
     f"between them, the second layer adds parameters, not capability.",
     subtitle=rich("Both rows take the post's batch ", bold("X"), ", shape (3, 4). Values from "
-                  "snippets/linear_collapse.py."),
+                  "linear_collapse.py."),
     height=720)
 
 C, WC, ZC, F = 48, 64, 72, 14            # bias and W2 cells, cells of the (3, 4) matrices, output cells, font

@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/31-dropout/diagrams/src/03-three-accuracies.py
 Writes posts/31-dropout/diagrams/03-three-accuracies.svg. Takes one and a half to two and a half minutes.
 
-The four scripts of section 8's table, snippets/seeds_none.py, seeds_rate_10.py, seeds_rate_20.py and
+The four scripts of section 8's table, seeds_none.py, seeds_rate_10.py, seeds_rate_20.py and
 seeds_rate_50.py (30 to 60 seconds each), are run here as they are, side by side, and their printed rows give
 every value drawn: per seed the training accuracy through the mask (the mean over 100 masks), the training
 accuracy with the mask off, the test accuracy, and the two printed differences. Nothing is added to the scripts and

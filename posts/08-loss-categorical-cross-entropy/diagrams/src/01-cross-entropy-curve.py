@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/08-loss-categorical-cross-entropy/diagrams/src/01-cross-entropy-curve.py
 Writes posts/08-loss-categorical-cross-entropy/diagrams/01-cross-entropy-curve.svg.
 The curve is -np.log evaluated here; every value the figure prints is checked against what
-snippets/neg_log_curve.py and snippets/clipping.py print.
+neg_log_curve.py and clipping.py print.
 
 Layout: one line chart. The curve -log(p) from p = 0.01 to 1, the straight-line loss 1 - p dashed for
 comparison, and two shaded steps of the same width in p (0.01 to 0.10 and 0.90 to 0.99) with the loss

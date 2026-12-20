@@ -2,8 +2,8 @@
 
 Run from anywhere:  python posts/28-generalization-and-testing/diagrams/src/04-boundary-check-vs-end.py
 (about 15 to 30 s). Writes posts/28-generalization-and-testing/diagrams/04-boundary-check-vs-end.svg.
-The run is snippets/seed_spread.py's run(0), made here with the snippet's own build, train, evaluate,
-boundary_length and weight_norm from snippets/network.py: the test points are drawn before the loop as run() draws
+The run is seed_spread.py's run(0), made here with the snippet's own build, train, evaluate,
+boundary_length and weight_norm from network.py: the test points are drawn before the loop as run() draws
 them, and a check hook at epoch 700 records what run() records there, plus the classes on network.py's 201 by 201
 grid and the training predictions. Both checks are asserted against the seed 0 row of the section 5.1 listing in
 index.md (epoch 700, test loss and accuracy, boundary 2161 -> 2346, weight norm 54.75 -> 187.46), and the end against

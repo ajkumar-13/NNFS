@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/27-adam-optimiser/diagrams/src/04-six-optimisers.py   (about 90 seconds)
 Writes posts/27-adam-optimiser/diagrams/04-six-optimisers.svg.
 The values are the cells of section 7's five-seed table in index.md, parsed here. The rows for RMSProp and Adam
-are asserted against snippets/seeds_rmsprop.py and seeds_adam.py, run here side by side (40 to 95 seconds each).
+are asserted against seeds_rmsprop.py and seeds_adam.py, run here side by side (40 to 95 seconds each).
 The first four rows are the five-seed runs of posts 22 to 25 and are asserted against those posts' printed
 outputs: gradient descent, momentum and AdaGrad against the per-seed table of post 25's section 7 (built from
 post 22's, 24's and 25's seed scripts), decay against post 23's seed_spread.py listing. The best of each seed,

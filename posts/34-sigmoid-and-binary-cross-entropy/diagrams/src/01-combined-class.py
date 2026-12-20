@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/34-sigmoid-and-binary-cross-entropy/diagrams/src/01-combined-class.py
 Writes posts/34-sigmoid-and-binary-cross-entropy/diagrams/01-combined-class.svg. Takes about a second.
 
-The code in the two cards is read from snippets/binary_classes.py: every line is checked to be in the class
+The code in the two cards is read from binary_classes.py: every line is checked to be in the class
 Activation_Sigmoid_Loss_BinaryCrossentropy, in order (comments left out, as the cards have no room for them). The
 snippet's class is run on the post's worked batch (logits 2, -1, 0.5, -3; labels 1, 0, 0, 1): the loss and the
 dinputs the caption prints are its values, asserted against the lines index.md quotes in sections 3 and 5, and

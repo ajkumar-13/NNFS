@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/04-dense-layer-class-and-spiral-data/diagrams/src/03-dense-layer-class.py
 Writes posts/04-dense-layer-class-and-spiral-data/diagrams/03-dense-layer-class.svg.
-The code lines are the class of snippets/dense_layer.py; every shape and parameter count is read from the
+The code lines are the class of dense_layer.py; every shape and parameter count is read from the
 instances that snippet builds (runpy), and asserted against the section 6.1 table.
 """
 import contextlib

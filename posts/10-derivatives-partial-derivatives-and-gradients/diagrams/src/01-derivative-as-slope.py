@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/10-derivatives-partial-derivatives-and-gradients/diagrams/src/01-derivative-as-slope.py
 Writes posts/10-derivatives-partial-derivatives-and-gradients/diagrams/01-derivative-as-slope.svg.
 The curve and the tangents are evaluated here from f(x) = x^2 and f'(x) = 2x (section 2). The measured slopes
-are the central differences of snippets/finite_differences.py, which this script runs: its own
+are the central differences of finite_differences.py, which this script runs: its own
 central_difference function is used, and each value is asserted against the "Hero figure" line it prints.
 """
 import contextlib

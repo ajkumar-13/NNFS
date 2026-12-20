@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/10-derivatives-partial-derivatives-and-gradients/diagrams/src/04-step-size-sweep.py
 Writes posts/10-derivatives-partial-derivatives-and-gradients/diagrams/04-step-size-sweep.svg.
-Every point is a row of the float64 sweep of snippets/finite_differences.py, which this script runs: the
+Every point is a row of the float64 sweep of finite_differences.py, which this script runs: the
 errors are recomputed with the snippet's own functions and step list, and every row, both minima and the
 ratio are asserted against the lines the snippet prints. The dotted line is the rounding estimate 1e-15 / h
 of section 6.1, evaluated here.

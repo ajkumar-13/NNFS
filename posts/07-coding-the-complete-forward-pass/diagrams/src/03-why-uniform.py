@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/07-coding-the-complete-forward-pass/diagrams/src/03-why-uniform.py
 Writes posts/07-coding-the-complete-forward-pass/diagrams/03-why-uniform.svg.
-snippets/uniform_baseline.py is run here (runpy); every value drawn is read from its arrays and asserted to appear,
+uniform_baseline.py is run here (runpy); every value drawn is read from its arrays and asserted to appear,
 as printed, in its output (blocks 1 and 2) or in the text of section 5.
 """
 import contextlib
@@ -64,7 +64,7 @@ fig = Figure(
     "uniform row of the output: logits " + ", ".join(say(v) for v in LOGITS) + " for classes 0, 1 and 2, and "
     "probabilities " + ", ".join(PROBS) + ", drawn as three bars on a scale from 0 to 1 that look equal. A note gives "
     "the largest logit gap, " + GAP_S + ", and e to that gap, " + EXP_S + ", the largest probability over the smallest.",
-    subtitle="snippets/uniform_baseline.py: the entries of every stage on the 300 points, and row 99 of the output.")
+    subtitle="uniform_baseline.py: the entries of every stage on the 300 points, and row 99 of the output.")
 
 left, right = fig.row((11, 9))
 

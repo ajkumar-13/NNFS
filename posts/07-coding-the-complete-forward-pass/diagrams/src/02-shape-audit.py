@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/07-coding-the-complete-forward-pass/diagrams/src/02-shape-audit.py
 Writes posts/07-coding-the-complete-forward-pass/diagrams/02-shape-audit.svg.
-snippets/shape_audit.py is run here (runpy). Every shape is read from the arrays it builds: the 300-row arrays from
+shape_audit.py is run here (runpy). Every shape is read from the arrays it builds: the 300-row arrays from
 its `steps` list, the 7-row arrays from the layers after its second pass, the weight shapes from the layers; each
 is asserted against the snippet's printout.
 """
@@ -54,7 +54,7 @@ fig = Figure(
     "says that they share the shape (300, 3). Bottom, the same pass on the first 7 rows, drawn row by row: (7, 2), "
     "then (7, 3) four times. In every shape the row count is printed in blue and the column count in orange, and "
     "the orange column count of each dense layer's weights is the column count of its output.",
-    subtitle="snippets/shape_audit.py, run on all 300 spiral points and again on the first 7.",
+    subtitle="shape_audit.py, run on all 300 spiral points and again on the first 7.",
     height=720)
 
 X0, GAP, CW = 56, 144, 16

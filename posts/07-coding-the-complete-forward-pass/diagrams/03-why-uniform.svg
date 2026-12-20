@@ -142,7 +142,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title">Logits in ten-thousandths give probabilities near 1/3</text>
-<text x="40" y="76" class="t-subtitle">snippets/uniform_baseline.py: the entries of every stage on the 300 points, and row 99 of the output.</text>
+<text x="40" y="76" class="t-subtitle">uniform_baseline.py: the entries of every stage on the 300 points, and row 99 of the output.</text>
 <text x="40" y="120" class="t-head">The entries shrink at every layer</text>
 <g data-grid="skip">
 <path d="M200,136V364M245.33,136V364M290.67,136V364M336,136V364M381.33,136V364M426.67,136V364M472,136V364" class="gridline"/>

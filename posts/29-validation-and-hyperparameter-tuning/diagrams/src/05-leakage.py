@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/29-validation-and-hyperparameter-tuning/diagrams/src/05-leakage.py
 Writes posts/29-validation-and-hyperparameter-tuning/diagrams/05-leakage.svg.
-snippets/leakage.py is run here as it is (a few seconds, no training loop); its three rows of ten accuracies give
+leakage.py is run here as it is (a few seconds, no training loop); its three rows of ten accuracies give
 every value drawn, and the three lines are asserted equal to the listing of section 6 in index.md. The fold sizes
 (80 training rows, 20 validation rows) are computed with the post's k_fold_indices on 100 rows.
 """

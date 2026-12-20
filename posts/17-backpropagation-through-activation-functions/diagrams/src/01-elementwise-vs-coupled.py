@@ -3,9 +3,9 @@
 Run from anywhere:  python posts/17-backpropagation-through-activation-functions/diagrams/src/01-elementwise-vs-coupled.py
 Writes posts/17-backpropagation-through-activation-functions/diagrams/01-elementwise-vs-coupled.svg.
 Both rows use z = (1, -2, 3) and dvalues = (5, 6, 7). The top row is section 3.2: the sigmoid Jacobian is built
-here with the snippet's Activation_Sigmoid (snippets/elementwise_backward.py, run here) and the product is checked
+here with the snippet's Activation_Sigmoid (elementwise_backward.py, run here) and the product is checked
 against the element-wise line; both are asserted against what the snippet prints. The bottom row is section 4:
-snippets/softmax_is_coupled.py is run and its Jacobian, full product, central difference, element-wise line and
+softmax_is_coupled.py is run and its Jacobian, full product, central difference, element-wise line and
 gap are read from it and asserted against its printout and the numbers the post states.
 """
 import contextlib

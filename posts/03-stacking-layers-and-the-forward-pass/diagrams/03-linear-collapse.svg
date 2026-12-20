@@ -139,7 +139,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title">Two layers without an activation are one layer</text>
-<text x="40" y="76" class="t-subtitle">Both rows take the post's batch <tspan class="b">X</tspan>, shape (3, 4). Values from snippets/linear_collapse.py.</text>
+<text x="40" y="76" class="t-subtitle">Both rows take the post's batch <tspan class="b">X</tspan>, shape (3, 4). Values from linear_collapse.py.</text>
 <text x="40" y="136" class="t-head">Two layers: 27 parameters</text>
 <rect x="40" y="192" width="64" height="48" class="cell f-orange-soft"/>
 <rect x="104" y="192" width="64" height="48" class="cell f-orange-soft"/>

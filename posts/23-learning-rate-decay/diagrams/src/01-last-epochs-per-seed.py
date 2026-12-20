@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/23-learning-rate-decay/diagrams/src/01-last-epochs-per-seed.py
 Writes posts/23-learning-rate-decay/diagrams/01-last-epochs-per-seed.svg. Takes about 75 seconds.
 
-Every number is printed by snippets/seed_spread.py, which is run here (about 73 seconds, ten runs of 10,001 epochs,
+Every number is printed by seed_spread.py, which is run here (about 73 seconds, ten runs of 10,001 epochs,
 nothing added to it): per run the final loss, the largest one-step rise, the lowest and highest loss of the last
 1,000 epochs and their mean. Each parsed row is asserted to be a line of the listing in index.md, and the summary
 lines (band widths, the seeds on which decay has the lower mean loss) are recomputed from the rows and asserted

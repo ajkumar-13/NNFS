@@ -144,7 +144,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title">The untrained network answers class 2 for 292 of 300 points</text>
-<text x="40" y="76" class="t-subtitle">snippets/uniform_baseline.py: the 300 predictions of section 5, counted by true class.</text>
+<text x="40" y="76" class="t-subtitle">uniform_baseline.py: the 300 predictions of section 5, counted by true class.</text>
 <g data-grid="skip">
 <path d="M168,136V320M288,136V320M408,136V320M528,136V320M648,136V320" class="gridline"/>
 <text x="168" y="340" text-anchor="middle" class="t-tick">0</text>

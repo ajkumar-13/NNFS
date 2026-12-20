@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/18-backpropagation-through-the-loss-function/diagrams/src/02-where-backprop-starts.py
 Writes posts/18-backpropagation-through-the-loss-function/diagrams/02-where-backprop-starts.svg.
-snippets/loss_backward.py is run here (runpy): every code line in the class card is asserted to be a line of the
+loss_backward.py is run here (runpy): every code line in the class card is asserted to be a line of the
 snippet's Loss_CategoricalCrossentropy, and the shapes are read from the batch the snippet runs it on (N = 3,
 K = 3), where dvalues is the prediction array itself and dinputs comes back in its shape.
 

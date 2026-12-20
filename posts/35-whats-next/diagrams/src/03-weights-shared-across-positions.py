@@ -25,7 +25,7 @@ from figkit import Figure, Box, rich, arr, var, num, dims  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 RAW = (POST / "index.md").read_text(encoding="utf-8")
-INDEX = re.sub(r"[`*]", "", RAW)
+INDEX = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", re.sub(r"[`*]", "", RAW))
 
 
 def said(*pieces):

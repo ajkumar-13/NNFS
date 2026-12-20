@@ -4,7 +4,7 @@ Run from anywhere:  python posts/24-momentum/diagrams/src/04-beta-over-seeds.py
 Writes posts/24-momentum/diagrams/04-beta-over-seeds.svg (about a minute).
 The rows for no momentum and 0.9 are parsed from the seed_spread.py listing printed in section 7 of index.md (the
 series lint checks that listing against the snippet's output; the snippet itself takes about 70 seconds).
-snippets/beta_sweep.py is run here (about a minute) for the rows 0.5 and 0.99, which index.md gives only as
+beta_sweep.py is run here (about a minute) for the rows 0.5 and 0.99, which index.md gives only as
 ranges. The ranges and mean accuracies of the section 8 table are asserted against all four rows.
 """
 import re

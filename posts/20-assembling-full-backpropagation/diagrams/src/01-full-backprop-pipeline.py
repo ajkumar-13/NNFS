@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/20-assembling-full-backpropagation/diagrams/src/01-full-backprop-pipeline.py
 Writes posts/20-assembling-full-backpropagation/diagrams/01-full-backprop-pipeline.svg.
-snippets/assemble.py is run here (runpy): every shape is read from the arrays it leaves behind and asserted against
+assemble.py is run here (runpy): every shape is read from the arrays it leaves behind and asserted against
 the shape table it prints, the four update lines are asserted to be lines of the snippet, and the two losses are
 the snippet's own printout.
 """

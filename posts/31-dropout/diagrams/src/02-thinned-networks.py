@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/31-dropout/diagrams/src/02-thinned-networks.py
 Writes posts/31-dropout/diagrams/02-thinned-networks.svg. Takes about a second.
 
-snippets/ensemble.py is run as it is; its printout gives every number drawn: the largest gap between the mean
+ensemble.py is run as it is; its printout gives every number drawn: the largest gap between the mean
 logits over the 256 masks and the full network's, the mean disagreement over the masks, and the table of
 disagreement by the number of neurons a mask keeps (lowest, mean, highest). The whole printout is asserted
 against the listing of section 2 in index.md, and the table against the summary line above it (the overall

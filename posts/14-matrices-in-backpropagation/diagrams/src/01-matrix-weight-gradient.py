@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/14-matrices-in-backpropagation/diagrams/src/01-matrix-weight-gradient.py
 Writes posts/14-matrices-in-backpropagation/diagrams/01-matrix-weight-gradient.svg.
-snippets/single_sample.py is run here (runpy): the upstream gradient, the input row and the (3, 4) result are
+single_sample.py is run here (runpy): the upstream gradient, the input row and the (3, 4) result are
 the snippet's own arrays, and the printed lines the post quotes are checked against its output.
 
 Layout: the product drawn as an outer product, the column (dL/dZ transposed) beside the result and the input

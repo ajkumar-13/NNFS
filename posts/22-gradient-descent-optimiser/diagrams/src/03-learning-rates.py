@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/22-gradient-descent-optimiser/diagrams/src/03-learning-rates.py
 Writes posts/22-gradient-descent-optimiser/diagrams/03-learning-rates.svg.
-Source: `snippets/learning_rate.py full` takes about 185 s, so it is not rerun here. Its printed table is parsed
+Source: `learning_rate.py full` takes about 185 s, so it is not rerun here. Its printed table is parsed
 from the listing in section 5 of index.md, which the series lint (--run) keeps equal to the snippet's output.
 The rate-1.0 row is cross-checked against the seed_spread.py table of section 4 (seeds 0 to 4), and ln 3 is
 computed here.

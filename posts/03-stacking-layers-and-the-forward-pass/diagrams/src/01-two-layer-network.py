@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/03-stacking-layers-and-the-forward-pass/diagrams/src/01-two-layer-network.py
 Writes posts/03-stacking-layers-and-the-forward-pass/diagrams/01-two-layer-network.svg.
-The sizes and the parameter counts come from the arrays of snippets/two_layer_forward.py.
+The sizes and the parameter counts come from the arrays of two_layer_forward.py.
 """
 import contextlib
 import io

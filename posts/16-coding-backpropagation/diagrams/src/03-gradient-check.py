@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/16-coding-backpropagation/diagrams/src/03-gradient-check.py
 Writes posts/16-coding-backpropagation/diagrams/03-gradient-check.svg.
-snippets/gradient_check.py is run here (runpy; it takes about a second): every point is a row of the seed table it
+gradient_check.py is run here (runpy; it takes about a second): every point is a row of the seed table it
 prints, read back from that printout, and each row is asserted to be the line the post shows in section 7. The
 values are plotted as printed (two significant digits), which is the precision the post states them in.
 """

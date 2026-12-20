@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/01-neurons-and-layers/diagrams/src/03-batch-in-one-call.py
 Writes posts/01-neurons-and-layers/diagrams/03-batch-in-one-call.svg.
-Every number comes from snippets/layer_batch.py, which this script runs; the printed matrix is checked.
+Every number comes from layer_batch.py, which this script runs; the printed matrix is checked.
 """
 import contextlib
 import io

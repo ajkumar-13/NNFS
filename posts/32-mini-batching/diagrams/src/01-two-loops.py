@@ -3,9 +3,9 @@
 Run from anywhere:  python posts/32-mini-batching/diagrams/src/01-two-loops.py
 Writes posts/32-mini-batching/diagrams/01-two-loops.svg.
 
-snippets/counts.py is run here (runpy, well under a second, nothing trained): the batches per epoch and the rows in
+counts.py is run here (runpy, well under a second, nothing trained): the batches per epoch and the rows in
 the last batch are its batches() and its printed table rows, asserted. The counter values are what the loop of
-snippets/network.py makes them: Optimizer_Adam.post_update_params raises iterations by one after every batch, and
+network.py makes them: Optimizer_Adam.post_update_params raises iterations by one after every batch, and
 the optimiser is created once, before both loops (asserted in the snippet's source), so after the k-th batch of
 epoch e it reads e * 10 + k.
 """

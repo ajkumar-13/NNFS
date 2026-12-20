@@ -9,7 +9,7 @@ flush with the two margins, 64 apart (twice the gap inside an equation), with it
 under it; the batch form across the bottom, its text beside the result. Within each equation the operands follow at one spacing with the
 operators centred between, so no equation has a gap inside it, and column x of the first form sits right
 above column 1 of X.T. No bias: the figure shows np.dot alone.
-Every value is computed here from the arrays of snippets/batch_layer.py and checked against the post.
+Every value is computed here from the arrays of batch_layer.py and checked against the post.
 """
 import contextlib
 import io

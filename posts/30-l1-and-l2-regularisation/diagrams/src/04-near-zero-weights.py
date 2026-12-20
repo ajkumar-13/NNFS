@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/30-l1-and-l2-regularisation/diagrams/src/04-near-zero-weights.py
 Writes posts/30-l1-and-l2-regularisation/diagrams/04-near-zero-weights.svg. Takes about a minute.
 
-snippets/seeds_none.py, seeds_l2.py and seeds_l1.py are run as they are, side by side (_runs.py). Each prints, per
+seeds_none.py, seeds_l2.py and seeds_l1.py are run as they are, side by side (_runs.py). Each prints, per
 seed, the count of the 128 weights of dense1 with |w| < 0.001 in its row, and the same count split into weights of
 dead neurons and of live neurons in its summary line; those splits are drawn. The ranges of section 7's second
 table are recomputed from the printed values and asserted against index.md, as is "under L2 every near-zero weight

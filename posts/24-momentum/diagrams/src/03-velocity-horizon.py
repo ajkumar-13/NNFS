@@ -4,7 +4,7 @@ gradient k steps old counts beta^k.
 Run from anywhere:  python posts/24-momentum/diagrams/src/03-velocity-horizon.py
 Writes posts/24-momentum/diagrams/03-velocity-horizon.svg.
 Both panels are computed here from the formulas of section 3: the size after t steps, (1 - beta^t)/(1 - beta) in
-units of alpha * g, and the weight beta^k of a gradient k steps old. snippets/ravine.py is run (runpy, about a
+units of alpha * g, and the weight beta^k of a gradient k steps old. ravine.py is run (runpy, about a
 second) and every value it prints for beta 0.5, 0.9 and 0.99 at t = 1, 2, 3, 10, 50 and 1000, the three limits and
 the share 0.651 of the latest ten gradients, is asserted against the formula. The marked points are those printed.
 """

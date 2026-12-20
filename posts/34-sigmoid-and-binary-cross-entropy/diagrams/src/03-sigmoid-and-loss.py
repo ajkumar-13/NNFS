@@ -4,8 +4,8 @@ Run from anywhere:  python posts/34-sigmoid-and-binary-cross-entropy/diagrams/sr
 Writes posts/34-sigmoid-and-binary-cross-entropy/diagrams/03-sigmoid-and-loss.svg. Takes about a second.
 
 The curves are the formulas the post states, evaluated with the snippets' own functions: the sigmoid is
-Activation_Sigmoid of snippets/binary_classes.py, its slope that class's backward (sigma (1 - sigma)), and the loss
-the clipped and the from-logits forms of snippets/loss_forms.py (both formulas asserted against index.md). The
+Activation_Sigmoid of binary_classes.py, its slope that class's backward (sigma (1 - sigma)), and the loss
+the clipped and the from-logits forms of loss_forms.py (both formulas asserted against index.md). The
 marked points are the values the two snippets print, which index.md quotes in sections 2 and 3.1: the five logits
 of section 2, and the seven logits of section 3.1 for label 1. The clip bound 16.118 is loss_forms.py's printed
 value. The mirror statement (label 0 at z equals label 1 at -z) is checked on the printed rows.

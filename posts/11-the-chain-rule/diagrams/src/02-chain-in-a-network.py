@@ -3,7 +3,7 @@ under the functions they belong to, and their product, the gradient for W1.
 
 Run from anywhere:  python posts/11-the-chain-rule/diagrams/src/02-chain-in-a-network.py
 Writes posts/11-the-chain-rule/diagrams/02-chain-in-a-network.svg.
-snippets/network_chain.py is run here: the forward values, the four tables and their product are computed with
+network_chain.py is run here: the forward values, the four tables and their product are computed with
 the snippet's own functions (local_derivatives, dense1, relu, dense2, softmax_cross_entropy) exactly as its main()
 does, and every number drawn is asserted against the lines main() prints and the post quotes.
 """

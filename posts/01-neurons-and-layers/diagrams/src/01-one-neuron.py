@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/01-neurons-and-layers/diagrams/src/01-one-neuron.py
 Writes posts/01-neurons-and-layers/diagrams/01-one-neuron.svg.
-Every number comes from snippets/neuron_four_inputs.py, which this script runs.
+Every number comes from neuron_four_inputs.py, which this script runs.
 """
 import contextlib
 import io

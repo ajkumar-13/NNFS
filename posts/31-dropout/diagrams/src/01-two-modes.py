@@ -3,11 +3,11 @@
 Run from anywhere:  python posts/31-dropout/diagrams/src/01-two-modes.py
 Writes posts/31-dropout/diagrams/01-two-modes.svg. Takes about a second.
 
-snippets/layer_dropout.py is run as it is and its printout gives the mask of 0 and 1, the stored mask of 0 and
+layer_dropout.py is run as it is and its printout gives the mask of 0 and 1, the stored mask of 0 and
 1 / (1 - p), the output and its sum, and the dinputs of the backward pass; every printed line used is asserted
 against the listings of sections 4 and 5 in index.md. The dvalues of the backward pass are read from the
 snippet's source, and dvalues * mask is checked against the printed dinputs. The evaluation row runs the post's
-own Layer_Dropout (snippets/network.py) on the same activations with training=False.
+own Layer_Dropout (network.py) on the same activations with training=False.
 """
 import re
 import subprocess

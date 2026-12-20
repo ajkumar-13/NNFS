@@ -3,7 +3,7 @@ of one local derivative per function, each taken at the value its function recei
 
 Run from anywhere:  python posts/11-the-chain-rule/diagrams/src/01-chain-rule.py
 Writes posts/11-the-chain-rule/diagrams/01-chain-rule.svg.
-The chain is the one of section 5, h(x) = 3x + 1, g(u) = u^2, f(v) = 2v^3 at x = 1. snippets/chain_rule_checks.py
+The chain is the one of section 5, h(x) = 3x + 1, g(u) = u^2, f(v) = 2v^3 at x = 1. chain_rule_checks.py
 is run here: its chain_derivative gives the three local derivatives, and the values, the factors, the product and
 the central difference are asserted against the lines the snippet prints. The running products 1,536, 12,288 and
 36,864 under the forward values are the snippet's factors multiplied from the output end, as section 6.2 reads it.

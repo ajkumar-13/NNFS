@@ -7,7 +7,7 @@ No layer and no batch here, so no layout question: a plain vector and a square m
 when it comes first and as a column when it comes second, as section 6 reads a 1-D argument. Every operand
 carries its shape 28 under it, a and B their names too; whole arrays are bold, as the notation guide
 writes them, and the calls in the headings are code, so their arguments stay upright. Every value is
-computed here from the arrays of snippets/order_matters.py and checked against the outputs the post prints.
+computed here from the arrays of order_matters.py and checked against the outputs the post prints.
 """
 import contextlib
 import io

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/15-gradients-with-respect-to-inputs/diagrams/src/02-gradient-handoff.py
 Writes posts/15-gradients-with-respect-to-inputs/diagrams/02-gradient-handoff.svg.
-snippets/batch_and_handoff.py is run here (runpy): every shape in the figure is read from the arrays of its
+batch_and_handoff.py is run here (runpy): every shape in the figure is read from the arrays of its
 section 7.3 (the two-layer network on the batch of three samples) and asserted against the line it prints. The two
 bias gradients, which the snippet's section 7.3 does not compute, are computed here with the bias line of section 6.
 """

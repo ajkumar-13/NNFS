@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/22-gradient-descent-optimiser/diagrams/src/01-documented-run.py
 Writes posts/22-gradient-descent-optimiser/diagrams/01-documented-run.svg.
-snippets/train_sgd.py is run here (runpy, about 7 s): its own losses and accuracies lists give every value drawn,
+train_sgd.py is run here (runpy, about 7 s): its own losses and accuracies lists give every value drawn,
 and the lines it prints (the log every 1,000 epochs and the summary of what happened between them) are asserted
 against the numbers the figure labels. The thin curves are the min and max of every 10 epochs in time order
 (about 0.7 viewBox units per bin), so every peak and trough of the run is kept while the file stays small.

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/15-gradients-with-respect-to-inputs/diagrams/src/03-matrix-product.py
 Writes posts/15-gradients-with-respect-to-inputs/diagrams/03-matrix-product.svg.
-snippets/input_gradient.py is run here (runpy): the upstream row, the weights, the product, the column sums and the
+input_gradient.py is run here (runpy): the upstream row, the weights, the product, the column sums and the
 central differences of section 7.1 are read from it and asserted against the lines it prints and the numbers the post
 states (64.80, 77.76, 90.72, 103.68; column sums 1.5, 1.8, 2.1, 2.4; largest gap 1.0e-08).
 """

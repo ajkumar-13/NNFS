@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/28-generalization-and-testing/diagrams/src/02-draw-order.py   (a few seconds)
 Writes posts/28-generalization-and-testing/diagrams/02-draw-order.svg.
-The draw counts are measured here with the post's own code: snippets/network.py's Layer_Dense and nnfs's
+The draw counts are measured here with the post's own code: network.py's Layer_Dense and nnfs's
 spiral_data are called in each of the three orders after np.random.seed(0), and every array is rebuilt from one
 block of np.random.randn(920) (the generator's formula, the weights as 0.01 times the draws), so the positions 1 to
 300, 301 to 620 and 621 to 920 are asserted, not typed. That train() draws nothing is checked on two epochs. The

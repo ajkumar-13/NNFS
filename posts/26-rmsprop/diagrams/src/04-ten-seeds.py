@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/26-rmsprop/diagrams/src/04-ten-seeds.py   (about a minute)
 Writes posts/26-rmsprop/diagrams/04-ten-seeds.svg.
-The four seed scripts of section 7.2, snippets/seeds_adagrad.py, seeds_adagrad_more.py, seeds_rmsprop.py and
+The four seed scripts of section 7.2, seeds_adagrad.py, seeds_adagrad_more.py, seeds_rmsprop.py and
 seeds_rmsprop_more.py, are run here as they are (four processes side by side, about a minute together), and their
 printed rows give every value drawn. Each row is asserted against its line of the section 7.2 table in index.md, and
 the counts the section states are asserted on the printed values. For layout work only, FIG26_SEEDS_DIR may name a

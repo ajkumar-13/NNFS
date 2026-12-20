@@ -5,7 +5,7 @@ Writes posts/17-backpropagation-through-activation-functions/diagrams/03-element
 The curves f and f' are evaluated here from the formulas of the post's section 3 table (whose rows are asserted
 against index.md): max(0, z) with slope 1 for z > 0 and 0 otherwise, sigma(z) = 1 / (1 + e^-z) with slope
 sigma(z)(1 - sigma(z)), and tanh(z) with slope 1 - tanh^2(z). The tables under the charts come from the snippet's
-three classes (snippets/elementwise_backward.py, run here) on Z = [1, -2, 3] and dvalues = [5, 6, 7]; they are
+three classes (elementwise_backward.py, run here) on Z = [1, -2, 3] and dvalues = [5, 6, 7]; they are
 asserted against the formulas and against the lines the snippet prints for section 3.
 """
 import contextlib

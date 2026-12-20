@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/13-backprop-through-a-layer/diagrams/src/03-outer-product.py
 Writes posts/13-backprop-through-a-layer/diagrams/03-outer-product.svg.
-dL_dZ, the inputs and the (3, 4) result come from snippets/layer_backward.py (run here); the result is
+dL_dZ, the inputs and the (3, 4) result come from layer_backward.py (run here); the result is
 recomputed by the line the post shows, dL_dZ.reshape(-1, 1) * inputs, and asserted equal to the snippet's loop,
 to np.outer and to the (3, 1) @ (1, 4) product, as the snippet's section 8.2 printout states.
 """

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/25-adagrad/diagrams/src/02-constant-gradient.py
 Writes posts/25-adagrad/diagrams/02-constant-gradient.svg.
-snippets/adagrad.py is imported here (runpy, without its main block). Its Optimizer_Adagrad and run_toy follow a
+adagrad.py is imported here (runpy, without its main block). Its Optimizer_Adagrad and run_toy follow a
 parameter with the constant gradient 0.5 and alpha = 1, as section 3 does, and every value of section 3's table is
 asserted against the listing in index.md (which the series lint checks against the snippet's output). The same
 class is run for 1,000 steps with the gradients 2.0 and 0.2, the two parameters section 3 names. The curves are

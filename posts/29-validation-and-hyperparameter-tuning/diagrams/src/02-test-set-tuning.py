@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/29-validation-and-hyperparameter-tuning/diagrams/src/02-test-set-tuning.py
 Writes posts/29-validation-and-hyperparameter-tuning/diagrams/02-test-set-tuning.svg (about a minute).
-snippets/test_set_tuning.py is run here as it is (35 to 60 seconds); its per-seed lines give every value drawn.
+test_set_tuning.py is run here as it is (35 to 60 seconds); its per-seed lines give every value drawn.
 The lines index.md quotes (seed 3 and the three summary lines) are asserted to be in that output, and the readings
 of the section's prose (every seed positive, the ranges, 31 to 96 negative sets) are asserted on the values.
 """

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/05-array-summation-keepdims-and-broadcasting/diagrams/src/03-shape-alignment.py
 Writes posts/05-array-summation-keepdims-and-broadcasting/diagrams/03-shape-alignment.svg.
-Every padded shape, stretch, clash and result is computed here with broadcast_shape from snippets/broadcasting.py
+Every padded shape, stretch, clash and result is computed here with broadcast_shape from broadcasting.py
 and with NumPy, and checked against the lines that snippet prints (section 4's table and section 5's bias line).
 
 Layout: four panels, one pair each. A panel is a small table: one column per aligned axis, rows left, right and

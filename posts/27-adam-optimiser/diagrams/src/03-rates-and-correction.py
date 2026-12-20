@@ -3,7 +3,7 @@ bias correction at 0.02 and at 0.1.
 
 Run from anywhere:  python posts/27-adam-optimiser/diagrams/src/03-rates-and-correction.py   (about 90 seconds)
 Writes posts/27-adam-optimiser/diagrams/03-rates-and-correction.svg.
-The five seed scripts of the post, snippets/rate_low.py, seeds_adam.py, rate_high.py, no_bias_correction.py and
+The five seed scripts of the post, rate_low.py, seeds_adam.py, rate_high.py, no_bias_correction.py and
 no_bias_correction_high.py, are run here as they are (five processes side by side, each 40 to 95 seconds), and
 their printed rows give every value drawn. The rows are asserted against index.md: the per-seed table of section
 3.2 (corrected and uncorrected at 0.02), the learning-rate table of section 7 (ranges, means, seeds past 90

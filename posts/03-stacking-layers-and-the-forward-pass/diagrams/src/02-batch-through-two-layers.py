@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/03-stacking-layers-and-the-forward-pass/diagrams/src/02-batch-through-two-layers.py
 Writes posts/03-stacking-layers-and-the-forward-pass/diagrams/02-batch-through-two-layers.svg.
-Every value is computed by snippets/two_layer_forward.py (run here) and checked against the printout in section 8.
+Every value is computed by two_layer_forward.py (run here) and checked against the printout in section 8.
 
 Layout: each product is drawn with the left factor beside the result and the right factor above it, so row i of the
 left factor and column k of the right factor meet at entry (i, k). Z1 is the result of layer 1 and, without being
@@ -71,7 +71,7 @@ fig = Figure(
     f"{CALLS[0]} and {CALLS[1]}. Row 1 of "
     f"Z1, column 1 of W2 transposed and the first bias of b2 are outlined, and one arrow from the row and one "
     f"from the bias point into the top-left entry of Z2, 0.5031, which the caption line works out: 0.1 times 4.8, minus 0.14 times 1.21, plus 0.5 times 2.385, minus 1.0.",
-    subtitle=rich("The post's batch, ", var("N"), " = 3, with the values of snippets/two_layer_forward.py."),
+    subtitle=rich("The post's batch, ", var("N"), " = 3, with the values of two_layer_forward.py."),
     height=720)
 
 C = 48                       # square cells

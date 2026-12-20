@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/08-loss-categorical-cross-entropy/diagrams/src/02-indexing-methods.py
 Writes posts/08-loss-categorical-cross-entropy/diagrams/02-indexing-methods.svg.
-The softmax rows and both label arrays are the ones snippets/worked_example.py defines (it is run here); the
+The softmax rows and both label arrays are the ones worked_example.py defines (it is run here); the
 product, the correct confidences and the losses are computed with NumPy and checked against the four lines
 the snippet prints and the post quotes.
 

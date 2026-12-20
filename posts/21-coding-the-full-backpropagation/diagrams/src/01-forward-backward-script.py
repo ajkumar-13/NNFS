@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/21-coding-the-full-backpropagation/diagrams/src/01-forward-backward-script.py
 Writes posts/21-coding-the-full-backpropagation/diagrams/01-forward-backward-script.svg.
-snippets/forward_backward.py is run here (runpy; it takes well under a second): the code lines are the snippet's
+forward_backward.py is run here (runpy; it takes well under a second): the code lines are the snippet's
 script with its end-of-line comments dropped, asserted to be fifteen lines, three comments and twelve statements;
 every shape is read from the arrays the snippet leaves behind and asserted against the tables it prints, and the
 loss, ln 3 and the count of closed gates are its own printout, asserted to be the lines the post shows.

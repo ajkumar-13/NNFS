@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/src/01-two-routes.py
 Writes posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/01-two-routes.svg.
-snippets/softmax_jacobian.py is run here (runpy): the softmax output [0.7, 0.2, 0.1], its Jacobian, the
+softmax_jacobian.py is run here (runpy): the softmax output [0.7, 0.2, 0.1], its Jacobian, the
 cross-entropy gradient -y / y_hat for true class 0 and both results are the snippet's own arrays, and the lines
 it prints (which the post quotes in sections 2.3 and 3) are checked against its output.
 

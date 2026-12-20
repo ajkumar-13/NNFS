@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/15-gradients-with-respect-to-inputs/diagrams/src/04-batch-rows.py
 Writes posts/15-gradients-with-respect-to-inputs/diagrams/04-batch-rows.svg.
-snippets/batch_and_handoff.py is run here (runpy): the per-sample outputs, the upstream gradient, the weights, the
+batch_and_handoff.py is run here (runpy): the per-sample outputs, the upstream gradient, the weights, the
 batched product, both checks and the shapes of the two shared gradients are read from it and asserted against the
 lines it prints and the numbers the post states in sections 5 and 7.2.
 """

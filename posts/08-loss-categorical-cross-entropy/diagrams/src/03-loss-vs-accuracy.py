@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/08-loss-categorical-cross-entropy/diagrams/src/03-loss-vs-accuracy.py
 Writes posts/08-loss-categorical-cross-entropy/diagrams/03-loss-vs-accuracy.svg.
-The two batches and the true classes are the ones snippets/loss_vs_accuracy.py defines (it is run here); the
+The two batches and the true classes are the ones loss_vs_accuracy.py defines (it is run here); the
 accuracies, per-sample losses and means are computed with NumPy and checked against what it prints.
 
 Layout: two panels, one per batch. Each shows the softmax rows with the true-class cell outlined, a bar per

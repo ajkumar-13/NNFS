@@ -2,9 +2,9 @@
 
 Run from anywhere:  python posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/src/02-why-combined.py
 Writes posts/19-softmax-derivatives-and-the-combined-backward-pass/diagrams/02-why-combined.svg.
-The counts on the left are computed here from K and checked against the three lines snippets/softmax_jacobian.py
-prints for section 3.2. The case on the right is case 5 of snippets/what_can_go_wrong.py (logits [0, -800, 0],
-true class 1): the arrays are recomputed here with the classes of snippets/combined_class.py and checked against
+The counts on the left are computed here from K and checked against the three lines softmax_jacobian.py
+prints for section 3.2. The case on the right is case 5 of what_can_go_wrong.py (logits [0, -800, 0],
+true class 1): the arrays are recomputed here with the classes of combined_class.py and checked against
 the lines the snippet prints, which the post quotes in section 8.
 
 Layout: two panels. Left, a table of the numbers each route computes for one sample at K = 3, 1,000 and 50,000.

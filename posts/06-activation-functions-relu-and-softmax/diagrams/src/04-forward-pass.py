@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/06-activation-functions-relu-and-softmax/diagrams/src/04-forward-pass.py
 Writes posts/06-activation-functions-relu-and-softmax/diagrams/04-forward-pass.svg.
-snippets/forward_pass.py is run (runpy). Every shape is read from the arrays it builds (X, each layer's
+forward_pass.py is run (runpy). Every shape is read from the arrays it builds (X, each layer's
 weights and each object's output) and asserted against the shape table the snippet prints; the ReLU counts
 and the row sums are computed from the same arrays and asserted against its printout.
 """

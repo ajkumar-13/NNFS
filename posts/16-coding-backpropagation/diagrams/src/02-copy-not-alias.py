@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/16-coding-backpropagation/diagrams/src/02-copy-not-alias.py
 Writes posts/16-coding-backpropagation/diagrams/02-copy-not-alias.svg.
-snippets/what_can_go_wrong.py is run here (runpy): its two classes, Activation_ReLU and ReLU_Alias, are run again on
+what_can_go_wrong.py is run here (runpy): its two classes, Activation_ReLU and ReLU_Alias, are run again on
 the inputs [1, -2, 3] and the caller's array [5, 6, 7], every array the figure draws is read from them, and the two
 lines its section 2 prints are asserted. The code lines on the cards are asserted to be lines of the snippet.
 """

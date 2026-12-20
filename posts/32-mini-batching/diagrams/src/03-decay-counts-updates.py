@@ -4,7 +4,7 @@ Run from anywhere:  python posts/32-mini-batching/diagrams/src/03-decay-counts-u
 Writes posts/32-mini-batching/diagrams/03-decay-counts-updates.svg.
 
 Top: the rate alpha_t = alpha_0 / (1 + decay * t) of section 5, computed here with alpha_0 = 0.02 (the setup of
-section 4) for the three runs of snippets/decay.py, t counting updates (1 per epoch at B = 300, 10 at B = 32, from
+section 4) for the three runs of decay.py, t counting updates (1 per epoch at B = 300, 10 at B = 32, from
 counts.py's batches()). The last rate of each curve, at t = 1,000 * updates per epoch - 1, is asserted against the
 last-rate column decay.py prints and against the table of section 5 in index.md.
 Bottom: the training loss of each run on seeds 0 to 4, forward-only after the last update, from decay.py, which is

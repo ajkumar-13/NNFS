@@ -4,7 +4,7 @@ three slopes at (1, 2, 3) are the gradient (27, 2, 12).
 Run from anywhere:  python posts/10-derivatives-partial-derivatives-and-gradients/diagrams/src/03-partials-to-gradient.py
 Writes posts/10-derivatives-partial-derivatives-and-gradients/diagrams/03-partials-to-gradient.svg.
 The function, its freezing-rule gradient and its numerical gradient are those of
-snippets/partials_and_gradient.py, which this script runs. Each slice is the snippet's f evaluated with two
+partials_and_gradient.py, which this script runs. Each slice is the snippet's f evaluated with two
 coordinates held at (1, 2, 3), asserted against the one-variable polynomial printed in the figure; each slope
 and each central difference is asserted against the line the snippet prints.
 """

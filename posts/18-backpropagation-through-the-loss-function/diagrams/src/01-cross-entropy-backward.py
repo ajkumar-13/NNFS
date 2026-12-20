@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/18-backpropagation-through-the-loss-function/diagrams/src/01-cross-entropy-backward.py
 Writes posts/18-backpropagation-through-the-loss-function/diagrams/01-cross-entropy-backward.svg.
-snippets/loss_backward.py is run here (runpy): the labels, the predictions and the (3, 3) result are the snippet's
+loss_backward.py is run here (runpy): the labels, the predictions and the (3, 3) result are the snippet's
 own arrays, the per-sample step is -y_true / y_pred on those arrays, and the printed lines the post quotes in
 sections 2.2, 3.1 and 7 are checked against the snippet's output.
 

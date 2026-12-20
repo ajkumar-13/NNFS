@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/06-activation-functions-relu-and-softmax/diagrams/src/02-relu.py
 Writes posts/06-activation-functions-relu-and-softmax/diagrams/02-relu.svg.
-snippets/relu.py is run (runpy). The left curve is the snippet's Activation_ReLU applied here to a fine grid of
+relu.py is run (runpy). The left curve is the snippet's Activation_ReLU applied here to a fine grid of
 inputs; the dots are the five inputs of section 2.3 and the outputs the snippet prints for them. The right curves
 are the snippet's own sigmoid_slope and tanh_slope evaluated on a fine grid; the ReLU slope is 0 below zero and 1
 above it, with 0 at z = 0, the value the post says the backward pass uses. The peak slopes and the slope table

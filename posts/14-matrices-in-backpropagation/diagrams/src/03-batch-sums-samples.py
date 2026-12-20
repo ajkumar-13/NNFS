@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/14-matrices-in-backpropagation/diagrams/src/03-batch-sums-samples.py
 Writes posts/14-matrices-in-backpropagation/diagrams/03-batch-sums-samples.svg.
-snippets/batch.py is run here (runpy): X, the made-up upstream gradient, the product and the three per-sample
+batch.py is run here (runpy): X, the made-up upstream gradient, the product and the three per-sample
 rows are the snippet's own arrays, checked against the lines it prints and section 6 quotes.
 
 Layout: top, the product (dL/dZ)^T X = dL/dW in a row, the shapes under the grids and a bracket joining the

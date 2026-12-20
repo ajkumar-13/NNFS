@@ -2,8 +2,8 @@
 
 Run from anywhere:  python posts/04-dense-layer-class-and-spiral-data/diagrams/src/01-spiral-data.py
 Writes posts/04-dense-layer-class-and-spiral-data/diagrams/01-spiral-data.svg.
-The points are the X, y of snippets/spiral_dataset.py (nnfs.init(), then spiral_data(samples=100, classes=3)).
-The shaded regions are those of the trained Layer_Dense(2, 3) of snippets/linear_baseline.py, and the counts
+The points are the X, y of spiral_dataset.py (nnfs.init(), then spiral_data(samples=100, classes=3)).
+The shaded regions are those of the trained Layer_Dense(2, 3) of linear_baseline.py, and the counts
 118 and 100 are asserted against what that script prints. The plot is the kit's scatter (regions, grid, axes);
 the decision edges (Axes.segment) and the points (Axes.point) are drawn on it, so the edges run under the points.
 """

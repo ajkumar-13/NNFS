@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/25-adagrad/diagrams/src/01-one-rate-two-weights.py
 Writes posts/25-adagrad/diagrams/01-one-rate-two-weights.svg.
-snippets/adagrad.py is imported here (runpy, without its main block): its Optimizer_SGD, Optimizer_Adagrad and
+adagrad.py is imported here (runpy, without its main block): its Optimizer_SGD, Optimizer_Adagrad and
 toy_layer follow the two weights from (1, 1) for 100 steps with alpha = 0.1, one step at a time, on the loss of
 section 1 (gradient [0.02, 2.0] * w, the snippet's bowl). The curves are those steps. The dots sit at the steps
 the snippet prints, and every printed value is asserted against the listings of sections 1 and 2 in index.md,

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/07-coding-the-complete-forward-pass/diagrams/src/04-baseline.py
 Writes posts/07-coding-the-complete-forward-pass/diagrams/04-baseline.svg.
-snippets/uniform_baseline.py is run here (runpy). The counts are tallied from its `predictions` and `y` arrays and
+uniform_baseline.py is run here (runpy). The counts are tallied from its `predictions` and `y` arrays and
 asserted against its printout (block 4 and 5) and against section 5 and 8 of the text (3 of the 8 ties are class 0,
 99 class-2 points are predicted as class 2, 102 correct).
 """
@@ -49,7 +49,7 @@ fig = Figure(
     "predicted classes. A column on the right counts the correct answers, 3, 0 and 99, 102 of 300 in all, an accuracy of 0.34; "
     "answering one class for every point scores 100 of 300. A note says that the 8 points predicted as class 0 are "
     "the rows whose logits are all exactly 0, a three-way tie that np.argmax gives to the first class.",
-    subtitle="snippets/uniform_baseline.py: the 300 predictions of section 5, counted by true class.")
+    subtitle="uniform_baseline.py: the 300 predictions of section 5, counted by true class.")
 
 chart = Box(40, 136, 712, 232)
 ax = fig.stacked_bars(chart, ROWS, COLORS, 0, 100, [0, 25, 50, 75, 100], label_w=128, value_w=104, totals=False,

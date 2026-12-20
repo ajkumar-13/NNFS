@@ -2,8 +2,8 @@
 
 Run from anywhere:  python posts/22-gradient-descent-optimiser/diagrams/src/02-update-params.py
 Writes posts/22-gradient-descent-optimiser/diagrams/02-update-params.svg.
-The card's code is read from snippets/optimizer_sgd.py (every line asserted to be the class's, in order).
-snippets/one_update.py is run here (runpy, about 1 s): the arrays after the update are its own, the arrays before
+The card's code is read from optimizer_sgd.py (every line asserted to be the class's, in order).
+one_update.py is run here (runpy, about 1 s): the arrays after the update are its own, the arrays before
 are its literals (asserted in its source), and the three lines it prints for the first update are asserted.
 """
 import contextlib

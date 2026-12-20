@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/09-introduction-to-optimisation/diagrams/src/03-learning-rate.py
 Writes posts/09-introduction-to-optimisation/diagrams/03-learning-rate.svg.
 
-The curve is f evaluated here; the steps are the update rule of snippets/learning_rate_1d.py, run here with the
+The curve is f evaluated here; the steps are the update rule of learning_rate_1d.py, run here with the
 snippet's own f and slope, and the w after 1, 2, 3 and 100 steps is asserted against the table the snippet
 prints (and the post quotes).
 """
