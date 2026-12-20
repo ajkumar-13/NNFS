@@ -1,13 +1,10 @@
 """Post 21, sections 2 to 8: one forward and one backward pass on the spiral data, as one script.
 
-Run from the series root:
-    python posts/21-coding-the-full-backpropagation/snippets/forward_backward.py
-
 Contents: the classes of posts 16, 18 and 19, unchanged; the fifteen-line script (twelve
 statements under three comments) on a 2 -> 3 -> 3 network; and prints of the loss, the
 predictions, the four gradient arrays and their shapes.
 
-Needs NumPy and the nnfs helper package (pip install nnfs). nnfs.init() seeds NumPy with 0 and
+Needs NumPy and the nnfs helper package. nnfs.init() seeds NumPy with 0 and
 makes the arrays float32. Nothing is updated and nothing is trained: the script stops at the gradients.
 """
 import numpy as np

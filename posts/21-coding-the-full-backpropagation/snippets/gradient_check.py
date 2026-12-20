@@ -1,15 +1,12 @@
 """Post 21, section 9: the backward pass of the whole network checked against central differences.
 
-Run from the series root:
-    python posts/21-coding-the-full-backpropagation/snippets/gradient_check.py
-
 The same classes, the same spiral data and the same eight calls as forward_backward.py, in float64:
 this file does not call nnfs.init(), it seeds NumPy with np.random.seed. Every one of the 21
 parameters is moved by +h and -h with h = 1e-5, the loss is recomputed, and the measured slope is
 compared with the gradient that the backward pass stored. The parameters are redrawn at scale 1
 before the check; what_can_go_wrong.py runs it on the 0.01 initialisation and shows why.
 
-Needs NumPy and the nnfs helper package (pip install nnfs), which supplies the spiral data.
+Needs NumPy and the nnfs helper package, which supplies the spiral data.
 """
 import numpy as np
 from nnfs.datasets import spiral_data

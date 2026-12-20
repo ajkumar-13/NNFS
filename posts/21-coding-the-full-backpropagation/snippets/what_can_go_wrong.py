@@ -1,8 +1,5 @@
 """Post 21, section 11: four ways in which the script or its gradient check misleads.
 
-Run from the series root:
-    python posts/21-coding-the-full-backpropagation/snippets/what_can_go_wrong.py
-
 1. The check run on the script's own starting point, the 0.01 initialisation with zero biases:
    correct code, and the check fails.
 2. A backward pass without the division by the number of samples: every shape is right, and the
@@ -11,7 +8,7 @@ Run from the series root:
 4. The check run after nnfs.init(), in float32.
 
 The classes and the check are imported from gradient_check.py in the same directory.
-Needs NumPy and the nnfs helper package (pip install nnfs). Item 4 is last because nnfs.init()
+Needs NumPy and the nnfs helper package. Item 4 is last because nnfs.init()
 changes NumPy for the rest of the process.
 """
 import sys
