@@ -61,9 +61,9 @@ desktop.ini
 .claude/
 
 # Authoring material (series-standard Section 3.1): kept on the author's machine, not published.
-# The website reads posts/, projects/, series.yaml and the root reference pages only.
+# The website reads posts/, projects/, series.yaml, README.md and SETUP.md only.
 /plan.md
-/CONTRIBUTING.md
+/notation_guide.md
 /verify/
 /tools/
 /templates/

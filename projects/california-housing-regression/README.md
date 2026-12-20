@@ -6,8 +6,8 @@ It is a reference model with a reproducible result, not a library and not a valu
 
 ## Who this is for
 
-- Readers of Neural Networks from Scratch who have finished the post on mini-batching (`nn-032`) and want to see a regression built from the classes they wrote, with every number traceable to a command.
-- Readers of the validation post (`nn-029`) who want its rule against data leakage as running code and as tests: the scaler is fitted on the training fold, applied to the test fold, and the evaluation refuses weights that were trained on another split.
+- Readers of Neural Networks from Scratch who have finished the post on mini-batching ([post 32](nn-032)) and want to see a regression built from the classes they wrote, with every number traceable to a command.
+- Readers of the validation post ([post 29](nn-029)) who want its rule against data leakage as running code and as tests: the scaler is fitted on the training fold, applied to the test fold, and the evaluation refuses weights that were trained on another split.
 
 ## Quickstart
 
@@ -48,7 +48,7 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 
 Each block group is eight numbers: median income, median house age, rooms, bedrooms and people per household, population, latitude and longitude. They are standardised and passed through two hidden layers of 64 units, each a dense layer and a ReLU, and a dense layer of one unit with no activation after it. That one number is the prediction in standardised units, and $(\hat{y}\,\sigma_y + \mu_y) \times 100{,}000$ is the prediction in dollars. The loss is the mean squared error, and the two hidden layers carry an L2 penalty of 0.0001 on their weights. Training is Adam with learning rate 0.01 and decay 0.0001 for 200 epochs, each one 65 mini-batches of at most 256 block groups drawn in a fresh random order.
 
-What changes from the series' MNIST classifier (`nn-p01`) is short:
+What changes from the series' [MNIST classifier](nn-p01) is short:
 
 | Piece | MNIST classifier | This project |
 |---|---|---|
@@ -93,19 +93,19 @@ The census recorded every median value above its cap as 500,001 dollars, which i
 - **1990 dollars, one state.** The model is not a way to value a house, then or now.
 - **A random split is a kind one.** Latitude and longitude are features and neighbouring block groups resemble each other, so most test rows have close neighbours in the training fold. The result says nothing about a region held out whole.
 - **Bit-for-bit reproduction needs the locked environment.** NumPy is pinned to 2.3.5. With another version or on another processor the last digits can differ; the fingerprint tells you whether your run is the documented one.
-- **No validation split.** The settings are fixed and nothing is tuned. Anyone who changes a setting and compares test figures is tuning on the test fold, the mistake `nn-029` describes; hold out part of the training fold first, and fit the scaler on what remains.
-- **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which `nn-033` shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.
+- **No validation split.** The settings are fixed and nothing is tuned. Anyone who changes a setting and compares test figures is tuning on the test fold, the mistake [post 29](nn-029) describes; hold out part of the training fold first, and fit the scaler on what remains.
+- **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which [post 33](nn-033) shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.
 - **Weights and scaler only.** The `.npz` file holds the six parameter arrays and the four scaling statistics and no optimiser state, so a run cannot be resumed. Pickle checkpoints written by the scripts before version 1.0.0 are not loaded.
 
 ## Built from
 
-- `nn-016`: `Layer_Dense` and `Activation_ReLU`, each with its backward pass.
-- `nn-027`: `Optimizer_Adam`, with bias correction and learning-rate decay.
-- `nn-029`: the rule that the scaler is fitted on the training fold and only applied to the test fold.
-- `nn-030`: the L2 penalty in the dense layer's gradient and in the loss.
-- `nn-032`: the epoch and mini-batch loops of the trainer.
+- [Post 16](nn-016): `Layer_Dense` and `Activation_ReLU`, each with its backward pass.
+- [Post 27](nn-027): `Optimizer_Adam`, with bias correction and learning-rate decay.
+- [Post 29](nn-029): the rule that the scaler is fitted on the training fold and only applied to the test fold.
+- [Post 30](nn-030): the L2 penalty in the dense layer's gradient and in the loss.
+- [Post 32](nn-032): the epoch and mini-batch loops of the trainer.
 
-The mean squared error has no post of its own. `Loss_MSE` is written here in the form of the series' loss classes, and `nn-008` points to this project as the place where the series meets it.
+The mean squared error has no post of its own. `Loss_MSE` is written here in the form of the series' loss classes, and [post 08](nn-008) points to this project as the place where the series meets it.
 
 ## Corrections
 
@@ -113,4 +113,4 @@ The series takes no pull requests or issues. If you find a mistake, send the cor
 
 ## Licence
 
-Code under MIT, prose and figures under CC BY 4.0, as stated in the series [LICENSE](../../LICENSE). The data is the StatLib California housing table of Pace and Barry (1997), built from the 1990 United States census.
+Code under MIT, prose and figures under CC BY 4.0, as stated in this project's `LICENSE`. The data is the StatLib California housing table of Pace and Barry (1997), built from the 1990 United States census.

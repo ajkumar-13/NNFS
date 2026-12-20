@@ -2,12 +2,12 @@
 
 Four projects put the classes of Neural Networks from Scratch to work on real data. Each is a released reference model with one documented run, and each can be built once the post in the "After" column has been read.
 
-| Id | Project | Kind | Status | After | Measured result (seed 0) |
-|---|---|---|---|---|---|
-| `nn-p01` | [MNIST from scratch](mnist-from-scratch/README.md) | model | released | `nn-032` | 98.00 percent test accuracy, 9,800 of 10,000 images |
-| `nn-p02` | [Binary classifier on two moons](binary-classifier/README.md) | model | released | `nn-034` | 200 of 200 held-out points correct at noise 0.1 |
-| `nn-p03` | [Fashion-MNIST with the same network](fashion-mnist/README.md) | model | released | `nn-033` | 87.12 percent test accuracy, 8,712 of 10,000 images |
-| `nn-p04` | [California housing regression](california-housing-regression/README.md) | model | released | `nn-032` | test $R^2$ of 0.8231, RMSE 49,222 dollars |
+| Project | Kind | Status | After | Measured result (seed 0) |
+|---|---|---|---|---|
+| [MNIST from scratch](nn-p01) | model | released | [post 32](nn-032) | 98.00 percent test accuracy, 9,800 of 10,000 images |
+| [Binary classifier on two moons](nn-p02) | model | released | [post 34](nn-034) | 200 of 200 held-out points correct at noise 0.1 |
+| [Fashion-MNIST with the same network](nn-p03) | model | released | [post 33](nn-033) | 87.12 percent test accuracy, 8,712 of 10,000 images |
+| [California housing regression](nn-p04) | model | released | [post 32](nn-032) | test $R^2$ of 0.8231, RMSE 49,222 dollars |
 
 Each figure is the headline of the project's `docs/EVALUATION.md`, which gives the commands that print it, the per-class or per-fold detail, the runs from other seeds, and the limits of the claim.
 

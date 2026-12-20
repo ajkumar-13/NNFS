@@ -1,10 +1,10 @@
 # Binary classifier on two moons
 
-A dense network with a single sigmoid output, written in NumPy alone, that learns to separate two interleaved half-circles of points and writes the grid of predictions needed to draw its decision boundary. It is the worked example for the sigmoid and binary cross-entropy post of Neural Networks from Scratch (`nn-034`): 337 parameters, two commands, and a result in about two seconds on a laptop CPU. It is not a general-purpose classifier and not a library. It trains one fixed network on one generated dataset, and its value is that every number it prints can be reproduced and traced to a line of code.
+A dense network with a single sigmoid output, written in NumPy alone, that learns to separate two interleaved half-circles of points and writes the grid of predictions needed to draw its decision boundary. It is the worked example for the sigmoid and binary cross-entropy post of Neural Networks from Scratch ([post 34](nn-034)): 337 parameters, two commands, and a result in about two seconds on a laptop CPU. It is not a general-purpose classifier and not a library. It trains one fixed network on one generated dataset, and its value is that every number it prints can be reproduced and traced to a line of code.
 
 ## Who this is for
 
-Readers of the series who have reached `nn-034` and want to see the combined sigmoid and cross-entropy gradient train a model on a problem that can be drawn on one chart. It also serves anyone who wants a small, exactly reproducible case of an initialisation deciding whether a network learns: one option turns a model that classifies every test point correctly into one that draws a straight line through both moons and gets 26 of 200 test points wrong.
+Readers of the series who have reached [post 34](nn-034) and want to see the combined sigmoid and cross-entropy gradient train a model on a problem that can be drawn on one chart. It also serves anyone who wants a small, exactly reproducible case of an initialisation deciding whether a network learns: one option turns a model that classifies every test point correctly into one that draws a straight line through both moons and gets 26 of 200 test points wrong.
 
 ## Quickstart
 
@@ -34,7 +34,7 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 - Trains a $2 \to 16 \to 16 \to 1$ network with ReLU hidden layers by full-batch Adam, using the combined sigmoid and binary cross-entropy class, whose gradient with respect to the logits is $(\hat{y} - y)/N$.
 - Scores the trained network on both sets: loss, accuracy, confusion matrix, and the count of each class classified correctly.
 - Samples the predicted probability on a $200 \times 200$ grid, so that the boundary, the curve where the probability is 0.5, can be drawn by any plotting program.
-- Offers the initialisation as an option (`--init he`, `xavier`, or `small`), so that the failure `nn-033` describes can be produced and measured with the same command.
+- Offers the initialisation as an option (`--init he`, `xavier`, or `small`), so that the failure [post 33](nn-033) describes can be produced and measured with the same command.
 - Turns the headline into a check: `uv run python -m binary_classifier.evaluate --min-accuracy 1.0` exits with status 1 if a test point is misclassified.
 - Stores weights as plain arrays in an `.npz` file, so loading weights never runs code from the file.
 
@@ -84,12 +84,12 @@ plt.savefig("decision_boundary.png", dpi=150)
 
 ## Built from
 
-- `nn-016`, coding backpropagation: `Layer_Dense` and `Activation_ReLU` with their backward passes.
-- `nn-019`, softmax derivatives and the combined backward pass: the pattern of one class for the last activation and the loss, which `nn-034` carries over to the sigmoid.
-- `nn-027`, Adam: `Optimizer_Adam`.
-- `nn-030`, L1 and L2 regularisation: the penalty terms in `Layer_Dense` and `regularization_loss`.
-- `nn-033`, weight initialisation: the `init` argument of `Layer_Dense`, with He as the default.
-- `nn-034`, sigmoid and binary cross-entropy: the stable sigmoid and `Activation_Sigmoid_Loss_BinaryCrossentropy`.
+- [Post 16](nn-016), coding backpropagation: `Layer_Dense` and `Activation_ReLU` with their backward passes.
+- [Post 19](nn-019), softmax derivatives and the combined backward pass: the pattern of one class for the last activation and the loss, which [post 34](nn-034) carries over to the sigmoid.
+- [Post 27](nn-027), Adam: `Optimizer_Adam`.
+- [Post 30](nn-030), L1 and L2 regularisation: the penalty terms in `Layer_Dense` and `regularization_loss`.
+- [Post 33](nn-033), weight initialisation: the `init` argument of `Layer_Dense`, with He as the default.
+- [Post 34](nn-034), sigmoid and binary cross-entropy: the stable sigmoid and `Activation_Sigmoid_Loss_BinaryCrossentropy`.
 
 ## Corrections
 
@@ -97,4 +97,4 @@ The series takes no pull requests or issues. If you find a mistake, send the cor
 
 ## Licence
 
-Code under MIT, prose and figures under CC BY 4.0, as stated in the series [LICENSE](../../LICENSE). The data are generated by the code and carry no licence of their own.
+Code under MIT, prose and figures under CC BY 4.0, as stated in this project's `LICENSE`. The data are generated by the code and carry no licence of their own.

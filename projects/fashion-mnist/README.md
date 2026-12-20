@@ -1,6 +1,6 @@
 # Fashion-MNIST with the same network
 
-A model that scores 98 percent on MNIST says little about harder images, and one accuracy figure hides which classes fail. This project takes the network of the series' MNIST project (`nn-p01`), a two-hidden-layer dense network ($784 \to 128 \to 128 \to 10$) with Adam, L2 and dropout, and changes nothing but the data: the 60,000 training and 10,000 test images of Fashion-MNIST, ten kinds of clothing in the same $28 \times 28$ grey-scale format. From the fixed seed the documented run classifies 8,712 of the 10,000 test images correctly, 87.12 percent, where the same network reaches 98.00 percent on the digits, and the report shows where the 1,288 errors are: 816 of them are confusions among the four upper-body garments (T-shirt/top, Pullover, Coat, Shirt).
+A model that scores 98 percent on MNIST says little about harder images, and one accuracy figure hides which classes fail. This project takes the network of the series' MNIST project ([MNIST from scratch](nn-p01)), a two-hidden-layer dense network ($784 \to 128 \to 128 \to 10$) with Adam, L2 and dropout, and changes nothing but the data: the 60,000 training and 10,000 test images of Fashion-MNIST, ten kinds of clothing in the same $28 \times 28$ grey-scale format. From the fixed seed the documented run classifies 8,712 of the 10,000 test images correctly, 87.12 percent, where the same network reaches 98.00 percent on the digits, and the report shows where the 1,288 errors are: 816 of them are confusions among the four upper-body garments (T-shirt/top, Pullover, Coat, Shirt).
 
 It is a reference model with a reproducible result, not a strong clothing classifier. It has no convolution, no batch normalisation, no augmentation and no GPU code, on purpose, and its settings were not tuned for this dataset: they are the MNIST project's settings, kept so that the two results differ only in the data.
 
@@ -80,28 +80,28 @@ The five largest confusions of the run, true class first:
 
 In this run Ankle boot is the easiest class and Pullover the hardest, with Shirt and T-shirt/top, two images apart, just above it. Shirt is the class the network reaches for when it is unsure: it predicts Shirt 1,210 times for 1,000 shirts, and 458 of those predictions are wrong. Of the 1,288 errors, 816 are confusions among T-shirt/top, Pullover, Coat and Shirt and 157 are among Sandal, Sneaker and Ankle boot, so three errors in four stay inside one of those two groups.
 
-The same network, trained the same way, makes 200 errors on the MNIST test set (`nn-p01`) and 1,288 here. Nothing changed but the images.
+The same network, trained the same way, makes 200 errors on the MNIST test set ([MNIST from scratch](nn-p01)) and 1,288 here. Nothing changed but the images.
 
 ## Limits
 
 - **One seed, one machine.** The headline is the seed 0 run. Seeds 1 and 2 gave 88.31 and 87.64 percent, so the three runs span 1.19 percentage points and seed 0 is the lowest of them. The hardest class changed with the seed (Pullover, then Shirt, then Shirt), and so did the largest confusion; Shirt itself scored 75.20, 69.80 and 67.70 percent. Quote a per-class figure with its seed.
 - **Bit-for-bit reproduction needs the locked environment.** The result depends on the linear algebra library inside the NumPy wheel, so NumPy is pinned to 2.3.5. With another NumPy version or on another processor the last digits can differ; the fingerprint tells you whether your run is the documented one.
 - **The settings are MNIST's, not tuned for this data.** The point of the project is the comparison, so nothing was adjusted. The figure is a baseline for this network, not the best a dense network can do on Fashion-MNIST.
-- **No validation split.** The run trains on all 60,000 training images and uses the test set only to report. Anyone who changes a setting and compares test accuracy is tuning on the test set, the mistake `nn-029` describes; hold out part of the training data first.
+- **No validation split.** The run trains on all 60,000 training images and uses the test set only to report. Anyone who changes a setting and compares test accuracy is tuning on the test set, the mistake [post 29](nn-029) describes; hold out part of the training data first.
 - **A dense network ignores the layout of the pixels.** It sees 784 unordered numbers, so two garments with the same outline and a different collar or sleeve are close to identical to it. The breakdown by class shows the consequence; what a convolutional network does about it is the subject of the sibling series, not of this project.
-- **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which `nn-033` shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.
+- **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which [post 33](nn-033) shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.
 - **Weights only.** The `.npz` file holds the six parameter arrays and no optimiser state, so a run cannot be resumed. Pickle checkpoints written by the scripts before version 1.0.0 are not loaded.
 
 ## Built from
 
-- `nn-016`: `Layer_Dense` and `Activation_ReLU`, each with its backward pass.
-- `nn-019`: the combined softmax and categorical cross-entropy class and its one-line gradient.
-- `nn-027`: `Optimizer_Adam`, with bias correction and learning-rate decay.
-- `nn-028`: the separation of training data from test data, and reading a test figure as an estimate.
-- `nn-030`: the L2 penalty in the dense layer's gradient and in the loss.
-- `nn-031`: `Layer_Dropout` and the switch between training and evaluation.
-- `nn-032`: the epoch and mini-batch loops of the trainer.
-- `nn-033`: why the `0.01 * randn` initialisation this baseline keeps is not the one to choose for a new network.
+- [Post 16](nn-016): `Layer_Dense` and `Activation_ReLU`, each with its backward pass.
+- [Post 19](nn-019): the combined softmax and categorical cross-entropy class and its one-line gradient.
+- [Post 27](nn-027): `Optimizer_Adam`, with bias correction and learning-rate decay.
+- [Post 28](nn-028): the separation of training data from test data, and reading a test figure as an estimate.
+- [Post 30](nn-030): the L2 penalty in the dense layer's gradient and in the loss.
+- [Post 31](nn-031): `Layer_Dropout` and the switch between training and evaluation.
+- [Post 32](nn-032): the epoch and mini-batch loops of the trainer.
+- [Post 33](nn-033): why the `0.01 * randn` initialisation this baseline keeps is not the one to choose for a new network.
 
 ## Corrections
 
@@ -109,4 +109,4 @@ The series takes no pull requests or issues. If you find a mistake, send the cor
 
 ## Licence
 
-Code under MIT, prose and figures under CC BY 4.0, as stated in the series [LICENSE](../../LICENSE). Fashion-MNIST itself is distributed by Zalando SE under the MIT licence.
+Code under MIT, prose and figures under CC BY 4.0, as stated in this project's `LICENSE`. Fashion-MNIST itself is distributed by Zalando SE under the MIT licence.

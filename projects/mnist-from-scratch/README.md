@@ -6,8 +6,8 @@ It is a reference model with a reproducible result, not a library and not a stro
 
 ## Who this is for
 
-- Readers of Neural Networks from Scratch who have finished the post on mini-batching (`nn-032`) and want a first real result from the classes they wrote, with every number traceable to a command.
-- Authors who need a dense baseline to measure against. The sibling series Convolutional Neural Networks from Scratch uses this run as that baseline in `cnn-011` and `cnn-012`.
+- Readers of Neural Networks from Scratch who have finished the post on mini-batching ([post 32](nn-032)) and want a first real result from the classes they wrote, with every number traceable to a command.
+- Authors who need a dense baseline to measure against. The sibling series uses this run as that baseline in [a LeNet-style architecture](cnn-011) and [training a CNN on MNIST](cnn-012) in *Convolutional Neural Networks from Scratch*.
 
 ## Quickstart
 
@@ -75,19 +75,19 @@ In this run the digit 1 is the easiest and 9 the hardest, and the largest single
 
 - **One seed, one machine.** The headline is the seed 0 run. Seeds 1 and 2 gave 97.91 and 98.01 percent, so the three runs lie within 0.10 percentage points, and the hardest digit changed with the seed (9, then 2, then 9). Quote a per-digit figure with its seed.
 - **Bit-for-bit reproduction needs the locked environment.** The result depends on the linear algebra library inside the NumPy wheel, so NumPy is pinned to 2.3.5. With another NumPy version or on another processor the last digits can differ; the fingerprint tells you whether your run is the documented one.
-- **MNIST is an easy benchmark.** Centred, size-normalised digits flatter a dense network, and 98 percent here says little about harder data. The series' Fashion-MNIST project (`nn-p03`) runs the same network on clothing images.
-- **No validation split.** The run trains on all 60,000 training images and uses the test set only to report. Anyone who changes a setting and compares test accuracy is tuning on the test set, the mistake `nn-029` describes; hold out part of the training data first.
-- **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which `nn-033` shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.
+- **MNIST is an easy benchmark.** Centred, size-normalised digits flatter a dense network, and 98 percent here says little about harder data. The series' Fashion-MNIST project ([Fashion-MNIST with the same network](nn-p03)) runs the same network on clothing images.
+- **No validation split.** The run trains on all 60,000 training images and uses the test set only to report. Anyone who changes a setting and compares test accuracy is tuning on the test set, the mistake [post 29](nn-029) describes; hold out part of the training data first.
+- **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which [post 33](nn-033) shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.
 - **Weights only.** The `.npz` file holds the six parameter arrays and no optimiser state, so a run cannot be resumed. Pickle checkpoints written by the scripts before version 1.0.0 are not loaded.
 
 ## Built from
 
-- `nn-016`: `Layer_Dense` and `Activation_ReLU`, each with its backward pass.
-- `nn-019`: the combined softmax and categorical cross-entropy class and its one-line gradient.
-- `nn-027`: `Optimizer_Adam`, with bias correction and learning-rate decay.
-- `nn-030`: the L2 penalty in the dense layer's gradient and in the loss.
-- `nn-031`: `Layer_Dropout` and the switch between training and evaluation.
-- `nn-032`: the epoch and mini-batch loops of the trainer.
+- [Post 16](nn-016): `Layer_Dense` and `Activation_ReLU`, each with its backward pass.
+- [Post 19](nn-019): the combined softmax and categorical cross-entropy class and its one-line gradient.
+- [Post 27](nn-027): `Optimizer_Adam`, with bias correction and learning-rate decay.
+- [Post 30](nn-030): the L2 penalty in the dense layer's gradient and in the loss.
+- [Post 31](nn-031): `Layer_Dropout` and the switch between training and evaluation.
+- [Post 32](nn-032): the epoch and mini-batch loops of the trainer.
 
 ## Corrections
 
@@ -95,4 +95,4 @@ The series takes no pull requests or issues. If you find a mistake, send the cor
 
 ## Licence
 
-Code under MIT, prose and figures under CC BY 4.0, as stated in the series [LICENSE](../../LICENSE). MNIST itself is distributed under CC BY-SA 3.0.
+Code under MIT, prose and figures under CC BY 4.0, as stated in this project's `LICENSE`. MNIST itself is distributed under CC BY-SA 3.0.
