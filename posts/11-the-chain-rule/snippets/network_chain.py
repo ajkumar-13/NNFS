@@ -1,8 +1,5 @@
 """Post 11: the four chain-rule factors of a two-layer network, each one measured.
 
-Run from the series root:
-    python posts/11-the-chain-rule/snippets/network_chain.py
-
 Contents: one sample through the 21-parameter network of post 09 (2 inputs, 3 hidden neurons,
 3 classes) with fixed weights. Every local derivative of section 6 is measured on its own with
 central differences, the four tables are multiplied, and the product is compared with a central

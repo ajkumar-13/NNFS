@@ -1,8 +1,5 @@
 """Post 11: the chain rule on scalar functions, each result checked against a central difference.
 
-Run from the series root:
-    python posts/11-the-chain-rule/snippets/chain_rule_checks.py
-
 Contents: the first example of section 2, (2x + 1)^2, and the reparameterisation w = 2u left
 open by post 10; the distance, time and fuel example of section 3; the polynomial 3(2x^2)^5 of
 section 4, with the outer derivative taken at the right and at the wrong point; a chain of
