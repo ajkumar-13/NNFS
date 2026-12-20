@@ -2,7 +2,7 @@
 
 > **TL;DR.** A mini-batch loop shuffles the rows once per epoch, cuts them into batches of $B$ rows, and runs one forward pass, one backward pass and one update per batch, so an epoch holds $\lceil N/B \rceil$ updates instead of one. The classes of the earlier posts do not change; the training script gains an inner loop, and `Optimizer_Adam` now counts batches, so a decay chosen per epoch has to be chosen again. On the spiral, over ten seeds, batches of 32 beat the full batch in 9 runs of 10 after the same number of epochs and show no reliable order against it after the same number of updates, which they reach with a tenth of the arithmetic.
 >
-> **Prerequisites:** [Post 22](../22-gradient-descent-optimiser/index.md), [Post 28](../28-generalization-and-testing/index.md).
+> **Prerequisites:** [Post 22 - Gradient-descent optimiser](nn-022), [Post 28 - Generalization and testing](nn-028).
 > **Safe to skip?** Skip it if the reader can already write a shuffled two-loop training script, and can say how many updates an epoch holds and what the optimiser's step counter then counts.
 >
 > **After reading, you will be able to:**
@@ -21,7 +21,7 @@
 
 Every training loop of posts 22 to 31 has the same shape: one forward pass over all of `X`, one backward pass, one call of the optimiser, repeated 10,001 times. `X` held the 300 points of the spiral, so every row took part in every gradient, and an epoch, one pass over the training set, was one update. This is **full-batch gradient descent**. The question of this post is: **what limits that loop on a larger dataset, and what replaces it?**
 
-`snippets/counts.py` prints the sizes. Two limits appear, and they are not equally binding.
+[`counts.py`](codebox) prints the sizes. Two limits appear, and they are not equally binding.
 
 **Memory, on large data.** A full-batch forward pass holds one row of activations per sample. For the 60,000 training images of MNIST that is modest: the inputs take 188.2 MB in float32 and a first hidden layer of 128 neurons another 30.7 MB. For 1,281,167 images of $224 \times 224 \times 3$ values, the size of a common image benchmark, the inputs alone take 771 GB. Whether memory binds depends on the dataset; for MNIST it does not.
 
@@ -39,7 +39,7 @@ One number sets the regime: the **batch size** $B$, the number of rows that cont
 | **Mini-batch SGD** | $1 < B < N$ | $\lceil N / B \rceil$ | $B$ rows | an estimate with sampling noise |
 | **True SGD** | 1 | $N$ | one row | the noisiest estimate |
 
-SGD is stochastic gradient descent ([post 22](../22-gradient-descent-optimiser/index.md)). The name first meant $B = 1$; today it is used for any batch drawn at random, and the $B = 1$ case is called true, pure or online SGD. A **mini-batch** is a batch with $1 < B < N$.
+SGD is stochastic gradient descent ([post 22](nn-022)). The name first meant $B = 1$; today it is used for any batch drawn at random, and the $B = 1$ case is called true, pure or online SGD. A **mini-batch** is a batch with $1 < B < N$.
 
 **What a batch gradient is.** The loss is a mean over rows, so the full-batch gradient $\mathbf{g}$ is the mean of the $N$ single-row gradients. A batch gradient $\mathbf{g}_B$ is the mean of $B$ of them. If the batch is drawn at random, its expectation is $\mathbf{g}$: the estimate is unbiased. Its error has a closed form. With $\sigma^2$ the summed variance of the single-row gradients over the training set, and the $B$ rows drawn without replacement,
 
@@ -47,7 +47,7 @@ $$\mathbb{E} \, \lVert \mathbf{g}_B - \mathbf{g} \rVert^2 = \frac{\sigma^2}{B} \
 
 The first factor is the familiar one: the variance falls as $1/B$, so the noise, its square root, falls as $1/\sqrt{B}$. The second factor is exact for a finite training set: it is 1 at $B = 1$ and 0 at $B = N$, where the batch is the whole set and nothing is left to chance.
 
-`snippets/gradient_noise.py` checks all of this on the spiral network with fixed weights, in float64. It computes the 300 single-row gradients, then draws 2,000 random batches of each size:
+[`gradient_noise.py`](codebox) checks all of this on the spiral network with fixed weights, in float64. It computes the 300 single-row gradients, then draws 2,000 random batches of each size:
 
 ```text
 length of the full-batch gradient: 0.4570
@@ -68,13 +68,13 @@ The second line is the unbiasedness in its exact form: over one epoch of batches
 
 *The measured noise of [section 2](#2-the-three-regimes) against the two closed forms: the plain $\sigma / \sqrt{B}$ overstates it once the batch is a large part of the training set.*
 
-**The cost of an epoch is not the same in practice.** Every regime touches each row once per epoch, so the arithmetic on the rows is the same. The work per update is not: the optimiser touches every parameter once per update, and each update pays Python's overhead. `snippets/timing.py` times one epoch of a $784 \to 128 \to 10$ network on 6,400 random rows. The times vary by machine and by run. In the runs behind this post an epoch at $B = 1$ took on the order of a hundred times as long as a full-batch epoch, and an epoch at $B = 128$ stayed within the order of magnitude of a full-batch one. True SGD is rare in NumPy code for this reason alone.
+**The cost of an epoch is not the same in practice.** Every regime touches each row once per epoch, so the arithmetic on the rows is the same. The work per update is not: the optimiser touches every parameter once per update, and each update pays Python's overhead. [`timing.py`](codebox) times one epoch of a $784 \to 128 \to 10$ network on 6,400 random rows. The times vary by machine and by run. In the runs behind this post an epoch at $B = 1$ took on the order of a hundred times as long as a full-batch epoch, and an epoch at $B = 128$ stayed within the order of magnitude of a full-batch one. True SGD is rare in NumPy code for this reason alone.
 
 ---
 
 ## 3. The two-loop structure
 
-The loop of [post 22](../22-gradient-descent-optimiser/index.md) gains one inner loop. This is `train()` of `snippets/network.py`:
+The loop of [post 22](nn-022) gains one inner loop. This is `train()` of [`network.py`](codebox):
 
 ```python
     n_samples = len(X)
@@ -123,7 +123,7 @@ The loop of [post 22](../22-gradient-descent-optimiser/index.md) gains one inner
         accuracies.append(n_correct / n_samples)    # share of the rows predicted correctly when they were seen
 ```
 
-Steps 3, 4 and 5 are the loop body of [post 22](../22-gradient-descent-optimiser/index.md) with `X_batch` and `y_batch` in place of `X` and `y`. `Optimizer_Adam` is the class of [post 27](../27-adam-optimiser/index.md), unchanged: it reads `layer.dweights` and `layer.dbiases`, which each layer computes from whatever batch it saw last. The division by the number of samples in the combined class ([post 19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md)) is a division by the rows of the batch, so every batch gradient is the gradient of that batch's mean loss, whatever its size.
+Steps 3, 4 and 5 are the loop body of [post 22](nn-022) with `X_batch` and `y_batch` in place of `X` and `y`. `Optimizer_Adam` is the class of [post 27](nn-027), unchanged: it reads `layer.dweights` and `layer.dbiases`, which each layer computes from whatever batch it saw last. The division by the number of samples in the combined class ([post 19](nn-019)) is a division by the rows of the batch, so every batch gradient is the gradient of that batch's mean loss, whatever its size.
 
 **One shuffle per epoch, of rows and labels together.** `idx` is a random order of the row numbers, and the same `idx` indexes `X` and `y`, so each row keeps its label. Cutting that order into consecutive slices gives batches that are disjoint and cover every row exactly once per epoch. [Section 10](#10-what-can-go-wrong) runs the loop without the shuffle, and with the labels left behind.
 
@@ -137,7 +137,7 @@ Steps 3, 4 and 5 are the loop body of [post 22](../22-gradient-descent-optimiser
 
 ## 4. The complete loop with Adam: a documented run
 
-The setup is that of [post 28](../28-generalization-and-testing/index.md), [section 3](../28-generalization-and-testing/index.md#3-running-the-test-pass), and `snippets/network.py` prints it: `nnfs.init()` once (seed 0, float32, and its own `np.dot`); then `np.random.seed(0)`, `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, the combined softmax and loss, weights of `0.01 * randn`, a test set from a second call of `spiral_data`, and `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`. The shuffles draw from the same global stream, after the test set. The run uses `BATCH_SIZE = 32` for 1,000 epochs:
+The setup is that of [post 28](nn-028), section 3, and [`network.py`](codebox) prints it: `nnfs.init()` once (seed 0, float32, and its own `np.dot`); then `np.random.seed(0)`, `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, the combined softmax and loss, weights of `0.01 * randn`, a test set from a second call of `spiral_data`, and `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`. The shuffles draw from the same global stream, after the test set. The run uses `BATCH_SIZE = 32` for 1,000 epochs:
 
 ```text
 seed 0, 300 rows, BATCH_SIZE = 32, EPOCHS = 1000: 10 batches an epoch, the last of 12 rows
@@ -151,7 +151,7 @@ forward-only after the last update: training loss 0.3025, accuracy 0.8733; test 
 epoch loss over the last 100 epochs: 0.2965 to 0.3972; epoch accuracy: 0.8400 to 0.8833
 ```
 
-**The epoch figures describe a moving network.** Each batch loss is measured before that batch's update, so the ten losses of an epoch belong to ten different sets of weights. The epoch loss of the last epoch is 0.3275; the loss of the finished network on all 300 rows, measured forward-only as in [post 28](../28-generalization-and-testing/index.md), is 0.3025. The epoch figures are a cheap running report. A figure that is quoted or compared comes from a forward-only pass.
+**The epoch figures describe a moving network.** Each batch loss is measured before that batch's update, so the ten losses of an epoch belong to ten different sets of weights. The epoch loss of the last epoch is 0.3275; the loss of the finished network on all 300 rows, measured forward-only as in [post 28](nn-028), is 0.3025. The epoch figures are a cheap running report. A figure that is quoted or compared comes from a forward-only pass.
 
 **The epoch figures jump.** Over the last 100 epochs the epoch loss moves between 0.2965 and 0.3972 and the epoch accuracy between 84.00 and 88.33 percent, although the learning rate barely changes. One run read at one epoch is a draw from that band.
 
@@ -164,7 +164,7 @@ mean of the batch losses 0.2912; weighted by batch size 0.3025; loss of all 300 
 
 The stored order makes the short batch 12 rows of one class, which shows the difference at its plainest; in a shuffled epoch it is a random error and not a constant one. The epoch accuracy, `n_correct / n_samples`, is weighted correctly, because it counts rows. When $B$ divides $N$ the two means agree.
 
-**With `batch_size = len(X)` the two loops are the old loop.** `snippets/full_batch.py` trains seed 0 for 10,001 epochs with one batch of 300 rows, once with the rows in stored order (`order=np.arange`) and once shuffled:
+**With `batch_size = len(X)` the two loops are the old loop.** [`full_batch.py`](codebox) trains seed 0 for 10,001 epochs with one batch of 300 rows, once with the rows in stored order (`order=np.arange`) and once shuffled:
 
 ```text
 the weights of dense1 are equal for 1 updates; after update 2 the largest difference is 1.3e-07 (float32)
@@ -173,17 +173,17 @@ stored order       10001      0.0806     0.9633     1.1168    0.8233
 shuffled order     10001      0.0873     0.9567     0.9908    0.8333
 ```
 
-In stored order the run is the documented run of [post 28](../28-generalization-and-testing/index.md) to the digit: 96.33 percent on the training set and 82.33 percent on the test set. Shuffled, the same 300 rows are summed in another order, the rounding differs in the last bit from the second update on, and the remaining updates amplify that into a different network.
+In stored order the run is the documented run of [post 28](nn-028) to the digit: 96.33 percent on the training set and 82.33 percent on the test set. Shuffled, the same 300 rows are summed in another order, the rounding differs in the last bit from the second update on, and the remaining updates amplify that into a different network.
 
 ---
 
 ## 5. The counter counts updates, so the decay is chosen again
 
-`Optimizer_Adam` raises `iterations` once per call of `post_update_params`, which is once per batch. Two things read that counter. The bias correction of [post 27](../27-adam-optimiser/index.md) uses it as $t$, and counting updates is what the correction needs: the counter is never reset between epochs. The decay of [post 23](../23-learning-rate-decay/index.md) uses it too, and that changes the meaning of a decay value:
+`Optimizer_Adam` raises `iterations` once per call of `post_update_params`, which is once per batch. Two things read that counter. The bias correction of [post 27](nn-027) uses it as $t$, and counting updates is what the correction needs: the counter is never reset between epochs. The decay of [post 23](nn-023) uses it too, and that changes the meaning of a decay value:
 
 $$\alpha_t = \frac{\alpha_0}{1 + \text{decay} \cdot t}$$
 
-with $t$ the number of updates so far, in the code `iterations`. The rate has halved after $1/\text{decay}$ updates. Under full-batch training that was $1/\text{decay}$ epochs; with $\lceil N/B \rceil$ updates per epoch it is that many times sooner. `snippets/counts.py` prints the consequence for the settings of [post 23](../23-learning-rate-decay/index.md), a learning rate of 1.0 and a decay of $10^{-3}$ over 10,001 epochs:
+with $t$ the number of updates so far, in the code `iterations`. The rate has halved after $1/\text{decay}$ updates. Under full-batch training that was $1/\text{decay}$ epochs; with $\lceil N/B \rceil$ updates per epoch it is that many times sooner. [`counts.py`](codebox) prints the consequence for the settings of [post 23](nn-023), a learning rate of 1.0 and a decay of $10^{-3}$ over 10,001 epochs:
 
 | Batch size | Updates | Decay | Rate in the last update |
 |:---:|:---:|:---:|:---:|
@@ -193,7 +193,7 @@ with $t$ the number of updates so far, in the code `iterations`. The rate has ha
 
 A decay that is to end a run at the same rate is divided by the number of updates per epoch, here 10. This is the reason `nn-p01` uses $10^{-4}$: its rate falls from 0.001 to 0.000516 over its 9,380 updates, and with $10^{-3}$ it would end at 0.000096.
 
-`snippets/decay.py` measures what an unchanged decay does, on the setup of [section 4](#4-the-complete-loop-with-adam-a-documented-run) with 1,000 epochs and a deliberately strong decay of $10^{-2}$, which takes the rate to about a tenth after 1,000 full-batch updates. Ranges are over seeds 0 to 4, forward-only after the last update:
+[`decay.py`](codebox) measures what an unchanged decay does, on the setup of [section 4](#4-the-complete-loop-with-adam-a-documented-run) with 1,000 epochs and a deliberately strong decay of $10^{-2}$, which takes the rate to about a tenth after 1,000 full-batch updates. Ranges are over seeds 0 to 4, forward-only after the last update:
 
 | Batch size | Decay | Updates | Last rate | Training loss (mean) | Training accuracy |
 |:---:|:---:|:---:|:---:|:---:|:---:|
@@ -237,17 +237,17 @@ Equal epochs is not equal updates, so the table is read three ways. The figure b
 
 **The same number of updates early in training: the exact gradient was worth more.** After 1,000 updates, the first and the last row, the full batch has the lower training loss on 9 of the seeds `0` to `9` and on all of the seeds `10` to `19`. The two findings are consistent: an update on 32 rows is a cheaper, rougher step, and whether ten of them beat one exact step depends on where the run is.
 
-**Batches of 8 failed at this learning rate.** At about 10,000 updates their best training accuracy, 65.67 percent, is below the worst of the batches of 32, 86.67. The last column of the scripts' tables shows the damage: 44 to 52 of the 64 hidden neurons are dead, zero on every training row ([post 17](../17-backpropagation-through-activation-functions/index.md), counted as in [post 22](../22-gradient-descent-optimiser/index.md)), against 27 to 38 with batches of 32 and 10 to 26 with the full batch. The length of Adam's step is set by the learning rate and not by the size of the gradient ([post 27](../27-adam-optimiser/index.md)), so a noisier gradient gives steps of the same length in worse directions, and at a rate of 0.02 they push ReLU neurons to zero on every row, where no gradient reaches them again. With half the learning rate (`batch_8.py`, second table) fewer neurons die on every seed, 32 to 44, and the training accuracy is higher on all five seeds and on 9 of the ten seeds `0` to `9`, at 67.00 to 79.00 percent, still below the batches of 32. A batch size and a learning rate are chosen together.
+**Batches of 8 failed at this learning rate.** At about 10,000 updates their best training accuracy, 65.67 percent, is below the worst of the batches of 32, 86.67. The last column of the scripts' tables shows the damage: 44 to 52 of the 64 hidden neurons are dead, zero on every training row ([post 17](nn-017), counted as in [post 22](nn-022)), against 27 to 38 with batches of 32 and 10 to 26 with the full batch. The length of Adam's step is set by the learning rate and not by the size of the gradient ([post 27](nn-027)), so a noisier gradient gives steps of the same length in worse directions, and at a rate of 0.02 they push ReLU neurons to zero on every row, where no gradient reaches them again. With half the learning rate (`batch_8.py`, second table) fewer neurons die on every seed, 32 to 44, and the training accuracy is higher on all five seeds and on 9 of the ten seeds `0` to `9`, at 67.00 to 79.00 percent, still below the batches of 32. A batch size and a learning rate are chosen together.
 
 **Does the noise help generalisation?** Keskar et al. (2017) report, on six networks for image and speech data, that large-batch training reached sharper minima and generalised worse than small-batch training; the finding is theirs and the explanation is debated. The spiral runs neither confirm nor contradict it. At equal updates the test accuracy of batches of 32 is higher on 6 of 10 seeds, which is no order, and at equal epochs it is higher on 9 of 10 together with a lower training loss, so it cannot be told apart from better optimisation. No run in this post isolates an effect of the noise on generalisation.
 
-**The optimiser already averages the noise.** Adam's first moment is a moving average of batch gradients with $\beta_1 = 0.9$. For batches drawn independently at fixed weights its noise is $\sqrt{(1 - \beta_1)/(1 + \beta_1)} = 0.2294$ of one batch's, and `snippets/gradient_noise.py` measures 0.2284 over 20,000 such batches of 32. The batches of a shuffled epoch are not independent: they are disjoint, so their deviations cancel over the epoch, and for them the script measures 0.1388. Either way the step follows a much quieter gradient than one batch gives, bought with memory of old gradients instead of arithmetic.
+**The optimiser already averages the noise.** Adam's first moment is a moving average of batch gradients with $\beta_1 = 0.9$. For batches drawn independently at fixed weights its noise is $\sqrt{(1 - \beta_1)/(1 + \beta_1)} = 0.2294$ of one batch's, and [`gradient_noise.py`](codebox) measures 0.2284 over 20,000 such batches of 32. The batches of a shuffled epoch are not independent: they are disjoint, so their deviations cancel over the epoch, and for them the script measures 0.1388. Either way the step follows a much quieter gradient than one batch gives, bought with memory of old gradients instead of arithmetic.
 
 ---
 
 ## 7. Choosing a batch size
 
-The batch size is a hyperparameter of the training schedule ([post 29](../29-validation-and-hyperparameter-tuning/index.md)), and the measurements above give its two bounds on this problem.
+The batch size is a hyperparameter of the training schedule ([post 29](nn-029)), and the measurements above give its two bounds on this problem.
 
 | Constraint | What it says |
 |---|---|
@@ -258,7 +258,7 @@ The batch size is a hyperparameter of the training schedule ([post 29](../29-val
 
 Between the bounds the choice is wide. On the spiral, 32 and 100 were hard to separate at equal updates, and 8 was clearly too small for a rate of 0.02. A reasonable procedure is to start from a customary value, such as the 128 that `nn-p01` uses for 60,000 images, and to compare a factor of two to four on either side on validation data over several seeds, with the learning rate tuned for each.
 
-**Powers of two are a convention.** 32, 64, 128 and 256 are the customary values. Goodfellow, Bengio and Courville (2016, section 8.1.3) note that some hardware, GPUs in particular, runs faster with particular array sizes. No such effect appears in the NumPy code of this series: in the runs of `snippets/timing.py` the time per row at $B = 100$ and at $B = 128$ differed by less than the variation between runs. Nothing in the mathematics prefers 128 to 100, and with $B = 100$ the 60,000 MNIST images give 600 batches with no short one.
+**Powers of two are a convention.** 32, 64, 128 and 256 are the customary values. Goodfellow, Bengio and Courville (2016, section 8.1.3) note that some hardware, GPUs in particular, runs faster with particular array sizes. No such effect appears in the NumPy code of this series: in the runs of [`timing.py`](codebox) the time per row at $B = 100$ and at $B = 128$ differed by less than the variation between runs. Nothing in the mathematics prefers 128 to 100, and with $B = 100$ the 60,000 MNIST images give 600 batches with no short one.
 
 **Batch size and learning rate move together.** Goyal et al. (2017) report that scaling the learning rate in proportion to the batch size, with a warm-up, kept the accuracy of an image classifier up to batches of about 8,000, and Masters and Luschi (2018) report their best test results with batches of 32 or fewer. Both are findings on those models; the evidence of this post is that halving the rate helped the batches of 8.
 
@@ -276,31 +276,27 @@ Between the bounds the choice is wide. On the spiral, 32 and 100 were hard to se
 
 ## 9. Make it run: the scripts
 
-Every code block and every number of this post comes from a script in `snippets/`, run from the series root, for example:
-
-```text
-python posts/32-mini-batching/snippets/head_to_head.py
-```
+Every code block and every number of this post comes from a script in the [code panel](codebox):
 
 | Script | Contents | Time |
 |---|---|---|
-| `network.py` | the classes, `train()`, the setup; runs the documented run of [section 4](#4-the-complete-loop-with-adam-a-documented-run) and prints the last-batch losses of [section 10](#10-what-can-go-wrong) | 3 s |
-| `counts.py` | the closed forms of sections [1](#1-the-question-what-did-the-full-batch-loop-leave-out), [3](#3-the-two-loop-structure) and [5](#5-the-counter-counts-updates-so-the-decay-is-chosen-again) | under 1 s |
-| `gradient_noise.py` | the batch gradient against the full gradient (sections [2](#2-the-three-regimes) and [6](#6-what-the-trade-does-to-training-measured)) | 3 s |
-| `timing.py` | the time of one epoch against the batch size (sections [2](#2-the-three-regimes) and [7](#7-choosing-a-batch-size)) | 20 s |
-| `full_batch.py` | one batch of 300 rows, stored order and shuffled ([section 4](#4-the-complete-loop-with-adam-a-documented-run)) | 15 s |
-| `decay.py` | the decay kept and chosen again, five seeds ([section 5](#5-the-counter-counts-updates-so-the-decay-is-chosen-again)) | 35 s |
-| `head_to_head.py` | the full batch and batches of 32, five seeds, two epoch counts each, and the seed-by-seed counts ([section 6](#6-what-the-trade-does-to-training-measured)) | 50 s |
-| `batch_100.py`, `batch_8.py` | five seeds each, two settings each ([section 6](#6-what-the-trade-does-to-training-measured)) | 20 to 25 s each |
-| `no_shuffle.py`, `what_can_go_wrong.py` | the mistakes of [section 10](#10-what-can-go-wrong) | 15 to 20 s each |
+| [`network.py`](codebox) | the classes, `train()`, the setup; runs the documented run of [section 4](#4-the-complete-loop-with-adam-a-documented-run) and prints the last-batch losses of [section 10](#10-what-can-go-wrong) | 3 s |
+| [`counts.py`](codebox) | the closed forms of sections [1](#1-the-question-what-did-the-full-batch-loop-leave-out), [3](#3-the-two-loop-structure) and [5](#5-the-counter-counts-updates-so-the-decay-is-chosen-again) | under 1 s |
+| [`gradient_noise.py`](codebox) | the batch gradient against the full gradient (sections [2](#2-the-three-regimes) and [6](#6-what-the-trade-does-to-training-measured)) | 3 s |
+| [`timing.py`](codebox) | the time of one epoch against the batch size (sections [2](#2-the-three-regimes) and [7](#7-choosing-a-batch-size)) | 20 s |
+| [`full_batch.py`](codebox) | one batch of 300 rows, stored order and shuffled ([section 4](#4-the-complete-loop-with-adam-a-documented-run)) | 15 s |
+| [`decay.py`](codebox) | the decay kept and chosen again, five seeds ([section 5](#5-the-counter-counts-updates-so-the-decay-is-chosen-again)) | 35 s |
+| [`head_to_head.py`](codebox) | the full batch and batches of 32, five seeds, two epoch counts each, and the seed-by-seed counts ([section 6](#6-what-the-trade-does-to-training-measured)) | 50 s |
+| [`batch_100.py`](codebox), [`batch_8.py`](codebox) | five seeds each, two settings each ([section 6](#6-what-the-trade-does-to-training-measured)) | 20 to 25 s each |
+| [`no_shuffle.py`](codebox), [`what_can_go_wrong.py`](codebox) | the mistakes of [section 10](#10-what-can-go-wrong) | 15 to 20 s each |
 
-The training scripts take other seeds as arguments, as in `batch_100.py 5 6 7 8 9`; `head_to_head.py`, `decay.py` and `batch_8.py` print their counts for the seeds they are given, ten seeds in about twice the time. All need NumPy; all but `counts.py` and `timing.py` need the `nnfs` package for `spiral_data`. The training scripts call `nnfs.init()` once and reseed with `np.random.seed` for each run. `counts.py`, `gradient_noise.py` and `timing.py` do not call it, and the second of these runs in float64.
+The training scripts take other seeds as arguments, such as `5 6 7 8 9`; `head_to_head.py`, `decay.py` and `batch_8.py` print their counts for the seeds they are given, ten seeds in about twice the time. All need NumPy; all but `counts.py` and `timing.py` need the `nnfs` package for `spiral_data`. The training scripts call `nnfs.init()` once and reseed with `np.random.seed` for each run. `counts.py`, `gradient_noise.py` and `timing.py` do not call it, and the second of these runs in float64.
 
 ---
 
 ## 10. What can go wrong?
 
-**No shuffle, on data stored class by class.** `spiral_data` returns the 100 rows of class 0, then class 1, then class 2. `snippets/no_shuffle.py` cuts the batches from that order in every epoch:
+**No shuffle, on data stored class by class.** `spiral_data` returns the 100 rows of class 0, then class 1, then class 2. [`no_shuffle.py`](codebox) cuts the batches from that order in every epoch:
 
 ```text
 batch size 100: [(100, 0, 0), (0, 100, 0), (0, 0, 100)]
@@ -308,7 +304,7 @@ batch size 100: [(100, 0, 0), (0, 100, 0), (0, 0, 100)]
 
 Each batch holds one class, so each update pulls every output towards one label, and the next update pulls it towards another. No batch gradient resembles the full gradient, and the estimate is no longer unbiased. Over five seeds and 1,000 epochs the training accuracy ends at 44.00 to 60.33 percent with batches of 100 and at 38.00 to 61.67 percent with batches of 32, against 79.00 to 87.33 and 86.67 to 91.67 percent with the shuffle ([section 6](#6-what-the-trade-does-to-training-measured)). The one-class updates leave 48 to 63 of the 64 hidden neurons dead, and nothing is raised. Real datasets are often stored in some order.
 
-**The rows shuffled and the labels not.** `snippets/what_can_go_wrong.py` indexes `X` with `idx` and leaves `y` alone, for 200 epochs:
+**The rows shuffled and the labels not.** [`what_can_go_wrong.py`](codebox) indexes `X` with `idx` and leaves `y` alone, for 200 epochs:
 
 ```text
 ln 3 = 1.0986
@@ -316,7 +312,7 @@ seed  first epoch loss  last epoch loss  train loss  train acc
    0            1.1962           1.1005      1.1025     0.3333
 ```
 
-Every row now carries the label of another row. The epoch loss starts above $\ln 3$, the loss of a uniform guess ([post 08](../08-loss-categorical-cross-entropy/index.md)), is still above it after 200 epochs, and the accuracy is exactly one third, on all five seeds. A loss that stays at $\ln K$ for $K$ classes from the first epoch is the sign of labels that do not belong to their inputs.
+Every row now carries the label of another row. The epoch loss starts above $\ln 3$, the loss of a uniform guess ([post 08](nn-008)), is still above it after 200 epochs, and the accuracy is exactly one third, on all five seeds. A loss that stays at $\ln K$ for $K$ classes from the first epoch is the sign of labels that do not belong to their inputs.
 
 **The optimiser created inside the batch loop.** Every batch then meets an `Optimizer_Adam` whose `iterations` is 0:
 
@@ -327,9 +323,9 @@ seed  counter at the end  last rate  train loss  train acc
 the corrections with the counter stuck at 0: first moment / 0.1, second moment / 0.001, step x 0.316
 ```
 
-The correct loop ends at 0.3025 on seed 0 and 0.2417 on seed 1, and the table of `head_to_head.py` for batch size 32 and 1,000 epochs has the lower training loss on each of the five seeds. The run with the mistake still learns, so it is easy to miss. In this series the momentum and cache arrays are stored on the layers ([post 27](../27-adam-optimiser/index.md)), so they survive the new optimiser. What is lost is the counter: the decay never starts, and the bias correction is applied with $t = 1$ to averages that are long past their start, which scales every step by $10 / \sqrt{1{,}000} = 0.316$. [Post 27](../27-adam-optimiser/index.md), [section 12](../27-adam-optimiser/index.md#12-what-can-go-wrong), shows the same stuck counter from a missing `post_update_params`. The optimiser is created once, before both loops.
+The correct loop ends at 0.3025 on seed 0 and 0.2417 on seed 1, and the table of `head_to_head.py` for batch size 32 and 1,000 epochs has the lower training loss on each of the five seeds. The run with the mistake still learns, so it is easy to miss. In this series the momentum and cache arrays are stored on the layers ([post 27](nn-027)), so they survive the new optimiser. What is lost is the counter: the decay never starts, and the bias correction is applied with $t = 1$ to averages that are long past their start, which scales every step by $10 / \sqrt{1{,}000} = 0.316$. [Post 27](nn-027), section 12, shows the same stuck counter from a missing `post_update_params`. The optimiser is created once, before both loops.
 
-**The last batch's loss read as the epoch's.** A script that prints `loss` after the inner loop prints the loss of the short last batch. For the run of [section 4](#4-the-complete-loop-with-adam-a-documented-run), `snippets/network.py` prints both:
+**The last batch's loss read as the epoch's.** A script that prints `loss` after the inner loop prints the loss of the short last batch. For the run of [section 4](#4-the-complete-loop-with-adam-a-documented-run), [`network.py`](codebox) prints both:
 
 ```text
 epoch loss over the last 100 epochs: 0.2965 to 0.3972; epoch accuracy: 0.8400 to 0.8833
@@ -380,5 +376,5 @@ Twelve rows give a figure that swings by a factor of 30 between epochs of a run 
 
 ## What to read next
 
-- **[Post 33 - Weight initialisation](../33-weight-initialisation/index.md):** the scale `0.01 * randn` that every layer has used so far, and what replaces it at depth.
-- **[Post 23 - Learning-rate decay](../23-learning-rate-decay/index.md):** the schedule whose counter now counts batches, and how its decay was chosen for full-batch epochs.
+- **[Post 33 - Weight initialisation](nn-033):** the scale `0.01 * randn` that every layer has used so far, and what replaces it at depth.
+- **[Post 23 - Learning-rate decay](nn-023):** the schedule whose counter now counts batches, and how its decay was chosen for full-batch epochs.

@@ -1,8 +1,5 @@
 """Post 32, section 4: with the batch size equal to N the two loops are the full-batch loop.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/full_batch.py
-
 Seed 0 for 10,001 epochs, two networks side by side: one sees the rows in their stored order
 in every epoch, which is the documented run of post 28, and the other sees them reshuffled
 every epoch. Each has one batch per epoch, and the two batches hold the same 300 rows; only

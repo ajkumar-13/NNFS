@@ -1,8 +1,8 @@
 """Post 32, section 6: batches of 32 against the full batch, each seed's two runs paired.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/head_to_head.py
-    python posts/32-mini-batching/snippets/head_to_head.py 0 1 2 3 4 5 6 7 8 9      (the ten seeds of the post)
+Arguments:
+    (none)
+    0 1 2 3 4 5 6 7 8 9  (the ten seeds of the post)
 
 Each seed trains two networks from the same data and weights. The full batch (300 rows, one
 update per epoch) is measured after 1,000 and after 10,000 epochs of one run; the batches of 32

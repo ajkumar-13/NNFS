@@ -1,8 +1,8 @@
 """Post 32, section 5: a decay chosen for full-batch epochs, kept and then chosen again.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/decay.py
-    python posts/32-mini-batching/snippets/decay.py 0 1 2 3 4 5 6 7 8 9      (the ten seeds of the post)
+Arguments:
+    (none)
+    0 1 2 3 4 5 6 7 8 9  (the ten seeds of the post)
 
 1,000 epochs each. decay = 1e-2 brings the rate to a tenth after 1,000 full-batch updates.
 With batches of 32 the same 1,000 epochs are 10,000 updates: the unchanged decay brings the

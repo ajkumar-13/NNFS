@@ -1,8 +1,5 @@
 """Post 32, section 10: two mistakes in the batch loop, each run.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/what_can_go_wrong.py
-
 Contents: the optimiser created inside the batch loop, and the rows shuffled while the labels
 are not. The loop below is train() of network.py written out again with one switch for each
 mistake. The correct runs to compare the first mistake with are the table for batch size 32

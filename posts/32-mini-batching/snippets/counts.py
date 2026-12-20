@@ -1,8 +1,5 @@
 """Post 32, sections 1, 3 and 5: the counts and closed forms the prose quotes. No training.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/counts.py
-
 Needs only the standard library. Takes well under a second.
 """
 import math

@@ -1,8 +1,5 @@
 """Post 32, sections 2 and 7: the wall-clock time of one epoch against the batch size.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/timing.py
-
 Random data in the shape of a small image problem: 6,400 rows of 784 float32 values, ten
 classes, Layer_Dense(784, 128), ReLU, Layer_Dense(128, 10), Optimizer_Adam. Nothing is learned
 (the labels are random); only the clock is read. Each batch size runs three epochs and the

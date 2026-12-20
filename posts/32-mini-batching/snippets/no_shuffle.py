@@ -1,8 +1,8 @@
 """Post 32, section 10: the batch loop without the shuffle, on data stored class by class.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/no_shuffle.py
-    python posts/32-mini-batching/snippets/no_shuffle.py 5 6 7 8 9      (other seeds)
+Arguments:
+    (none)
+    5 6 7 8 9  (other seeds)
 
 spiral_data returns the 100 rows of class 0, then class 1, then class 2. With order=np.arange
 the batches are cut from that stored order in every epoch. 1,000 epochs each; the shuffled

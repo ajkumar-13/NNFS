@@ -1,8 +1,5 @@
 """Post 32: the network of posts 16, 19 and 27, the mini-batch training loop, and the shared setup.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/network.py
-
 Contents: Layer_Dense and Activation_ReLU (post 16), Activation_Softmax, Loss,
 Loss_CategoricalCrossentropy and the combined class (post 19) and Optimizer_Adam (post 27), all
 unchanged; build(), which draws the training data, the weights and the test data; train(), the

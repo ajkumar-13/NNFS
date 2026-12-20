@@ -1,8 +1,5 @@
 """Post 32, section 2: what a mini-batch gradient is, measured on one fixed network.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/gradient_noise.py
-
 The network is not trained here. Its parameters are set once and stay fixed, so the only thing
 that varies is which rows form the batch. Three checks: the batch gradients of one epoch,
 weighted by batch size, average to the full-batch gradient; the size of the noise against the

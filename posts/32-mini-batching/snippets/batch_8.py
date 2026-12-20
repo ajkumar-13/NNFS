@@ -1,8 +1,8 @@
 """Post 32, sections 6 and 7: batch size 8 over five seeds, at 264 epochs, at two learning rates.
 
-Run from the series root:
-    python posts/32-mini-batching/snippets/batch_8.py
-    python posts/32-mini-batching/snippets/batch_8.py 0 1 2 3 4 5 6 7 8 9      (the ten seeds of the post)
+Arguments:
+    (none)
+    0 1 2 3 4 5 6 7 8 9  (the ten seeds of the post)
 
 Thirty-eight updates per epoch, so 264 epochs are 10,032 updates.
 Needs NumPy and the nnfs package. Takes about 30 seconds.
