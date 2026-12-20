@@ -1,8 +1,5 @@
 """Post 27, section 12: four mistakes with Optimizer_Adam, each run.
 
-Run from the series root:
-    python posts/27-adam-optimiser/snippets/what_can_go_wrong.py
-
 Contents: the step counter read without the + 1; the learning rate of Optimizer_SGD given to Adam;
 post_update_params left out of the loop; and a layer that an earlier optimiser has already touched.
 

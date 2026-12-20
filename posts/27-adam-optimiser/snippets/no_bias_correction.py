@@ -1,8 +1,5 @@
 """Post 27, section 3.2: Adam with the two bias-correction lines removed, over five seeds.
 
-Run from the series root:
-    python posts/27-adam-optimiser/snippets/no_bias_correction.py
-
 Compare with the output of seeds_adam.py: same setup, same seeds, same learning rate and decay.
 
 Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.

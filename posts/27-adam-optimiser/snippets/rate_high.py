@@ -1,8 +1,5 @@
 """Post 27, section 7: Adam at a learning rate of 0.1, five times above the documented run.
 
-Run from the series root:
-    python posts/27-adam-optimiser/snippets/rate_high.py
-
 Same setup, seeds and decay as seeds_adam.py; only the learning rate differs.
 
 Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.

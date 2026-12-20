@@ -1,8 +1,5 @@
 """Post 27, section 7: the six optimisers of Part VI on the documented run.
 
-Run from the series root:
-    python posts/27-adam-optimiser/snippets/all_six.py
-
 Contents: Optimizer_SGD as post 24 leaves it (posts 22 and 23 are the same class with the
 later arguments at their defaults), Optimizer_Adagrad of post 25, Optimizer_RMSprop of post 26,
 the settings each post documents, and one run of each on the shared setup, seed 0.

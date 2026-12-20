@@ -596,8 +596,8 @@
         "bias-correction"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In `snippets/bias_correction.py`, change the first assignment so that `beta_2` is `0.99` instead of `0.999`, and run the script. From the two lines under the table of step sizes, report the largest uncorrected step, in learning rates, and the last update at which the uncorrected step is still above 1.1 learning rates.",
+      "updated": "2026-12-20",
+      "prompt": "In `bias_correction.py`, change the first assignment so that `beta_2` is `0.99` instead of `0.999`, and run the script. From the two lines under the table of step sizes, report the largest uncorrected step, in learning rates, and the last update at which the uncorrected step is still above 1.1 learning rates.",
       "answer": {
         "parts": [
           {

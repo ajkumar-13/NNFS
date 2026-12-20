@@ -1,8 +1,5 @@
 """Post 27, sections 4 to 6: Optimizer_Adam, the training loop, and the documented run.
 
-Run from the series root:
-    python posts/27-adam-optimiser/snippets/adam.py
-
 Contents: the network classes of posts 16 and 19, unchanged; Optimizer_Adam; train(), one
 full-batch run of the shared setup of Part VI; and the documented run of this post.
 

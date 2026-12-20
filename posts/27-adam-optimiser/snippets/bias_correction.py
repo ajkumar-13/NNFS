@@ -1,8 +1,5 @@
 """Post 27, section 3: what the zero start does to the two moving averages, and what the correction does.
 
-Run from the series root:
-    python posts/27-adam-optimiser/snippets/bias_correction.py
-
 Contents: the correction factors 1 / (1 - beta^t); a constant gradient traced through both
 averages; the mean of the first moment for a gradient that varies; the size of the step with and
 without the correction, and for a gradient that flips sign; the first update of Optimizer_Adam on
