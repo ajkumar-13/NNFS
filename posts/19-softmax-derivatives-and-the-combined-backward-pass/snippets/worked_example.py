@@ -1,8 +1,5 @@
 """Post 19, section 4: the combined gradient of a batch of three, in three lines.
 
-Run from the series root:
-    python posts/19-softmax-derivatives-and-the-combined-backward-pass/snippets/worked_example.py
-
 Needs only NumPy.
 """
 import numpy as np

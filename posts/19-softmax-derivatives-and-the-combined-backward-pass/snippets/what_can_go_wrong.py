@@ -1,8 +1,5 @@
 """Post 19, section 8: seven ways to get the combined backward wrong, each measured.
 
-Run from the series root:
-    python posts/19-softmax-derivatives-and-the-combined-backward-pass/snippets/what_can_go_wrong.py
-
 Needs only NumPy. The classes are imported from combined_class.py in the same directory.
 """
 import warnings

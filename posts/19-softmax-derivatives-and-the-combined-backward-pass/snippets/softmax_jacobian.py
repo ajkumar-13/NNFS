@@ -1,8 +1,5 @@
 """Post 19, sections 2 and 3: the softmax Jacobian, and what cross-entropy does to it.
 
-Run from the series root:
-    python posts/19-softmax-derivatives-and-the-combined-backward-pass/snippets/softmax_jacobian.py
-
 Needs only NumPy.
 """
 import numpy as np

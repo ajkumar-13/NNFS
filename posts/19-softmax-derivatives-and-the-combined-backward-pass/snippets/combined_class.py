@@ -1,8 +1,5 @@
 """Post 19, sections 5 to 7: the softmax backward, the combined class, and a check of both.
 
-Run from the series root:
-    python posts/19-softmax-derivatives-and-the-combined-backward-pass/snippets/combined_class.py
-
 Needs only NumPy.
 """
 import numpy as np

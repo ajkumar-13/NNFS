@@ -1,8 +1,8 @@
 # 19 - Softmax derivatives and the combined backward pass
 
-> **TL;DR.** Every softmax output depends on every logit, so the softmax Jacobian of one sample is a full $K \times K$ matrix with $\hat{y}_k(1 - \hat{y}_k)$ on the diagonal and $-\hat{y}_k \hat{y}_j$ off it. Multiplied by the cross-entropy gradient $-\mathbf{y}/\hat{\mathbf{y}}$ of [post 18](../18-backpropagation-through-the-loss-function/index.md), the matrix collapses: each division by $\hat{y}_k$ meets a factor $\hat{y}_k$, and what is left is $\partial L / \partial \mathbf{Z} = (\hat{\mathbf{y}} - \mathbf{y})/N$ for one-hot labels and a batch-mean loss. `Activation_Softmax_Loss_CategoricalCrossentropy` computes that in three lines, agrees with the Jacobian route to $10^{-16}$ and with a central difference to $10^{-10}$, and stays finite where the separate route returns `nan`.
+> **TL;DR.** Every softmax output depends on every logit, so the softmax Jacobian of one sample is a full $K \times K$ matrix with $\hat{y}_k(1 - \hat{y}_k)$ on the diagonal and $-\hat{y}_k \hat{y}_j$ off it. Multiplied by the cross-entropy gradient $-\mathbf{y}/\hat{\mathbf{y}}$ of [post 18](nn-018), the matrix collapses: each division by $\hat{y}_k$ meets a factor $\hat{y}_k$, and what is left is $\partial L / \partial \mathbf{Z} = (\hat{\mathbf{y}} - \mathbf{y})/N$ for one-hot labels and a batch-mean loss. `Activation_Softmax_Loss_CategoricalCrossentropy` computes that in three lines, agrees with the Jacobian route to $10^{-16}$ and with a central difference to $10^{-10}$, and stays finite where the separate route returns `nan`.
 >
-> **Prerequisites:** [Post 17](../17-backpropagation-through-activation-functions/index.md), [Post 18](../18-backpropagation-through-the-loss-function/index.md).
+> **Prerequisites:** [Post 17 - Backpropagation through activation functions](nn-017), [Post 18 - Backpropagation through the loss function](nn-018).
 > **Safe to skip?** Skip it if the reader can already derive the softmax Jacobian, show that it multiplies the cross-entropy gradient into $(\hat{\mathbf{y}} - \mathbf{y})/N$, and code that result for integer and one-hot labels.
 >
 > **After reading, you will be able to:**
@@ -19,13 +19,13 @@
 
 ## 1. The question: does the softmax backward need a matrix?
 
-One `backward` method is still missing after [post 18](../18-backpropagation-through-the-loss-function/index.md), the softmax's. The loss now produces the first gradient, $\partial L / \partial \hat{\mathbf{y}} = -\mathbf{y} / (N \hat{\mathbf{y}})$, and the softmax has to turn it into $\partial L / \partial \mathbf{Z}$, the gradient with respect to the logits, which the last dense layer receives as its `dvalues`.
+One `backward` method is still missing after [post 18](nn-018), the softmax's. The loss now produces the first gradient, $\partial L / \partial \hat{\mathbf{y}} = -\mathbf{y} / (N \hat{\mathbf{y}})$, and the softmax has to turn it into $\partial L / \partial \mathbf{Z}$, the gradient with respect to the logits, which the last dense layer receives as its `dvalues`.
 
-[Post 17](../17-backpropagation-through-activation-functions/index.md) showed why this step cannot be the one-line multiply of ReLU. For one sample with logits $z_1, \dots, z_K$, softmax is
+[Post 17](nn-017) showed why this step cannot be the one-line multiply of ReLU. For one sample with logits $z_1, \dots, z_K$, softmax is
 
 $$\hat{y}_k = \frac{e^{z_k}}{\sum_{j} e^{z_j}},$$
 
-and the denominator contains every logit. [Post 17](../17-backpropagation-through-activation-functions/index.md) wrote the output as $a_k$; at the output layer it is the prediction $\hat{y}_k$ of [post 08](../08-loss-categorical-cross-entropy/index.md). Raising $z_2$ raises the denominator, which changes $\hat{y}_1$, $\hat{y}_3$, and every other output, so the table of local derivatives $\partial \hat{y}_k / \partial z_j$, the Jacobian, has no zero entries. [Post 17](../17-backpropagation-through-activation-functions/index.md) quoted those entries and promised a derivation.
+and the denominator contains every logit. [Post 17](nn-017) wrote the output as $a_k$; at the output layer it is the prediction $\hat{y}_k$ of [post 08](nn-008). Raising $z_2$ raises the denominator, which changes $\hat{y}_1$, $\hat{y}_3$, and every other output, so the table of local derivatives $\partial \hat{y}_k / \partial z_j$, the Jacobian, has no zero entries. [Post 17](nn-017) quoted those entries and promised a derivation.
 
 This post gives it, and then answers the practical question. Building a $K \times K$ matrix for every sample of the batch works and is wasteful. Softmax is almost always followed by categorical cross-entropy, and differentiating the two together cancels nearly all of the matrix.
 
@@ -35,15 +35,15 @@ This post gives it, and then answers the practical question. Building a $K \time
 
 ### 2.1. One new derivative: the exponential
 
-[Post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) left the exponential for this post. Its difference quotient is
+[Post 10](nn-010) left the exponential for this post. Its difference quotient is
 
 $$\frac{e^{x + h} - e^{x}}{h} = e^{x} \cdot \frac{e^{h} - 1}{h},$$
 
-and $(e^h - 1)/h$ tends to 1 as $h$ shrinks, which is the property that singles out the base $e$ (the mirror image of the limit [post 18](../18-backpropagation-through-the-loss-function/index.md) used for the logarithm). So
+and $(e^h - 1)/h$ tends to 1 as $h$ shrinks, which is the property that singles out the base $e$ (the mirror image of the limit [post 18](nn-018) used for the logarithm). So
 
 $$\frac{d}{dx} e^{x} = e^{x}:$$
 
-the slope of the exponential is its own value. A central difference agrees at every point tried: at $x = 1$ it measures 2.718282, which is $e$ (`snippets/softmax_jacobian.py`).
+the slope of the exponential is its own value. A central difference agrees at every point tried: at $x = 1$ it measures 2.718282, which is $e$ ([`softmax_jacobian.py`](codebox)).
 
 ### 2.2. The entries
 
@@ -53,19 +53,19 @@ $$\log \hat{y}_k = z_k - \log \sum_{j} e^{z_j}.$$
 
 Both sides are now differentiated with respect to one logit $z_j$, the others held fixed.
 
-- **Left side.** By the chain rule of [post 11](../11-the-chain-rule/index.md) and the derivative of the logarithm from [post 18](../18-backpropagation-through-the-loss-function/index.md), it is $\dfrac{1}{\hat{y}_k} \dfrac{\partial \hat{y}_k}{\partial z_j}$.
+- **Left side.** By the chain rule of [post 11](nn-011) and the derivative of the logarithm from [post 18](nn-018), it is $\dfrac{1}{\hat{y}_k} \dfrac{\partial \hat{y}_k}{\partial z_j}$.
 - **First term on the right.** $z_k$ has slope 1 with respect to $z_j$ when $k = j$ and slope 0 otherwise.
 - **Second term on the right.** The chain rule again: the outer logarithm gives one over the sum, and inside the sum only $e^{z_j}$ depends on $z_j$, with slope $e^{z_j}$. The product is $e^{z_j} / \sum_{m} e^{z_m}$, which is $\hat{y}_j$.
 
-Multiplying through by $\hat{y}_k$ gives the entries [post 17](../17-backpropagation-through-activation-functions/index.md) quoted:
+Multiplying through by $\hat{y}_k$ gives the entries [post 17](nn-017) quoted:
 
 $$\frac{\partial \hat{y}_k}{\partial z_j} = \begin{cases} \hat{y}_k (1 - \hat{y}_k) & k = j \\ -\hat{y}_k \hat{y}_j & k \ne j. \end{cases}$$
 
-The convention is that of [post 17](../17-backpropagation-through-activation-functions/index.md): row $k$ is an output, column $j$ is a logit. Every probability lies strictly between 0 and 1, so no entry is zero. The diagonal is positive, since raising a logit raises its own probability, and everything off the diagonal is negative, since that probability is taken from the other classes. This is the whole reason the Jacobian is **full**: an element-wise activation has $\partial a_k / \partial z_j = 0$ for $k \ne j$, and softmax has $-\hat{y}_k \hat{y}_j$ there.
+The convention is that of [post 17](nn-017): row $k$ is an output, column $j$ is a logit. Every probability lies strictly between 0 and 1, so no entry is zero. The diagonal is positive, since raising a logit raises its own probability, and everything off the diagonal is negative, since that probability is taken from the other classes. This is the whole reason the Jacobian is **full**: an element-wise activation has $\partial a_k / \partial z_j = 0$ for $k \ne j$, and softmax has $-\hat{y}_k \hat{y}_j$ there.
 
 ### 2.3. The Jacobian of one sample
 
-For the softmax output $[0.7, 0.2, 0.1]$ the diagonal is $0.7 \times 0.3$, $0.2 \times 0.8$, $0.1 \times 0.9$, and the off-diagonal entries are the negated pairwise products. In code the matrix is `np.diagflat(y_hat) - np.outer(y_hat, y_hat)`, and `snippets/softmax_jacobian.py` prints
+For the softmax output $[0.7, 0.2, 0.1]$ the diagonal is $0.7 \times 0.3$, $0.2 \times 0.8$, $0.1 \times 0.9$, and the off-diagonal entries are the negated pairwise products. In code the matrix is `np.diagflat(y_hat) - np.outer(y_hat, y_hat)`, and [`softmax_jacobian.py`](codebox) prints
 
 ```text
 [[ 0.210000 -0.140000 -0.070000]
@@ -81,7 +81,7 @@ All nine entries are non-zero and match slopes measured by nudging one logit at 
 
 ## 3. The cancellation
 
-The backward step of an activation is the incoming gradient times the Jacobian ([post 17](../17-backpropagation-through-activation-functions/index.md)). For one sample the incoming gradient is that of [post 18](../18-backpropagation-through-the-loss-function/index.md), $\partial L_i / \partial \hat{y}_k = -y_k / \hat{y}_k$, so
+The backward step of an activation is the incoming gradient times the Jacobian ([post 17](nn-017)). For one sample the incoming gradient is that of [post 18](nn-018), $\partial L_i / \partial \hat{y}_k = -y_k / \hat{y}_k$, so
 
 $$\frac{\partial L_i}{\partial z_j} = \sum_{k} \left(-\frac{y_k}{\hat{y}_k}\right) \frac{\partial \hat{y}_k}{\partial z_j}.$$
 
@@ -99,9 +99,9 @@ dvalues @ J       = [-0.300000  0.200000  0.100000]
 y_hat - y         = [-0.300000  0.200000  0.100000]
 ```
 
-The single non-zero entry of [post 18](../18-backpropagation-through-the-loss-function/index.md)'s gradient, $-1/0.7$, picks out the first row of the Jacobian and rescales it into $\hat{\mathbf{y}} - \mathbf{y}$. The figure at the top of the post draws this product and the subtraction side by side.
+The single non-zero entry of [post 18](nn-018)'s gradient, $-1/0.7$, picks out the first row of the Jacobian and rescales it into $\hat{\mathbf{y}} - \mathbf{y}$. The figure at the top of the post draws this product and the subtraction side by side.
 
-For a batch, $L$ is the mean of the $L_i$ and logit $z_{i,k}$ belongs to sample $i$ alone, so the factor $1/N$ of [post 18](../18-backpropagation-through-the-loss-function/index.md) carries over unchanged:
+For a batch, $L$ is the mean of the $L_i$ and logit $z_{i,k}$ belongs to sample $i$ alone, so the factor $1/N$ of [post 18](nn-018) carries over unchanged:
 
 $$\frac{\partial L}{\partial \mathbf{Z}} = \frac{\hat{\mathbf{y}} - \mathbf{y}}{N}.$$
 
@@ -134,13 +134,13 @@ Two reasons, and both are counted or measured in this post, not timed; the figur
 
 **No division.** The separate route divides by $\hat{y}$ and then multiplies by it. On paper the two cancel; in floating point they do not when $\hat{y}$ has underflowed to exactly 0, and [section 8](#8-what-can-go-wrong) shows the separate route returning `nan` where $\hat{\mathbf{y}} - \mathbf{y}$ is finite. Every entry of $\hat{\mathbf{y}} - \mathbf{y}$ lies between $-1$ and 1.
 
-Framework losses go one step further. PyTorch's `CrossEntropyLoss`, for instance, takes the logits and computes the logarithm of the softmax in one step. The form $-z_c + \log \sum_j e^{z_j}$ is what makes that possible: with the max-subtraction of [post 06](../06-activation-functions-relu-and-softmax/index.md) it needs no probability before the logarithm, and so no clip. The class of this series joins the two functions for the backward pass only: its forward pass still runs softmax and then the clipped loss of [post 08](../08-loss-categorical-cross-entropy/index.md). The same cancellation appears once more in the series, for sigmoid with binary cross-entropy ([post 34](../34-sigmoid-and-binary-cross-entropy/index.md)).
+Framework losses go one step further. PyTorch's `CrossEntropyLoss`, for instance, takes the logits and computes the logarithm of the softmax in one step. The form $-z_c + \log \sum_j e^{z_j}$ is what makes that possible: with the max-subtraction of [post 06](nn-006) it needs no probability before the logarithm, and so no clip. The class of this series joins the two functions for the backward pass only: its forward pass still runs softmax and then the clipped loss of [post 08](nn-008). The same cancellation appears once more in the series, for sigmoid with binary cross-entropy ([post 34](nn-034)).
 
 ---
 
 ## 4. Worked example
 
-The batch of [post 08](../08-loss-categorical-cross-entropy/index.md), three samples and three classes:
+The batch of [post 08](nn-008), three samples and three classes:
 
 | Sample | Softmax output $\hat{\mathbf{y}}$ | True class | $\mathbf{y}$ (one-hot) | $\hat{\mathbf{y}} - \mathbf{y}$ |
 |:---:|:---:|:---:|:---:|:---:|
@@ -152,7 +152,7 @@ Dividing by $N = 3$:
 
 $$\frac{\partial L}{\partial \mathbf{Z}} = \frac{1}{3}\begin{bmatrix} -0.3 & 0.1 & 0.2 \\ 0.1 & -0.5 & 0.4 \\ 0.02 & -0.1 & 0.08 \end{bmatrix} = \begin{bmatrix} -0.100 & 0.033 & 0.067 \\ 0.033 & -0.167 & 0.133 \\ 0.007 & -0.033 & 0.027 \end{bmatrix}.$$
 
-In code (`snippets/worked_example.py`):
+In code ([`worked_example.py`](codebox)):
 
 ```python
 import numpy as np
@@ -183,15 +183,15 @@ print(dinputs)
 
 *Line 2 changes one entry per row, at the true class; line 3 divides every entry by the batch size.*
 
-The figure follows the batch through the three lines. [Post 18](../18-backpropagation-through-the-loss-function/index.md)'s gradient had one non-zero entry in each row. This one has none that is zero: the Jacobian has spread each row's single entry over all the logits. Sample 3, the most confident and correct, has the smallest gradient, and sample 2, with only 0.5 on its true class, the largest.
+The figure follows the batch through the three lines. [Post 18](nn-018)'s gradient had one non-zero entry in each row. This one has none that is zero: the Jacobian has spread each row's single entry over all the logits. Sample 3, the most confident and correct, has the smallest gradient, and sample 2, with only 0.5 on its true class, the largest.
 
-The subtraction uses the advanced indexing of [post 08](../08-loss-categorical-cross-entropy/index.md): row $i$, column `y_true[i]`. With integer labels the one-hot matrix is never built, because subtracting $\mathbf{y}$ changes only one entry per row.
+The subtraction uses the advanced indexing of [post 08](nn-008): row $i$, column `y_true[i]`. With integer labels the one-hot matrix is never built, because subtracting $\mathbf{y}$ changes only one entry per row.
 
 ---
 
 ## 5. The combined class
 
-For completeness, and for the check of [section 7](#7-make-it-run-both-routes-against-a-central-difference), the Jacobian route is a `backward` method on the softmax class of [post 06](../06-activation-functions-relu-and-softmax/index.md):
+For completeness, and for the check of [section 7](#7-make-it-run-both-routes-against-a-central-difference), the Jacobian route is a `backward` method on the softmax class of [post 06](nn-006):
 
 ```python
     def backward(self, dvalues):
@@ -236,9 +236,9 @@ class Activation_Softmax_Loss_CategoricalCrossentropy:
 
 Three things to flag, each visible in the figure.
 
-**`forward` is a thin wrapper.** It runs the softmax of [post 06](../06-activation-functions-relu-and-softmax/index.md) on the logits and the loss of [post 08](../08-loss-categorical-cross-entropy/index.md) on the result, stores the probabilities as `self.output`, and returns the batch loss. The reported loss is the number the two separate classes would give.
+**`forward` is a thin wrapper.** It runs the softmax of [post 06](nn-006) on the logits and the loss of [post 08](nn-008) on the result, stores the probabilities as `self.output`, and returns the batch loss. The reported loss is the number the two separate classes would give.
 
-**`dvalues` is the softmax output.** As in [post 18](../18-backpropagation-through-the-loss-function/index.md), nothing comes after this class, so its upstream gradient is 1 and the argument carries the predictions: the caller passes `softmax_loss.output`. The copy keeps the subtraction from changing that array.
+**`dvalues` is the softmax output.** As in [post 18](nn-018), nothing comes after this class, so its upstream gradient is 1 and the argument carries the predictions: the caller passes `softmax_loss.output`. The copy keeps the subtraction from changing that array.
 
 **`dinputs` is the gradient with respect to the logits.** It has shape $(N, K)$, one row per sample and one column per class, the shape of the logits, and the last dense layer reads it as its `dvalues`. All $K$ columns are needed because column $k$ feeds the weights of output neuron $k$. `Loss_CategoricalCrossentropy.backward` and `Activation_Softmax.backward` are not called at all; calling either as well applies part of the chain twice ([section 8](#8-what-can-go-wrong)).
 
@@ -246,17 +246,17 @@ Three things to flag, each visible in the figure.
 
 ## 6. Label formats
 
-The class works on integer labels, because the subtraction is an indexing operation. One-hot labels are converted first: `np.argmax(y_true, axis=1)` returns the column of the single 1 in each row. This is the reverse of [post 18](../18-backpropagation-through-the-loss-function/index.md), whose `backward` turned integer labels into one-hot rows for its division. After the conversion `y_true` is a 1-D array of class indices, and the three lines do not branch on the format.
+The class works on integer labels, because the subtraction is an indexing operation. One-hot labels are converted first: `np.argmax(y_true, axis=1)` returns the column of the single 1 in each row. This is the reverse of [post 18](nn-018), whose `backward` turned integer labels into one-hot rows for its division. After the conversion `y_true` is a 1-D array of class indices, and the three lines do not branch on the format.
 
-Two inputs pass the check on the number of dimensions and are still wrong. Integer labels stored as an $(N, 1)$ column are taken for one-hot rows, as in posts [08](../08-loss-categorical-cross-entropy/index.md) and [18](../18-backpropagation-through-the-loss-function/index.md). Soft labels such as $[0.9, 0.05, 0.05]$ are two-dimensional as well, and `argmax` reduces each to its largest entry. The derivation of [section 3](#3-the-cancellation) does hold for them, since it needed only a label row that sums to 1, but the code for it is `(dvalues - y_true) / samples`, not an index, and `forward` would have to change with it: the multiply-and-sum path of [post 08](../08-loss-categorical-cross-entropy/index.md) reports the cross-entropy for one-hot rows only. The series uses hard labels only; [section 8](#8-what-can-go-wrong) measures both failures.
+Two inputs pass the check on the number of dimensions and are still wrong. Integer labels stored as an $(N, 1)$ column are taken for one-hot rows, as in posts [08](nn-008) and [18](nn-018). Soft labels such as $[0.9, 0.05, 0.05]$ are two-dimensional as well, and `argmax` reduces each to its largest entry. The derivation of [section 3](#3-the-cancellation) does hold for them, since it needed only a label row that sums to 1, but the code for it is `(dvalues - y_true) / samples`, not an index, and `forward` would have to change with it: the multiply-and-sum path of [post 08](nn-008) reports the cross-entropy for one-hot rows only. The series uses hard labels only; [section 8](#8-what-can-go-wrong) measures both failures.
 
 ---
 
 ## 7. Make it run: both routes against a central difference
 
-`snippets/combined_class.py` holds the two `backward` methods of [section 5](#5-the-combined-class) with the softmax class of [post 06](../06-activation-functions-relu-and-softmax/index.md) and the loss classes of posts [08](../08-loss-categorical-cross-entropy/index.md) and [18](../18-backpropagation-through-the-loss-function/index.md) around them. It needs NumPy only and runs in under a second from the series root with `python posts/19-softmax-derivatives-and-the-combined-backward-pass/snippets/combined_class.py`.
+[`combined_class.py`](codebox) holds the two `backward` methods of [section 5](#5-the-combined-class) with the softmax class of [post 06](nn-006) and the loss classes of posts [08](nn-008) and [18](nn-018) around them. It needs NumPy only and runs in under a second.
 
-The script draws five rows of four logits and five labels in float64 from a generator with seed 4, chosen so that the five labels cover all four classes. It computes $\partial L / \partial \mathbf{Z}$ three ways: with the combined class, with [post 18](../18-backpropagation-through-the-loss-function/index.md)'s loss `backward` followed by the softmax `backward`, and with the central difference of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) ($h = 10^{-5}$), which nudges each of the 20 logits in turn and divides the change in the loss returned by `forward` by $2h$.
+The script draws five rows of four logits and five labels in float64 from a generator with seed 4, chosen so that the five labels cover all four classes. It computes $\partial L / \partial \mathbf{Z}$ three ways: with the combined class, with [post 18](nn-018)'s loss `backward` followed by the softmax `backward`, and with the central difference of [post 10](nn-010) ($h = 10^{-5}$), which nudges each of the 20 logits in turn and divides the change in the loss returned by `forward` by $2h$.
 
 ```text
 labels: [1 2 1 3 0]  loss: 1.891199
@@ -282,7 +282,7 @@ Three more scripts in the same directory print the other numbers of this post, e
 
 ## 8. What can go wrong?
 
-`snippets/what_can_go_wrong.py` runs each case on the seeded batch of [section 7](#7-make-it-run-both-routes-against-a-central-difference) unless another input is named.
+[`what_can_go_wrong.py`](codebox) runs each case on the seeded batch of [section 7](#7-make-it-run-both-routes-against-a-central-difference) unless another input is named.
 
 - **The division by $N$ is left out, or done twice.** Without `self.dinputs /= samples` every entry is exactly 5 times the measured slope at $N = 5$. A second division, in a layer or an optimiser, leaves 0.2 times the slope. Neither raises an error or changes the direction of the step.
 
@@ -296,7 +296,7 @@ Three more scripts in the same directory print the other numbers of this post, e
    central difference:   [[-0.2   0.05  0.15]]
 ```
 
-The class returns the gradient for the hard label $[1, 0, 0]$. The measured slopes of the cross-entropy $-\sum_k y_k \log \hat{y}_k$ are $\hat{\mathbf{y}} - \mathbf{y}$ with the soft label, which the Jacobian route reproduces because [post 18](../18-backpropagation-through-the-loss-function/index.md)'s `backward` keeps the general division.
+The class returns the gradient for the hard label $[1, 0, 0]$. The measured slopes of the cross-entropy $-\sum_k y_k \log \hat{y}_k$ are $\hat{\mathbf{y}} - \mathbf{y}$ with the soft label, which the Jacobian route reproduces because [post 18](nn-018)'s `backward` keeps the general division.
 
 - **Integer labels arrive as a column.** With the labels `[1 2 1 3 0]` reshaped to $(5, 1)$, `argmax` over a row of one number returns 0 every time, so the 1 is subtracted in column 0 of every row. The largest gap to the central difference is 0.200, which is $1/N$, and no error is raised. `y.ravel()` restores the right answer.
 
@@ -311,7 +311,7 @@ The class returns the gradient for the hard label $[1, 0, 0]$. The measured slop
 
 The separate route computes $-1/0 = -\infty$ and then multiplies it by Jacobian entries that are 0, which is `nan`. The combined class returns $\hat{\mathbf{y}} - \mathbf{y}$, the correct gradient, and the sample that most needs a correction gets the largest one.
 
-- **The gradient is expected to follow the clipped loss.** For the logits $[-20, 0, 0]$ with true class 0, the true-class probability is $1.031 \times 10^{-9}$, below the lower clip bound of [post 08](../08-loss-categorical-cross-entropy/index.md). `forward` reports 16.1181 where the unclipped loss is 20.6931, and the reported number is flat there: its measured slopes are `[0. 0. 0.]`. `backward` returns `[-1. 0.5 0.5]`, the gradient of the unclipped loss. The clip changes the number that is logged and leaves the gradient alone, which is the useful behaviour; a gradient check on such a sample fails for a reason that is not a bug.
+- **The gradient is expected to follow the clipped loss.** For the logits $[-20, 0, 0]$ with true class 0, the true-class probability is $1.031 \times 10^{-9}$, below the lower clip bound of [post 08](nn-008). `forward` reports 16.1181 where the unclipped loss is 20.6931, and the reported number is flat there: its measured slopes are `[0. 0. 0.]`. `backward` returns `[-1. 0.5 0.5]`, the gradient of the unclipped loss. The clip changes the number that is logged and leaves the gradient alone, which is the useful behaviour; a gradient check on such a sample fails for a reason that is not a bug.
 
 - **The formula is used with another loss.** The cancellation belongs to softmax with cross-entropy. For softmax followed by a squared error against the one-hot labels, the measured slopes of the first row are `[-0.0069 -0.0489 0.0666 -0.0108]` and $(\hat{\mathbf{y}} - \mathbf{y})/N$ is `[0.0122 -0.1804 0.1232 0.0451]`: different sizes and, in two places, different signs.
 
@@ -355,5 +355,5 @@ The separate route computes $-1/0 = -\infty$ and then multiplies it by Jacobian 
 
 ## What to read next
 
-- **[Post 20 - Assembling full backpropagation](../20-assembling-full-backpropagation/index.md):** every `backward` method of posts 16 to 19 chained into one pass, with this class at its start.
-- **[Post 34 - Sigmoid and binary cross-entropy](../34-sigmoid-and-binary-cross-entropy/index.md):** the same cancellation for a single yes-or-no output.
+- **[Post 20 - Assembling full backpropagation](nn-020):** every `backward` method of posts 16 to 19 chained into one pass, with this class at its start.
+- **[Post 34 - Sigmoid and binary cross-entropy](nn-034):** the same cancellation for a single yes-or-no output.
