@@ -1,6 +1,5 @@
 """Post 01, section 8: the same layer with two nested loops, for any number of neurons and inputs.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/layer_loops.py
 """
 inputs = [1, 2, 3, 2.5]
 

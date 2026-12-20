@@ -1,6 +1,5 @@
 """Post 01, section 5: one neuron with four inputs, written out term by term.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/neuron_four_inputs.py
 """
 inputs = [1.0, 2.0, 3.0, 2.5]
 weights = [0.2, 0.8, -0.5, 1.0]

@@ -41,7 +41,7 @@ The fragment is shown for contrast only; it needs TensorFlow and a dataset with 
 
 A neural network is not exotic mathematics. It is a stack of weighted sums, activation functions, and partial derivatives. Implementing each piece by hand replaces trust in a library with understanding. This series builds every component (neurons, layers, activations, losses, backpropagation, optimisers, regularisation) in Python and NumPy, without relying on a framework to do the thinking.
 
-This first post stays at the most basic operation in the stack and asks one question: what does a single neuron compute, and what changes when several neurons share the same inputs? The answer is the **forward pass through a single neuron, then a layer**. Activation functions arrive in [post 06](../06-activation-functions-relu-and-softmax/index.md), the loss in [post 08](../08-loss-categorical-cross-entropy/index.md), and backpropagation begins in [post 12](../12-backprop-through-a-single-neuron/index.md). Everything that comes later is layered on top of what is built here.
+This first post stays at the most basic operation in the stack and asks one question: what does a single neuron compute, and what changes when several neurons share the same inputs? The answer is the **forward pass through a single neuron, then a layer**. Activation functions arrive in [post 06](nn-006), the loss in [post 08](nn-008), and backpropagation begins in [post 12](nn-012). Everything that comes later is layered on top of what is built here.
 
 ## 2. Where the neuron came from
 
@@ -53,7 +53,7 @@ Fifteen years later, Frank Rosenblatt's **perceptron** made the connection stren
 
 The name is a historical analogy. The mathematical object has very little to do with a biological neuron beyond many inputs, one output, and a threshold-like response; the word was already in use long before deep learning made it standard.
 
-The implication for this series is small and useful. **The weighted sum inside every dense layer of a 2026 neural network is the weighted sum Rosenblatt published in 1958, repeated many times in parallel.** Everything from [post 02](../02-numpy-and-the-dot-product/index.md) onward is concerned with computing those sums quickly, stacking them, and learning the weights through gradient descent.
+The implication for this series is small and useful. **The weighted sum inside every dense layer of a 2026 neural network is the weighted sum Rosenblatt published in 1958, repeated many times in parallel.** Everything from [post 02](nn-002) onward is concerned with computing those sums quickly, stacking them, and learning the weights through gradient descent.
 
 ## 3. The neuron, formally
 
@@ -61,7 +61,7 @@ A neuron receives a vector of inputs (an ordered list of numbers), multiplies ea
 
 $$z = \sum_{i=1}^{n_\text{inputs}} w_i x_i + b.$$
 
-The sum of products is the **weighted sum**, and $z$ is that sum with the bias added. There is no activation function yet; activations are the subject of [post 06](../06-activation-functions-relu-and-softmax/index.md). For now the neuron stops at $z$, and "output" in this post always means $z$. Later posts, where an activation follows, call $z$ the pre-activation.
+The sum of products is the **weighted sum**, and $z$ is that sum with the bias added. There is no activation function yet; activations are the subject of [post 06](nn-006). For now the neuron stops at $z$, and "output" in this post always means $z$. Later posts, where an activation follows, call $z$ the pre-activation.
 
 Each symbol carries a specific role. The shape column says how many numbers a component holds, in the notation NumPy uses from [section 9](#9-why-numpy-wins) on: $(n_\text{inputs},)$ is a flat list of $n_\text{inputs}$ numbers, and a scalar is a single number. Reading the table left to right gives the entire surface area of the neuron:
 
@@ -80,9 +80,9 @@ The bias is one number per neuron, not one per input, because it is added after 
 
 The boundary helps as much as the definition.
 
-- **A neuron is not a classifier on its own.** It produces a single number, not a class label. Turning the numbers of an output layer into probabilities takes an activation function ([post 06](../06-activation-functions-relu-and-softmax/index.md)), turning them into a label takes a rule such as picking the largest, and judging how good the answer is takes a loss function ([post 08](../08-loss-categorical-cross-entropy/index.md)).
-- **A neuron is not non-linear.** The weighted sum plus bias is a straight-line function of its inputs (strictly an affine one: linear plus a constant). Stacking such neurons without activations between them gives back another function of the same kind, no more expressive than a single layer; [post 03](../03-stacking-layers-and-the-forward-pass/index.md) works the collapse out.
-- **A neuron is not learned in this post.** The weights and bias are *given*, not optimised. When training does start they are drawn at random: [post 04](../04-dense-layer-class-and-spiral-data/index.md) fills the weights with small random numbers and the biases with zeros, and [post 33](../33-weight-initialisation/index.md) treats initialisation in detail. Learning itself enters the series in [post 09](../09-introduction-to-optimisation/index.md) (gradient descent) and [post 12](../12-backprop-through-a-single-neuron/index.md) (backpropagation).
+- **A neuron is not a classifier on its own.** It produces a single number, not a class label. Turning the numbers of an output layer into probabilities takes an activation function ([post 06](nn-006)), turning them into a label takes a rule such as picking the largest, and judging how good the answer is takes a loss function ([post 08](nn-008)).
+- **A neuron is not non-linear.** The weighted sum plus bias is a straight-line function of its inputs (strictly an affine one: linear plus a constant). Stacking such neurons without activations between them gives back another function of the same kind, no more expressive than a single layer; [post 03](nn-003) works the collapse out.
+- **A neuron is not learned in this post.** The weights and bias are *given*, not optimised. When training does start they are drawn at random: [post 04](nn-004) fills the weights with small random numbers and the biases with zeros, and [post 33](nn-033) treats initialisation in detail. Learning itself enters the series in [post 09](nn-009) (gradient descent) and [post 12](nn-012) (backpropagation).
 
 ## 4. Coding a neuron with three inputs
 
@@ -225,7 +225,7 @@ print(outputs)
 | 2 | $1(0.5) + 2(-0.91) + 3(0.26) + 2.5(-0.5) = -1.79$ | $+ 3$ | $1.21$ |
 | 3 | $1(-0.26) + 2(-0.27) + 3(0.17) + 2.5(0.87) = 1.885$ | $+ 0.5$ | $2.385$ |
 
-The second column is what the layer would output with every bias set to zero: $2.8$, $-1.79$, $1.885$. Setting every input to zero instead leaves only the third column: the layer outputs its biases, $2$, $3$, $0.5$, whatever its weights are. The script `snippets/what_can_go_wrong.py` of [section 13](#13-what-can-go-wrong) runs both cases.
+The second column is what the layer would output with every bias set to zero: $2.8$, $-1.79$, $1.885$. Setting every input to zero instead leaves only the third column: the layer outputs its biases, $2$, $3$, $0.5$, whatever its weights are. The script [`what_can_go_wrong.py`](codebox) of [section 13](#13-what-can-go-wrong) runs both cases.
 
 The code is correct but does not scale: fifty neurons would mean fifty hand-written summations.
 
@@ -317,7 +317,7 @@ print(np.dot(weights, inputs) + biases)
 
 Two lines do the work, the import and one expression, and they give the same numbers as the hand-written and looped versions. The output looks different because it is a NumPy array, which prints its elements padded to a common width and without commas.
 
-How much faster this is depends on the size of the layer. The script `snippets/loop_vs_numpy.py`, listed in [section 12](#12-make-it-run-ten-scripts-every-printed-number), times the loops of [section 8](#8-the-same-operation-three-implementations) against `np.dot` on two layers filled with seeded random numbers: the layer of this post, and a layer of 128 neurons over 784 inputs, the size of the first layer in the series' MNIST project. On the machine used to check this post (Python 3.13.5, NumPy 2.3.5), ten consecutive runs showed three things.
+How much faster this is depends on the size of the layer. The script [`loop_vs_numpy.py`](codebox), listed in [section 12](#12-make-it-run-ten-scripts-every-printed-number), times the loops of [section 8](#8-the-same-operation-three-implementations) against `np.dot` on two layers filled with seeded random numbers: the layer of this post, and a layer of 128 neurons over 784 inputs, the size of the first layer in the series' MNIST project. On the machine used to check this post (Python 3.13.5, NumPy 2.3.5), ten consecutive runs showed three things.
 
 - **At scale NumPy wins by two orders of magnitude.** For the $100{,}352$ multiplications of the large layer, `np.dot` on NumPy arrays was between 177 and 340 times faster than the loops; the run printed in [section 12](#12-make-it-run-ten-scripts-every-printed-number) shows 265.
 - **On a tiny layer there is little to win.** For the 12 multiplications of this post's layer the ratio stayed between 1.0 and 1.9, and at 1.2 or below in eight of the ten runs. The fixed cost of the two NumPy calls, `np.dot` and the addition of the biases, is about the cost of the whole loop.
@@ -341,7 +341,7 @@ $$\mathbf{Z} = \mathbf{X} \mathbf{W}^{\top} + \mathbf{b}.$$
 
 Here $\mathbf{X}$ is the batch, of shape $(N, n_\text{inputs})$ for $N$ samples, and $\mathbf{Z}$ holds one row of outputs per sample, shape $(N, n_\text{neurons})$.
 
-The transpose is needed only because this post stores one row of weights per neuron. Posts 01 to 03 keep that layout, $(n_\text{neurons}, n_\text{inputs})$. From [post 04](../04-dense-layer-class-and-spiral-data/index.md) on, the `Layer_Dense` class stores the weights already transposed, $(n_\text{inputs}, n_\text{neurons})$, so that the same forward pass reads $\mathbf{Z} = \mathbf{X} \mathbf{W} + \mathbf{b}$ with no transpose, and it stores the biases as a $(1, n_\text{neurons})$ row instead of the flat list used here. Both layouts compute the same numbers.
+The transpose is needed only because this post stores one row of weights per neuron. Posts 01 to 03 keep that layout, $(n_\text{neurons}, n_\text{inputs})$. From [post 04](nn-004) on, the `Layer_Dense` class stores the weights already transposed, $(n_\text{inputs}, n_\text{neurons})$, so that the same forward pass reads $\mathbf{Z} = \mathbf{X} \mathbf{W} + \mathbf{b}$ with no transpose, and it stores the biases as a $(1, n_\text{neurons})$ row instead of the flat list used here. Both layouts compute the same numbers.
 
 The shape diary below follows the same operation at three sizes. Tracking shapes is the cheapest debugging tool in deep learning: write them down before a call and print them after it.
 
@@ -351,7 +351,7 @@ The shape diary below follows the same operation at three sizes. Tracking shapes
 | Layer, single sample | $(n_\text{inputs},)$ | $(n_\text{neurons}, n_\text{inputs})$ | $(n_\text{neurons},)$ | `np.dot(W, X) + b` | $(n_\text{neurons},)$ |
 | Layer, batch of $N$ | $(N, n_\text{inputs})$ | $(n_\text{neurons}, n_\text{inputs})$ | $(n_\text{neurons},)$ | `np.dot(X, W.T) + b` | $(N, n_\text{neurons})$ |
 
-The script `snippets/shape_diary.py` checks the three rows on the arrays of this post. It adds a batch of two samples, because with three samples and three neurons the output shape $(3, 3)$ cannot show which axis is which.
+The script [`shape_diary.py`](codebox) checks the three rows on the arrays of this post. It adds a batch of two samples, because with three samples and three neurons the output shape $(3, 3)$ cannot show which axis is which.
 
 ```text
 setting                    inputs   weights  biases   output
@@ -373,7 +373,7 @@ parameters in the layer: 12 weights + 3 biases = 15
 
 NumPy writes the shape of a scalar as `()`. The batch of two comes out as $(2, 3)$: samples on the rows, neurons on the columns.
 
-The transpose changes how the call is written, not the arithmetic: entry $(i, j)$ of the result is still the dot product of sample $i$ with the weights of neuron $j$, plus the bias of neuron $j$. NumPy's broadcasting then adds the $(n_\text{neurons},)$ bias vector to every one of the $N$ rows of the $(N, n_\text{neurons})$ product, so each neuron's bias lands in its own column; [post 05](../05-array-summation-keepdims-and-broadcasting/index.md) states the rule. In the code, `weights` is a Python list, and a list has no `.T`, so it is converted with `np.array(weights)` before it is transposed.
+The transpose changes how the call is written, not the arithmetic: entry $(i, j)$ of the result is still the dot product of sample $i$ with the weights of neuron $j$, plus the bias of neuron $j$. NumPy's broadcasting then adds the $(n_\text{neurons},)$ bias vector to every one of the $N$ rows of the $(N, n_\text{neurons})$ product, so each neuron's bias lands in its own column; [post 05](nn-005) states the rule. In the code, `weights` is a Python list, and a list has no `.T`, so it is converted with `np.array(weights)` before it is transposed.
 
 ```python
 import numpy as np
@@ -415,15 +415,15 @@ A layer computes $\mathbf{z} = \mathbf{W} \mathbf{x} + \mathbf{b}$ for one sampl
 
 | What is added | When it arrives | Why |
 |---|---|---|
-| Activation functions (ReLU, Softmax) | [Post 06](../06-activation-functions-relu-and-softmax/index.md) | Without them, stacking layers collapses to a single linear layer. |
-| Loss functions (cross-entropy) | [Post 08](../08-loss-categorical-cross-entropy/index.md) | A way to score the predicted outputs against the truth. |
+| Activation functions (ReLU, Softmax) | [post 06](nn-006) | Without them, stacking layers collapses to a single linear layer. |
+| Loss functions (cross-entropy) | [post 08](nn-008) | A way to score the predicted outputs against the truth. |
 | Backpropagation and an optimiser | Posts 09 to 27 | A way to adjust $\mathbf{W}$ and $\mathbf{b}$ so the loss goes down. |
 
-Posts 28 to 34 then deal with training the finished stack well: testing, validation, regularisation, mini-batches, initialisation, and a second output activation for yes-or-no problems. [Post 35](../35-whats-next/index.md) says what to read after the series. Once the three additions are in place, the same forward pass that produced `[4.8, 1.21, 2.385]` becomes the inner loop of a network that can classify the spiral data, recognise handwritten digits, or predict house prices.
+Posts 28 to 34 then deal with training the finished stack well: testing, validation, regularisation, mini-batches, initialisation, and a second output activation for yes-or-no problems. [Post 35](nn-035) says what to read after the series. Once the three additions are in place, the same forward pass that produced `[4.8, 1.21, 2.385]` becomes the inner loop of a network that can classify the spiral data, recognise handwritten digits, or predict house prices.
 
 ## 12. Make it run: ten scripts, every printed number
 
-Every code block in this post except the Keras fragment of [section 1](#1-the-question-what-does-a-neuron-compute-and-why-build-it-from-scratch) comes from a file under `snippets/`, and every number the post quotes is printed by one of the ten scripts there or follows from a formula stated beside it. The first four need only Python; the rest need NumPy. Each runs in about a second or less from the series root, for example `python posts/01-neurons-and-layers/snippets/layer_batch.py`.
+Every code block in this post except the Keras fragment of [section 1](#1-the-question-what-does-a-neuron-compute-and-why-build-it-from-scratch) comes from a script in the [code panel](codebox), and every number the post quotes is printed by one of its ten scripts or follows from a formula stated beside it. The first four need only Python; the rest need NumPy. Each runs in about a second or less.
 
 | Script | Section | What it prints |
 |---|---|---|
@@ -512,9 +512,9 @@ The last line of each block shows that the loops and `np.dot` agree to better th
 
 ## 13. What can go wrong?
 
-The script `snippets/what_can_go_wrong.py` runs every call in this section on the arrays of this post and prints what happens. The messages and arrays below are its output under NumPy 2.3.5.
+The script [`what_can_go_wrong.py`](codebox) runs every call in this section on the arrays of this post and prints what happens. The messages and arrays below are its output under NumPy 2.3.5.
 
-**Swapping the arguments of `np.dot`.** For one neuron the order is free: two vectors of equal length give the same sum either way. With a matrix it is not. `np.dot(weights, inputs)` pairs each row of four weights with the four inputs. `np.dot(inputs, weights)` tries to pair the four inputs with the first axis of `weights`, which has length 3, and raises an error. [Post 02](../02-numpy-and-the-dot-product/index.md) goes through the argument orders one by one.
+**Swapping the arguments of `np.dot`.** For one neuron the order is free: two vectors of equal length give the same sum either way. With a matrix it is not. `np.dot(weights, inputs)` pairs each row of four weights with the four inputs. `np.dot(inputs, weights)` tries to pair the four inputs with the first axis of `weights`, which has length 3, and raises an error. [Post 02](nn-002) goes through the argument orders one by one.
 
 ```text
 ValueError: shapes (4,) and (3,4) not aligned: 4 (dim 0) != 3 (dim 0)
@@ -553,7 +553,7 @@ in which only the diagonal agrees with the correct output of [section 10](#10-ha
 1. **Confusing the number of weights with the number of neurons.** A layer has (number of neurons) × (inputs per neuron) weights. Only the bias count equals the neuron count: three neurons over four inputs have 12 weights and 3 biases.
 2. **Transposing the wrong matrix when moving to batches.** With one row of weights per neuron, the batch call is `np.dot(inputs, weights.T)`, not `np.dot(weights, inputs.T)`. The second form does not always raise an error: [section 13](#13-what-can-go-wrong) shows it returning wrong numbers silently when the batch size equals the number of neurons, and for a batch of one.
 3. **Adding the bias inside the dot product.** The bias is added once to each neuron's weighted sum, not to each input and not to each product.
-4. **Treating a layer as non-linear.** Without an activation function, stacking layers is equivalent to a single linear layer with composed weights. The non-linearity arrives in [post 06](../06-activation-functions-relu-and-softmax/index.md).
+4. **Treating a layer as non-linear.** Without an activation function, stacking layers is equivalent to a single linear layer with composed weights. The non-linearity arrives in [post 06](nn-006).
 5. **Dropping the bias to "simplify" the network.** Without a bias, every neuron's output is zero when every input is zero. The bias costs one number per neuron and almost always pays for itself.
 
 ## Further reading
@@ -566,5 +566,5 @@ in which only the diagonal agrees with the correct output of [section 10](#10-ha
 
 ## What to read next
 
-- **[Post 02 - NumPy and the dot product](../02-numpy-and-the-dot-product/index.md):** the three forms of `np.dot` (vector by vector, matrix by vector, matrix by matrix) and which one is a neuron, a layer, and a batch.
-- **[Post 04 - The Dense layer class and spiral data](../04-dense-layer-class-and-spiral-data/index.md):** wraps this layer in a class, stores the weights transposed so the batch call needs no `.T`, and introduces the dataset the rest of the series trains on.
+- **[Post 02 - NumPy and the dot product](nn-002):** the three forms of `np.dot` (vector by vector, matrix by vector, matrix by matrix) and which one is a neuron, a layer, and a batch.
+- **[Post 04 - The Dense layer class and spiral data](nn-004):** wraps this layer in a class, stores the weights transposed so the batch call needs no `.T`, and introduces the dataset the rest of the series trains on.

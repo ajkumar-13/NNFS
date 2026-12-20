@@ -1,7 +1,5 @@
 """Post 01, section 13: every failure the post describes, run on the arrays of this post.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/what_can_go_wrong.py
-
 Each case prints either the result of a call or the exception it raises. Nothing here is random.
 """
 import numpy as np

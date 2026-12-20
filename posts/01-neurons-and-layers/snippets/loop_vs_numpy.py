@@ -1,7 +1,5 @@
 """Post 01, section 9: time the nested Python loops of section 8 against np.dot.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/loop_vs_numpy.py
-
 The weights, inputs, and biases are drawn from a generator seeded with 0, so the arithmetic is the
 same on every run. The timings are not: they depend on the machine and on what else it is doing,
 so the ratio is the number to read, not the microseconds.

@@ -1,6 +1,5 @@
 """Post 01, section 10: a batch of three samples through the three-neuron layer in one call.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/layer_batch.py
 """
 import numpy as np
 

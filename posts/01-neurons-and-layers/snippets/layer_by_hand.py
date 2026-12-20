@@ -1,6 +1,5 @@
 """Post 01, section 7: a layer of three neurons over four inputs, every term written by hand.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/layer_by_hand.py
 """
 inputs = [1, 2, 3, 2.5]
 

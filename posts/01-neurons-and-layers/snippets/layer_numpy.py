@@ -1,6 +1,5 @@
 """Post 01, section 9: a layer of three neurons as one NumPy dot product plus the biases.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/layer_numpy.py
 """
 import numpy as np
 

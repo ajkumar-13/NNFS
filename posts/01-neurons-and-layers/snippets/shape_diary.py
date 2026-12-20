@@ -1,6 +1,5 @@
 """Post 01, section 10: the shape diary, checked on the arrays of this post.
 
-Run from the series root:  python posts/01-neurons-and-layers/snippets/shape_diary.py
 """
 import numpy as np
 
