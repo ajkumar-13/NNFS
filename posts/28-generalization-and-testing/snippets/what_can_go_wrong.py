@@ -1,8 +1,5 @@
 """Post 28, section 8: three ways to get a wrong test figure, measured on the documented run.
 
-Run from the series root:
-    python posts/28-generalization-and-testing/snippets/what_can_go_wrong.py
-
 1. The seed set again before the test data is drawn. 2. The test data drawn before the layers
 are created. 3. A backward pass and an optimiser step inside the test pass.
 

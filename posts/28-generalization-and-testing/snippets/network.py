@@ -1,8 +1,5 @@
 """Post 28: the network of post 27 and its training loop, shared by the other scripts of this post.
 
-Run from the series root:
-    python posts/28-generalization-and-testing/snippets/network.py
-
 Contents: the network classes of posts 16 and 19 and Optimizer_Adam of post 27, all unchanged;
 build(), which draws the training data and creates the four objects and the optimiser; train(),
 the full-batch loop of Part VI; evaluate(), the forward-only pass this post adds; and

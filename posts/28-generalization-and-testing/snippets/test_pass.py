@@ -1,8 +1,5 @@
 """Post 28, sections 3 and 4: the documented run of post 27, then a forward-only pass on test data.
 
-Run from the series root:
-    python posts/28-generalization-and-testing/snippets/test_pass.py
-
 Trains the network of post 27 on seed 0, draws 300 new spiral points after training, and
 measures loss and accuracy on both sets with the same weights. Then it checks what the test
 pass changed, splits the test loss by sample, and repeats the test on twenty more draws.

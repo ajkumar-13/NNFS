@@ -1,8 +1,8 @@
 # 28 - Generalization and testing
 
-> **TL;DR.** The spiral classifier of [post 27](../27-adam-optimiser/index.md) is run forward-only, with no `backward` call and no optimiser call, on 300 points it was not trained on. On the documented seed it classifies 96.33 percent of its training points and 82.33 percent of the new ones, and over five seeds the gap is 10.67 to 14.00 points. The test loss turns upward after 400 to 2,800 epochs while the training loss keeps falling, although the test accuracy ends higher than at that turning point in all five runs. Of the four levers against overfitting, the two measured here do not follow the usual advice on this problem: 8 neurons in place of 64 shrink the gap and cost 28 to 42 points of test accuracy, and 128 neurons raise the test accuracy in all five runs.
+> **TL;DR.** The spiral classifier of [post 27](nn-027) is run forward-only, with no `backward` call and no optimiser call, on 300 points it was not trained on. On the documented seed it classifies 96.33 percent of its training points and 82.33 percent of the new ones, and over five seeds the gap is 10.67 to 14.00 points. The test loss turns upward after 400 to 2,800 epochs while the training loss keeps falling, although the test accuracy ends higher than at that turning point in all five runs. Of the four levers against overfitting, the two measured here do not follow the usual advice on this problem: 8 neurons in place of 64 shrink the gap and cost 28 to 42 points of test accuracy, and 128 neurons raise the test accuracy in all five runs.
 >
-> **Prerequisites:** [Post 27](../27-adam-optimiser/index.md).
+> **Prerequisites:** [Post 27 - Adam](nn-027).
 > **Safe to skip?** Skip it if the reader can already evaluate a trained network on held-out data without touching its parameters, and can say what a training accuracy, a test accuracy and their difference each measure.
 >
 > **After reading, you will be able to:**
@@ -37,13 +37,13 @@ The distinction between fitting a sample and fitting the process that produced i
 
 **Bias and variance.** For a squared-error loss, the expected test error of a predictor splits into three terms: a noise floor that no model can remove, a bias term (how wrong the model is on average over training sets; this is the statistical term, not the bias of a neuron) and a variance term (how much its prediction changes when the training set is drawn again). Geman, Bienenstock and Doursat (1992) brought this decomposition to neural networks. Overfitting is the regime in which variance dominates: the model depends so much on its particular training points that it cannot be trusted on new ones.
 
-**Model assessment.** Hastie, Tibshirani and Friedman (2009, chapter 7) describe the protocol used today: a training set to fit the model, a validation set to choose between models, and a test set for the final figure. This post uses two of the three, and the words "test" and "validation" both name the same forward-only pass on held-out data. [Post 29](../29-validation-and-hyperparameter-tuning/index.md) draws the line between them.
+**Model assessment.** Hastie, Tibshirani and Friedman (2009, chapter 7) describe the protocol used today: a training set to fit the model, a validation set to choose between models, and a test set for the final figure. This post uses two of the three, and the words "test" and "validation" both name the same forward-only pass on held-out data. [Post 29](nn-029) draws the line between them.
 
 ---
 
 ## 3. Running the test pass
 
-The network is the documented run of [post 27](../27-adam-optimiser/index.md), unchanged, and `snippets/network.py` prints its setup: `nnfs.init()`, which sets seed 0 and float32 and replaces `np.dot` with a float32 version; `spiral_data(samples=100, classes=3)`; `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, softmax and cross-entropy; weights of `0.01 * randn`; `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`; 10,001 full-batch epochs.
+The network is the documented run of [post 27](nn-027), unchanged, and [`network.py`](codebox) prints its setup: `nnfs.init()`, which sets seed 0 and float32 and replaces `np.dot` with a float32 version; `spiral_data(samples=100, classes=3)`; `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, softmax and cross-entropy; weights of `0.01 * randn`; `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`; 10,001 full-batch epochs.
 
 **When the test data is drawn decides what it is.** `spiral_data` takes no seed; it draws from NumPy's global random stream. With `samples=100, classes=3` it places 100 points per class at the fixed radii `np.linspace(0, 1, 100)` and adds normal noise to each point's angle (standard deviation 0.2 before the generator's factor of 2.5, so 0.5 radians), 300 normal draws in all. After `np.random.seed(0)` the training data takes draws 1 to 300 and the two weight arrays take the next $128 + 192 = 320$. The training loop draws nothing. A call to `spiral_data` after the loop, with no new seed, therefore takes draws 621 to 920: the same radii and labels as the training set, new angles. The top row of the figure below draws this order; [section 8](#8-what-can-go-wrong) measures the other two.
 
@@ -66,7 +66,7 @@ predictions = np.argmax(loss_activation.output, axis=1)
 accuracy = np.mean(predictions == y_test)
 ```
 
-The four `forward` calls are those of the training loop with `X_test` and `y_test` in place of `X` and `y`. `snippets/network.py` wraps them in `evaluate(X, y, dense1, activation1, dense2, loss_activation)`, which returns the loss and the accuracy, and `snippets/test_pass.py` uses it to measure the training figures with the same final weights:
+The four `forward` calls are those of the training loop with `X_test` and `y_test` in place of `X` and `y`. [`network.py`](codebox) wraps them in `evaluate(X, y, dense1, activation1, dense2, loss_activation)`, which returns the loss and the accuracy, and [`test_pass.py`](codebox) uses it to measure the training figures with the same final weights:
 
 ```text
 last epoch of the loop, before its update: loss 0.0806  acc 0.9633
@@ -84,9 +84,9 @@ The network classifies 289 of its 300 training points and 247 of the 300 new one
 | Test accuracy | 0.8233 | the share of 300 unseen points classified correctly |
 | Generalisation gap | 0.1400 | training accuracy minus test accuracy |
 
-The first printed line is the figure of [post 27](../27-adam-optimiser/index.md). The training loop measures its loss and accuracy before each update, so its last line describes the weights one update before the final ones. On seed 0 the two readings agree. A gap must compare two figures measured with the same weights, so every training figure below is read by `evaluate` after the last update.
+The first printed line is the figure of [post 27](nn-027). The training loop measures its loss and accuracy before each update, so its last line describes the weights one update before the final ones. On seed 0 the two readings agree. A gap must compare two figures measured with the same weights, so every training figure below is read by `evaluate` after the last update.
 
-One seed is one draw of the data and of the weights. `snippets/seed_spread.py` calls `np.random.seed(s)` for five seeds after `nnfs.init()`, so that the training data, the weights and the test data are all drawn again:
+One seed is one draw of the data and of the weights. [`seed_spread.py`](codebox) calls `np.random.seed(s)` for five seeds after `nnfs.init()`, so that the training data, the weights and the test data are all drawn again:
 
 ```text
 seed  train loss  train acc  test loss  test acc  gap in points
@@ -104,7 +104,7 @@ The training accuracy runs from 78.00 to 96.33 percent and the test accuracy fro
 
 - **An update on the test data turns it into training data.** The figure a test set reports is an estimate of the risk only as long as it has no influence on the parameters. [Section 8](#8-what-can-go-wrong) measures what a single update does.
 - **Nothing in the test pass needs a gradient.** A loss and an accuracy come out of the forward pass. The test pass makes four of the eight calls of a training step and none of the optimiser's three kinds of call.
-- **The test set is read, not used.** The same rule holds for the validation set of [post 29](../29-validation-and-hyperparameter-tuning/index.md), with one addition: the test set is opened once, at the end.
+- **The test set is read, not used.** The same rule holds for the validation set of [post 29](nn-029), with one addition: the test set is opened once, at the end.
 
 That the pass changes nothing can be checked, and `test_pass.py` does it. Before the pass it copies everything a training step would write:
 
@@ -122,13 +122,13 @@ optimizer.iterations: 10001 before, 10001 after
 dense1.inputs is X_test: True
 ```
 
-None of the 387 parameters moved, the four gradient arrays are still those of the last training epoch, and the optimiser's step counter stands at 10,001. One thing did change: each `forward` stores its input for a later `backward` ([post 16](../16-coding-backpropagation/index.md)), so the cache of `dense1` now holds the test points. That is harmless as long as every `backward` follows a `forward` on the training data, which the loop guarantees.
+None of the 387 parameters moved, the four gradient arrays are still those of the last training epoch, and the optimiser's step counter stands at 10,001. One thing did change: each `forward` stores its input for a later `backward` ([post 16](nn-016)), so the cache of `dense1` now holds the test points. That is harmless as long as every `backward` follows a `forward` on the training data, which the loop guarantees.
 
 ---
 
 ## 4. Reading the gap
 
-**The loss gap and the accuracy gap say different things.** The test loss of seed 0, 1.1168, is above $\ln 3 = 1.0986$, the loss of a uniform guess over three classes ([post 08](../08-loss-categorical-cross-entropy/index.md)), although the network is right on 82.33 percent of the test points. Splitting the loss by sample resolves it:
+**The loss gap and the accuracy gap say different things.** The test loss of seed 0, 1.1168, is above $\ln 3 = 1.0986$, the loss of a uniform guess over three classes ([post 08](nn-008)), although the network is right on 82.33 percent of the test points. Splitting the loss by sample resolves it:
 
 ```text
 misclassified test points: 53 of 300, mean loss 6.0916, share of the summed loss 0.9637
@@ -157,14 +157,14 @@ The test accuracy of one network moves between 77.67 and 84.67 percent with the 
 | **Overfitting** | high | lower | large | 64 neurons: gap 10.67 to 14.00 in all five runs, with train 78.00 to 96.33 and test 67.33 to 82.67; "train high" holds on two seeds only | the levers of [section 6](#6-four-levers-against-overfitting) |
 | **Distribution shift** | high | low | very large | not measured: the test points come from the training generator | a test set from the right distribution |
 
-The underfitting row comes from `snippets/narrower.py`, the same five seeds with 8 hidden neurons (the left panel of the figure in [section 6](#6-four-levers-against-overfitting)). Its gaps are small, 0.33 to 7.00 points, and its test accuracy is 38.00 to 46.67 percent, little better than the 33.33 percent of a guess. A small gap is therefore no evidence of a good model. The script also counts the hidden neurons whose output is zero on all 300 training points after the last update:
+The underfitting row comes from [`narrower.py`](codebox), the same five seeds with 8 hidden neurons (the left panel of the figure in [section 6](#6-four-levers-against-overfitting)). Its gaps are small, 0.33 to 7.00 points, and its test accuracy is 38.00 to 46.67 percent, little better than the 33.33 percent of a guess. A small gap is therefore no evidence of a good model. The script also counts the hidden neurons whose output is zero on all 300 training points after the last update:
 
 ```text
 hidden neurons whose output is zero on all 300 training points, after the last update, by seed: 3  2  4  1  4
 neurons still alive: 4 to 7 of 8
 ```
 
-The label "underfitting" stands, and part of the missing capacity is neurons that died, the dead ReLU of [post 17](../17-backpropagation-through-activation-functions/index.md): the network that was trained has 4 to 7 working neurons, not 8.
+The label "underfitting" stands, and part of the missing capacity is neurons that died, the dead ReLU of [post 17](nn-017): the network that was trained has 4 to 7 working neurons, not 8.
 
 The 64-neuron runs share one thing: a gap of more than ten points in each of the five runs, with test data from the same generator. Their training accuracy does not fit one label. It is 96.33 percent on seeds 0 and 4 and between 78.00 and 88.00 percent on seeds 1, 2 and 3, where the network is under-fitted and over-fitted at once: it has not fitted its training points and is still more than ten points worse on new ones. No run of this post reaches the second row.
 
@@ -212,7 +212,7 @@ Each row compares the check with the lowest test loss, between epochs 400 and 2,
 
 Training past the lowest test loss therefore damaged one thing and not the other in these five runs. The predictions got more confident, the confident mistakes of [section 4](#4-reading-the-gap) got more expensive, and the count of mistakes did not rise. Which reading matters depends on what the model is for: a model whose probabilities are used needs the low loss; a model of which only the predicted class is used is judged by its accuracy. Stopping where the held-out loss is lowest is called **early stopping**, and on these five runs it buys a lower test loss at the price of test accuracy.
 
-Two cautions belong to this reading. The check of lowest test loss was found by looking at the test data, which is harmless in a diagnosis and not allowed for a figure that is reported; [post 29](../29-validation-and-hyperparameter-tuning/index.md) introduces the validation set for that purpose. And a held-out curve is not smooth: on seed 0 the test loss moves by 0.007 between the checks at 700 and 1,000, so a turn is read from the trend over many checks and not from the first rise. Prechelt (1998) studies stopping rules for such curves.
+Two cautions belong to this reading. The check of lowest test loss was found by looking at the test data, which is harmless in a diagnosis and not allowed for a figure that is reported; [post 29](nn-029) introduces the validation set for that purpose. And a held-out curve is not smooth: on seed 0 the test loss moves by 0.007 between the checks at 700 and 1,000, so a turn is read from the trend over many checks and not from the first rise. Prechelt (1998) studies stopping rules for such curves.
 
 ### 5.2. The geometry of the decision boundary
 
@@ -224,7 +224,7 @@ The last two column pairs of the table measure this on the spiral. `boundary_len
 boundary length, end over check: 1.01 to 1.17; weight norm, end over check: 1.64 to 3.84
 ```
 
-Between the check of lowest test loss and the end, the boundary gets 1 to 17 percent longer and the weights 1.64 to 3.84 times larger. The picture of a boundary that grows pockets is therefore only a small part of what happens here: the boundary moves a little, and the network never captures every training point (11 of 300 are still wrong on seed 0). What grows is the size of the weights, and with it the steepness of the probabilities on either side of the boundary. That is the confident-mistake reading of [section 4](#4-reading-the-gap) seen from the parameters, and it is the quantity the weight penalties of [post 30](../30-l1-and-l2-regularisation/index.md) act on. The figure below draws seed 0 at both checks.
+Between the check of lowest test loss and the end, the boundary gets 1 to 17 percent longer and the weights 1.64 to 3.84 times larger. The picture of a boundary that grows pockets is therefore only a small part of what happens here: the boundary moves a little, and the network never captures every training point (11 of 300 are still wrong on seed 0). What grows is the size of the weights, and with it the steepness of the probabilities on either side of the boundary. That is the confident-mistake reading of [section 4](#4-reading-the-gap) seen from the parameters, and it is the quantity the weight penalties of [post 30](nn-030) act on. The figure below draws seed 0 at both checks.
 
 ![Two plots of the plane from minus 1 to 1 for seed 0, each tinted by the class the network answers on a 201 by 201 grid, with the 300 training points on top and the misclassified ones ringed. Left, epoch 700, the check of lowest test loss: 33 training points wrong, train 89.00 and test 81.33 percent, boundary length 2,161, weight norm 54.75. Right, epoch 10,000: 11 wrong, 96.33 and 82.33 percent, boundary length 2,346, weight norm 187.46.](diagrams/04-boundary-check-vs-end.svg)
 
@@ -238,12 +238,12 @@ A common piece of advice is to prefer the simpler of two models that fit equally
 
 | Lever | What it changes | Measured in this post | Where it is built |
 |---|---|---|---|
-| **Capacity** | the architecture: fewer neurons or layers | 8 neurons: smaller gap and lower test accuracy in all five runs | [post 29](../29-validation-and-hyperparameter-tuning/index.md) chooses a width on validation data |
-| **Epoch budget** | the schedule: stop before the held-out loss climbs | lower test loss and lower test accuracy in all five runs | [post 29](../29-validation-and-hyperparameter-tuning/index.md) supplies the validation set the choice needs |
-| **Weight penalties (L1, L2)** | the loss: a term that grows with the size of the weights | not measured here | [post 30](../30-l1-and-l2-regularisation/index.md) |
-| **Dropout** | the forward pass in training: random activations set to zero | not measured here | [post 31](../31-dropout/index.md) |
+| **Capacity** | the architecture: fewer neurons or layers | 8 neurons: smaller gap and lower test accuracy in all five runs | [post 29](nn-029) chooses a width on validation data |
+| **Epoch budget** | the schedule: stop before the held-out loss climbs | lower test loss and lower test accuracy in all five runs | [post 29](nn-029) supplies the validation set the choice needs |
+| **Weight penalties (L1, L2)** | the loss: a term that grows with the size of the weights | not measured here | [post 30](nn-030) |
+| **Dropout** | the forward pass in training: random activations set to zero | not measured here | [post 31](nn-031) |
 
-**Capacity.** `narrower.py` and `snippets/wider.py` repeat the five seeds of [section 3](#3-running-the-test-pass) with 8 and with 128 hidden neurons; nothing else changes. The figure after the listing sets their runs beside the 64-neuron runs.
+**Capacity.** `narrower.py` and [`wider.py`](codebox) repeat the five seeds of [section 3](#3-running-the-test-pass) with 8 and with 128 hidden neurons; nothing else changes. The figure after the listing sets their runs beside the 64-neuron runs.
 
 ```text
 == 8 neurons, after the last update
@@ -260,26 +260,17 @@ Taking this much capacity away shrinks the gap and destroys the model: seed by s
 
 **Epoch budget.** [Section 5.1](#51-the-shape-of-the-loss-curves) measured it: stopping at the lowest test loss lowers the test loss in all five runs and the test accuracy in all five.
 
-**Weight penalties and dropout.** Both leave the architecture and the schedule alone. A weight penalty adds a term to the loss that grows with the size of the weights, the quantity that [section 5.2](#52-the-geometry-of-the-decision-boundary) saw grow by a factor of 1.64 to 3.84 while the test loss climbed. Dropout sets randomly chosen activations to zero during training and leaves every neuron on during evaluation, so the forward-only pass of this post gains a switch there. Whether either raises the test accuracy of the spiral network is measured in posts [30](../30-l1-and-l2-regularisation/index.md) and [31](../31-dropout/index.md), not here.
+**Weight penalties and dropout.** Both leave the architecture and the schedule alone. A weight penalty adds a term to the loss that grows with the size of the weights, the quantity that [section 5.2](#52-the-geometry-of-the-decision-boundary) saw grow by a factor of 1.64 to 3.84 while the test loss climbed. Dropout sets randomly chosen activations to zero during training and leaves every neuron on during evaluation, so the forward-only pass of this post gains a switch there. Whether either raises the test accuracy of the spiral network is measured in posts [30](nn-030) and [31](nn-031), not here.
 
-Every lever has a setting that training does not learn: the number of neurons, the number of epochs, the regularisation strength $\lambda$, the dropout rate $p$, and beside them the learning rate $\alpha$ and its decay. These are hyperparameters, and choosing them by looking at the test figures of this section would spend the test set. [Post 29](../29-validation-and-hyperparameter-tuning/index.md) builds the procedure that avoids it.
+Every lever has a setting that training does not learn: the number of neurons, the number of epochs, the regularisation strength $\lambda$, the dropout rate $p$, and beside them the learning rate $\alpha$ and its decay. These are hyperparameters, and choosing them by looking at the test figures of this section would spend the test set. [Post 29](nn-029) builds the procedure that avoids it.
 
 ---
 
 ## 7. Make it run: the test pass, the seeds and the widths
 
-Six scripts hold every code block and every printed number of this post. They need NumPy and the `nnfs` package, set their seeds, and run from the series root:
+Six scripts in the [code panel](codebox) hold every code block and every printed number of this post. They need NumPy and the `nnfs` package and set their seeds: [`network.py`](codebox), [`test_pass.py`](codebox), [`seed_spread.py`](codebox), [`narrower.py`](codebox), [`wider.py`](codebox) and [`what_can_go_wrong.py`](codebox).
 
-```text
-python posts/28-generalization-and-testing/snippets/network.py
-python posts/28-generalization-and-testing/snippets/test_pass.py
-python posts/28-generalization-and-testing/snippets/seed_spread.py
-python posts/28-generalization-and-testing/snippets/narrower.py
-python posts/28-generalization-and-testing/snippets/wider.py
-python posts/28-generalization-and-testing/snippets/what_can_go_wrong.py
-```
-
-`network.py` holds the classes of posts [16](../16-coding-backpropagation/index.md), [19](../19-softmax-derivatives-and-the-combined-backward-pass/index.md) and [27](../27-adam-optimiser/index.md), unchanged, and the functions `build`, `train`, `evaluate` and `boundary_length`; run on its own it prints the setup and the starting loss in about a second. `test_pass.py` (about 10 seconds) is the documented run and sections [3](#3-running-the-test-pass) and [4](#4-reading-the-gap). `seed_spread.py` (about 45 seconds) trains the five seeds and prints the tables of sections [3](#3-running-the-test-pass) and [5](#5-what-overfitting-looks-like). `narrower.py` (about 25 seconds) and `wider.py` (about 70 seconds) change the width. `what_can_go_wrong.py` (about 20 seconds) runs the mistakes of [section 8](#8-what-can-go-wrong).
+`network.py` holds the classes of posts [16](nn-016), [19](nn-019) and [27](nn-027), unchanged, and the functions `build`, `train`, `evaluate` and `boundary_length`; run on its own it prints the setup and the starting loss in about a second. `test_pass.py` (about 10 seconds) is the documented run and sections [3](#3-running-the-test-pass) and [4](#4-reading-the-gap). `seed_spread.py` (about 45 seconds) trains the five seeds and prints the tables of sections [3](#3-running-the-test-pass) and [5](#5-what-overfitting-looks-like). `narrower.py` (about 25 seconds) and `wider.py` (about 70 seconds) change the width. `what_can_go_wrong.py` (about 20 seconds) runs the mistakes of [section 8](#8-what-can-go-wrong).
 
 `evaluate` is the only function this post adds to the pipeline of Part VI:
 
@@ -357,7 +348,7 @@ The first pass still reports the honest 82.33 percent, because its figures are c
 3. **Leaving `backward` or the optimiser in the test pass.** A single update on the test points changes the network; after it the test set is training data.
 4. **Reading a small gap as a good model.** The 8-neuron network has the smallest gap of the post and a test accuracy of 38.00 to 46.67 percent. Remedies for overfitting do not help a network that underfits.
 5. **Reading one test set of 300 points to the last digit.** Its standard error is 2.2 points. A difference smaller than that between two networks is noise.
-6. **Choosing a width or an epoch from the test figures.** Any choice made by looking at the test set makes its figure optimistic. That is what the validation set of [post 29](../29-validation-and-hyperparameter-tuning/index.md) is for.
+6. **Choosing a width or an epoch from the test figures.** Any choice made by looking at the test set makes its figure optimistic. That is what the validation set of [post 29](nn-029) is for.
 
 ---
 
@@ -374,5 +365,5 @@ The first pass still reports the honest 82.33 percent, because its figures are c
 
 ## What to read next
 
-- **[Post 29 - Validation and hyperparameter tuning](../29-validation-and-hyperparameter-tuning/index.md):** a third set of data, so that widths, epochs and penalties can be chosen without spending the test set.
-- **[Post 30 - L1 and L2 regularisation](../30-l1-and-l2-regularisation/index.md):** a penalty on the size of the weights, the quantity that grew here while the test loss climbed.
+- **[Post 29 - Validation and hyperparameter tuning](nn-029):** a third set of data, so that widths, epochs and penalties can be chosen without spending the test set.
+- **[Post 30 - L1 and L2 regularisation](nn-030):** a penalty on the size of the weights, the quantity that grew here while the test loss climbed.

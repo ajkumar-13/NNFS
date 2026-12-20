@@ -1,8 +1,5 @@
 """Post 28, sections 3 to 5: the gap over five seeds, and the test loss along the run.
 
-Run from the series root:
-    python posts/28-generalization-and-testing/snippets/seed_spread.py
-
 For each seed the data and the weights are drawn again, the network of post 27 is trained for
 10,001 epochs, and loss and accuracy are measured forward-only on the training data and on 300
 test points. The test points are drawn before the loop here, so that they can be read during

@@ -1,8 +1,5 @@
 """Post 28, sections 4 and 6: the same run with 128 hidden neurons in place of 64.
 
-Run from the series root:
-    python posts/28-generalization-and-testing/snippets/wider.py
-
 Everything except the width is the setup of seed_spread.py: the same five seeds, 10,001 epochs,
 and 300 test points drawn after the weights. Compare the rows with those of seed_spread.py.
 

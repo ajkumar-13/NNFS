@@ -313,8 +313,8 @@
         "seed"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In `snippets/test_pass.py`, change `build(seed=0)` to `build(seed=4)` and run the script from the series root. Report the accuracy it prints on the line that begins with `test data`, to four decimal places.",
+      "updated": "2026-12-20",
+      "prompt": "In `test_pass.py`, change `build(seed=0)` to `build(seed=4)` and run the script. Report the accuracy it prints on the line that begins with `test data`, to four decimal places.",
       "answer": {
         "value": 0.8267,
         "tolerance": 0.0005,
