@@ -413,8 +413,8 @@
         "relu-gate"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In `snippets/training_loop.py`, change `lr = 0.001` to `lr = 0.002` and run the script. It prints a line whenever the gate pattern changes. Report the iteration at which the pattern first becomes `[0, 1, 1]`, the iteration at which it becomes `[0, 0, 1]`, and the number of gates still open at iteration 199.",
+      "updated": "2026-12-20",
+      "prompt": "In `training_loop.py`, change `lr = 0.001` to `lr = 0.002` and run the script. It prints a line whenever the gate pattern changes. Report the iteration at which the pattern first becomes `[0, 1, 1]`, the iteration at which it becomes `[0, 0, 1]`, and the number of gates still open at iteration 199.",
       "answer": {
         "parts": [
           {

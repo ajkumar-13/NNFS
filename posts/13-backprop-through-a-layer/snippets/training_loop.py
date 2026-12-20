@@ -1,8 +1,5 @@
 """Post 13: 200 iterations of gradient descent on the three-neuron layer (section 8.1).
 
-Run from the series root:
-    python posts/13-backprop-through-a-layer/snippets/training_loop.py
-
 Prints the loss every 40 iterations and at every iteration where a ReLU gate changes, then the
 loss and the pre-activations the loop ends with.
 

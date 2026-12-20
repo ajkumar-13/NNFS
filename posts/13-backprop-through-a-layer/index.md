@@ -1,8 +1,8 @@
 # 13 - Backpropagation through a layer of neurons
 
-> **TL;DR.** The single-neuron recipe of [post 12](../12-backprop-through-a-single-neuron/index.md) does not change when three neurons share the same four inputs: the loss derivative is computed once and shared by all fifteen parameters, each neuron applies its own ReLU gate, and each weight multiplies the result by its own input. On the worked layer the shared value is $2\hat{y} = 43.2$ and every row of weight gradients is 43.2, 86.4, 129.6, and 172.8, confirmed by central differences to $6.4 \times 10^{-9}$. A 200-iteration loop takes the loss from 466.56 to about $6 \times 10^{-10}$ by switching two of the three neurons off on the way.
+> **TL;DR.** The single-neuron recipe of [post 12](nn-012) does not change when three neurons share the same four inputs: the loss derivative is computed once and shared by all fifteen parameters, each neuron applies its own ReLU gate, and each weight multiplies the result by its own input. On the worked layer the shared value is $2\hat{y} = 43.2$ and every row of weight gradients is 43.2, 86.4, 129.6, and 172.8, confirmed by central differences to $6.4 \times 10^{-9}$. A 200-iteration loop takes the loss from 466.56 to about $6 \times 10^{-10}$ by switching two of the three neurons off on the way.
 >
-> **Prerequisites:** [Post 12](../12-backprop-through-a-single-neuron/index.md).
+> **Prerequisites:** [Post 12 - Backpropagation through a single neuron](nn-012).
 > **Safe to skip?** Skip it if the reader can already write down $\partial L / \partial w_{kj}$ for a layer of ReLU neurons whose outputs are summed and squared, say which factors of that product are shared by which parameters, and explain why the twelve weight gradients form an outer product.
 >
 > **After reading, you will be able to:**
@@ -19,11 +19,11 @@
 
 ## 1. The question: does the recipe change when neurons share inputs?
 
-[Post 12](../12-backprop-through-a-single-neuron/index.md) derived the backward pass for a single neuron: a product of chain-rule factors from the loss, through the ReLU, to one weight. Each of its three weight gradients was the upstream gradient times the input attached to that weight.
+[Post 12](nn-012) derived the backward pass for a single neuron: a product of chain-rule factors from the loss, through the ReLU, to one weight. Each of its three weight gradients was the upstream gradient times the input attached to that weight.
 
-A layer is several neurons reading the same inputs, and the question of this post is whether that sharing changes anything. The layer used here has **three neurons** over the same four inputs, each with its own four weights and its own bias, for 15 learnable parameters against the 4 of [post 12](../12-backprop-through-a-single-neuron/index.md). The three outputs are added, and the sum is squared to give a scalar loss.
+A layer is several neurons reading the same inputs, and the question of this post is whether that sharing changes anything. The layer used here has **three neurons** over the same four inputs, each with its own four weights and its own bias, for 15 learnable parameters against the 4 of [post 12](nn-012). The three outputs are added, and the sum is squared to give a scalar loss.
 
-The recipe does not change. The single-neuron chain rule runs once per neuron, and every run starts from the same number computed at the loss. The post writes that **same pattern, three times** as a loop and shows the line of code in which the loop becomes the matrix product of [post 14](../14-matrices-in-backpropagation/index.md).
+The recipe does not change. The single-neuron chain rule runs once per neuron, and every run starts from the same number computed at the loss. The post writes that **same pattern, three times** as a loop and shows the line of code in which the loop becomes the matrix product of [post 14](nn-014).
 
 ---
 
@@ -45,19 +45,19 @@ The layer sum and the loss are
 
 $$\hat{y} = a_1 + a_2 + a_3, \qquad L = (\hat{y} - y)^2 = \hat{y}^2 \quad \text{with target } y = 0.$$
 
-The target of zero is the simplification [post 12](../12-backprop-through-a-single-neuron/index.md) used, and $\hat{y}$ is, as there, the single number that feeds the loss: there one neuron's output, here the sum of three.
+The target of zero is the simplification [post 12](nn-012) used, and $\hat{y}$ is, as there, the single number that feeds the loss: there one neuron's output, here the sum of three.
 
 Three conventions need stating before any numbers appear.
 
-- **Indices.** The weight $w_{kj}$ connects input $j$ to neuron $k$: neuron first, input second. The maths counts from 1 and the code from 0, so $w_{kj}$ is `weights[k-1][j-1]`; [post 12](../12-backprop-through-a-single-neuron/index.md) counted from 0 in both.
-- **Weight layout.** The weights are stored one row per neuron, shape $(n_\text{neurons}, n_\text{inputs}) = (3, 4)$, the layout of posts 01 to 03. The `Layer_Dense` class of [post 04](../04-dense-layer-class-and-spiral-data/index.md) stores the transpose, and [post 14](../14-matrices-in-backpropagation/index.md) reconciles the two.
+- **Indices.** The weight $w_{kj}$ connects input $j$ to neuron $k$: neuron first, input second. The maths counts from 1 and the code from 0, so $w_{kj}$ is `weights[k-1][j-1]`; [post 12](nn-012) counted from 0 in both.
+- **Weight layout.** The weights are stored one row per neuron, shape $(n_\text{neurons}, n_\text{inputs}) = (3, 4)$, the layout of posts 01 to 03. The `Layer_Dense` class of [post 04](nn-004) stores the transpose, and [post 14](nn-014) reconciles the two.
 - **Code names.** The code calls the pre-activations `Z`, the activations `A`, the layer sum `Y`, and the loss `L`, and names a gradient by its fraction: `dL_dY` is $\partial L / \partial \hat{y}$ and `dL_dW` is the table of all $\partial L / \partial w_{kj}$.
 
 ---
 
 ## 3. The chain rule for one weight
 
-Take $w_{11}$, the first weight of the first neuron. Changing it changes $z_1$, then $a_1$, then $\hat{y}$, then $L$, and nothing else: $w_{11}$ does not appear in $z_2$ or $z_3$. There is exactly one path from $w_{11}$ to the loss, and the chain rule of [post 11](../11-the-chain-rule/index.md) multiplies the local derivatives along it:
+Take $w_{11}$, the first weight of the first neuron. Changing it changes $z_1$, then $a_1$, then $\hat{y}$, then $L$, and nothing else: $w_{11}$ does not appear in $z_2$ or $z_3$. There is exactly one path from $w_{11}$ to the loss, and the chain rule of [post 11](nn-011) multiplies the local derivatives along it:
 
 $$\frac{\partial L}{\partial w_{11}} = \underbrace{\frac{\partial L}{\partial \hat{y}}}_{2\hat{y}} \cdot \underbrace{\frac{\partial \hat{y}}{\partial a_1}}_{1} \cdot \underbrace{\frac{\partial a_1}{\partial z_1}}_{\mathbb{1}[z_1 > 0]} \cdot \underbrace{\frac{\partial z_1}{\partial w_{11}}}_{x_1}.$$
 
@@ -66,7 +66,7 @@ The four factors:
 - $\partial L / \partial \hat{y} = 2\hat{y}$: the derivative of the squared-error loss, by the power rule.
 - $\partial \hat{y} / \partial a_1 = 1$: the derivative of a sum with respect to one of its terms. This factor is new; a single neuron has no layer sum.
 - $\partial a_1 / \partial z_1 = \mathbb{1}[z_1 > 0]$: the ReLU derivative, 1 when $z_1$ is positive and 0 otherwise. It acts as a gate that either passes the gradient or blocks it.
-- $\partial z_1 / \partial w_{11} = x_1$: in the weighted sum, $w_{11}$ multiplies $x_1$ and every other term is a constant. [Post 12](../12-backprop-through-a-single-neuron/index.md) wrote this step as two factors, 1 for the sum and $x$ for the product.
+- $\partial z_1 / \partial w_{11} = x_1$: in the weighted sum, $w_{11}$ multiplies $x_1$ and every other term is a constant. [Post 12](nn-012) wrote this step as two factors, 1 for the sum and $x$ for the product.
 
 ### 3.1. Generalising to every weight in the layer
 
@@ -76,7 +76,7 @@ $$\frac{\partial L}{\partial w_{kj}} = 2\hat{y} \cdot 1 \cdot \mathbb{1}[z_k > 0
 
 Three things can be read off the formula, and read in this order they are already the algorithm.
 
-- **The upstream gradient $2\hat{y}$ is the same number in all twelve weight gradients.** Computing it once at the loss is enough. "Upstream" names the part of the product that arrives from the loss side at the point being discussed. [Post 12](../12-backprop-through-a-single-neuron/index.md) used the word for $\partial L / \partial z$, the gradient that arrives at the weights with the ReLU factor already in it; this post uses it for $2\hat{y}$, the gradient that arrives at the three ReLUs, and gives $\partial L / \partial z_k$ its own name below.
+- **The upstream gradient $2\hat{y}$ is the same number in all twelve weight gradients.** Computing it once at the loss is enough. "Upstream" names the part of the product that arrives from the loss side at the point being discussed. [Post 12](nn-012) used the word for $\partial L / \partial z$, the gradient that arrives at the weights with the ReLU factor already in it; this post uses it for $2\hat{y}$, the gradient that arrives at the three ReLUs, and gives $\partial L / \partial z_k$ its own name below.
 - **The ReLU gate depends only on the neuron index $k$, not on $j$.** The four weights of neuron $k$, and its bias, share one gate.
 - **Only $x_j$ varies across the weights of a single neuron.** The input vector is the per-weight scaling factor.
 
@@ -171,7 +171,7 @@ def backward(Z, Y, inputs):
 
 `dL_dY` sits outside the loop because it is the same for every neuron, `gate` sits inside it because there is one per neuron, and the list comprehension is the inner loop over inputs. The loop needs `Z` and `inputs`, which is why a backward pass always follows a forward pass on the same data.
 
-Run on the layer of [section 4](#4-the-forward-pass-with-numbers), `snippets/layer_backward.py` prints the table above, row by row:
+Run on the layer of [section 4](#4-the-forward-pass-with-numbers), [`layer_backward.py`](codebox) prints the table above, row by row:
 
 ```text
 == Sections 4 and 5: forward pass, then the fifteen gradients from the loop
@@ -185,7 +185,7 @@ largest gap to a central difference (h = 1e-5) over 15 parameters: 6.4e-09
 
 ### 5.2. Checking all fifteen against a central difference
 
-A derivation and a loop that agree could still share a mistake, so the script also measures each gradient with the central difference of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), moving one parameter at a time by $\pm h$ with $h = 10^{-5}$. The last line of the output reports the result: the largest difference over the fifteen parameters is $6.4 \times 10^{-9}$, on gradients between 43.2 and 172.8, which is rounding error.
+A derivation and a loop that agree could still share a mistake, so the script also measures each gradient with the central difference of [post 10](nn-010), moving one parameter at a time by $\pm h$ with $h = 10^{-5}$. The last line of the output reports the result: the largest difference over the fifteen parameters is $6.4 \times 10^{-9}$, on gradients between 43.2 and 172.8, which is rounding error.
 
 ### 5.3. A neuron whose gate is closed
 
@@ -216,7 +216,7 @@ Predicting any gradient in the layer therefore takes three questions: what is th
 
 ## 6. One gradient-descent step
 
-The update rule of [post 09](../09-introduction-to-optimisation/index.md) subtracts $\alpha$ times its gradient from each of the fifteen parameters at once, with learning rate $\alpha = 0.001$. The script prints neuron 1 after the step and the forward pass that follows:
+The update rule of [post 09](nn-009) subtracts $\alpha$ times its gradient from each of the fifteen parameters at once, with learning rate $\alpha = 0.001$. The script prints neuron 1 after the step and the forward pass that follows:
 
 ```text
 == Section 6: one gradient-descent step with learning rate 0.001
@@ -226,7 +226,7 @@ Y  21.6000 -> 17.5824
 L  466.5600 -> 309.1408   ratio 0.6626
 ```
 
-The loss drops by about one third, and the size of the drop can be predicted. Substituting the update into the weighted sum, as [post 12](../12-backprop-through-a-single-neuron/index.md) did for one neuron, shows that every open neuron's pre-activation falls by the same amount, $2\alpha\hat{y}\,(\sum_j x_j^2 + 1) = 2\alpha\hat{y} \cdot 31$, which is $1.3392$ here. With $m$ gates open, and as long as none of them closes during the step, the layer sum falls by $m$ such amounts:
+The loss drops by about one third, and the size of the drop can be predicted. Substituting the update into the weighted sum, as [post 12](nn-012) did for one neuron, shows that every open neuron's pre-activation falls by the same amount, $2\alpha\hat{y}\,(\sum_j x_j^2 + 1) = 2\alpha\hat{y} \cdot 31$, which is $1.3392$ here. With $m$ gates open, and as long as none of them closes during the step, the layer sum falls by $m$ such amounts:
 
 $$\hat{y}^{\text{new}} = \hat{y}\,\bigl(1 - 2\alpha m \cdot 31\bigr) = \hat{y}\,(1 - 0.062\,m).$$
 
@@ -234,9 +234,9 @@ With $m = 3$ the factor is $0.814$, so $\hat{y}$ goes from 21.6 to $17.5824$ and
 
 ---
 
-## 7. What this post adds beyond [post 12](../12-backprop-through-a-single-neuron/index.md)
+## 7. What this post adds beyond [post 12](nn-012)
 
-| Property | [Post 12](../12-backprop-through-a-single-neuron/index.md) (one neuron) | [Post 13](index.md) (one layer) |
+| Property | [post 12](nn-012) (one neuron) | [Post 13](index.md) (one layer) |
 |---|:---:|:---:|
 | Pre-activation | scalar `z` | vector `Z`, shape `(3,)` |
 | Loss derivative | scalar $2\hat{y}$, with $\hat{y}$ the neuron's output | scalar $2\hat{y}$, with $\hat{y}$ the layer sum, shared |
@@ -244,17 +244,17 @@ With $m = 3$ the factor is $0.814$, so $\hat{y}$ goes from 21.6 to $17.5824$ and
 | Weight gradient | upstream scalar times the input vector | every entry of `dL_dZ` times every input ([section 8.2](#82-where-the-matrix-product-is-hiding)) |
 | Bias gradient | scalar | vector, equal to `dL_dZ` |
 
-The recipe is unchanged and each quantity gains one dimension. Still missing are the batch of samples ([post 14](../14-matrices-in-backpropagation/index.md)), the gradient with respect to the inputs, which reach the loss by three paths and not one ([post 15](../15-gradients-with-respect-to-inputs/index.md)), and the class that stores what the backward pass needs ([post 16](../16-coding-backpropagation/index.md)).
+The recipe is unchanged and each quantity gains one dimension. Still missing are the batch of samples ([post 14](nn-014)), the gradient with respect to the inputs, which reach the loss by three paths and not one ([post 15](nn-015)), and the class that stores what the backward pass needs ([post 16](nn-016)).
 
 ---
 
 ## 8. Make it run: the loop, 200 times
 
-Three scripts under `snippets/` produce every number in this post. Each runs from the series root in under a second, needs only NumPy, and uses no random numbers:
+Three scripts in the [code panel](codebox) produce every number in this post. Each runs in under a second, needs only NumPy, and uses no random numbers:
 
-- `python posts/13-backprop-through-a-layer/snippets/layer_backward.py` runs sections [4](#4-the-forward-pass-with-numbers), [5](#5-the-backward-pass), [6](#6-one-gradient-descent-step), and [8.2](#82-where-the-matrix-product-is-hiding).
-- `python posts/13-backprop-through-a-layer/snippets/training_loop.py` runs [section 8.1](#81-the-training-loop).
-- `python posts/13-backprop-through-a-layer/snippets/what_can_go_wrong.py` runs [section 9](#9-what-can-go-wrong).
+- [`layer_backward.py`](codebox) runs sections [4](#4-the-forward-pass-with-numbers), [5](#5-the-backward-pass), [6](#6-one-gradient-descent-step), and [8.2](#82-where-the-matrix-product-is-hiding).
+- [`training_loop.py`](codebox) runs [section 8.1](#81-the-training-loop).
+- [`what_can_go_wrong.py`](codebox) runs [section 9](#9-what-can-go-wrong).
 
 ### 8.1. The training loop
 
@@ -311,7 +311,7 @@ The loss falls from 466.56 to $5.96 \times 10^{-10}$, but the gates do not stay 
 
 *Open neurons fall by equal amounts per step, so the smallest pre-activation is the first to reach zero.*
 
-Neurons 1 and 2 never reopen, because a closed gate passes no gradient to the weights that could move them: on this single input they are **dead neurons** in the sense of [post 06](../06-activation-functions-relu-and-softmax/index.md). That outcome belongs to this example, with one input and one target. With many samples a neuron closed for one of them usually still receives gradient from others; what carries over is that the gates are recomputed at every forward pass, and a closed gate removes its neuron's parameters from that update.
+Neurons 1 and 2 never reopen, because a closed gate passes no gradient to the weights that could move them: on this single input they are **dead neurons** in the sense of [post 06](nn-006). That outcome belongs to this example, with one input and one target. With many samples a neuron closed for one of them usually still receives gradient from others; what carries over is that the gates are recomputed at every forward pass, and a closed gate removes its neuron's parameters from that update.
 
 ### 8.2. Where the matrix product is hiding
 
@@ -325,9 +325,9 @@ dL_dW = dL_dZ.reshape(-1, 1) * inputs       # shape (3, 4)
 
 *Every cell of the weight-gradient matrix is one entry of `dL_dZ` times one input.*
 
-`dL_dZ` has shape `(3,)`. The reshape turns it into a column of shape `(3, 1)`, and NumPy broadcasts that column against the input vector of shape `(4,)` by the rule of [post 05](../05-array-summation-keepdims-and-broadcasting/index.md), producing a `(3, 4)` array whose entry in row $k$ and column $j$ is $\partial L / \partial z_k$ times $x_j$. That is the double loop of [section 5.1](#51-the-backward-pass-as-a-loop) with both loops removed, and the figure above lays it out: row $k$ of the column meets column $j$ of the row at entry $(k, j)$.
+`dL_dZ` has shape `(3,)`. The reshape turns it into a column of shape `(3, 1)`, and NumPy broadcasts that column against the input vector of shape `(4,)` by the rule of [post 05](nn-005), producing a `(3, 4)` array whose entry in row $k$ and column $j$ is $\partial L / \partial z_k$ times $x_j$. That is the double loop of [section 5.1](#51-the-backward-pass-as-a-loop) with both loops removed, and the figure above lays it out: row $k$ of the column meets column $j$ of the row at entry $(k, j)$.
 
-This table of all pairwise products of two vectors is called their **outer product**. A column times a row is also an ordinary matrix product, $(3, 1) \cdot (1, 4) \rightarrow (3, 4)$ by the shape rule of [post 02](../02-numpy-and-the-dot-product/index.md), and that is where the matrix multiplication of the backward pass comes from. The script confirms that the broadcast, `np.outer(dL_dZ, inputs)`, and the `(3, 1)` by `(1, 4)` product written with `@` all give the same array as the loop:
+This table of all pairwise products of two vectors is called their **outer product**. A column times a row is also an ordinary matrix product, $(3, 1) \cdot (1, 4) \rightarrow (3, 4)$ by the shape rule of [post 02](nn-002), and that is where the matrix multiplication of the backward pass comes from. The script confirms that the broadcast, `np.outer(dL_dZ, inputs)`, and the `(3, 1)` by `(1, 4)` product written with `@` all give the same array as the loop:
 
 ```text
 == Section 8.2: the loop against its one-line NumPy forms
@@ -337,13 +337,13 @@ broadcast equals np.outer: True
 broadcast equals the matrix product: True
 ```
 
-A gradient always has the shape of the parameter it belongs to, here `(3, 4)`, so that the update subtracts element from matching element. [Post 14](../14-matrices-in-backpropagation/index.md) extends the product from one input vector to a whole batch and, in its [section 8](../14-matrices-in-backpropagation/index.md#8-the-convention-reconciliation), rewrites it for the $(n_\text{inputs}, n_\text{neurons})$ layout of `Layer_Dense`.
+A gradient always has the shape of the parameter it belongs to, here `(3, 4)`, so that the update subtracts element from matching element. [Post 14](nn-014) extends the product from one input vector to a whole batch and, in its section 8, rewrites it for the $(n_\text{inputs}, n_\text{neurons})$ layout of `Layer_Dense`.
 
 ---
 
 ## 9. What can go wrong?
 
-`snippets/what_can_go_wrong.py` reproduces three mistakes on the layer of [section 4](#4-the-forward-pass-with-numbers).
+[`what_can_go_wrong.py`](codebox) reproduces three mistakes on the layer of [section 4](#4-the-forward-pass-with-numbers).
 
 **A learning rate that closes every gate.** With $\alpha = 0.01$ one step lowers each pre-activation by $2\alpha\hat{y} \cdot 31 = 13.392$, more than the largest of them:
 
@@ -396,7 +396,7 @@ The mistake is invisible while all three gates are 1, and in the training loop o
 
 | Concept | Takeaway |
 |---|---|
-| Same chain rule, more neurons | Backpropagation through a layer is [post 12](../12-backprop-through-a-single-neuron/index.md)'s recipe applied once per neuron |
+| Same chain rule, more neurons | Backpropagation through a layer is [post 12](nn-012)'s recipe applied once per neuron |
 | Shared factors | $2\hat{y}$ for all 15 parameters, one ReLU gate per neuron, one input $x_j$ per weight |
 | Bias gradient | Equals $\partial L / \partial z_k$ (`dL_dZ`); its "input" is the constant 1 |
 | Outer product | The weight-gradient matrix is the column `dL_dZ` times the row `inputs` |
@@ -427,5 +427,5 @@ The mistake is invisible while all three gates are 1, and in the training loop o
 
 ## What to read next
 
-- **[Post 14 - Matrices in backpropagation](../14-matrices-in-backpropagation/index.md):** the outer product of [section 8.2](#82-where-the-matrix-product-is-hiding) written as one matrix product that handles a whole batch.
-- **[Post 16 - Coding backpropagation](../16-coding-backpropagation/index.md):** the `backward` method of `Layer_Dense`, the class version of the loop written here by hand.
+- **[Post 14 - Matrices in backpropagation](nn-014):** the outer product of [section 8.2](#82-where-the-matrix-product-is-hiding) written as one matrix product that handles a whole batch.
+- **[Post 16 - Coding backpropagation](nn-016):** the `backward` method of `Layer_Dense`, the class version of the loop written here by hand.

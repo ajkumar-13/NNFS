@@ -1,8 +1,5 @@
 """Post 13: three ways the layer backward pass goes wrong (section 9).
 
-Run from the series root:
-    python posts/13-backprop-through-a-layer/snippets/what_can_go_wrong.py
-
 Contents: a learning rate ten times larger, which switches every neuron off in one step; the
 two shape mistakes around the reshape, and the square layer that hides one of them; and one
 ReLU gate used for the whole layer, caught by a central difference.

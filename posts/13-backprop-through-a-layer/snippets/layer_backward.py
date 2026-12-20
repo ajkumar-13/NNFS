@@ -1,8 +1,5 @@
 """Post 13: the backward pass through a layer of three ReLU neurons, by hand and checked.
 
-Run from the series root:
-    python posts/13-backprop-through-a-layer/snippets/layer_backward.py
-
 Contents: the forward pass of section 4; the fifteen gradients of section 5 from a plain Python
 loop over neurons and inputs (section 5.1), compared with a central difference on each of the
 fifteen parameters (section 5.2); the same layer with one neuron switched off (section 5.3);
