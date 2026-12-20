@@ -1,8 +1,5 @@
 """Post 16, sections 2 to 6: Layer_Dense and Activation_ReLU with a backward method.
 
-Run from the series root:
-    python posts/16-coding-backpropagation/snippets/backward_classes.py
-
 Contents: the two classes; the batch of post 14 pushed through Layer_Dense.backward and compared
 with the numbers of posts 14 and 15; the three-element ReLU example; and a Dense, ReLU, Dense
 chain walked forward and then backward with a stand-in loss.

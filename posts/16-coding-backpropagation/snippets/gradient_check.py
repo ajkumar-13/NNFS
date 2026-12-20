@@ -1,8 +1,5 @@
 """Post 16, section 7: the two backward methods checked against central differences.
 
-Run from the series root:
-    python posts/16-coding-backpropagation/snippets/gradient_check.py
-
 A Dense, ReLU, Dense chain built from the classes of the post, in float64, with the central
 difference of post 10 at h = 1e-5. Every parameter is moved by +h and -h, the forward pass is
 rerun, and the measured slope is compared with what backward stored. The check is then repeated

@@ -1,8 +1,5 @@
 """Post 16, section 8: the ways a hand-written backward method fails.
 
-Run from the series root:
-    python posts/16-coding-backpropagation/snippets/what_can_go_wrong.py
-
 Contents: backward called before forward; a ReLU backward that aliases dvalues instead of
 copying it; four ways to write the bias sum and what each does to the biases; a cache
 overwritten by a second forward call; and the gradient at an input of exactly zero.
