@@ -1,8 +1,5 @@
 """Post 12: 200 iterations of gradient descent on one three-input ReLU neuron.
 
-Run from the series root:
-    python posts/12-backprop-through-a-single-neuron/snippets/training_loop.py
-
 Contents: the loop of section 9.2 (forward pass, backward pass, update), the loss at iterations
 0, 4, ..., 20, then every twentieth up to 120 and at 199, the first iteration at which the loss is exactly 0.0,
 and the parameters at the end.

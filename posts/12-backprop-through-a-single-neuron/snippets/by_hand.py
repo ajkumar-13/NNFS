@@ -1,8 +1,5 @@
 """Post 12: the forward pass, the four chain-rule factors and one update, checked in code.
 
-Run from the series root:
-    python posts/12-backprop-through-a-single-neuron/snippets/by_hand.py
-
 Contents: the forward pass of section 3; the four local derivatives and the four gradients of
 sections 4 and 5; a central-difference check of those gradients with h = 1e-5 (post 10,
 section 6.1); the single gradient-descent step of section 6; and the shrink factor 0.7 of the

@@ -526,8 +526,8 @@
         "training-loop"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In `snippets/training_loop.py` the line `lr = 0.01` is changed to `lr = 0.02` and the script is run again. What loss does it print, to four decimal places, on the line for iteration 4?",
+      "updated": "2026-12-20",
+      "prompt": "In `training_loop.py` the line `lr = 0.01` is changed to `lr = 0.02` and the script is run again. What loss does it print, to four decimal places, on the line for iteration 4?",
       "stimulus": {
         "kind": "code",
         "language": "python",

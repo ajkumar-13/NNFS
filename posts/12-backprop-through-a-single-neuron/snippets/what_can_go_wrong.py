@@ -1,8 +1,5 @@
 """Post 12: four ways the single-neuron backward pass goes wrong, each reproduced.
 
-Run from the series root:
-    python posts/12-backprop-through-a-single-neuron/snippets/what_can_go_wrong.py
-
 Contents (section 10): a sweep over the learning rate with the target at 0 and at 1; a neuron
 that starts with a negative pre-activation; a bias gradient wrongly multiplied by an input,
 caught by a central-difference check; and a central difference that straddles the ReLU corner.

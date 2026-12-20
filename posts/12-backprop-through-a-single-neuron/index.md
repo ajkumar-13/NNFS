@@ -1,8 +1,8 @@
 # 12 - Backpropagation through a single neuron
 
-> **TL;DR.** Backpropagation is the chain rule of [post 11](../11-the-chain-rule/index.md) walked from the loss back to the parameters, and the smallest network on which that chain has more than one factor is a single neuron with three inputs, a ReLU, and a squared-error loss. For one weight the chain has four local derivatives: three are shared by every parameter and multiply into one **upstream gradient**, here 12, and the fourth is the input attached to that weight, so the four gradients are 12, $-24$, 36, and 12. One gradient-descent step with a learning rate of 0.01 takes the loss from 36 to 17.64, and every further step multiplies it by 0.49. A central difference confirms the four gradients to within $10^{-9}$, and a 200-iteration loop confirms the decay.
+> **TL;DR.** Backpropagation is the chain rule of [post 11](nn-011) walked from the loss back to the parameters, and the smallest network on which that chain has more than one factor is a single neuron with three inputs, a ReLU, and a squared-error loss. For one weight the chain has four local derivatives: three are shared by every parameter and multiply into one **upstream gradient**, here 12, and the fourth is the input attached to that weight, so the four gradients are 12, $-24$, 36, and 12. One gradient-descent step with a learning rate of 0.01 takes the loss from 36 to 17.64, and every further step multiplies it by 0.49. A central difference confirms the four gradients to within $10^{-9}$, and a 200-iteration loop confirms the decay.
 >
-> **Prerequisites:** [Post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [Post 11](../11-the-chain-rule/index.md).
+> **Prerequisites:** [Post 10 - Derivatives, partial derivatives, and gradients](nn-010), [Post 11 - The chain rule](nn-011).
 > **Safe to skip?** Skip it if the reader can already write $\partial L / \partial w_i$ for a ReLU neuron with a squared-error loss as a product of local derivatives, say which of those factors every parameter shares, and predict the loss after one gradient-descent step.
 >
 > **After reading, you will be able to:**
@@ -19,11 +19,11 @@
 
 ## 1. The question: what does the chain rule look like on the smallest network?
 
-[Post 11](../11-the-chain-rule/index.md) stated the chain rule: the derivative of a composition is the product of the local derivatives along the chain. [Post 09](../09-introduction-to-optimisation/index.md) stated what the result is for: every parameter moves a small step against its own slope of the loss. What is still missing is one complete, worked case in which a loss is traced back to actual weights, with numbers at every step.
+[Post 11](nn-011) stated the chain rule: the derivative of a composition is the product of the local derivatives along the chain. [Post 09](nn-009) stated what the result is for: every parameter moves a small step against its own slope of the loss. What is still missing is one complete, worked case in which a loss is traced back to actual weights, with numbers at every step.
 
 This post takes the smallest network on which the chain rule still has more than one factor. It has one neuron, three inputs, three weights, one bias, a ReLU (rectified linear unit) activation, and a squared-error loss against a target. The question is: **which local derivatives multiply together to give the gradient of the loss with respect to each of the four parameters, and what do they come to?**
 
-The point is *not* to train a useful model. It is to derive every step of the backward pass by hand, check the result against a measurement, and spend it in a 200-iteration training loop. The later posts of Part V extend this same recipe, starting with [post 13](../13-backprop-through-a-layer/index.md). The algorithm itself is old: the papers of Linnainmaa (1970), Werbos (1974), and Rumelhart, Hinton, and Williams (1986) are listed under Further reading.
+The point is *not* to train a useful model. It is to derive every step of the backward pass by hand, check the result against a measurement, and spend it in a 200-iteration training loop. The later posts of Part V extend this same recipe, starting with [post 13](nn-013). The algorithm itself is old: the papers of Linnainmaa (1970), Werbos (1974), and Rumelhart, Hinton, and Williams (1986) are listed under Further reading.
 
 ---
 
@@ -38,7 +38,7 @@ A single neuron with three inputs:
 | Bias | $b$ | $1$ |
 | Target output | $y$ | $0$ |
 
-As in [post 01](../01-neurons-and-layers/index.md), the mathematics counts from 1 and the code from 0, so `inputs[0]` holds $x_1$. The forward computation is three functions, one after another:
+As in [post 01](nn-001), the mathematics counts from 1 and the code from 0, so `inputs[0]` holds $x_1$. The forward computation is three functions, one after another:
 
 $$z = x_1 w_1 + x_2 w_2 + x_3 w_3 + b,$$
 
@@ -46,15 +46,15 @@ $$\hat{y} = \text{ReLU}(z) = \max(0, z),$$
 
 $$L = (\hat{y} - y)^2 = \hat{y}^2 \quad (\text{since } y = 0).$$
 
-Here $z$ is the pre-activation of [post 01](../01-neurons-and-layers/index.md) (the weighted sum plus the bias) and $\hat{y}$ is the output of the neuron. In posts 06 to 08, $\hat{y}$ was a predicted probability; here it is a prediction of a real number, and the target $y$ is a real number as well.
+Here $z$ is the pre-activation of [post 01](nn-001) (the weighted sum plus the bias) and $\hat{y}$ is the output of the neuron. In posts 06 to 08, $\hat{y}$ was a predicted probability; here it is a prediction of a real number, and the target $y$ is a real number as well.
 
 The inputs and the target are data. They do not change during training and are treated as constants throughout the backward pass. The three weights and the bias are the parameters, the four numbers gradient descent is allowed to move.
 
-**Goal of this post:** compute $\partial L / \partial w_1$, $\partial L / \partial w_2$, $\partial L / \partial w_3$, and $\partial L / \partial b$. Together those four numbers are the gradient $\nabla L$ of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 4](../10-derivatives-partial-derivatives-and-gradients/index.md#4-the-gradient), and they are everything the update rule needs.
+**Goal of this post:** compute $\partial L / \partial w_1$, $\partial L / \partial w_2$, $\partial L / \partial w_3$, and $\partial L / \partial b$. Together those four numbers are the gradient $\nabla L$ of [post 10](nn-010), section 4, and they are everything the update rule needs.
 
 ### 2.1. Why squared error here and not cross-entropy
 
-Squared error is the loss for a real-valued target ([post 08](../08-loss-categorical-cross-entropy/index.md), [section 2.2](../08-loss-categorical-cross-entropy/index.md#22-what-this-loss-is-not)), and its derivative is one line: $\partial L / \partial \hat{y} = 2(\hat{y} - y)$. Averaged over a batch it is the mean squared error of the regression project `nn-p04`. Cross-entropy returns in [post 18](../18-backpropagation-through-the-loss-function/index.md).
+Squared error is the loss for a real-valued target ([post 08](nn-008), section 2.2), and its derivative is one line: $\partial L / \partial \hat{y} = 2(\hat{y} - y)$. Averaged over a batch it is the mean squared error of the regression project `nn-p04`. Cross-entropy returns in [post 18](nn-018).
 
 ---
 
@@ -88,7 +88,7 @@ Each of the four factors is a **local derivative**: the derivative of one functi
 
 $$\frac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y) = 2 \cdot (6 - 0) = 12.$$
 
-**Factor 2** is the derivative of ReLU at $z = 6$. Since $z > 0$, the derivative is $1$ ([post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 3.1](../10-derivatives-partial-derivatives-and-gradients/index.md#31-worked-examples)):
+**Factor 2** is the derivative of ReLU at $z = 6$. Since $z > 0$, the derivative is $1$ ([post 10](nn-010), section 3.1):
 
 $$\frac{\partial \hat{y}}{\partial z} = 1.$$
 
@@ -104,7 +104,7 @@ Multiplying all four:
 
 $$\frac{\partial L}{\partial w_1} = 12 \cdot 1 \cdot 1 \cdot 1 = 12.$$
 
-That is the gradient of the loss with respect to the first weight. It is a rate ([post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 2.4](../10-derivatives-partial-derivatives-and-gradients/index.md#24-what-a-derivative-is-not)): nudging $w_1$ up by $0.001$ raises the loss by about $0.012$. Three more parameters remain.
+That is the gradient of the loss with respect to the first weight. It is a rate ([post 10](nn-010), section 2.4): nudging $w_1$ up by $0.001$ raises the loss by about $0.012$. Three more parameters remain.
 
 ### 4.1. The pattern is clearer than the formula
 
@@ -117,11 +117,11 @@ In one line each:
 
 $$\frac{\partial L}{\partial w_i} = \frac{\partial L}{\partial z} \cdot x_i, \qquad \frac{\partial L}{\partial b} = \frac{\partial L}{\partial z}.$$
 
-This is the part that scales unchanged to bigger networks: every weight's gradient is **the upstream gradient times the input connected to that weight**. That one sentence is most of backpropagation. Here every factor is a plain scalar; in the next posts the same sentence holds with the upstream gradient and the inputs promoted to vectors and matrices, and from [post 16](../16-coding-backpropagation/index.md) on the upstream gradient is the array called `dvalues`.
+This is the part that scales unchanged to bigger networks: every weight's gradient is **the upstream gradient times the input connected to that weight**. That one sentence is most of backpropagation. Here every factor is a plain scalar; in the next posts the same sentence holds with the upstream gradient and the inputs promoted to vectors and matrices, and from [post 16](nn-016) on the upstream gradient is the array called `dvalues`.
 
 ### 4.2. When the ReLU is off
 
-Factor 2 is 1 only because $z = 6$ is positive. If the pre-activation were negative, the ReLU would output 0, its derivative would be 0, and the upstream gradient would be factor 1 times 0, which is 0 whatever the loss is. All four gradients would then be zero and no parameter would move. This is the dead neuron of [post 06](../06-activation-functions-relu-and-softmax/index.md), [section 2.2](../06-activation-functions-relu-and-softmax/index.md#22-what-relu-is-not), on the smallest possible scale: with a single sample, one negative pre-activation is enough. At exactly $z = 0$ the code uses a derivative of 0, the convention of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 3.1](../10-derivatives-partial-derivatives-and-gradients/index.md#31-worked-examples).
+Factor 2 is 1 only because $z = 6$ is positive. If the pre-activation were negative, the ReLU would output 0, its derivative would be 0, and the upstream gradient would be factor 1 times 0, which is 0 whatever the loss is. All four gradients would then be zero and no parameter would move. This is the dead neuron of [post 06](nn-006), section 2.2, on the smallest possible scale: with a single sample, one negative pre-activation is enough. At exactly $z = 0$ the code uses a derivative of 0, the convention of [post 10](nn-010), section 3.1.
 
 ---
 
@@ -140,13 +140,13 @@ As a vector, $\nabla L = (12, -24, 36, 12)$.
 
 The signs make sense. The output, 6, is above the target, 0, so the loss falls when $z$ falls. The weight $w_2$ is multiplied by a negative input, so increasing $w_2$ lowers $z$: its gradient is negative, and the update will *increase* it. The other three gradients are positive, and the update will decrease those parameters.
 
-The sizes follow the inputs: $w_3$ has the largest input and the largest gradient, and a weight whose input is 0 would have a gradient of 0 however large the upstream gradient, because with that input the weight has no effect on the output. [Section 9.1](#91-the-four-gradients-computed-and-measured) measures the four numbers with the central difference of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) and finds the same values.
+The sizes follow the inputs: $w_3$ has the largest input and the largest gradient, and a weight whose input is 0 would have a gradient of 0 however large the upstream gradient, because with that input the weight has no effect on the output. [Section 9.1](#91-the-four-gradients-computed-and-measured) measures the four numbers with the central difference of [post 10](nn-010) and finds the same values.
 
 ---
 
 ## 6. One gradient-descent step
 
-With a learning rate $\alpha = 0.01$ and the update rule of [post 09](../09-introduction-to-optimisation/index.md), $w_{\text{new}} = w_{\text{old}} - \alpha \cdot (\partial L / \partial w)$, applied to each parameter:
+With a learning rate $\alpha = 0.01$ and the update rule of [post 09](nn-009), $w_{\text{new}} = w_{\text{old}} - \alpha \cdot (\partial L / \partial w)$, applied to each parameter:
 
 | Parameter | Old value | Gradient | $-\alpha \cdot \text{gradient}$ | New value |
 |:---:|:---:|:---:|:---:|:---:|
@@ -189,7 +189,7 @@ The formula $L_t = 36 \cdot 0.49^{\,t}$ is positive for every $t$. In exact arit
 
 The first is display rounding. Printed to four decimal places, the loss reads `0.0000` from iteration 19 onward, but at iteration 20 its value is $36 \cdot 0.49^{20} \approx 2.3 \times 10^{-5}$: a small positive number, with a non-zero gradient.
 
-The second is real. In the float64 run of [section 9.2](#92-the-training-loop) the loss does become exactly `0.0`, at iteration 113. The pre-activation is a sum of four terms of ordinary size, and such a sum cannot resolve a result much smaller than $10^{-16}$ (the rounding error of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 6.1](../10-derivatives-partial-derivatives-and-gradients/index.md#61-forward-against-central-and-the-sweep-over-the-step-size)). At iteration 100 the computed $z$ is $1.8 \times 10^{-15}$, and at iteration 113 the four terms cancel exactly; from then on every gradient is zero. Whether the loss lands on exactly `0.0`, and at which iteration, is a property of the rounding: it can differ between machines and NumPy builds, and regrouping the update as `(lr * upstream) * inputs` leaves this run stalled at $z = 2.2 \times 10^{-16}$ with no exact zero at all. The geometric decay before that point does not change.
+The second is real. In the float64 run of [section 9.2](#92-the-training-loop) the loss does become exactly `0.0`, at iteration 113. The pre-activation is a sum of four terms of ordinary size, and such a sum cannot resolve a result much smaller than $10^{-16}$ (the rounding error of [post 10](nn-010), section 6.1). At iteration 100 the computed $z$ is $1.8 \times 10^{-15}$, and at iteration 113 the four terms cancel exactly; from then on every gradient is zero. Whether the loss lands on exactly `0.0`, and at which iteration, is a property of the rounding: it can differ between machines and NumPy builds, and regrouping the update as `(lr * upstream) * inputs` leaves this run stalled at $z = 2.2 \times 10^{-16}$ with no exact zero at all. The geometric decay before that point does not change.
 
 The figure below draws both on a log axis, where a constant factor per step is a straight line.
 
@@ -214,25 +214,25 @@ Loss  <-  ReLU  <-  Sum  <-  Multiply  <-  Weights
 
 The running gradient is 12 on leaving the loss, still 12 after the ReLU and after the sum, and becomes $12 x_i$ at weight $i$.
 
-The factors are plain numbers, so the direction of the walk does not change the product. It changes the cost. From the loss, the shared factors 1 to 3 are computed once and reused: four gradients cost one upstream gradient and four multiplications. From a parameter, the whole chain has to be walked again for every parameter. A network has many parameters and one loss, so the walk starts at the loss; that is the "back" in backpropagation, and the reason a complete gradient costs about one more pass through the network ([post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 4.3](../10-derivatives-partial-derivatives-and-gradients/index.md#43-what-the-gradient-is-not)).
+The factors are plain numbers, so the direction of the walk does not change the product. It changes the cost. From the loss, the shared factors 1 to 3 are computed once and reused: four gradients cost one upstream gradient and four multiplications. From a parameter, the whole chain has to be walked again for every parameter. A network has many parameters and one loss, so the walk starts at the loss; that is the "back" in backpropagation, and the reason a complete gradient costs about one more pass through the network ([post 10](nn-010), section 4.3).
 
 ---
 
 ## 8. What this version of backpropagation is *not*
 
-- **It is not vectorised.** [Section 9](#9-make-it-run-the-hand-calculation-and-the-200-iteration-loop) treats one neuron and one sample with scalar arithmetic. Posts [13](../13-backprop-through-a-layer/index.md) and [14](../14-matrices-in-backpropagation/index.md) compute the same thing for a layer and a batch.
-- **It is not the gradient with respect to the inputs.** This post computes $\partial L / \partial w$, not $\partial L / \partial x$, which is what a layer passes back to the layer before it ([post 15](../15-gradients-with-respect-to-inputs/index.md)).
-- **It is not a numerical gradient.** The central difference appears in [section 9.1](#91-the-four-gradients-computed-and-measured) only as a check. Checking a complete network that way is the subject of [post 21](../21-coding-the-full-backpropagation/index.md).
+- **It is not vectorised.** [Section 9](#9-make-it-run-the-hand-calculation-and-the-200-iteration-loop) treats one neuron and one sample with scalar arithmetic. Posts [13](nn-013) and [14](nn-014) compute the same thing for a layer and a batch.
+- **It is not the gradient with respect to the inputs.** This post computes $\partial L / \partial w$, not $\partial L / \partial x$, which is what a layer passes back to the layer before it ([post 15](nn-015)).
+- **It is not a numerical gradient.** The central difference appears in [section 9.1](#91-the-four-gradients-computed-and-measured) only as a check. Checking a complete network that way is the subject of [post 21](nn-021).
 
 ---
 
 ## 9. Make it run: the hand calculation and the 200-iteration loop
 
-Three scripts under `snippets/` produce every number the post quotes. Each runs from the series root in about a second, uses no random numbers, and needs only NumPy:
+Three scripts in the [code panel](codebox) produce every number the post quotes. Each runs in about a second, uses no random numbers, and needs only NumPy:
 
-- `python posts/12-backprop-through-a-single-neuron/snippets/by_hand.py` runs sections 3 to 6 and the gradient check of [section 9.1](#91-the-four-gradients-computed-and-measured).
-- `python posts/12-backprop-through-a-single-neuron/snippets/training_loop.py` runs the loop of [section 9.2](#92-the-training-loop).
-- `python posts/12-backprop-through-a-single-neuron/snippets/what_can_go_wrong.py` runs [section 10](#10-what-can-go-wrong).
+- [`by_hand.py`](codebox) runs sections 3 to 6 and the gradient check of [section 9.1](#91-the-four-gradients-computed-and-measured).
+- [`training_loop.py`](codebox) runs the loop of [section 9.2](#92-the-training-loop).
+- [`what_can_go_wrong.py`](codebox) runs [section 10](#10-what-can-go-wrong).
 
 ### 9.1. The four gradients, computed and measured
 
@@ -250,9 +250,9 @@ def backward(z, yhat, inputs, target):
     return upstream, dweights, dbias
 ```
 
-A leading `d` marks the gradient of the loss with respect to the named quantity (`notation_guide.md`), and `upstream * inputs` multiplies one number by an array of three, giving all three weight gradients at once. The script prints the factors and gradients of sections [4](#4-the-backward-pass) and [5](#5-all-four-gradients).
+A leading `d` marks the gradient of the loss with respect to the named quantity, and `upstream * inputs` multiplies one number by an array of three, giving all three weight gradients at once. The script prints the factors and gradients of sections [4](#4-the-backward-pass) and [5](#5-all-four-gradients).
 
-A derivation can be wrong in ways that still produce plausible numbers, so the script also *measures* the four gradients with the central difference of [post 10](../10-derivatives-partial-derivatives-and-gradients/index.md) and the step that post settled on, $h = 10^{-5}$: each parameter in turn is moved to $+h$ and to $-h$ with the other three held fixed, and the difference of the two losses is divided by $2h$. The measurement, `numerical_gradients` in the script, never looks at the chain rule:
+A derivation can be wrong in ways that still produce plausible numbers, so the script also *measures* the four gradients with the central difference of [post 10](nn-010) and the step that post settled on, $h = 10^{-5}$: each parameter in turn is moved to $+h$ and to $-h$ with the other three held fixed, and the difference of the two losses is divided by $2h$. The measurement, `numerical_gradients` in the script, never looks at the chain rule:
 
 ```text
 == The same four numbers measured: central difference, h = 1e-5
@@ -267,7 +267,7 @@ The two columns agree to better than $10^{-9}$. The measurement needed eight for
 
 ### 9.2. The training loop
 
-`snippets/training_loop.py` repeats the three stages (forward pass, backward pass, update) 200 times. After its docstring and the NumPy import, the file is:
+[`training_loop.py`](codebox) repeats the three stages (forward pass, backward pass, update) 200 times. After its docstring and the NumPy import, the file is:
 
 ```python
 inputs = np.array([1.0, -2.0, 3.0])
@@ -345,7 +345,7 @@ Forward to compute, backward to differentiate, update to descend: every training
 
 ## 10. What can go wrong?
 
-`snippets/what_can_go_wrong.py` reproduces the failures below. The first is the learning rate. With a general target $y$ the algebra of [section 6](#6-one-gradient-descent-step) gives $z_{\text{new}} - y = (z - y)(1 - 30\alpha)$ for as long as $z$ stays positive: the gap between output and target shrinks by the factor. The script sweeps the learning rate for the target 0 of this post and for a target of 1:
+[`what_can_go_wrong.py`](codebox) reproduces the failures below. The first is the learning rate. With a general target $y$ the algebra of [section 6](#6-one-gradient-descent-step) gives $z_{\text{new}} - y = (z - y)(1 - 30\alpha)$ for as long as $z$ stays positive: the gap between output and target shrinks by the factor. The script sweeps the learning rate for the target 0 of this post and for a target of 1:
 
 ```text
 == 1. The learning rate: z after the first update, and the loss after 200 updates
@@ -377,7 +377,7 @@ dbias = upstream * x_3  (wrong)   =   36.0   central difference 12.000000   rela
 - **With the target of this post, the same overshoot looks like a success.** For $y = 0$ every $\alpha$ from 0.035 upward ends with a loss of exactly zero after a single update, including $\alpha = 1$, which throws $z$ to $-174$. A dead neuron outputs 0, and 0 happens to be the target: the run switched the neuron off, and the loss cannot tell the difference. Hence the second sweep, with a target of 1.
 - **The neuron starts dead.** With weights $(-3, -1, -2)$ the pre-activation is $-6$ and, as [section 4.2](#42-when-the-relu-is-off) said, all four gradients are zero: the script's loss against a target of 1 is still 1.0 after 200 updates. No learning rate helps.
 - **The bias gradient is multiplied by an input.** The bias gradient is the upstream gradient alone. The update still runs with a wrong one, so the error is easy to miss by eye, but the central difference above catches it at once. The relative error is the absolute difference of the two values divided by the larger of their absolute values. Multiplying by $x_1 = 1$ would have gone unnoticed, which is a reason not to test with inputs equal to 1.
-- **The gradient check lands on the corner.** At a pre-activation of exactly 0 the script's backward pass returns a bias gradient of 0 and the central difference about $-1$; the comparison is invalid there, not the backward pass ([post 10](../10-derivatives-partial-derivatives-and-gradients/index.md), [section 7](../10-derivatives-partial-derivatives-and-gradients/index.md#7-what-can-go-wrong)).
+- **The gradient check lands on the corner.** At a pre-activation of exactly 0 the script's backward pass returns a bias gradient of 0 and the central difference about $-1$; the comparison is invalid there, not the backward pass ([post 10](nn-010), section 7).
 
 ---
 
@@ -418,5 +418,5 @@ dbias = upstream * x_3  (wrong)   =   36.0   central difference 12.000000   rela
 
 ## What to read next
 
-- **[Post 13 - Backpropagation through a layer of neurons](../13-backprop-through-a-layer/index.md):** the same recipe for several neurons that share one set of inputs.
-- **[Post 16 - Coding backpropagation](../16-coding-backpropagation/index.md):** where the upstream gradient becomes `dvalues` and the recipe becomes a `backward` method on `Layer_Dense`.
+- **[Post 13 - Backpropagation through a layer of neurons](nn-013):** the same recipe for several neurons that share one set of inputs.
+- **[Post 16 - Coding backpropagation](nn-016):** where the upstream gradient becomes `dvalues` and the recipe becomes a `backward` method on `Layer_Dense`.
