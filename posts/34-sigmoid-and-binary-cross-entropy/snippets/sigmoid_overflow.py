@@ -1,8 +1,5 @@
 """Post 34, section 2.1: what the one-line sigmoid does on large logits, and the form that avoids it.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/sigmoid_overflow.py
-
 Float64 unless a line says float32; no nnfs.init(). Needs only NumPy. Takes about a second.
 """
 import warnings

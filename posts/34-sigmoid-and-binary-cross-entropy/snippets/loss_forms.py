@@ -1,8 +1,5 @@
 """Post 34, section 3: binary cross-entropy without a clip, with the clip, and from the logit.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/loss_forms.py
-
 Float64, no nnfs.init(). Needs only NumPy. Takes about a second.
 """
 import warnings

@@ -1,8 +1,5 @@
 """Post 34, section 7: a two-output softmax head and a one-output sigmoid head are the same model.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/softmax_equivalence.py
-
 The softmax classes are those of post 19, imported from network.py. Float64, no nnfs.init().
 Needs only NumPy. Takes about a second.
 """

@@ -1,8 +1,5 @@
 """Post 34, sections 2, 4 and 5: the stable sigmoid, the combined class, and one worked batch.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/binary_classes.py
-
 Activation_Sigmoid is the class of post 17 with a new forward; its backward is unchanged.
 Activation_Sigmoid_Loss_BinaryCrossentropy is new. The other scripts of this post import both.
 Float64, no nnfs.init(). Needs only NumPy. Takes about a second.

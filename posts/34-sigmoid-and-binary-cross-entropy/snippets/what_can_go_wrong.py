@@ -1,8 +1,5 @@
 """Post 34, section 9: mistakes around the sigmoid head, each run and measured.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/what_can_go_wrong.py
-
 Float64, no nnfs.init(). Needs only NumPy. Takes about a second.
 """
 import numpy as np

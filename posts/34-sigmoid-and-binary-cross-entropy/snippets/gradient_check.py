@@ -1,8 +1,5 @@
 """Post 34, sections 4 and 6: the combined gradient against a central difference, and the two-step route.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/gradient_check.py
-
 Central difference with h = 1e-5 in float64, relative error with a pass mark of 1e-7 (posts 10, 16
 and 21). The script does not call nnfs.init(). Needs only NumPy. Takes about a second.
 """

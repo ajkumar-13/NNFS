@@ -1,8 +1,5 @@
 """Post 34, section 7: ten seeds of the two-moons network, once with each head.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/seeds.py
-
 One row per seed, measured forward-only after the last update. A seed fixes the data, the split
 and the initial weights together. Both loss columns are data losses, without the L2 penalty.
 

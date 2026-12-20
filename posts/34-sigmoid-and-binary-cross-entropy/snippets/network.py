@@ -1,8 +1,5 @@
 """Post 34, section 7: the two-moons network with a sigmoid head and with a two-output softmax head.
 
-Run from the series root:
-    python posts/34-sigmoid-and-binary-cross-entropy/snippets/network.py
-
 Contents: Layer_Dense of post 30 with the init argument of post 33; Activation_ReLU (post 16);
 Activation_Softmax, Loss, Loss_CategoricalCrossentropy and the combined softmax class (posts 19
 and 30); Optimizer_Adam (post 27), all unchanged; the sigmoid classes of this post, imported from
