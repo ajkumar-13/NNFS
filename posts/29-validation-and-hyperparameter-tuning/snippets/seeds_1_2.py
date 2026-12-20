@@ -1,8 +1,5 @@
 """Post 29, sections 5 and 8: the learning-rate comparison and the grid for seeds 1 and 2.
 
-Run from the series root:
-    python posts/29-validation-and-hyperparameter-tuning/snippets/seeds_1_2.py
-
 Each seed draws its own data, folds and initial weights. 72 trainings of 1,000 epochs:
 about 60 seconds. Needs NumPy and the nnfs package.
 """

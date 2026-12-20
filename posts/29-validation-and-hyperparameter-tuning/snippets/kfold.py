@@ -1,8 +1,5 @@
 """Post 29, sections 4 and 10: k_fold_split, the training and scoring helpers, and checks of the split.
 
-Run from the series root:
-    python posts/29-validation-and-hyperparameter-tuning/snippets/kfold.py
-
 Contents: the network classes of posts 16 and 19 and Optimizer_Adam of post 27, unchanged;
 k_fold_indices and k_fold_split; train(), accuracy(), k_fold_accuracies() and draw_data(), which the
 other snippets of this post import; checks that the folds partition the data; and two faulty splits, measured.

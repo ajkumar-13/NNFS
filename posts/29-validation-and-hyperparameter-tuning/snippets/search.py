@@ -1,8 +1,5 @@
 """Post 29, section 5: five learning rates compared by 5-fold cross-validation, seed 0.
 
-Run from the series root:
-    python posts/29-validation-and-hyperparameter-tuning/snippets/search.py
-
 25 trainings of 1,000 epochs: about 25 seconds. Needs NumPy and the nnfs package.
 seeds_1_2.py and seeds_3_4.py repeat the comparison for four more seeds.
 """

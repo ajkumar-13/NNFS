@@ -1,8 +1,5 @@
 """Post 29, section 3: the spread of one validation split against the spread of a 5-fold mean.
 
-Run from the series root:
-    python posts/29-validation-and-hyperparameter-tuning/snippets/steadiness.py
-
 The 300 points of seed 0, a learning rate of 0.1 and the same initial weights throughout; only the
 shuffle that makes the folds changes, eight times. 40 trainings of 1,000 epochs: about 25 seconds.
 Needs NumPy and the nnfs package.

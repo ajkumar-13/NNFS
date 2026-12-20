@@ -1,8 +1,5 @@
 """Post 29, section 2: what choosing a setting by its test accuracy does to the reported number.
 
-Run from the series root:
-    python posts/29-validation-and-hyperparameter-tuning/snippets/test_set_tuning.py
-
 For each of five seeds: eight learning rates are trained on the same 300 points, 200 test sets of
 300 points are drawn, and 30,000 further points stand in for unseen data. On every test set the
 setting with the highest test accuracy is chosen, and its test accuracy is compared with its

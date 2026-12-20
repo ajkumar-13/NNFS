@@ -1,8 +1,5 @@
 """Post 29, section 6: a preprocessing step fitted before the split, and the same step fitted inside each fold.
 
-Run from the series root:
-    python posts/29-validation-and-hyperparameter-tuning/snippets/leakage.py
-
 The data are pure noise: 100 rows, 2,000 standard-normal features, and labels that are a random
 half 0 and half 1, so no classifier can do better than 0.5 on new rows. The preprocessing step keeps
 the 20 features whose class means differ most. Ten seeds, no training loop: about 3 seconds.

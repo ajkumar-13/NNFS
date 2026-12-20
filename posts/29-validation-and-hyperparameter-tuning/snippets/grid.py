@@ -1,8 +1,5 @@
 """Post 29, section 8: a two-by-two grid scored by 5-fold cross-validation, and the test set opened once.
 
-Run from the series root:
-    python posts/29-validation-and-hyperparameter-tuning/snippets/grid.py
-
 21 trainings of 1,000 epochs: about 20 seconds. Needs NumPy and the nnfs package.
 seeds_1_2.py and seeds_3_4.py repeat the grid for four more seeds.
 """
