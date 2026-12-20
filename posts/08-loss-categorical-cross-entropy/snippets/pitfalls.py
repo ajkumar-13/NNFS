@@ -1,8 +1,5 @@
 """Post 08, section 9 and the pitfalls: each failure, run once so the symptom is on the page.
 
-Run from the series root:
-    python posts/08-loss-categorical-cross-entropy/snippets/pitfalls.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 """
 import warnings

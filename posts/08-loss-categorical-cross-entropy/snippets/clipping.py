@@ -1,8 +1,5 @@
 """Post 08, section 6: what log(0) does to the loss, and what the clip changes.
 
-Run from the series root:
-    python posts/08-loss-categorical-cross-entropy/snippets/clipping.py
-
 Needs only NumPy.
 """
 import warnings

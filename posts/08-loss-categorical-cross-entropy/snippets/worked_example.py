@@ -1,8 +1,5 @@
 """Post 08, sections 4 and 5: the worked batch, read with integer labels and with one-hot labels.
 
-Run from the series root:
-    python posts/08-loss-categorical-cross-entropy/snippets/worked_example.py
-
 Needs only NumPy.
 """
 import numpy as np

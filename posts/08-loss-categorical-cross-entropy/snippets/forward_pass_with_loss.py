@@ -1,8 +1,5 @@
 """Post 08, sections 7 and 8: the two loss classes, then post 07's forward pass with a loss and an accuracy.
 
-Run from the series root:
-    python posts/08-loss-categorical-cross-entropy/snippets/forward_pass_with_loss.py
-
 Needs NumPy and the nnfs helper package (pip install nnfs).
 Layer_Dense, Activation_ReLU and Activation_Softmax are the classes of posts 04 and 06, unchanged.
 """

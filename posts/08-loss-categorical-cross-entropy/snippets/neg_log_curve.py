@@ -1,8 +1,5 @@
 """Post 08, sections 2.1, 3 and 8.1: the -log(p) curve as numbers.
 
-Run from the series root:
-    python posts/08-loss-categorical-cross-entropy/snippets/neg_log_curve.py
-
 Needs only NumPy.
 """
 import numpy as np

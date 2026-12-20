@@ -1,8 +1,5 @@
 """Post 08, section 8.2: two batches with the same accuracy and different losses.
 
-Run from the series root:
-    python posts/08-loss-categorical-cross-entropy/snippets/loss_vs_accuracy.py
-
 Needs only NumPy.
 """
 import numpy as np
