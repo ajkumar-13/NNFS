@@ -1,15 +1,15 @@
 """Post 22, sections 4 and 6: the documented run repeated from other seeds, and run for longer.
 
-Run from the series root:
-    python posts/22-gradient-descent-optimiser/snippets/seed_spread.py          seeds 0 to 4
-    python posts/22-gradient-descent-optimiser/snippets/seed_spread.py 10       seeds 0 to 9
-    python posts/22-gradient-descent-optimiser/snippets/seed_spread.py long     50,001 epochs, seeds 0 to 4
+Arguments:
+    (none)  seeds 0 to 4
+    10      seeds 0 to 9
+    long    50,001 epochs, seeds 0 to 4
 
 Each run calls np.random.seed(seed) after nnfs.init() and then draws the data and the weights, so
 seed 0 is the run of train_sgd.py. Everything else is that run: the 2 -> 64 -> 3 network, float32,
 Optimizer_SGD(learning_rate=1.0), full-batch epochs.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Needs NumPy and the nnfs helper package.
 """
 import sys
 

@@ -1,13 +1,10 @@
 """Post 22, section 8: three ways the training loop goes wrong.
 
-Run from the series root:
-    python posts/22-gradient-descent-optimiser/snippets/what_can_go_wrong.py
-
 Contents: the optimiser called where it has nothing to read; one layer left out of the update;
 and the gradient added instead of subtracted. The setup is that of train_sgd.py, with the seeds of
 seed_spread.py.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Needs NumPy and the nnfs helper package.
 """
 import warnings
 

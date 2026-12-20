@@ -1,8 +1,5 @@
 """Post 22, section 2: one call of Optimizer_SGD.update_params, twice.
 
-Run from the series root:
-    python posts/22-gradient-descent-optimiser/snippets/one_update.py
-
 Contents: one update on numbers small enough to check by hand, made on an object that is not a
 layer; and the single update of post 20, section 5, repeated with the class on the same batch and
 the same seed.

@@ -1,8 +1,5 @@
 """Post 22, section 2: the Optimizer_SGD class and the classes it updates.
 
-Run from the series root:
-    python posts/22-gradient-descent-optimiser/snippets/optimizer_sgd.py
-
 Contents: Layer_Dense and Activation_ReLU of post 16 and the softmax, loss and combined classes
 of post 19, unchanged, and Optimizer_SGD. The other scripts of this post import their classes from
 this file; run on its own it prints what the optimiser consists of.

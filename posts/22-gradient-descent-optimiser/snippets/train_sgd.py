@@ -1,13 +1,10 @@
 """Post 22, sections 3 and 4: the training loop, and the documented run of Part VI.
 
-Run from the series root:
-    python posts/22-gradient-descent-optimiser/snippets/train_sgd.py
-
 Contents: the 2 -> 64 -> 3 spiral classifier trained for 10,001 epochs of full-batch gradient
 descent with Optimizer_SGD(learning_rate=1.0); the log every 1,000 epochs; and what the loss and
 the accuracy did between the logged epochs.
 
-Needs NumPy and the nnfs helper package (pip install nnfs). nnfs.init() seeds NumPy with 0.
+Needs NumPy and the nnfs helper package. nnfs.init() seeds NumPy with 0.
 """
 import numpy as np
 import nnfs
