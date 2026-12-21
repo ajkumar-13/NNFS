@@ -241,7 +241,7 @@ For a reader with no problem in mind, one order that works:
 
 **A re-implementation in a framework does not reproduce the series' numbers.** The defaults differ. `torch.nn.Linear` draws its weights and its biases from a uniform distribution whose width depends on the number of inputs, where this series began with `0.01 * randn` and zero biases; the `eps` of `torch.optim.Adam` defaults to $10^{-8}$, where the series' classes use $10^{-7}$; the random streams differ. A matching architecture with a different final accuracy is expected, and the comparison that means something is that of Part VI: several seeds on each side.
 
-**A single run in a paper or a tutorial is read as a ranking.** [post 27](nn-027) found Adam best of six optimisers on seed 0 and on no other seed of five. A table with one number per method deserves the same caution.
+**A single run in a paper or a tutorial is read as a ranking.** [Post 27](nn-027) found Adam best of six optimisers on seed 0 and on no other seed of five. A table with one number per method deserves the same caution.
 
 **The reading is done in the wrong order.** The LSTM and transformer papers were written for readers who knew the models before them, so the essays of [section 2](#2-new-layer-types) come first. The transformer paper presents its model as a replacement for recurrent encoder-decoders, so recurrence comes before attention. One framework and one device carry everything in [section 7](#7-choosing-what-to-study-next).
 

@@ -90,7 +90,7 @@ The series has stored weights in two layouts, and the code line for the input gr
 | One row per neuron (posts 01 to 03, and the worked examples of posts [13](nn-013) and [14](nn-014)) | `weights`, which holds $\mathbf{W}^\top$ | $(m, n)$ | `X @ weights.T` | `dL_dZ @ weights` |
 | One column per neuron (`Layer_Dense`, [post 04](nn-004) onward) | `self.weights`, which holds $\mathbf{W}$ | $(n, m)$ | `np.dot(inputs, self.weights)` | `np.dot(dvalues, self.weights.T)` |
 
-Both lines compute $(\partial L / \partial \mathbf{Z}) \, \mathbf{W}^\top$. In the first layout the array already *is* the transpose, so the `.T` sits in the forward line; in the second it sits in the backward line. The rule that survives both: **the input gradient multiplies by the transpose of whatever matrix the forward pass multiplied by.** [post 14](nn-014), section 8, reconciles the two layouts for the weight gradient in the same way.
+Both lines compute $(\partial L / \partial \mathbf{Z}) \, \mathbf{W}^\top$. In the first layout the array already *is* the transpose, so the `.T` sits in the forward line; in the second it sits in the backward line. The rule that survives both: **the input gradient multiplies by the transpose of whatever matrix the forward pass multiplied by.** [Post 14](nn-014), section 8, reconciles the two layouts for the weight gradient in the same way.
 
 The worked example keeps the one-row-per-neuron array of posts [13](nn-013) and [14](nn-014). For two-dimensional arrays `a @ b` and `np.dot(a, b)` are the same operation.
 

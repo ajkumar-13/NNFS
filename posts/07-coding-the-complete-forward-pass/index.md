@@ -240,7 +240,7 @@ A boundary section, because the integration is the headline and the limits are e
 - **It is not training.** The weights are random and stay random. No gradients are computed. No optimiser runs.
 - **It is not a measurement of model quality.** The script prints probabilities and nothing else. [Section 5](#5-what-the-uniform-output-means) scores them once by hand; the loss, the number that training will push down, arrives in [post 08](nn-008) together with accuracy as a reported metric.
 - **It is not the only architecture this code supports.** The same three classes wire up a feed-forward classifier of any depth. Adding a second hidden layer is one more `Layer_Dense` and `Activation_ReLU` pair in front of the output layer.
-- **It is not a final implementation.** [post 16](nn-016) revisits `Layer_Dense.forward` and adds `self.inputs = inputs` so that the backward pass can use it. The current version is the smallest forward-pass-only form.
+- **It is not a final implementation.** [Post 16](nn-016) revisits `Layer_Dense.forward` and adds `self.inputs = inputs` so that the backward pass can use it. The current version is the smallest forward-pass-only form.
 
 ---
 
