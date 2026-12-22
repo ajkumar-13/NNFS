@@ -1,6 +1,6 @@
 # Setting up and running the series
 
-Every command the series needs, kept in one place for setting up a server or a fresh machine. Readers run a post's scripts from its code panel; the posts carry no commands.
+Every command the series needs, kept in one place for setting up a server or a fresh machine. Readers run a post's scripts from its code panel; the posts carry no commands. **For the axonn.in team:** the last section, "The website's code panel (for the axonn.in team)", lists everything the server needs for the code panel.
 
 ## Environment
 
@@ -151,4 +151,44 @@ python tools/lint_repo.py                                         # validator pl
 python tools/lint_repo.py --posts 01 --run                        # one post, with its snippets
 python ../series-standard/tools/publish_rules.py .                # what is published
 python ../series-standard/tools/build_questions_html.py .         # question review viewer into .review/
+```
+
+## The website's code panel (for the axonn.in team)
+
+This section lists what the server needs so that the Run button works on all 192 scripts the posts show, which are the `.py` files at the top level of each `snippets/` folder. All 192 were run on 2026-12-22 on the author's Windows laptop, from a copy of the committed files, each from its own folder, with outgoing network connections refused. All exited normally and printed a result. They were not run on Linux.
+
+**Files.** A post's own `snippets/` folder is enough. Some scripts import another script of the same folder, so copy the whole folder and not only the open file. No script reads anything outside it, and the data is generated in memory.
+
+**Packages.** Tested with Python 3.13.5 and these versions:
+
+| Package | Version tested | Needed by |
+|---|---|---|
+| `numpy` | 2.3.5 | 183 scripts |
+| `nnfs` | 0.5.1 | 108 scripts, from post 04 on |
+
+```bash
+pip install numpy==2.3.5 nnfs==0.5.1
+```
+
+**How to run a script.** From the script's own folder, `python <file>.py`, with no arguments and no input. Some scripts accept an optional argument for a longer run (see "Post scripts" above); the panel must not pass one, since several of those runs pass or come near the time limit. No script needs the network, a GPU, an environment variable or a writable folder. Set `PYTHONDONTWRITEBYTECODE=1` if the folder is read-only.
+
+**Limits.** The panel's limits of 180 seconds and 1 GB of memory are enough. No script took more than 54 seconds, timed one at a time on a laptop that was busy with other work. About fifty scripts, in posts 22 to 34, train several networks and keep a processor core busy for 20 to 54 seconds each, so several readers at once will need several cores. The slowest and largest are:
+
+| Script | Time | Peak memory |
+|---|---|---|
+| post 23, `seed_spread.py` | 53 s | 30 MB |
+| post 24, `seed_spread.py` and `beta_sweep.py` | 49 s each | 32 MB |
+| post 31, `seeds_rate_50.py`, `seeds_rate_20.py` and `seeds_rate_10.py` | 42 to 46 s | 30 MB |
+| post 28, `wider.py` | 40 s | 149 MB |
+| post 29, `test_set_tuning.py` | 23 s | 183 MB, the largest |
+
+**Not for the Run button.** The scripts under `snippets/jobs/` in posts 30 and 31 take from 2 to 45 minutes. The panel does not show them, nor the projects.
+
+**Checking the installation.** Run this from the series root. It should print nothing, and takes about half an hour:
+
+```bash
+for f in posts/*/snippets/*.py; do
+  out=$(cd "$(dirname "$f")" && python "$(basename "$f")" 2>&1) || echo "FAILED  $f"
+  [ -n "$out" ] || echo "EMPTY   $f"
+done
 ```
