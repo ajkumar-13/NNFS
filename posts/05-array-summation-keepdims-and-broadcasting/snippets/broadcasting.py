@@ -1,7 +1,9 @@
-"""Post 05, sections 4 to 7: the broadcasting rules written out by hand and checked against NumPy.
+"""The broadcasting rules, written out by hand and checked against NumPy.
 
-Needs only NumPy. The one random array is drawn from a generator seeded with 0, so the output is
-the same on every run.
+First come the eight pairs of shapes from the table in the post, then every pair of small shapes.
+After that, a row of three biases is added to 300 samples, without 300 copies of it being stored.
+The last part prints the shape of each kind of sum, and says whether it can be subtracted from the
+array that it came from.
 """
 from itertools import product
 
@@ -25,6 +27,7 @@ def broadcast_shape(left, right):
 
 
 def by_hand(left, right):
+    """The verdict of our own rules: a shape, or the word error."""
     try:
         return broadcast_shape(left, right)
     except ValueError:
@@ -32,6 +35,7 @@ def by_hand(left, right):
 
 
 def by_numpy(left, right):
+    """The verdict of NumPy, which adds two arrays of zeros with these shapes."""
     try:
         return (np.zeros(left) + np.zeros(right)).shape     # rule 4: operate element-wise
     except ValueError:
@@ -58,7 +62,7 @@ errors = sum(by_numpy(s, t) == "error" for s in shapes for t in shapes)
 print(f"{len(shapes)} shapes, {len(shapes) ** 2:,d} ordered pairs: the two agree on {agree:,d}; NumPy raises on {errors:,d}")
 
 print("== Section 5: the bias row is broadcast across the batch")
-rng = np.random.default_rng(0)
+rng = np.random.default_rng(0)              # the same random numbers on every run
 X = rng.standard_normal((300, 2))           # 300 samples, 2 features
 W = 0.01 * rng.standard_normal((2, 3))      # 2 inputs, 3 neurons
 b = np.array([[0.1, 0.2, 0.3]])             # one bias per neuron

@@ -3,11 +3,11 @@ slug: 05-array-summation-keepdims-and-broadcasting
 title: "05 - Array summation, keepdims, and broadcasting"
 summary: "How the axis argument removes one dimension from a NumPy reduction, how keepdims keeps it at size 1, and the broadcasting rules that decide which shapes combine, including the row-for-column mistake that raises no error."
 date: 2026-05-26
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: beginner
-reading_time: 22
+reading_time: 15
 tags: [neural-networks, from-scratch, numpy, broadcasting, keepdims, foundations]
 hero: diagrams/01-axis-summation.svg
 prerequisites: [nn-002]

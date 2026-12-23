@@ -1,6 +1,8 @@
-"""Post 05, section 8: the ways a reduction or a broadcast goes wrong, each one run.
+"""Ways in which a sum along an axis, or a broadcast, goes wrong. Each one is run.
 
-Needs only NumPy. Nothing here is random, so the output is the same on every run.
+Look for the first case, which raises no error: predictions of shape (4, 1) minus labels of shape (4,)
+give a (4, 4) table, and the mean of its squares is not the one that was wanted. Most of the others
+stop with a message, which the script catches and prints.
 """
 import numpy as np
 
@@ -38,13 +40,13 @@ except ValueError as err:
 
 print("== A (3,) bias cannot take a (1, 3) gradient in place; a (1, 3) bias can")
 dvalues = np.ones((300, 3))                              # a stand-in for the gradient that reaches a layer
-dbiases = np.sum(dvalues, axis=0, keepdims=True)         # shape (1, 3), as post 16 computes it
+dbiases = np.sum(dvalues, axis=0, keepdims=True)         # shape (1, 3): one number per neuron
 biases = np.zeros(3)                                     # shape (3,)
 try:
     biases -= 0.001 * dbiases
 except ValueError as err:
     print("ValueError:", err)
-biases = np.zeros((1, 3))                                # shape (1, 3), as Layer_Dense stores it
+biases = np.zeros((1, 3))                                # shape (1, 3): the way our layer class stores it
 biases -= 0.001 * dbiases
 print(biases, biases.shape)
 

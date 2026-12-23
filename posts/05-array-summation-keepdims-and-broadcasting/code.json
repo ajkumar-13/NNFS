@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-005",
+  "questions": [
+    {
+      "id": "nn-005-q10",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "3.2",
+      "est_minutes": 12,
+      "tags": [
+        "keepdims",
+        "silent-bug",
+        "debugging",
+        "numpy"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`standardise_rows` should give every row of a 2-D array zero mean and unit standard deviation. On a `(5, 3)` input it raises a `ValueError`; on a `(4, 4)` input it returns without error, but the rows of the result do not have zero mean. Fix the function so that it is correct for any 2-D input.",
+      "starter": "import numpy as np\n\n\ndef standardise_rows(x):\n    \"\"\"Return x with every row shifted to mean 0 and scaled to standard deviation 1.\"\"\"\n    centred = x - np.mean(x, axis=1)\n    return centred / np.std(x, axis=1)\n",
+      "solution": "import numpy as np\n\n\ndef standardise_rows(x):\n    \"\"\"Return x with every row shifted to mean 0 and scaled to standard deviation 1.\"\"\"\n    centred = x - np.mean(x, axis=1, keepdims=True)\n    return centred / np.std(x, axis=1, keepdims=True)\n",
+      "tests": "import numpy as np\n\nrng = np.random.default_rng(5)\nfor shape in [(4, 4), (5, 3), (2, 6), (1, 4)]:\n    x = rng.standard_normal(shape) * 3.0 + 1.0\n    out = standardise_rows(x)\n    assert out.shape == x.shape, (out.shape, x.shape)\n    assert np.allclose(out.mean(axis=1), 0.0, atol=1e-10), \"a row does not have mean 0 for shape \" + str(shape)\n    assert np.allclose(out.std(axis=1), 1.0, atol=1e-10), \"a row does not have standard deviation 1 for shape \" + str(shape)\n    for i in range(shape[0]):\n        expected = (x[i] - x[i].mean()) / x[i].std()\n        assert np.allclose(out[i], expected), \"row \" + str(i) + \" is wrong for shape \" + str(shape)\nprint(\"all tests passed\")\n",
+      "explanation": "Both reductions return a 1-D array of shape `(N,)`, which broadcasts as a row. With 5 rows and 3 columns it cannot line up and NumPy raises; with 4 rows and 4 columns it lines up with the columns, so column $j$ is shifted and scaled by the statistics of row $j$. Passing `keepdims=True` to both calls makes them `(N, 1)` columns that stretch across each row. This is the bug of section 3.1 with `np.mean` and `np.std` in place of `np.max`. Section 3 notes that all of them take the same arguments. The bug is silent whenever the shapes happen to fit, as on the square input here (section 3.2).",
+      "hints": [
+        "Print the shape of `np.mean(x, axis=1)` for a `(5, 3)` input and compare it with the shape that would line up with the rows.",
+        "Each per-row statistic has to be a column of shape `(N, 1)` before it meets `x`; one extra argument to the reduction does that.",
+        "Both reductions need the change, not only the first."
+      ]
+    },
+    {
+      "id": "nn-005-q17",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "7",
+      "est_minutes": 15,
+      "tags": [
+        "broadcasting-rules",
+        "implementation",
+        "python"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "kind": "extend",
+      "language": "python",
+      "prompt": "The post's `broadcast_shape(left, right)`, given in the starter, applies the broadcasting rules to two shapes. Extend it to any number of shapes: implement `broadcast_shapes(*shapes)`, which returns the shape that results from combining arrays of all the given shapes, and raises `ValueError` if some pair of aligned sizes is neither equal nor contains a 1. Called with no arguments it returns the empty tuple `()`, the shape of a scalar. The function must not call NumPy.",
+      "starter": "def broadcast_shape(left, right):\n    \"\"\"Return the shape NumPy gives two operands of these shapes, or raise ValueError.\"\"\"\n    # Rule 1: left-pad the shorter shape with 1s until both have the same length.\n    ndim = max(len(left), len(right))\n    left = (1,) * (ndim - len(left)) + tuple(left)\n    right = (1,) * (ndim - len(right)) + tuple(right)\n    result = []\n    for m, n in zip(left, right):\n        # Rule 2: two aligned sizes must be equal, or one of them must be 1.\n        if m != n and m != 1 and n != 1:\n            raise ValueError(f\"sizes {m} and {n} differ and neither is 1\")\n        # Rule 3: a size of 1 stretches to the other size.\n        result.append(n if m == 1 else m)\n    return tuple(result)\n\n\ndef broadcast_shapes(*shapes):\n    \"\"\"Return the broadcast shape of any number of shapes, or raise ValueError.\"\"\"\n    raise NotImplementedError\n",
+      "solution": "def broadcast_shape(left, right):\n    \"\"\"Return the shape NumPy gives two operands of these shapes, or raise ValueError.\"\"\"\n    # Rule 1: left-pad the shorter shape with 1s until both have the same length.\n    ndim = max(len(left), len(right))\n    left = (1,) * (ndim - len(left)) + tuple(left)\n    right = (1,) * (ndim - len(right)) + tuple(right)\n    result = []\n    for m, n in zip(left, right):\n        # Rule 2: two aligned sizes must be equal, or one of them must be 1.\n        if m != n and m != 1 and n != 1:\n            raise ValueError(f\"sizes {m} and {n} differ and neither is 1\")\n        # Rule 3: a size of 1 stretches to the other size.\n        result.append(n if m == 1 else m)\n    return tuple(result)\n\n\ndef broadcast_shapes(*shapes):\n    \"\"\"Return the broadcast shape of any number of shapes, or raise ValueError.\"\"\"\n    result = ()                                  # the shape of a scalar: compatible with everything\n    for shape in shapes:\n        result = broadcast_shape(result, shape)  # fold each shape into the running result\n    return result\n",
+      "tests": "import itertools\n\nimport numpy as np\n\nassert broadcast_shapes() == ()\nassert broadcast_shapes((3, 4)) == (3, 4)\nassert broadcast_shapes((8, 1, 6, 1), (7, 1, 5)) == (8, 7, 6, 5)\nassert broadcast_shapes((3, 1), (3,), (2, 1, 1)) == (2, 3, 3)\nassert broadcast_shapes((300, 3), (1, 3), (3,), ()) == (300, 3)\nfor bad in [((3, 3), (2, 3)), ((5, 3), (5,)), ((2, 1), (3,), (4,))]:\n    try:\n        broadcast_shapes(*bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"expected ValueError for \" + str(bad))\n\n# Every triple of shapes with 0 to 2 axes of size 1, 2 or 3, against NumPy.\nsmall = [shape for ndim in range(3) for shape in itertools.product((1, 2, 3), repeat=ndim)]\nfor trio in itertools.product(small, repeat=3):\n    try:\n        expected = np.broadcast_shapes(*trio)\n    except ValueError:\n        expected = \"error\"\n    try:\n        got = broadcast_shapes(*trio)\n    except ValueError:\n        got = \"error\"\n    assert got == expected, (trio, got, expected)\nprint(\"all tests passed\")\n",
+      "explanation": "Broadcasting several operands is the two-operand rule applied repeatedly: the result of the first two is combined with the third, and so on, starting from `()`, the shape of a scalar, which is compatible with everything and changes nothing. Each step pads, checks and stretches exactly as section 4 describes, so an incompatible pair of sizes anywhere raises. The tests compare the function with NumPy on every triple of small shapes.",
+      "hints": [
+        "Three shapes can be combined two at a time.",
+        "Find a starting shape that broadcasts with every shape without changing it, then fold each argument into a running result with `broadcast_shape`."
+      ]
+    }
+  ]
+}

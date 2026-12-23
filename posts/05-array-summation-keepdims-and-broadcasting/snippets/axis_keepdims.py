@@ -1,6 +1,8 @@
-"""Post 05, sections 2 and 3: reductions along an axis, keepdims, and the per-row max bug.
+"""Adding up a table along each axis, with and without keepdims, and the bug that raises no error.
 
-Needs only NumPy. Nothing here is random, so the output is the same on every run.
+Look at the shapes first: the axis that a call names is the one that disappears. Then compare the two
+results of "subtract the per-row max". The small table of right, wrong and error shows for which
+array shapes the forgotten keepdims is reported, and for which it is not.
 """
 import numpy as np
 
@@ -48,7 +50,7 @@ print("        1 col   2 cols  3 cols  4 cols")
 for rows in (1, 2, 3, 4):
     cells = []
     for cols in (1, 2, 3, 4):
-        x = np.arange(rows * cols).reshape(rows, cols) ** 2      # every row has a different max
+        x = np.arange(rows * cols).reshape(rows, cols) ** 2      # each row has its own max, so no result is right by luck
         correct = x - np.max(x, axis=1, keepdims=True)
         try:
             result = x - np.max(x, axis=1)

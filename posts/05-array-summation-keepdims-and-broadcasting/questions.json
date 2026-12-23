@@ -18,7 +18,7 @@
         "np-sum"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "What does `print(np.sum(np.array([[1, 2], [3, 4]]), axis=0))` show?",
       "select": "single",
       "options": [
@@ -44,7 +44,7 @@
           "key": "d",
           "text": "`[[4 6]]`",
           "correct": false,
-          "feedback": "The numbers are right but the shape is not: two pairs of brackets mean shape `(1, 2)`, which needs `keepdims=True`. Without it the reduced axis is dropped and the result is 1-D."
+          "feedback": "The numbers are right, but the shape is not. Two pairs of brackets mean shape `(1, 2)`, which needs `keepdims=True`. Without it, the reduced axis is dropped and the result has one axis."
         }
       ],
       "explanation": "Section 2.2 reads `axis=0` as the axis that disappears: the two rows collapse and each column is summed, giving the 1-D array `[4 6]` of shape `(2,)`. Summing each row instead is `axis=1`, and the single number 10 comes from leaving the axis out.",
@@ -68,7 +68,7 @@
         "shape-diary"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "An array `c` has shape `(2, 5)`. Match each call with the shape of its result.",
       "left": [
         {
@@ -133,7 +133,7 @@
         "d": "s",
         "e": "t"
       },
-      "explanation": "The axis named in the call disappears, so `axis=0` leaves the 5 columns, `(5,)`, and `axis=1` leaves the 2 rows, `(2,)`. With `keepdims=True` the reduced axis stays with size 1, giving `(1, 5)` and `(2, 1)`. With no axis every element is added into one scalar, whose shape is the empty tuple `()`. Section 6 lays out the same five calls for a general $(N, n_\\text{features})$ array.",
+      "explanation": "The axis named in the call disappears, so `axis=0` leaves the 5 columns, `(5,)`, and `axis=1` leaves the 2 rows, `(2,)`. With `keepdims=True` the reduced axis stays with size 1, giving `(1, 5)` and `(2, 1)`. With no axis every element is added into one scalar, whose shape is the empty tuple `()`. Section 6 lists the same five calls for a table with $N$ rows and $F$ columns.",
       "hints": [
         "Start from `(2, 5)` and ask, for each call, which of the two sizes belongs to the axis that is reduced.",
         "A reduced axis is either dropped from the shape or, with `keepdims=True`, left in place with a different size."
@@ -411,7 +411,7 @@
         "o2",
         "o3"
       ],
-      "section": "8",
+      "section": "4",
       "est_minutes": 3,
       "tags": [
         "broadcasting",
@@ -419,7 +419,7 @@
         "outer-difference"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "`y_pred` has shape `(100, 1)` and `y_true` has shape `(100,)`. What does `np.mean((y_pred - y_true) ** 2)` average?",
       "select": "single",
       "options": [
@@ -448,7 +448,7 @@
           "feedback": "A 1-D array is padded on the left, so it becomes a row of shape `(1, 100)`. NumPy never turns it into a column on its own."
         }
       ],
-      "explanation": "Section 8 runs this case for 4 samples: `(4, 1)` minus `(4,)` has shape `(4, 4)`. The same rules give `(100, 100)` here, so the mean is taken over 10,000 entries, 9,900 of which pair a prediction with another sample's label, and no error is raised. Reshaping `y_true` to `(100, 1)` restores the 100 intended differences.",
+      "explanation": "Section 4 describes this case for 4 samples: `(4, 1)` minus `(4,)` has shape `(4, 4)`. The same rules give `(100, 100)` here, so the mean is taken over 10,000 entries, 9,900 of which pair a prediction with another sample's label, and no error is raised. Reshaping `y_true` to `(100, 1)` restores the 100 intended differences.",
       "hints": [
         "Pad the 1-D shape on the left, then look at which axis has size 1 in each operand."
       ]
@@ -518,37 +518,6 @@
       ]
     },
     {
-      "id": "nn-005-q10",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "3.2",
-      "est_minutes": 12,
-      "tags": [
-        "keepdims",
-        "silent-bug",
-        "debugging",
-        "numpy"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "fix",
-      "language": "python",
-      "prompt": "`standardise_rows` should give every row of a 2-D array zero mean and unit standard deviation. On a `(5, 3)` input it raises a `ValueError`; on a `(4, 4)` input it returns without error, but the rows of the result do not have zero mean. Fix the function so that it is correct for any 2-D input.",
-      "starter": "import numpy as np\n\n\ndef standardise_rows(x):\n    \"\"\"Return x with every row shifted to mean 0 and scaled to standard deviation 1.\"\"\"\n    centred = x - np.mean(x, axis=1)\n    return centred / np.std(x, axis=1)\n",
-      "solution": "import numpy as np\n\n\ndef standardise_rows(x):\n    \"\"\"Return x with every row shifted to mean 0 and scaled to standard deviation 1.\"\"\"\n    centred = x - np.mean(x, axis=1, keepdims=True)\n    return centred / np.std(x, axis=1, keepdims=True)\n",
-      "tests": "import numpy as np\n\nrng = np.random.default_rng(5)\nfor shape in [(4, 4), (5, 3), (2, 6), (1, 4)]:\n    x = rng.standard_normal(shape) * 3.0 + 1.0\n    out = standardise_rows(x)\n    assert out.shape == x.shape, (out.shape, x.shape)\n    assert np.allclose(out.mean(axis=1), 0.0, atol=1e-10), \"a row does not have mean 0 for shape \" + str(shape)\n    assert np.allclose(out.std(axis=1), 1.0, atol=1e-10), \"a row does not have standard deviation 1 for shape \" + str(shape)\n    for i in range(shape[0]):\n        expected = (x[i] - x[i].mean()) / x[i].std()\n        assert np.allclose(out[i], expected), \"row \" + str(i) + \" is wrong for shape \" + str(shape)\nprint(\"all tests passed\")\n",
-      "explanation": "Both reductions return a 1-D array of shape `(N,)`, which broadcasts as a row. With 5 rows and 3 columns it cannot line up and NumPy raises; with 4 rows and 4 columns it lines up with the columns, so column $j$ is shifted and scaled by the statistics of row $j$. Passing `keepdims=True` to both calls makes them `(N, 1)` columns that stretch across each row. This is the bug of section 3.1 with `np.mean` and `np.std` in place of `np.max`, the case section 8 warns about, and it is silent whenever the shapes happen to fit, as on the square input here (section 3.2).",
-      "hints": [
-        "Print the shape of `np.mean(x, axis=1)` for a `(5, 3)` input and compare it with the shape that would line up with the rows.",
-        "Each per-row statistic has to be a column of shape `(N, 1)` before it meets `x`; one extra argument to the reduction does that.",
-        "Both reductions need the change, not only the first."
-      ]
-    },
-    {
       "id": "nn-005-q11",
       "type": "long",
       "track": "edge",
@@ -564,7 +533,7 @@
         "broadcasting-rules"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "kind": "explain",
       "prompt": "The line `shifted = z - np.max(z, axis=1)` is meant to subtract each row's maximum from that row. Explain, by applying the broadcasting rules to the shapes, why it raises an error when `z` has shape `(300, 3)` and why it returns a wrong result without any error when `z` has shape `(3, 3)`. Then give the corrected line and name one check that would have exposed the silent case.",
       "answer_length": "one or two paragraphs",
@@ -591,7 +560,7 @@
           "points": 1
         }
       ],
-      "explanation": "Section 3.2 shows that the missing `keepdims` is loud on a non-square array and silent on a square one: the 1-D result of the reduction is always treated as a row, which either cannot line up with the columns or lines up with them by accident. Section 3.1 gives the wrong and the right output for the 3-by-3 case, and section 8 lists the shape assertion and the property check.",
+      "explanation": "Section 3.2 shows that the missing `keepdims` is loud on a non-square array and silent on a square one: the 1-D result of the reduction is always treated as a row, which either cannot line up with the columns or lines up with them by accident. Section 3.1 gives the wrong and the right output for the 3-by-3 case, and section 3.2 gives the shape assertion and the property check.",
       "hints": [
         "Start from the shape that `np.max(z, axis=1)` returns in each case.",
         "Apply rule 1 to that shape, then compare the last sizes of the two operands."
@@ -709,7 +678,7 @@
         "o1",
         "o2"
       ],
-      "section": "8",
+      "section": "5",
       "est_minutes": 15,
       "tags": [
         "bias",
@@ -718,7 +687,7 @@
         "backward-pass"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "kind": "connect",
       "connects": [
         "nn-004",
@@ -749,7 +718,7 @@
           "points": 1
         }
       ],
-      "explanation": "Section 8 runs the failing combination: a `(3,)` bias cannot take a `(1, 3)` gradient in place, while the `(1, 3)` bias of `Layer_Dense` can. Section 4.1 gives the rule, that the left operand of an in-place operation must already have the shape of the result, and sections 2 and 3 give the two shapes of the reduction. The bias gradient itself is derived in post 16; only its shape is needed here.",
+      "explanation": "Section 5 describes the failing combination: a `(3,)` bias cannot take a `(1, 3)` gradient in place, while the `(1, 3)` bias of `Layer_Dense` can. Section 4.1 gives the rule, that the left operand of an in-place operation must already have the shape of the result, and sections 2 and 3 give the two shapes of the reduction. The bias gradient itself is derived in post 16; only its shape is needed here.",
       "hints": [
         "Work out the two possible shapes of a sum of `dvalues` over axis 0 first.",
         "For each update, find the broadcast shape of the two operands and compare it with the shape of the array on the left of `-=`."
@@ -770,7 +739,7 @@
         "in-place"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "`a` has shape `(3, 3)` and `row` has shape `(3,)`. The expression `a + row` runs. Does the statement `row += a` run as well? Answer yes or no and give the reason in one sentence.",
       "answer": {
         "model": "No. The broadcast result has shape `(3, 3)`, and an in-place operation must store it in `row`, whose shape `(3,)` cannot hold it, so NumPy raises a `ValueError`.",
@@ -779,7 +748,7 @@
           "^(?!\\s*(?:yes|yep|yeah|sure)\\b)(?!\\s*no\\s*,?\\s*(?:errors?|problems?|issues?|exceptions?|failures?|reason|trouble|difficulty|difference)\\b)(?![\\s\\S]*(?:\\bno\\b|\\bnot\\b|\\bwithout\\b|\\bnever\\b|n['\\u2019]t\\b|\\bcannot\\b)[\\s,]+(?:an?\\s+|any\\s+)?(?:errors?|raises?|fails?|exceptions?|failures?|crash|throw))(?![\\s\\S]*\\berror-?\\s?free\\b)(?![\\s\\S]*(?:\\b(?:runs|works)\\s+(?:fine|too|as well|correctly|without|anyway)|\\bboth\\s+(?:run|work)\\b))(?=[\\s\\S]*\\b(?:raises?|fails?|errors?|cannot|can['\\u2019]t|does not run|doesn['\\u2019]t run|will not run|won['\\u2019]t run|valueerror)\\b)(?=[\\s\\S]*(?:in-?\\s?place|shape|stor|hold|fit|grow|room|output|left|broadcast|[\\(\\[]\\s*3\\s*,\\s*3\\s*[\\)\\]]|[\\(\\[]\\s*3\\s*,\\s*[\\)\\]]|\\b3\\s*(?:x|by|\\u00d7)\\s*3\\b|\\b[12]-?\\s?d\\b|bigger|larger|smaller|too small|big enough|resiz|\\bsize|dimension|element|entries|slots?\\b|\\bnine\\b|\\b9\\b|writ|assign|expand))"
         ]
       },
-      "explanation": "Section 4.1: operand order does not change the broadcast shape, so `a + row` and `row + a` are both `(3, 3)`. An in-place operator, however, writes the result into its left operand, and a `(3,)` array cannot hold a `(3, 3)` result. Section 8 quotes the error: `non-broadcastable output operand with shape (3,) doesn't match the broadcast shape (3,3)`.",
+      "explanation": "Section 4.1: operand order does not change the broadcast shape, so `a + row` and `row + a` are both `(3, 3)`. An in-place operator, however, writes the result into its left operand, and a `(3,)` array cannot hold a `(3, 3)` result. The error message in section 4.1 says so: `non-broadcastable output operand with shape (3,) doesn't match the broadcast shape (3,3)`.",
       "hints": [
         "Find the shape of the result first, then ask where `+=` has to put it."
       ]
@@ -837,35 +806,6 @@
         "A reduction over several axes removes every one of them; count what is left.",
         "A 1-D array is padded on the left, so decide which axis of `X` its 3 values are compared with.",
         "For the fix, the 3 has to sit in the second position of a four-entry shape."
-      ]
-    },
-    {
-      "id": "nn-005-q17",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "7",
-      "est_minutes": 15,
-      "tags": [
-        "broadcasting-rules",
-        "implementation",
-        "python"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "extend",
-      "language": "python",
-      "prompt": "The post's `broadcast_shape(left, right)`, given in the starter, applies the broadcasting rules to two shapes. Extend it to any number of shapes: implement `broadcast_shapes(*shapes)`, which returns the shape that results from combining arrays of all the given shapes, and raises `ValueError` if some pair of aligned sizes is neither equal nor contains a 1. Called with no arguments it returns the empty tuple `()`, the shape of a scalar. The function must not call NumPy.",
-      "starter": "def broadcast_shape(left, right):\n    \"\"\"Return the shape NumPy gives two operands of these shapes, or raise ValueError.\"\"\"\n    # Rule 1: left-pad the shorter shape with 1s until both have the same length.\n    ndim = max(len(left), len(right))\n    left = (1,) * (ndim - len(left)) + tuple(left)\n    right = (1,) * (ndim - len(right)) + tuple(right)\n    result = []\n    for m, n in zip(left, right):\n        # Rule 2: two aligned sizes must be equal, or one of them must be 1.\n        if m != n and m != 1 and n != 1:\n            raise ValueError(f\"sizes {m} and {n} differ and neither is 1\")\n        # Rule 3: a size of 1 stretches to the other size.\n        result.append(n if m == 1 else m)\n    return tuple(result)\n\n\ndef broadcast_shapes(*shapes):\n    \"\"\"Return the broadcast shape of any number of shapes, or raise ValueError.\"\"\"\n    raise NotImplementedError\n",
-      "solution": "def broadcast_shape(left, right):\n    \"\"\"Return the shape NumPy gives two operands of these shapes, or raise ValueError.\"\"\"\n    # Rule 1: left-pad the shorter shape with 1s until both have the same length.\n    ndim = max(len(left), len(right))\n    left = (1,) * (ndim - len(left)) + tuple(left)\n    right = (1,) * (ndim - len(right)) + tuple(right)\n    result = []\n    for m, n in zip(left, right):\n        # Rule 2: two aligned sizes must be equal, or one of them must be 1.\n        if m != n and m != 1 and n != 1:\n            raise ValueError(f\"sizes {m} and {n} differ and neither is 1\")\n        # Rule 3: a size of 1 stretches to the other size.\n        result.append(n if m == 1 else m)\n    return tuple(result)\n\n\ndef broadcast_shapes(*shapes):\n    \"\"\"Return the broadcast shape of any number of shapes, or raise ValueError.\"\"\"\n    result = ()                                  # the shape of a scalar: compatible with everything\n    for shape in shapes:\n        result = broadcast_shape(result, shape)  # fold each shape into the running result\n    return result\n",
-      "tests": "import itertools\n\nimport numpy as np\n\nassert broadcast_shapes() == ()\nassert broadcast_shapes((3, 4)) == (3, 4)\nassert broadcast_shapes((8, 1, 6, 1), (7, 1, 5)) == (8, 7, 6, 5)\nassert broadcast_shapes((3, 1), (3,), (2, 1, 1)) == (2, 3, 3)\nassert broadcast_shapes((300, 3), (1, 3), (3,), ()) == (300, 3)\nfor bad in [((3, 3), (2, 3)), ((5, 3), (5,)), ((2, 1), (3,), (4,))]:\n    try:\n        broadcast_shapes(*bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"expected ValueError for \" + str(bad))\n\n# Every triple of shapes with 0 to 2 axes of size 1, 2 or 3, against NumPy.\nsmall = [shape for ndim in range(3) for shape in itertools.product((1, 2, 3), repeat=ndim)]\nfor trio in itertools.product(small, repeat=3):\n    try:\n        expected = np.broadcast_shapes(*trio)\n    except ValueError:\n        expected = \"error\"\n    try:\n        got = broadcast_shapes(*trio)\n    except ValueError:\n        got = \"error\"\n    assert got == expected, (trio, got, expected)\nprint(\"all tests passed\")\n",
-      "explanation": "Broadcasting several operands is the two-operand rule applied repeatedly: the result of the first two is combined with the third, and so on, starting from `()`, the shape of a scalar, which is compatible with everything and changes nothing. Each step pads, checks and stretches exactly as section 4 describes, so an incompatible pair of sizes anywhere raises. The tests compare the function with NumPy on every triple of small shapes.",
-      "hints": [
-        "Three shapes can be combined two at a time.",
-        "Find a starting shape that broadcasts with every shape without changing it, then fold each argument into a running result with `broadcast_shape`."
       ]
     },
     {

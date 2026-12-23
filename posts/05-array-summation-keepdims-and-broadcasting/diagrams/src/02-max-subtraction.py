@@ -43,8 +43,8 @@ assert flat.shape == (3,) and col.shape == (3, 1) and flat.tolist() == [3, 6, 9]
 wrong, right = a - flat, a - col
 assert f"{wrong}\n" in printed and f"{right}\n" in printed       # both results exactly as the snippet prints them
 assert wrong.tolist() == [[-2, -4, -6], [1, -1, -3], [4, 2, 0]] and right.tolist() == [[-2, -1, 0]] * 3
-stretch_row = np.broadcast_to(flat, a.shape)     # (3,) padded to (1, 3), then copied down the rows
-stretch_col = np.broadcast_to(col, a.shape)      # (3, 1) copied across the columns
+stretch_row = np.broadcast_to(flat, a.shape)     # (3,) padded to (1, 3), then repeated down the rows
+stretch_col = np.broadcast_to(col, a.shape)      # (3, 1) repeated across the columns
 assert np.array_equal(a - stretch_row, wrong) and np.array_equal(a - stretch_col, right)
 assert not right[:, -1].any() and wrong[:, -1].tolist() == [-6, -3, 0]
 
@@ -60,9 +60,9 @@ fig = Figure(
     "02-max-subtraction", "Without keepdims the row maxima line up with the columns",
     f"Two rows, each the 3 by 3 array a minus max_vals as broadcast equals the result. Top, without keepdims: "
     f"max_vals is {', '.join(str(v) for v in flat)} with shape (3,), drawn as the first row of the stretched "
-    f"operand and copied down, so every row has {', '.join(str(v) for v in flat)} subtracted; the result rows "
+    f"operand and repeated down, so every row has {', '.join(str(v) for v in flat)} subtracted; the result rows "
     f"are {say(wrong)}, no error is raised, and the rows do not end in 0, because column j loses the maximum of row j. Bottom, with keepdims=True: max_vals "
-    f"is a column of shape (3, 1) copied across, so row i loses its own maximum, and every row of the result "
+    f"is a column of shape (3, 1) repeated across, so row i loses its own maximum, and every row of the result "
     f"is {say(right[:1])}. A key marks the filled cells as the values max_vals holds; the plain cells are the "
     f"copies broadcasting adds.",
     subtitle=rich(span("a - np.max(a, axis=1)", mono=True), ", with and without keepdims=True."))
@@ -76,10 +76,10 @@ fig.text(GS + 3 * C / 2, 128, rich(MV, ", broadcast"), "head", anchor="middle")
 fig.text(GR + 3 * C / 2, 128, rich(span("a - max_vals", mono=True)), "head", anchor="middle")
 
 cases = [
-    dict(head="Without keepdims", lines=[rich(MV, ": (3,)"), "copied down the rows"], stretched=stretch_row,
+    dict(head="Without keepdims", lines=[rich(MV, ": (3,)"), "repeated down the rows"], stretched=stretch_row,
          own=lambda i, j: i == 0, win=(0, 0, 1, 3), result=wrong, fill="error-soft",
          verdict=("No error raised", "error"), why=["Rows do not end in 0:", rich("column ", var("j"), " loses the max of row ", var("j"), ".")]),
-    dict(head="With keepdims=True", lines=[rich(MV, ": (3, 1)"), "copied across the columns"], stretched=stretch_col,
+    dict(head="With keepdims=True", lines=[rich(MV, ": (3, 1)"), "repeated across the columns"], stretched=stretch_col,
          own=lambda i, j: j == 0, win=(0, 0, 3, 1), result=right, fill="output-soft",
          verdict=("Correct", "output"), why=["Every row ends in 0:", rich("row ", var("i"), " loses its own max.")]),
 ]

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-02-max-subtraction-title" aria-describedby="nn-02-max-subtraction-desc">
 <title id="nn-02-max-subtraction-title">Without keepdims the row maxima line up with the columns</title>
-<desc id="nn-02-max-subtraction-desc">Two rows, each the 3 by 3 array a minus max_vals as broadcast equals the result. Top, without keepdims: max_vals is 3, 6, 9 with shape (3,), drawn as the first row of the stretched operand and copied down, so every row has 3, 6, 9 subtracted; the result rows are minus 2, minus 4, minus 6; 1, minus 1, minus 3; 4, 2, 0, no error is raised, and the rows do not end in 0, because column j loses the maximum of row j. Bottom, with keepdims=True: max_vals is a column of shape (3, 1) copied across, so row i loses its own maximum, and every row of the result is minus 2, minus 1, 0. A key marks the filled cells as the values max_vals holds; the plain cells are the copies broadcasting adds.</desc>
+<desc id="nn-02-max-subtraction-desc">Two rows, each the 3 by 3 array a minus max_vals as broadcast equals the result. Top, without keepdims: max_vals is 3, 6, 9 with shape (3,), drawn as the first row of the stretched operand and repeated down, so every row has 3, 6, 9 subtracted; the result rows are minus 2, minus 4, minus 6; 1, minus 1, minus 3; 4, 2, 0, no error is raised, and the rows do not end in 0, because column j loses the maximum of row j. Bottom, with keepdims=True: max_vals is a column of shape (3, 1) repeated across, so row i loses its own maximum, and every row of the result is minus 2, minus 1, 0. A key marks the filled cells as the values max_vals holds; the plain cells are the copies broadcasting adds.</desc>
 <style>
   :root {
     --nn-bg: #FAFAF7;
@@ -147,7 +147,7 @@
 <text x="612" y="128" text-anchor="middle" class="t-head"><tspan class="mono">a - max_vals</tspan></text>
 <text x="40" y="172" class="t-head">Without keepdims</text>
 <text x="40" y="200" class="t-note"><tspan class="mono">max_vals</tspan>: (3,)</text>
-<text x="40" y="220" class="t-note">copied down the rows</text>
+<text x="40" y="220" class="t-note">repeated down the rows</text>
 <rect x="232" y="152" width="40" height="40" class="cell"/>
 <rect x="272" y="152" width="40" height="40" class="cell"/>
 <rect x="312" y="152" width="40" height="40" class="cell"/>
@@ -219,7 +219,7 @@
 <text x="696" y="220" class="t-note">column <tspan class="i">j</tspan> loses the max of row <tspan class="i">j</tspan>.</text>
 <text x="40" y="340" class="t-head">With keepdims=True</text>
 <text x="40" y="368" class="t-note"><tspan class="mono">max_vals</tspan>: (3, 1)</text>
-<text x="40" y="388" class="t-note">copied across the columns</text>
+<text x="40" y="388" class="t-note">repeated across the columns</text>
 <rect x="232" y="320" width="40" height="40" class="cell"/>
 <rect x="272" y="320" width="40" height="40" class="cell"/>
 <rect x="312" y="320" width="40" height="40" class="cell"/>
