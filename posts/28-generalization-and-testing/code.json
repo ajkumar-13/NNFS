@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-028",
+  "questions": [
+    {
+      "id": "nn-028-q27",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "5.1",
+      "est_minutes": 15,
+      "tags": [
+        "implement",
+        "early-stopping"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Early stopping watches the loss on held-out data, which is not smooth. So a run is not stopped at the first rise, but only when the loss has failed to reach a new lowest value for `patience` checks in a row. Write `early_stop(losses, patience)`. `losses` holds the held-out loss of check 0, 1, 2 and so on. The function returns two check numbers: the one at which training stops, and the one with the lowest loss up to then. Only a loss that is strictly smaller than the lowest one so far counts as new. If the patience never runs out, training stops at the last check.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "def early_stop(losses, patience):\n    \"\"\"Return (stop, best): the check at which training stops, and the best check up to then.\n\n    losses: held-out losses in the order of the checks, at least one. patience: an integer of at least 1.\n    \"\"\"\n    # your code here\n",
+      "solution": "def early_stop(losses, patience):\n    \"\"\"Return (stop, best): the check at which training stops, and the best check up to then.\n\n    losses: held-out losses in the order of the checks, at least one. patience: an integer of at least 1.\n    \"\"\"\n    best = 0\n    for check, loss in enumerate(losses):\n        if loss < losses[best]:\n            best = check\n        # The distance to the best check is the number of checks without a new lowest loss.\n        if check - best >= patience:\n            return check, best\n    return len(losses) - 1, best\n",
+      "tests": "losses = [1.10, 0.84, 0.57, 0.60, 0.49, 0.50, 0.53, 0.52, 0.80, 0.40]\n\nassert early_stop(losses, 1) == (3, 2), \"with a patience of 1, the first check without a new lowest loss stops the run\"\nassert early_stop(losses, 2) == (6, 4), \"a new lowest loss must start the count again\"\nassert early_stop(losses, 4) == (8, 4), \"the function must not look at checks after the stop\"\nassert early_stop(losses, 5) == (9, 9), \"a new lowest loss just in time must save the run\"\nassert early_stop([0.9, 0.8, 0.7], 3) == (2, 2), \"without a stop, training ends at the last check\"\nassert early_stop([0.9, 0.5, 0.6, 0.6], 5) == (3, 1), \"the best check is not always the last one\"\nassert early_stop([0.5, 0.5, 0.5, 0.5], 2) == (2, 0), \"an equal loss is no new lowest loss\"\nassert early_stop([0.7], 1) == (0, 0), \"a single check is both the stop and the best\"\nprint(\"all early_stop checks passed\")\n",
+      "expected_output": "all early_stop checks passed\n",
+      "explanation": "Section 5.1 says to read a turn from many checks, and not from the first rise. The function remembers the check with the lowest loss so far. The distance to it is the number of checks without progress, so no second counter is needed. The function returns both numbers, because the network that you keep is that of the best check, and not that of the stop.",
+      "hints": [
+        "Keep the index of the lowest loss so far. What does the distance between it and the present check tell you?",
+        "First update the best check, and only then ask whether the patience has run out."
+      ]
+    }
+  ]
+}

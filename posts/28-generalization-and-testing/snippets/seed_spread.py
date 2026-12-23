@@ -1,11 +1,13 @@
-"""Post 28, sections 3 to 5: the gap over five seeds, and the test loss along the run.
+"""The gap between training and test accuracy on five seeds, and how it develops during training.
 
-For each seed the data and the weights are drawn again, the network of post 27 is trained for
-10,001 epochs, and loss and accuracy are measured forward-only on the training data and on 300
-test points. The test points are drawn before the loop here, so that they can be read during
-training; the loop draws no random numbers, so they are the points test_pass.py draws after it.
+Each seed draws new data and new weights and trains for 10,001 epochs. Every 100 epochs, both
+sets are scored without an update. The test points are drawn before the loop here. The loop
+draws no random numbers, so they are the same points that a draw after training would give.
 
-Needs NumPy and the nnfs package. Takes about 45 seconds.
+Compare two moments in the last table: the lowest test loss, and the end of the run. The test
+loss gets worse in between, and the test accuracy does not.
+
+Takes about 45 seconds.
 """
 import numpy as np
 import nnfs

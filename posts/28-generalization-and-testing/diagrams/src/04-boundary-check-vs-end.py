@@ -67,7 +67,7 @@ assert (f"{A['weight_norm']:.2f}", f"{B['weight_norm']:.2f}") == ("54.75", "187.
 assert "2161 ->  2346      54.75 -> 187.46" in INDEX
 assert f"{A['train_accuracy']:.4f}" == "0.8900" and "  700      0.2872     0.8900     0.4900    0.8133" in INDEX
 assert f"{B['train_accuracy']:.4f}" == "0.9633" and int(B["wrong"].sum()) == 11 and int(A["wrong"].sum()) == 33
-assert "(11 of 300 are still wrong on seed 0)" in INDEX
+assert "11 of the 300 training points are still wrong on seed 0" in INDEX
 RB, RW = B["boundary"] / A["boundary"], B["weight_norm"] / A["weight_norm"]
 assert (f"{RB:.2f}", f"{RW:.2f}") == ("1.09", "3.42")
 

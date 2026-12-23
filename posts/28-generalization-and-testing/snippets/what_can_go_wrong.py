@@ -1,9 +1,11 @@
-"""Post 28, section 8: three ways to get a wrong test figure, measured on the documented run.
+"""Three other ways to run the test, none of which raises an error.
 
-1. The seed set again before the test data is drawn. 2. The test data drawn before the layers
-are created. 3. A backward pass and an optimiser step inside the test pass.
+1. The seed is set again before the test points are drawn, so the "new" points are the old ones.
+2. The test points are drawn before the layers. That is allowed, but it trains another network.
+3. The test pass contains a backward pass and an update, so it trains on the test points. Watch
+   the "test" accuracy climb from pass to pass.
 
-Needs NumPy and the nnfs package. Takes about 20 seconds (two training runs).
+Takes about 20 seconds, for two training runs.
 """
 import numpy as np
 import nnfs

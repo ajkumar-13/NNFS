@@ -1,9 +1,9 @@
-"""Post 28, sections 4 and 6: the same run with 8 hidden neurons in place of 64.
+"""The same five runs with 8 hidden neurons in place of 64.
 
-Everything except the width is the setup of seed_spread.py: the same five seeds, 10,001 epochs,
-and 300 test points drawn after the weights. Compare the rows with those of seed_spread.py.
+The gap between training and test accuracy gets smaller, and so do both accuracies: the network
+no longer learns even its training points. The last lines count the neurons that have died.
 
-Needs NumPy and the nnfs package. Takes about 25 seconds.
+Takes about 25 seconds.
 """
 import nnfs
 

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/28-generalization-and-testing/diagrams/src/01-gap-over-seeds.py
 Writes posts/28-generalization-and-testing/diagrams/01-gap-over-seeds.svg.
-Source: seed_spread.py takes about 45 seconds, so its section 3 table is parsed from the listing in
+Source: seed_spread.py takes about 45 seconds, so its table is parsed from the listing (section 4) in
 index.md, which the series lint (--run) keeps equal to the snippet's output. Each printed accuracy is a count out of
 300; each row's gap is recomputed from the two counts with the snippet's format, and the ranges the post states
 are asserted on the rows. Seed 0's counts
@@ -41,7 +41,8 @@ GAPS = [float(r[3]) for r in ROWS]
 assert (f"{min(GAPS):.2f}", f"{max(GAPS):.2f}") == ("10.67", "14.00") and all(g > 0 for g in GAPS)
 assert (f"{min(TRAIN):.2f}", f"{max(TRAIN):.2f}") == ("78.00", "96.33")
 assert (f"{min(TEST):.2f}", f"{max(TEST):.2f}") == ("67.33", "82.67")
-assert "The gap is the steadier quantity: 10.67 to 14.00 points, and positive in every one of the five runs" in INDEX
+assert "The gap moves least, from 10.67 to 14.00 points" in INDEX
+assert max(TRAIN) - min(TRAIN) > 15 and max(TEST) - min(TEST) > 15 and "Both accuracies differ by more than 15 points" in INDEX
 assert "training data  loss 0.0806  acc 0.9633  (289 of 300)" in INDEX
 assert "test data      loss 1.1168  acc 0.8233  (247 of 300)" in INDEX
 assert round(TRAIN[0] * 3) == 289 and round(TEST[0] * 3) == 247

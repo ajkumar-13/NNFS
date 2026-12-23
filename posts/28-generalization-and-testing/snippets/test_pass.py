@@ -1,10 +1,12 @@
-"""Post 28, sections 3 and 4: the documented run of post 27, then a forward-only pass on test data.
+"""One trained network, scored on the points it was trained on and on 300 new ones.
 
-Trains the network of post 27 on seed 0, draws 300 new spiral points after training, and
-measures loss and accuracy on both sets with the same weights. Then it checks what the test
-pass changed, splits the test loss by sample, and repeats the test on twenty more draws.
+What to look for in the output:
+- the same weights get 289 of the 300 old points right, and 247 of the new ones;
+- the test pass changes no parameter, no gradient and no step count;
+- the 53 test points that go wrong carry almost the whole test loss;
+- twenty more test sets show how much the test accuracy depends on the draw.
 
-Needs NumPy and the nnfs package. Takes about 10 seconds.
+Takes about 10 seconds.
 """
 import numpy as np
 import nnfs

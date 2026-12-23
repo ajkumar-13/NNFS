@@ -4,7 +4,7 @@ Run from anywhere:  python posts/28-generalization-and-testing/diagrams/src/05-t
 Writes posts/28-generalization-and-testing/diagrams/05-three-widths.svg.
 narrower.py (about 25 s) and wider.py (about 70 s) are run here as they are, side by side, and
 their printed per-seed rows give the 8- and 128-neuron values; each script's printed range line is asserted to be
-in index.md. The 64-neuron rows are parsed from the section 3 listing of index.md (seed_spread.py, about 45 s; the
+in index.md. The 64-neuron rows are parsed from the section 4 listing of index.md (seed_spread.py, about 45 s; the
 series lint keeps the listing equal to the snippet's output). The comparisons section 6 states (8 neurons: smaller
 gap and 28.33 to 41.67 points lower test accuracy on every seed; 128 neurons: higher test accuracy on every seed,
 by 0.33 to 19.33 points, gap wider on three seeds) are asserted on the counts.
@@ -66,9 +66,9 @@ d128 = [test(128, s) - test(64, s) for s in SEEDS]
 assert min(d128) > 0 and (f"{min(d128):.2f}", f"{max(d128):.2f}") == ("0.33", "19.33")
 assert sum(gap(128, s) > gap(64, s) for s in SEEDS) == 3
 assert (f"{test(128, 2):.2f}", f"{test(64, 2):.2f}") == ("86.67", "67.33")
-for frag in ("a test accuracy that is 28.33 to 41.67 points lower",
-             "by 0.33 to 19.33 points (86.67 against 67.33 percent on seed 2)",
-             "its gap is wider in three runs and narrower in two"):
+for frag in ("the test accuracy is 28.33 to 41.67 points lower",
+             "It rises by 0.33 to 19.33 points", "takes seed 2 from 67.33 to 86.67 percent",
+             "The gap is wider on three seeds and narrower on two"):
     assert frag in INDEX, frag
 
 
@@ -82,7 +82,7 @@ GREEN, BLUE = "output", "blue"
 PARAMS = {8: 51, 64: 387, 128: 771}
 
 fig = Figure(
-    "05-three-widths", "8 neurons shrink the gap; 128 raise the test accuracy",
+    "05-three-widths", "Three widths, five seeds each",
     "Three dot plots side by side for 8, 64 and 128 hidden neurons (51, 387 and 771 parameters), one row per "
     "seed, 0 to 4, on an accuracy axis from 30 to 100 percent; a green circle marks the training accuracy and a "
     "hollow blue diamond the test accuracy, joined by a line. "

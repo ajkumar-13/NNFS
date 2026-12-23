@@ -1,12 +1,11 @@
-"""Post 28: the network of post 27 and its training loop, shared by the other scripts of this post.
+"""The network, its training loop, and the pass that tests it. The other scripts import this one.
 
-Contents: the network classes of posts 16 and 19 and Optimizer_Adam of post 27, all unchanged;
-build(), which draws the training data and creates the four objects and the optimiser; train(),
-the full-batch loop of Part VI; evaluate(), the forward-only pass this post adds; and
-boundary_length(), a count taken on a grid of points.
+The layers, the loss and Optimizer_Adam are those of the earlier posts, unchanged. New are
+evaluate(), which scores the network on any set of points and changes no parameter, and
+boundary_length(), which counts on a grid of points how long the border between the classes is.
 
-Run on its own, the script builds the network and prints its starting loss, without training.
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). Takes about a second.
+When it runs by itself, the script only builds the network and prints its starting loss. Look
+for ln 3: an untrained network gives each of the three classes about the same probability.
 """
 import numpy as np
 import nnfs
@@ -198,7 +197,7 @@ def build(seed, n_neurons=64):
 
 def train(X, y, dense1, activation1, dense2, loss_activation, optimizer,
           epochs=10001, on_check=None, check_every=100):
-    """The full-batch loop of Part VI. Draws no random numbers.
+    """The training loop: all points go into every update. Draws no random numbers.
 
     on_check(epoch), if given, is called before the forward pass of every check_every-th epoch,
     when the parameters have had exactly that many updates. Returns the loss and the accuracy

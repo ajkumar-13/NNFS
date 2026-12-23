@@ -1,9 +1,32 @@
-# 28 - Generalization and testing
+# 28 - Generalisation and testing
 
-> **TL;DR.** The spiral classifier of [post 27](nn-027) is run forward-only, with no `backward` call and no optimiser call, on 300 points it was not trained on. On the documented seed it classifies 96.33 percent of its training points and 82.33 percent of the new ones, and over five seeds the gap is 10.67 to 14.00 points. The test loss turns upward after 400 to 2,800 epochs while the training loss keeps falling, although the test accuracy ends higher than at that turning point in all five runs. Of the four levers against overfitting, the two measured here do not follow the usual advice on this problem: 8 neurons in place of 64 shrink the gap and cost 28 to 42 points of test accuracy, and 128 neurons raise the test accuracy in all five runs.
+> **TL;DR.** Every accuracy of Part VI was measured on the points that the network had trained on. In this post we take the network of [post 27](nn-027) and show it 300 new points from the same spiral. We measure how much worse it does, and follow the difference through the training. Four levers are said to reduce it, and we try two of them.
+
+![A dot plot with one row per seed, 0 to 4, for the network of post 27: a green circle marks its accuracy on its 300 training points and a hollow blue diamond its accuracy on 300 new points, with the same weights. Training and test are 96.33 and 82.33 percent on seed 0, 83.33 and 72.00 on seed 1, 78.00 and 67.33 on seed 2, 88.00 and 77.00 on seed 3, and 96.33 and 82.67 on seed 4, gaps of 14.00, 11.33, 10.67, 11.00 and 13.67 points.](diagrams/01-gap-over-seeds.svg)
+
+*Five trained networks, each scored on the points that it has trained on (green), and on new ones (blue).*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **A test pass is four `forward` calls on data that played no part in training.** There is no `backward` and no optimiser.
+- **New points are harder on every seed.** The accuracy is 10.67 to 14.00 points lower than on the training points. This difference is the generalisation gap.
+- **One test set is a noisy reading.** With 300 points, an accuracy scatters by about 2.2 points.
+- **Loss and accuracy can disagree.** The test loss turns upward after 400 to 2,800 epochs. Yet on all five seeds, the test accuracy is higher at the end than at that turning point.
+- **A small gap is not the goal.** With 8 neurons in place of 64, the gap shrinks, and 28 to 42 points of test accuracy are lost.
+- **More neurons helped here.** With 128, the test accuracy is higher on all five seeds.
+
+**Have ten minutes?** Read [Section 3](#3-running-the-test-pass) for the test pass, and [Section 4](#4-reading-the-gap) for what the gap says.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 27 - Adam](nn-027).
-> **Safe to skip?** Skip it if the reader can already evaluate a trained network on held-out data without touching its parameters, and can say what a training accuracy, a test accuracy and their difference each measure.
+>
+> **Safe to skip?** Yes, if you can score a trained network on new data without touching its parameters, and can say what a training accuracy, a test accuracy and their difference each measure.
 >
 > **After reading, you will be able to:**
 >
@@ -11,45 +34,31 @@
 > - Distinguish good generalisation from overfitting by the shape of the loss curves and the geometry of the decision boundary.
 > - Map an overfitting symptom to one of four levers: capacity, epoch budget, weight penalties and dropout.
 
-![A dot plot with one row per seed, 0 to 4, for the network of post 27: a green circle marks its accuracy on its 300 training points and a hollow blue diamond its accuracy on 300 new points, with the same weights. Training and test are 96.33 and 82.33 percent on seed 0, 83.33 and 72.00 on seed 1, 78.00 and 67.33 on seed 2, 88.00 and 77.00 on seed 3, and 96.33 and 82.67 on seed 4, gaps of 14.00, 11.33, 10.67, 11.00 and 13.67 points.](diagrams/01-gap-over-seeds.svg)
-
-*The same weights on two sets of 300 points, seeds 0 to 4: the test figure is lower on every seed, by 10.67 to 14.00 points.*
-
 ---
 
 ## 1. The question: what does a training accuracy leave out?
 
-Training a neural network resembles studying for an exam. A student who memorises every practice question word for word can score 100 percent on the homework and still fail the exam, because the exam asks different questions about the same material. A student who has learned the material can answer questions never seen before. On the practice set the two students look identical.
+Two waiters work in the same café, and both bring the regulars the right thing before anyone has ordered. The first has noticed that people in wet coats want soup. The second remembers faces. From behind the counter you cannot tell them apart. Then a coach breaks down outside, and forty strangers come in. Now you can.
 
-Every loss and every accuracy of posts 22 to 27 was measured on the 300 points the network was trained on. Those figures are the practice set. The question of this post is: **how well does the trained network do on points it has never seen, and what does the difference from its training figures say?**
+There is a catch, though. As soon as the waiters are told what a stranger really wanted, that face is known too, and tests nothing any more.
 
-**Generalisation** is how well a trained model performs on data it was not trained on. The data kept aside to measure it is the **test set**, and the difference between training and test performance is the **generalisation gap**. A model that fits its training data much better than new data is **overfitting**; a model that does poorly even on its training data is **underfitting**.
+Every loss and every accuracy of posts 22 to 27 comes from the regulars, the 300 points that the network was trained on. So we ask: **how well does the network do on points that it has never seen, and what does the difference tell us?**
 
-Reaching a low training loss is therefore the first of two acts. The second is measuring the same loss on data the model never trained on. Part VII, this post and the three after it, is about the second act.
-
----
+How well a trained model does on such data is its **generalisation**. We measure it on data kept aside, the **test set**. The training accuracy minus the test accuracy is the **generalisation gap**. A model that fits its training data much better than new data is **overfitting**. One that does poorly even on its training data is **underfitting**: that waiter brings everybody tea.
 
 ## 2. Where the framing comes from
 
-The distinction between fitting a sample and fitting the process that produced it is older than deep learning. Three pieces of statistical learning theory are used here as framing; none is derived.
+We borrow three ideas from statistics, and derive none of them.
 
-**Two kinds of risk.** In the vocabulary of Vapnik (1998), the average loss over the training set is the empirical risk, and the expected loss over the whole distribution of the data is the risk. Training minimises the first. The second is what matters, and it cannot be computed, only estimated, from points that played no part in training. A test set is that estimate.
+**Two kinds of risk.** In the vocabulary of Vapnik (1998), the average loss over the training set is the **empirical risk**. The expected loss over everything that the source of the data could produce is the **risk**. Training lowers the first, and we care about the second. A test set can estimate it, as long as its points played no part in training.
 
-**Bias and variance.** For a squared-error loss, the expected test error of a predictor splits into three terms: a noise floor that no model can remove, a bias term (how wrong the model is on average over training sets; this is the statistical term, not the bias of a neuron) and a variance term (how much its prediction changes when the training set is drawn again). Geman, Bienenstock and Doursat (1992) brought this decomposition to neural networks. Overfitting is the regime in which variance dominates: the model depends so much on its particular training points that it cannot be trusted on new ones.
+**Bias and variance.** For a squared-error loss, the expected test error splits into three parts. One is noise that no model can remove. The **bias** says how wrong the model is on average over many training sets (this is not the bias of a neuron). The **variance** says how much its predictions change when the training set is drawn again. In overfitting, variance dominates. Geman, Bienenstock and Doursat (1992) brought this split to neural networks.
 
-**Model assessment.** Hastie, Tibshirani and Friedman (2009, chapter 7) describe the protocol used today: a training set to fit the model, a validation set to choose between models, and a test set for the final figure. This post uses two of the three, and the words "test" and "validation" both name the same forward-only pass on held-out data. [Post 29](nn-029) draws the line between them.
-
----
+**Three sets.** Hastie, Tibshirani and Friedman (2009, chapter 7) fit on a training set, choose between models on a validation set, and take the final number from a test set. We use the first and the last, and [post 29](nn-029) adds the one in the middle.
 
 ## 3. Running the test pass
 
-The network is the documented run of [post 27](nn-027), unchanged, and [`network.py`](codebox) prints its setup: `nnfs.init()`, which sets seed 0 and float32 and replaces `np.dot` with a float32 version; `spiral_data(samples=100, classes=3)`; `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, softmax and cross-entropy; weights of `0.01 * randn`; `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`; 10,001 full-batch epochs.
-
-**When the test data is drawn decides what it is.** `spiral_data` takes no seed; it draws from NumPy's global random stream. With `samples=100, classes=3` it places 100 points per class at the fixed radii `np.linspace(0, 1, 100)` and adds normal noise to each point's angle (standard deviation 0.2 before the generator's factor of 2.5, so 0.5 radians), 300 normal draws in all. After `np.random.seed(0)` the training data takes draws 1 to 300 and the two weight arrays take the next $128 + 192 = 320$. The training loop draws nothing. A call to `spiral_data` after the loop, with no new seed, therefore takes draws 621 to 920: the same radii and labels as the training set, new angles. The top row of the figure below draws this order; [section 8](#8-what-can-go-wrong) measures the other two.
-
-![Three rows of blocks, each block as wide as the normal draws it takes after the seed is set. The documented order: training data draws 1 to 300, the weights of the two layers 301 to 620, the training loop none, the test data 621 to 920, a gap of 14.00 points. The seed set again before the test draw: the test data takes draws 1 to 300 again and is the training set, a gap of 0.00 points. The test data drawn before the layers: test data 301 to 600, weights 601 to 920, a gap of 18.67 points.](diagrams/02-draw-order.svg)
-
-*Which draws of the stream each array takes in three orders of the calls; only the first gives a test set that is new and a network that is the documented one.*
+The network is that of post 27, trained on seed 0. The test pass repeats the forward half of the training loop, with new points:
 
 ```python
 # Fresh test data: the same generator, new points. Drawn after training and without a new
@@ -66,7 +75,132 @@ predictions = np.argmax(loss_activation.output, axis=1)
 accuracy = np.mean(predictions == y_test)
 ```
 
-The four `forward` calls are those of the training loop with `X_test` and `y_test` in place of `X` and `y`. [`network.py`](codebox) wraps them in `evaluate(X, y, dense1, activation1, dense2, loss_activation)`, which returns the loss and the accuracy, and [`test_pass.py`](codebox) uses it to measure the training figures with the same final weights:
+It gets 247 of the 300 new points right. On its training points, it gets 289. That is **82.33 against 96.33 percent, a gap of 14.00 points.**
+
+<details>
+<summary>The exact setup</summary>
+
+`nnfs.init()` sets seed 0 and float32, and replaces `np.dot` with a float32 version. Then come `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, and softmax with cross-entropy. The weights are `0.01 * randn`, and the optimiser is `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`. All 300 points go into each of the 10,001 updates.
+
+</details>
+
+**Are the new points really new?** `spiral_data` draws from NumPy's global stream of random numbers, one normal draw for each point, which shifts its angle. The radii are the same in every set. The training data takes draws 1 to 300, and the two weight arrays take the next $128 + 192 = 320$. The training loop draws nothing. So the test data takes draws 621 to 920. The only point that both sets share is the centre, where all three arms start.
+
+![Three rows of blocks, each block as wide as the normal draws it takes after the seed is set. The documented order: training data draws 1 to 300, the weights of the two layers 301 to 620, the training loop none, the test data 621 to 920, a gap of 14.00 points. The seed set again before the test draw: the test data takes draws 1 to 300 again and is the training set, a gap of 0.00 points. The test data drawn before the layers: test data 301 to 600, weights 601 to 920, a gap of 18.67 points.](diagrams/02-draw-order.svg)
+
+*Three orders of the same calls. Only the first one gives new points and the network of post 27.*
+
+> **Watch out.** "To make the test repeatable", somebody writes `np.random.seed(0)` before the second `spiral_data` call. The stream starts again, and the call returns the training set. No error appears. The sign is a gap of exactly 0.00 points.
+
+The third row is no mistake, but another experiment. The weights come from later draws, so another network is trained. A result is repeatable only together with the order of all calls that draw.
+
+> **Find the mistake.** On seed 2, a colleague reads the training accuracy off the last line that the training loop printed: 81.33 percent. The test pass that follows gives 67.33. "So the gap on seed 2 is 14.00 points." What is wrong with that?
+
+<details>
+<summary>Show the mistake</summary>
+
+**The two numbers belong to different weights.** The loop measures its accuracy *before* the update of each epoch, so its last line describes the network one update earlier. After that update, the training accuracy of seed 2 is 78.00 percent, and the gap is 10.67 points. For a fair gap, score the training points again after the last update, as we do in this post.
+
+</details>
+
+One seed is one draw of data and weights, so the figure at the top repeats everything on seeds 0 to 4. Both accuracies differ by more than 15 points between seeds. The gap moves least, from 10.67 to 14.00 points. Of these five, seed 0 is at the upper end, not typical.
+
+### 3.1. Why the test pass is forward-only
+
+> **Predict first.** A colleague copies the whole training loop for the test pass and forgets to delete the last eight lines, the four `backward` calls and the four optimiser calls. The pass runs once on `X_test`. What is wrong afterwards?
+>
+> - **A.** The network, but not the accuracy that was reported
+> - **B.** The network, and the accuracy that was reported
+> - **C.** Nothing worth mentioning
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The pass reports the honest 82.33 percent, because it counts before it updates. But that one update takes the training accuracy from 96.33 down to 81.00 percent. The hundredth pass of this kind reports a "test" accuracy of 92.00 percent. It means nothing, because the strangers have become regulars.
+
+</details>
+
+Loss and accuracy are complete after the forward pass, so nothing in a test needs a gradient.
+
+[`test_pass.py`](codebox) compares the network before and after a correct pass. All 387 parameters and the four gradient arrays are unchanged, and the optimiser still counts 10,001 steps.
+
+> **Good to know.** One thing does change. Each `forward` stores its input ([post 16](nn-016)), so `dense1` now holds the test points. That does no harm as long as every `backward` follows a `forward` on training data.
+
+<details>
+<summary>Show the output for the correct pass and for the wrong ones</summary>
+
+```text
+parameters changed: 0 of 387
+gradient arrays changed: 0 of 4
+optimizer.iterations: 10001 before, 10001 after
+dense1.inputs is X_test: True
+```
+
+The seed set again, and the test data drawn before the layers:
+
+```text
+identical to the training data: True
+'test' loss 0.0806  acc 0.9633  gap 0.00 points
+```
+
+```text
+same training data: True; same test data: False
+training loss 0.0951  acc 0.9733;  test loss 0.9650  acc 0.7867;  gap 18.67 points
+```
+
+The test pass with an update in it:
+
+```text
+test pass   1 reports loss 1.1168  acc 0.8233; training acc after its update 0.8100
+test pass   2 reports loss 1.3355  acc 0.7733; training acc after its update 0.7400
+test pass 100 reports loss 0.2096  acc 0.9200; training acc after its update 0.8700
+optimizer.iterations: 10101
+```
+
+</details>
+
+## 4. Reading the gap
+
+So far we have compared accuracies. What about the loss?
+
+> **Predict first.** On seed 0, the training loss is 0.0806. A network that gives each of the three classes a probability of one third has a loss of $\ln 3 = 1.0986$ ([post 08](nn-008)), and is right on about a third of the points. Ours is right on 82 percent of the test points. What is its test loss?
+>
+> - **A.** About 0.2
+> - **B.** About 0.5
+> - **C.** Above 1.0986
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** It is 1.1168, worse than that of a network that knows nothing. The 247 points it gets right have a mean loss of only 0.05. But the 53 others have one of 6.09, and carry 96 percent of the total. A loss of 6.09 belongs to a probability of $e^{-6.09} \approx 0.002$ for the true class. The accuracy counts mistakes, and the loss also weighs how sure the network was.
+
+The mean hides a spread. On 30 of the 53 points, the network gives a wrong class more than 90 percent, and on nine, its favourite gets less than 60. The 11 misses on the training points cost only 1.17 on average.
+
+</details>
+
+**How far can we trust one test set?** We drew twenty more for the same network. The accuracy went from 77.67 to 84.67 percent. For $n$ independent points and a true accuracy of $p$, the standard error is
+
+$$\sqrt{\frac{p(1 - p)}{n}}$$
+
+For $p = 0.818$, the mean of the twenty, and $n = 300$, that is 2.2 points. The gap of 14.00 is more than six times as large. But a difference of two points between two networks could be luck.
+
+> **Good to know.** Nothing forces the test accuracy below the training accuracy. If the two are close, a lucky test set can come out on top. More test points help: the projects [MNIST](nn-p01) and [Fashion-MNIST](nn-p03) test on 10,000 images, where the formula gives 0.39 points for the same $p$.
+
+**Read a gap beside its two accuracies.** There are four usual cases:
+
+| Case | Training | Test | On the spiral |
+|---|:---:|:---:|---|
+| Underfitting | low | low | 8 hidden neurons: training 41.33 to 50.67, test 38.00 to 46.67 |
+| Good fit | high | high | none of our runs |
+| Overfitting | high | clearly lower | 64 neurons, with a gap of 10.67 to 14.00 |
+| Distribution shift | high | often lower, by any amount | not measured: it needs test data from another source |
+
+Our 64 neurons do not fit neatly into one row. On seeds 1 to 3, the training accuracy is only 78.00 to 88.00 percent. These networks miss many of their own points, and are still more than ten points worse on new ones: a bit of both.
+
+> **Watch out.** With 8 neurons, the gaps are the smallest of this post, from 0.33 to 7.00 points, and the network is little better than guessing. A small gap alone is no praise. (Part of the trouble is dead neurons, as in [post 17](nn-017): only 4 to 7 of the 8 are alive at the end.)
+
+<details>
+<summary>Show the output for seed 0 and for all five seeds</summary>
 
 ```text
 last epoch of the loop, before its update: loss 0.0806  acc 0.9633
@@ -76,17 +210,17 @@ gap            loss +1.0362  acc 0.1400  (14.00 percentage points)
 distinct points the two sets share: 1 (the centre (0, 0), where every arm starts)
 ```
 
-The network classifies 289 of its 300 training points and 247 of the 300 new ones: 96.33 against 82.33 percent, a gap of 14.00 points. The loss moves much further than the accuracy, from 0.0806 to 1.1168; [section 4](#4-reading-the-gap) takes that figure apart.
+```text
+misclassified test points: 53 of 300, mean loss 6.0916, share of the summed loss 0.9637
+correct test points: 247 of 300, mean loss 0.0493
+misclassified training points: 11 of 300, mean loss 1.1715
+```
 
-| Quantity | Value on seed 0 | Meaning |
-|---|:---:|---|
-| Training accuracy | 0.9633 | the share of the training points classified correctly |
-| Test accuracy | 0.8233 | the share of 300 unseen points classified correctly |
-| Generalisation gap | 0.1400 | training accuracy minus test accuracy |
-
-The first printed line is the figure of [post 27](nn-027). The training loop measures its loss and accuracy before each update, so its last line describes the weights one update before the final ones. On seed 0 the two readings agree. A gap must compare two figures measured with the same weights, so every training figure below is read by `evaluate` after the last update.
-
-One seed is one draw of the data and of the weights. [`seed_spread.py`](codebox) calls `np.random.seed(s)` for five seeds after `nnfs.init()`, so that the training data, the weights and the test data are all drawn again:
+```text
+test accuracy: lowest 0.7767, highest 0.8467, mean 0.8180
+sets that reach the training accuracy of 0.9633: 0 of 20
+binomial standard error at p = 0.818: 0.0223 for 300 points, 0.0039 for 10,000
+```
 
 ```text
 seed  train loss  train acc  test loss  test acc  gap in points
@@ -98,85 +232,41 @@ seed  train loss  train acc  test loss  test acc  gap in points
 loop's last accuracy, before its update: 0.9633  0.8233  0.8133  0.8867  0.9633
 ```
 
-The training accuracy runs from 78.00 to 96.33 percent and the test accuracy from 67.33 to 82.67 percent. The gap is the steadier quantity: 10.67 to 14.00 points, and positive in every one of the five runs; the figure at the top of the post draws the five rows. These figures are those of seeds 0 to 4; no other seed is run here, and every statement below about "all five runs" is scoped to them. The 96.33 percent of seed 0 is the upper end of what this setup reaches, not its typical result. The last line shows why the same weights matter: on seed 2 the loop's last line reads 81.33 percent and the weights it then produces score 78.00.
-
-### 3.1. Why the test pass is forward-only
-
-- **An update on the test data turns it into training data.** The figure a test set reports is an estimate of the risk only as long as it has no influence on the parameters. [Section 8](#8-what-can-go-wrong) measures what a single update does.
-- **Nothing in the test pass needs a gradient.** A loss and an accuracy come out of the forward pass. The test pass makes four of the eight calls of a training step and none of the optimiser's three kinds of call.
-- **The test set is read, not used.** The same rule holds for the validation set of [post 29](nn-029), with one addition: the test set is opened once, at the end.
-
-That the pass changes nothing can be checked, and `test_pass.py` does it. Before the pass it copies everything a training step would write:
-
-```python
-# What a test pass must leave alone: the parameters, the gradients and the optimiser.
-parameters_before = [a.copy() for a in (dense1.weights, dense1.biases, dense2.weights, dense2.biases)]
-gradients_before = [a.copy() for a in (dense1.dweights, dense1.dbiases, dense2.dweights, dense2.dbiases)]
-iterations_before = optimizer.iterations
-```
-
-```text
-parameters changed: 0 of 387
-gradient arrays changed: 0 of 4
-optimizer.iterations: 10001 before, 10001 after
-dense1.inputs is X_test: True
-```
-
-None of the 387 parameters moved, the four gradient arrays are still those of the last training epoch, and the optimiser's step counter stands at 10,001. One thing did change: each `forward` stores its input for a later `backward` ([post 16](nn-016)), so the cache of `dense1` now holds the test points. That is harmless as long as every `backward` follows a `forward` on the training data, which the loop guarantees.
-
----
-
-## 4. Reading the gap
-
-**The loss gap and the accuracy gap say different things.** The test loss of seed 0, 1.1168, is above $\ln 3 = 1.0986$, the loss of a uniform guess over three classes ([post 08](nn-008)), although the network is right on 82.33 percent of the test points. Splitting the loss by sample resolves it:
-
-```text
-misclassified test points: 53 of 300, mean loss 6.0916, share of the summed loss 0.9637
-correct test points: 247 of 300, mean loss 0.0493
-misclassified training points: 11 of 300, mean loss 1.1715
-```
-
-The 53 misclassified test points carry 96.37 percent of the test loss. Their mean loss of 6.09 is the loss of a probability of $e^{-6.09} \approx 0.002$ on the true class: the network is not unsure about these points, it is confidently wrong. On the training set the 11 misses have a mean loss of 1.17. Accuracy counts mistakes; the loss also weighs how confident each mistake was, and it is the confidence that did not carry over to new points.
-
-**One test set of 300 points is itself a noisy reading.** The same script draws twenty more test sets, one after the other, and evaluates the same weights on each:
-
-```text
-test accuracy: lowest 0.7767, highest 0.8467, mean 0.8180
-sets that reach the training accuracy of 0.9633: 0 of 20
-binomial standard error at p = 0.818: 0.0223 for 300 points, 0.0039 for 10,000
-```
-
-The test accuracy of one network moves between 77.67 and 84.67 percent with the draw of the test set. A count of successes among $n$ independent points has the standard error $\sqrt{p(1 - p)/n}$, which is 2.2 points here. The gap of 14.00 points is more than six of those and none of the twenty sets reaches the training accuracy, so the gap is not an accident of one draw; a difference of two points between two networks would be. Nothing forces a test accuracy to lie below the training accuracy, and a single test set can land above it by chance when the two are close. The remedy for the noise is a larger test set: the released projects [MNIST](nn-p01) and [Fashion-MNIST](nn-p03) each test on 10,000 images, where the same formula at the same $p$ gives 0.39 points, and the [Fashion-MNIST project](nn-p03) reports 87.12 percent with a spread of 1.19 points over three seeds, which is larger than its test-set noise.
-
-**A gap is read together with the two figures it separates.** Four regimes are usually told apart:
-
-| Regime | Train | Test | Gap | Measured in this post | Usual next step |
-|---|:---:|:---:|:---:|---|---|
-| **Underfitting** | low | low | small | 8 neurons: train 41.33 to 50.67, test 38.00 to 46.67, gap 0.33 to 7.00 | more neurons, more layers, more epochs |
-| **Good fit** | high | high | small | no run of this post | keep the model and watch for a change in the data |
-| **Overfitting** | high | lower | large | 64 neurons: gap 10.67 to 14.00 in all five runs, with train 78.00 to 96.33 and test 67.33 to 82.67; "train high" holds on two seeds only | the levers of [section 6](#6-four-levers-against-overfitting) |
-| **Distribution shift** | high | low | very large | not measured: the test points come from the training generator | a test set from the right distribution |
-
-The underfitting row comes from [`narrower.py`](codebox), the same five seeds with 8 hidden neurons (the left panel of the figure in [section 6](#6-four-levers-against-overfitting)). Its gaps are small, 0.33 to 7.00 points, and its test accuracy is 38.00 to 46.67 percent, little better than the 33.33 percent of a guess. A small gap is therefore no evidence of a good model. The script also counts the hidden neurons whose output is zero on all 300 training points after the last update:
-
-```text
-hidden neurons whose output is zero on all 300 training points, after the last update, by seed: 3  2  4  1  4
-neurons still alive: 4 to 7 of 8
-```
-
-The label "underfitting" stands, and part of the missing capacity is neurons that died, the dead ReLU of [post 17](nn-017): the network that was trained has 4 to 7 working neurons, not 8.
-
-The 64-neuron runs share one thing: a gap of more than ten points in each of the five runs, with test data from the same generator. Their training accuracy does not fit one label. It is 96.33 percent on seeds 0 and 4 and between 78.00 and 88.00 percent on seeds 1, 2 and 3, where the network is under-fitted and over-fitted at once: it has not fitted its training points and is still more than ten points worse on new ones. No run of this post reaches the second row.
-
----
+</details>
 
 ## 5. What overfitting looks like
 
 ### 5.1. The shape of the loss curves
 
-Loss curves work for any model, whatever the dimension of its input. Two curves are followed over the epochs: the loss on the training data, and the loss on held-out data.
+We now read both sets every 100 epochs during training, forward only. The points are the same as before, because the loop draws no random numbers.
 
-`seed_spread.py` draws the test points before the loop and reads both sets forward-only every 100 epochs. Because the loop draws no random numbers, these are the test points that `test_pass.py` draws after it. Seed 0:
+![Two charts against epochs 0 to 10,000 for seed 0, both sets read every 100 epochs. Top, the loss: both start at ln 3, 1.0986; the training loss falls to 0.0806; the test loss is lowest, 0.4900, at epoch 700, then climbs to 0.8000 at epoch 5,000 and 1.1165 at epoch 10,000. Bottom, the accuracy: the training accuracy rises to 96.33 percent; the test accuracy is 81.33 percent at epoch 700, 84.67 at epoch 5,000 and 82.33 at epoch 10,000. A dotted line marks epoch 700 in both.](diagrams/03-loss-curves.svg)
+
+*Seed 0. Above, the two losses part ways after epoch 700. Below, the two accuracies.*
+
+Up to epoch 700, both losses fall together. Then the test loss turns, and ends at more than twice its lowest value, while the training loss keeps falling. This is the classic picture of overfitting. The training loss alone shows nothing of it.
+
+> **Predict first.** We compare the same two moments, the lowest test loss and the end of the run, on all five seeds. On how many is the test accuracy *higher at the end*?
+>
+> - **A.** On one or none, because the test loss has got worse
+> - **B.** On all five, although the test loss has got worse
+> - **C.** On two or three, because the difference is noise
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** It is higher by 1.00 to 12.33 points. The test loss is worse on all five as well, by 0.08 to 0.63. Both can be true: on balance, more points end up on the right side, while those on the wrong side cost more and more as the network gets surer of itself. The accuracy gap is no guide either: it widens on three seeds and narrows on two.
+
+</details>
+
+Held-out curves are not smooth, so read a turn from many checks, and not from the first rise. Prechelt (1998) studies rules for this.
+
+> **Watch out.** We found the turn by looking at the test set. For a diagnosis, that is fine. But the accuracy at an epoch chosen like this is no longer an honest result.
+
+Stopping where the held-out loss is lowest is called **early stopping**. If somebody will use the *probabilities*, the low loss matters. If only the predicted class counts, judge by the accuracy. On these five seeds, early stopping would have cost some.
+
+<details>
+<summary>Show seed 0 along the run, and the turn on all five seeds</summary>
 
 ```text
 epoch  train loss  train acc  test loss  test acc
@@ -190,13 +280,7 @@ epoch  train loss  train acc  test loss  test acc
 10000      0.0806     0.9633     1.1165    0.8233
 ```
 
-Three phases show in these rows and in the figure below, which draws all 101 checks of the run. Up to epoch 700 both losses fall together. Between epochs 700 and 2,000 the test loss stays near 0.5 while the training loss falls from 0.29 to 0.16. After that the test loss climbs to 1.12, more than twice its lowest value, while the training loss goes on falling. The training loss alone shows none of this, which is why it says that the optimiser works and nothing about generalisation.
-
-![Two charts against epochs 0 to 10,000 for seed 0, both sets read every 100 epochs. Top, the loss: both start at ln 3, 1.0986; the training loss falls to 0.0806; the test loss is lowest, 0.4900, at epoch 700, then climbs to 0.8000 at epoch 5,000 and 1.1165 at epoch 10,000. Bottom, the accuracy: the training accuracy rises to 96.33 percent; the test accuracy is 81.33 percent at epoch 700, 84.67 at epoch 5,000 and 82.33 at epoch 10,000. A dotted line marks epoch 700 in both.](diagrams/03-loss-curves.svg)
-
-*Seed 0 every 100 epochs: the test loss is lowest at epoch 700 and more than twice as high at the end, while the test accuracy ends above its value at epoch 700.*
-
-The accuracy column tells a different story. The test accuracy is 81.33 percent at the lowest test loss, rises to 84.67 percent at epoch 5,000 and ends at 82.33. The other seeds agree:
+Each row compares the check with the lowest test loss with the end of the run.
 
 ```text
 seed  epoch  test loss -> end     test acc -> end     gap in points -> end  boundary -> end  weight norm -> end
@@ -208,42 +292,58 @@ seed  epoch  test loss -> end     test acc -> end     gap in points -> end  boun
 runs whose test accuracy is lower at the check of lowest test loss than at the end: 5 of 5
 ```
 
-Each row compares the check with the lowest test loss, between epochs 400 and 2,800, with the end of the run. The test loss is 0.08 to 0.63 higher at the end. The test accuracy is higher at the end too, in all five runs, by 1.00 to 12.33 points. The accuracy gap is wider at the end in three runs and narrower in two.
-
-Training past the lowest test loss therefore damaged one thing and not the other in these five runs. The predictions got more confident, the confident mistakes of [section 4](#4-reading-the-gap) got more expensive, and the count of mistakes did not rise. Which reading matters depends on what the model is for: a model whose probabilities are used needs the low loss; a model of which only the predicted class is used is judged by its accuracy. Stopping where the held-out loss is lowest is called **early stopping**, and on these five runs it buys a lower test loss at the price of test accuracy.
-
-Two cautions belong to this reading. The check of lowest test loss was found by looking at the test data, which is harmless in a diagnosis and not allowed for a figure that is reported; [post 29](nn-029) introduces the validation set for that purpose. And a held-out curve is not smooth: on seed 0 the test loss moves by 0.007 between the checks at 700 and 1,000, so a turn is read from the trend over many checks and not from the first rise. Prechelt (1998) studies stopping rules for such curves.
+</details>
 
 ### 5.2. The geometry of the decision boundary
 
-For a problem with two inputs the classifier can be drawn. The usual picture is this: a well-generalising classifier draws smooth curves between the classes and accepts a few misclassified training points, and an overfitted one bends its boundary around single points, noise included.
-
-The last two column pairs of the table measure this on the spiral. `boundary_length` in `network.py` classifies a grid of $201 \times 201$ points over the square $[-1, 1]^2$ and counts the pairs of neighbouring grid points that are given different classes, a count that grows with the length of the boundary. The weight norm is the square root of the sum of the squares of all 320 weights.
-
-```text
-boundary length, end over check: 1.01 to 1.17; weight norm, end over check: 1.64 to 3.84
-```
-
-Between the check of lowest test loss and the end, the boundary gets 1 to 17 percent longer and the weights 1.64 to 3.84 times larger. The picture of a boundary that grows pockets is therefore only a small part of what happens here: the boundary moves a little, and the network never captures every training point (11 of 300 are still wrong on seed 0). What grows is the size of the weights, and with it the steepness of the probabilities on either side of the boundary. That is the confident-mistake reading of [section 4](#4-reading-the-gap) seen from the parameters, and it is the quantity the weight penalties of [post 30](nn-030) act on. The figure below draws seed 0 at both checks.
+With two inputs, we can draw what a network answers. The usual picture is this: a good classifier draws smooth curves and accepts a few misses, and an overfitted one bends its boundary around single points, noise included. Does that happen here?
 
 ![Two plots of the plane from minus 1 to 1 for seed 0, each tinted by the class the network answers on a 201 by 201 grid, with the 300 training points on top and the misclassified ones ringed. Left, epoch 700, the check of lowest test loss: 33 training points wrong, train 89.00 and test 81.33 percent, boundary length 2,161, weight norm 54.75. Right, epoch 10,000: 11 wrong, 96.33 and 82.33 percent, boundary length 2,346, weight norm 187.46.](diagrams/04-boundary-check-vs-end.svg)
 
-*Seed 0 at the check of lowest test loss and at the end: the regions change in a few places, while the weight norm grows from 54.75 to 187.46.*
+*Seed 0 at the lowest test loss and at the end. The rings mark training points that the network gets wrong.*
 
-A common piece of advice is to prefer the simpler of two models that fit equally well, a preference often called Occam's razor. For a network, "simpler" is not the same as "fewer parameters": two networks with the same parameter count can fit very different sets of functions, depending on the depth, the activation function and the size of the weights. The measurement above gives a working sense for this series: of two networks with the same architecture, the one with the smaller weights is the simpler function.
+Only a little. Counted as neighbouring grid points with different answers, the boundary grows by 1 to 17 percent, depending on the seed. And at the end, 11 of the 300 training points are still wrong on seed 0.
 
----
+What does grow is the weights. Their **norm**, the root of the sum of all squared weights, ends 1.64 to 3.84 times as large. Larger weights can make the probabilities change more steeply across the boundary. That fits the costly mistakes of Section 4: the boundary moves in places and gets hardly longer, but the network is surer on both sides of it.
+
+> **Good to know.** Of two models that fit equally well, prefer the simpler one, says **Occam's razor**. But "simpler" does not mean "fewer parameters": two networks of equal size can compute very different functions. Within one architecture, small weights are a rough sign of a simple function, and no exact measure.
 
 ## 6. Four levers against overfitting
 
-| Lever | What it changes | Measured in this post | Where it is built |
-|---|---|---|---|
-| **Capacity** | the architecture: fewer neurons or layers | 8 neurons: smaller gap and lower test accuracy in all five runs | [post 29](nn-029) chooses a width on validation data |
-| **Epoch budget** | the schedule: stop before the held-out loss climbs | lower test loss and lower test accuracy in all five runs | [post 29](nn-029) supplies the validation set the choice needs |
-| **Weight penalties (L1, L2)** | the loss: a term that grows with the size of the weights | not measured here | [post 30](nn-030) |
-| **Dropout** | the forward pass in training: random activations set to zero | not measured here | [post 31](nn-031) |
+| Lever | What it changes | Where we build it |
+|---|---|---|
+| **Capacity** | the architecture: fewer neurons or layers | here, and [post 29](nn-029) |
+| **Epoch budget** | the schedule: stop before the held-out loss climbs | Section 5.1, and post 29 |
+| **Weight penalties (L1, L2)** | the loss: a term that grows with the weights | [post 30](nn-030) |
+| **Dropout** | the forward pass in training: random activations are set to zero | [post 31](nn-031) |
 
-**Capacity.** `narrower.py` and [`wider.py`](codebox) repeat the five seeds of [section 3](#3-running-the-test-pass) with 8 and with 128 hidden neurons; nothing else changes. The figure after the listing sets their runs beside the 64-neuron runs.
+For the first lever, we train the same five seeds with other widths. With 8, the gap shrinks on all five seeds. But the test accuracy is 28.33 to 41.67 points lower than with 64.
+
+> **Predict first.** The 64 neurons overfit. We *double* them to 128 and change nothing else. What happens to the test accuracy?
+>
+> - **A.** It rises on every seed
+> - **B.** It falls on most seeds
+> - **C.** It hardly moves, while the training accuracy rises
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** It rises by 0.33 to 19.33 points. The smallest two gains, 0.33 and 1.00, are within the noise of a test set, and the largest takes seed 2 from 67.33 to 86.67 percent. More capacity gives more room to overfit, so B is the textbook guess. But on seeds 1 to 3, the 64 neurons did not even fit their training points well. With 128, 94.33 to 98.00 percent of those are right. The gap is wider on three seeds and narrower on two.
+
+![Three dot plots for 8, 64 and 128 hidden neurons, 51, 387 and 771 parameters, one row per seed from 0 to 4, each with the training accuracy as a green circle and the test accuracy as a hollow blue diamond. 8 neurons: test 38.00 to 46.67 percent, gap 0.33 to 7.00 points. 64 neurons: test 67.33 to 82.67 percent, gap 10.67 to 14.00 points. 128 neurons: test 80.67 to 86.67 percent, gap 7.67 to 16.67 points.](diagrams/05-three-widths.svg)
+
+*The distance between circle and diamond is the gap. What we want is a diamond far to the right.*
+
+So on this problem, 64 neurons are not too many, although the network overfits.
+
+</details>
+
+> **Tip.** Look at the training accuracy before you reach for a lever. If it is low, the network underfits, and a lever that holds it back is the wrong one. Try more neurons, more layers or more epochs.
+
+<details>
+<summary>Show the output for both widths</summary>
+
+A width changes how many draws the weights take, so each width is tested on 300 points of its own.
 
 ```text
 == 8 neurons, after the last update
@@ -252,105 +352,91 @@ train accuracy 41.33 to 50.67 percent, test accuracy 38.00 to 46.67 percent, gap
 train accuracy 94.33 to 98.00 percent, test accuracy 80.67 to 86.67 percent, gap 7.67 to 16.67 points
 ```
 
-![Three dot plots for 8, 64 and 128 hidden neurons, 51, 387 and 771 parameters, one row per seed from 0 to 4, each with the training accuracy as a green circle and the test accuracy as a hollow blue diamond. 8 neurons: test 38.00 to 46.67 percent, gap 0.33 to 7.00 points. 64 neurons: test 67.33 to 82.67 percent, gap 10.67 to 14.00 points. 128 neurons: test 80.67 to 86.67 percent, gap 7.67 to 16.67 points.](diagrams/05-three-widths.svg)
+```text
+hidden neurons whose output is zero on all 300 training points, after the last update, by seed: 3  2  4  1  4
+neurons still alive: 4 to 7 of 8
+```
 
-*Five seeds at three widths: the narrow network has the smallest gaps and the lowest test accuracy, the wide one the highest test accuracy on every seed.*
+</details>
 
-Taking this much capacity away shrinks the gap and destroys the model: seed by seed, the 8-neuron network has a smaller gap than the 64-neuron one in all five runs and a test accuracy that is 28.33 to 41.67 points lower. Adding capacity does the opposite of what the lever predicts: seed by seed, the 128-neuron network has a higher test accuracy than the 64-neuron one in all five runs, by 0.33 to 19.33 points (86.67 against 67.33 percent on seed 2), and its gap is wider in three runs and narrower in two. A width changes how many draws the weights take, so each width is tested on its own 300 points, and the two smallest differences, 0.33 and 1.00 points, are inside the test-set noise of [section 4](#4-reading-the-gap). The wider network also fits its training data better, 94.33 to 98.00 percent against 78.00 to 96.33: on seeds 1, 2 and 3 the 64-neuron network stays below 90 percent on its own training points. On this problem the 64-neuron network is not too large. A smaller gap is not the goal; a higher test figure is, and the two can move in opposite directions.
-
-**Epoch budget.** [Section 5.1](#51-the-shape-of-the-loss-curves) measured it: stopping at the lowest test loss lowers the test loss in all five runs and the test accuracy in all five.
-
-**Weight penalties and dropout.** Both leave the architecture and the schedule alone. A weight penalty adds a term to the loss that grows with the size of the weights, the quantity that [section 5.2](#52-the-geometry-of-the-decision-boundary) saw grow by a factor of 1.64 to 3.84 while the test loss climbed. Dropout sets randomly chosen activations to zero during training and leaves every neuron on during evaluation, so the forward-only pass of this post gains a switch there. Whether either raises the test accuracy of the spiral network is measured in posts [30](nn-030) and [31](nn-031), not here.
-
-Every lever has a setting that training does not learn: the number of neurons, the number of epochs, the regularisation strength $\lambda$, the dropout rate $p$, and beside them the learning rate $\alpha$ and its decay. These are hyperparameters, and choosing them by looking at the test figures of this section would spend the test set. [Post 29](nn-029) builds the procedure that avoids it.
-
----
+Every lever has a setting that training does not learn: the width, the number of epochs, the strength of a penalty, the dropout rate. Like the learning rate, these are **hyperparameters**. To pick one by the test accuracies above would use up the test set. Post 29 shows another way.
 
 ## 7. Make it run: the test pass, the seeds and the widths
 
-Six scripts in the [code panel](codebox) hold every code block and every printed number of this post. They need NumPy and the `nnfs` package and set their seeds: [`network.py`](codebox), [`test_pass.py`](codebox), [`seed_spread.py`](codebox), [`narrower.py`](codebox), [`wider.py`](codebox) and [`what_can_go_wrong.py`](codebox).
+| Script | What it shows | Time |
+|---|---|:---:|
+| [`network.py`](codebox) | the classes, the training loop and `evaluate` | 1 s |
+| [`test_pass.py`](codebox) | seed 0: the test pass, and the twenty test sets | 10 s |
+| [`seed_spread.py`](codebox) | five seeds, and the test loss along the run | 45 s |
+| [`narrower.py`](codebox), [`wider.py`](codebox) | 8 and 128 hidden neurons | 25 s, 70 s |
+| [`what_can_go_wrong.py`](codebox) | three other test passes from Section 3 | 20 s |
 
-`network.py` holds the classes of posts [16](nn-016), [19](nn-019) and [27](nn-027), unchanged, and the functions `build`, `train`, `evaluate` and `boundary_length`; run on its own it prints the setup and the starting loss in about a second. `test_pass.py` (about 10 seconds) is the documented run and sections [3](#3-running-the-test-pass) and [4](#4-reading-the-gap). `seed_spread.py` (about 45 seconds) trains the five seeds and prints the tables of sections [3](#3-running-the-test-pass) and [5](#5-what-overfitting-looks-like). `narrower.py` (about 25 seconds) and `wider.py` (about 70 seconds) change the width. `what_can_go_wrong.py` (about 20 seconds) runs the mistakes of [section 8](#8-what-can-go-wrong).
+All need the `nnfs` package. The count of the 30 confident mistakes in Section 4 comes from a separate look at the same run.
 
-`evaluate` is the only function this post adds to the pipeline of Part VI:
+## Case file: the piano in the window
 
-```python
-def evaluate(X, y, dense1, activation1, dense2, loss_activation):
-    """Loss and accuracy on (X, y): four forward calls, no backward call, no optimiser."""
-    dense1.forward(X)
-    activation1.forward(dense1.output)
-    dense2.forward(activation1.output)
-    loss = loss_activation.forward(dense2.output, y)
+The shop below is invented. The numbers come from a small training run on made-up notes.
 
-    predictions = np.argmax(loss_activation.output, axis=1)
-    accuracy = np.mean(predictions == y)
-    return float(loss), float(accuracy)
-```
+A shop sells second-hand pianos. A technician has judged the hammer felt of 20 instruments, each as a whole: too soft, right, or too hard. From each one, the shop records 15 notes, and describes every note by two numbers, how bright it is and how fast it fades. A small network learns the verdict from these two.
 
----
+The 300 notes are shuffled. The network trains on 200 of them, and the other 100 are its test set. Then 20 more pianos arrive, from the same kind of sellers. They are recorded and judged in the same way:
 
-## 8. What can go wrong?
+| Notes | Right |
+|---|:---:|
+| 200 training notes | 198 (99%) |
+| 100 test notes | 88 (88%) |
+| 300 notes of the 20 new pianos | 212 (71%) |
 
-None of the mistakes below raises an error. Each prints a plausible figure.
+> **Case question 1.** The test set promised 88 percent. Why was that so far off?
+>
+> - **A.** The test set was too small, and 88 was a lucky draw
+> - **B.** The network was trained for too long, and the test came too late to show it
+> - **C.** The network had already met the pianos of the test set
 
-**The seed set again before the test data is drawn.** A script that calls `np.random.seed(0)` before every `spiral_data` call, for the sake of reproducibility, gets the training set back:
+<details>
+<summary>Check your answer</summary>
 
-```text
-identical to the training data: True
-'test' loss 0.0806  acc 0.9633  gap 0.00 points
-```
+**C.** The *notes* were shuffled, so nearly every piano has some on both sides. A test note resembles its neighbours from the same piano, and carries the same verdict. The strangers were relatives of the regulars. Answer A falls short: the standard error of 88 percent on 100 independent notes is 3.2 points, and 17 are missing. Answer B may even be a fault of the network, but a test set of truly new pianos would have shown it.
 
-A gap of exactly zero is the symptom. A test set needs draws the training set did not use: a later position in the same stream, as here, or a different seed.
+</details>
 
-**Figures compared across two orders of the draws.** Drawing the test set before the layers are created, next to the training set, is a legitimate order, and it is not the documented one. It gives the test set draws 301 to 600, and the weights the draws after them (the bottom row of the figure in [section 3](#3-running-the-test-pass)):
+The shop wants to play one note on each piano and put in a card: the verdict, with its probability. If the network is less than 80 percent sure, the technician listens first. Two versions of the network were saved, and both have been scored on the 300 new notes:
 
-```text
-same training data: True; same test data: False
-training loss 0.0951  acc 0.9733;  test loss 0.9650  acc 0.7867;  gap 18.67 points
-```
+| Saved after | Training loss | New notes: right | New notes: loss |
+|:---:|:---:|:---:|:---:|
+| 100 epochs | 0.18 | 208 | 0.98 |
+| 3,000 epochs | 0.02 | 212 | 3.52 |
 
-The training data is unchanged, and still a different network was trained: 97.33 percent on the training points, 78.67 on its test points, a gap of 18.67 points where the documented order gives 14.00. Neither figure is wrong and neither order is. The mistake is to set one against the other, or to believe that the documented run was reproduced: the two belong to different runs, and a result is reproducible only together with the order of every call that draws from the stream.
+> **Case question 2.** Which version writes the cards?
+>
+> - **A.** That of epoch 3,000, because it gets more of the new notes right
+> - **B.** That of epoch 100, because its loss on the new notes is lower
+> - **C.** That of epoch 3,000, because its training loss is lower
 
-**A backward pass and an optimiser step inside the test pass.** A test pass copied from the training loop with its last eight lines left in:
+<details>
+<summary>Check your answer</summary>
 
-```text
-test pass   1 reports loss 1.1168  acc 0.8233; training acc after its update 0.8100
-test pass   2 reports loss 1.3355  acc 0.7733; training acc after its update 0.7400
-test pass 100 reports loss 0.2096  acc 0.9200; training acc after its update 0.8700
-optimizer.iterations: 10101
-```
+**B.** The cards print probabilities, and a loss of 3.52 with 212 right answers means that mistakes are made with great confidence. That is a strong hint, and a count under the shop's rule confirms it: the later network makes 85 of its 88 mistakes with a probability of at least 80 percent, and the technician never hears of them. The earlier one makes 57 such mistakes, and passes 73 notes on. Four more right notes do not make up for that.
 
-The first pass still reports the honest 82.33 percent, because its figures are computed before its update. That one update, taken on the test points, lowers the training accuracy from 96.33 to 81.00 percent. After a hundred such passes the "test" accuracy reads 92.00 percent, higher than any of the twenty honest test sets of [section 4](#4-reading-the-gap), and it measures nothing, because the network has been trained on those points. The step counter gives the mistake away: 10,101 where a forward-only pass leaves 10,001.
+</details>
 
-**Two figures from different weights.** The gap of seed 2 is 10.67 points when both figures are read after the last update. Taking the training accuracy from the loop's last line, 81.33 percent, makes it 14.00.
+<details>
+<summary>Close the case</summary>
 
----
+No card goes into a piano yet, because even the better version makes too many confident mistakes. The next test set keeps whole *pianos* out of the training, and many of them: 15 notes of one piano are hardly 15 independent opinions. The 20 new pianos have helped to choose a version, so they cannot give the final number. We repeated the story with ten made-up shops. In all ten, the shuffled test set promised too much, by 3 to 35 points, and the later network had the higher loss on new pianos. In nine, it also made more confident mistakes.
 
-## 9. Summary
-
-| Concept | Takeaway |
-|---|---|
-| Test pass | four `forward` calls on held-out data; no `backward`, no optimiser; 0 of 387 parameters change |
-| Test data | drawn after training from the same stream: draws 621 to 920 of the seed |
-| Gap on seed 0 | 96.33 percent on training data, 82.33 on test data, 14.00 points |
-| Gap over five seeds | 10.67 to 14.00 points, positive in every run |
-| Loss against accuracy | 53 confident mistakes carry 96.37 percent of a test loss of 1.1168 |
-| Curve cue | test loss lowest between epochs 400 and 2,800, then rising; test accuracy higher at the end in all five runs |
-| Boundary cue | 1 to 17 percent longer at the end; weights 1.64 to 3.84 times larger |
-| Four levers | capacity, epoch budget, weight penalties, dropout; the first two measured here, neither raised the test accuracy |
-
----
+</details>
 
 ## Common pitfalls
 
-1. **Reporting only the training accuracy.** It is measured on the points the network was fitted to. A model is described by both figures and by the gap between them.
-2. **Setting the same seed before the test draw.** `spiral_data` then returns the training set, and the gap reads exactly zero.
-3. **Leaving `backward` or the optimiser in the test pass.** A single update on the test points changes the network; after it the test set is training data.
-4. **Reading a small gap as a good model.** The 8-neuron network has the smallest gap of the post and a test accuracy of 38.00 to 46.67 percent. Remedies for overfitting do not help a network that underfits.
-5. **Reading one test set of 300 points to the last digit.** Its standard error is 2.2 points. A difference smaller than that between two networks is noise.
-6. **Choosing a width or an epoch from the test figures.** Any choice made by looking at the test set makes its figure optimistic. That is what the validation set of [post 29](nn-029) is for.
+A last look at the traps, each of which you have now met:
 
----
+1. Reporting only the training accuracy.
+2. Setting the same seed again before the test points are drawn.
+3. Leaving `backward` or the optimiser in the test pass.
+4. Computing a gap from two different states of the weights.
+5. Taking a small gap for a good model.
+6. Choosing a width or an epoch by the test set, and then reporting that same test accuracy.
 
 ## Further reading
 
@@ -361,9 +447,7 @@ The first pass still reports the honest 82.33 percent, because its figures are c
 - Prechelt, L., *["Early Stopping: But When?"](https://doi.org/10.1007/3-540-49430-8_3)* (Neural Networks: Tricks of the Trade, 1998).
 - Vapnik, V., *[Statistical Learning Theory](https://www.wiley.com/en-us/Statistical+Learning+Theory-p-9780471030034)* (Wiley, 1998).
 
----
-
 ## What to read next
 
-- **[Post 29 - Validation and hyperparameter tuning](nn-029):** a third set of data, so that widths, epochs and penalties can be chosen without spending the test set.
-- **[Post 30 - L1 and L2 regularisation](nn-030):** a penalty on the size of the weights, the quantity that grew here while the test loss climbed.
+- **[Post 29 - Validation and hyperparameter tuning](nn-029):** a third set of data, so that widths, epochs and penalties can be chosen without using up the test set.
+- **[Post 30 - L1 and L2 regularisation](nn-030):** a penalty on the size of the weights, which grew here while the test loss climbed.

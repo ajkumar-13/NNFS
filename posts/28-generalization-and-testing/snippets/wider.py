@@ -1,9 +1,9 @@
-"""Post 28, sections 4 and 6: the same run with 128 hidden neurons in place of 64.
+"""The same five runs with 128 hidden neurons in place of 64.
 
-Everything except the width is the setup of seed_spread.py: the same five seeds, 10,001 epochs,
-and 300 test points drawn after the weights. Compare the rows with those of seed_spread.py.
+Compare the test accuracy of each seed with that of the 64 neurons in seed_spread.py. The
+network has twice as many weights to overfit with, and it does better on new points.
 
-Needs NumPy and the nnfs package. Takes about 70 seconds, the longest script of the post.
+Takes about 70 seconds, the longest script of the post.
 """
 import nnfs
 

@@ -1,4 +1,4 @@
-"""Post 28, sections 3 and 8: which draws of the random stream the training data, the weights and the test data take.
+"""Post 28, section 3: which draws of the random stream the training data, the weights and the test data take.
 
 Run from anywhere:  python posts/28-generalization-and-testing/diagrams/src/02-draw-order.py   (a few seconds)
 Writes posts/28-generalization-and-testing/diagrams/02-draw-order.svg.
@@ -61,7 +61,7 @@ train(Xb, yb, *net, opt, epochs=2)
 after = np.random.get_state()
 assert all(np.array_equal(a, b) if isinstance(a, np.ndarray) else a == b for a, b in zip(state, after))
 
-# section 8: the seed set again before the test draw, and the test data drawn before the layers
+# the seed set again before the test draw, and the test data drawn before the layers
 np.random.seed(0)
 X_again, _ = spiral_data(samples=100, classes=3)
 assert np.array_equal(X_again, X)
@@ -79,8 +79,8 @@ for line in ("gap            loss +1.0362  acc 0.1400  (14.00 percentage points)
              "same training data: True; same test data: False",
              "training loss 0.0951  acc 0.9733;  test loss 0.9650  acc 0.7867;  gap 18.67 points"):
     assert line in INDEX, line
-assert "the training data takes draws 1 to 300 and the two weight arrays take the next $128 + 192 = 320$" in INDEX
-assert "therefore takes draws 621 to 920" in INDEX and "It gives the test set draws 301 to 600" in INDEX
+assert "The training data takes draws 1 to 300, and the two weight arrays take the next $128 + 192 = 320$" in INDEX
+assert "So the test data takes draws 621 to 920" in INDEX and "test data 301 to 600, weights 601 to 920" in INDEX
 
 PX = 0.65                       # viewBox units per draw
 X0, LOOP_W, Y_STRIP = 40, 24, 48
