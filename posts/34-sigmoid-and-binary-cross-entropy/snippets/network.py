@@ -1,13 +1,12 @@
-"""Post 34, section 7: the two-moons network with a sigmoid head and with a two-output softmax head.
+"""The two-moons network with a sigmoid head and with a two-output softmax head.
 
-Contents: Layer_Dense of post 30 with the init argument of post 33; Activation_ReLU (post 16);
-Activation_Softmax, Loss, Loss_CategoricalCrossentropy and the combined softmax class (posts 19
-and 30); Optimizer_Adam (post 27), all unchanged; the sigmoid classes of this post, imported from
-binary_classes.py; make_moons(), train_test_split(), build(), train(), evaluate() and spread(),
-which seeds.py imports.
+The layers, the losses and the optimiser come from the earlier posts, unchanged: Layer_Dense with its
+penalties and its init argument, ReLU, softmax, the combined softmax class, and Adam. The sigmoid classes
+are imported from binary_classes.py. make_moons() draws two interleaved half-circles of points, and
+build(), train(), evaluate() and spread() are used by seeds.py too.
 
-Run on its own, the script trains both heads on seed 0 and prints the log of each.
-Float64 weights, no nnfs.init(). Needs only NumPy. Takes 3 to 10 seconds.
+On its own, the script trains both heads on seed 0 and prints a log for each. Everything is float64 and
+takes 3 to 10 seconds.
 """
 import numpy as np
 

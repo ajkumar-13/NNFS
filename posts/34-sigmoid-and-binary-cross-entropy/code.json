@@ -1,0 +1,67 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-034",
+  "questions": [
+    {
+      "id": "nn-034-q22",
+      "type": "code",
+      "track": "run",
+      "difficulty": 4,
+      "outcomes": [
+        "o1",
+        "o2"
+      ],
+      "section": "7",
+      "est_minutes": 18,
+      "tags": [
+        "multi-label",
+        "implement"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The class of the post covers one yes-or-no label per sample. Write `multi_label_loss(logits, labels)` for $K$ of them, with two arrays of shape $(N, K)$. The loss of a sample is the *sum* of its $K$ binary cross-entropies, and the function returns the mean over the samples, together with the gradient at the logits. Do not clip: both results have to be exact for logits of 800 in size, and no overflow may occur.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef multi_label_loss(logits, labels):\n    \"\"\"Return (loss, gradient) for K yes-or-no labels per sample.\n\n    logits and labels have the shape (N, K), and every label is 0 or 1.\n    The loss of a sample is the sum of its K binary cross-entropies, and loss\n    is the mean over the N samples. gradient is the slope of loss at every logit.\n    \"\"\"\n    # TODO: compute both, without a clip\n    return 0.0, np.zeros_like(logits)\n",
+      "solution": "import numpy as np\n\n\ndef multi_label_loss(logits, labels):\n    \"\"\"Return (loss, gradient) for K yes-or-no labels per sample.\n\n    logits and labels have the shape (N, K), and every label is 0 or 1.\n    The loss of a sample is the sum of its K binary cross-entropies, and loss\n    is the mean over the N samples. gradient is the slope of loss at every logit.\n    \"\"\"\n    samples = len(logits)\n    # log(1 + e^z) - y z, written so that no exponential gets a positive argument\n    small = np.exp(-np.abs(logits))\n    entries = np.maximum(logits, 0) - logits * labels + np.log1p(small)\n    loss = float(np.sum(entries) / samples)\n\n    probabilities = np.where(logits >= 0, 1.0, small) / (1.0 + small)\n    return loss, (probabilities - labels) / samples\n",
+      "tests": "import numpy as np\n\nlogits = np.array([[2.0, -1.0, 0.5], [-3.0, 0.0, 1.5]])\nlabels = np.array([[1, 1, 0], [0, 0, 1]])\nsaved = logits.copy()\nloss, gradient = multi_label_loss(logits, labels)\nassert np.ndim(loss) == 0, \"the loss must be one number\"\nassert gradient.shape == (2, 3), \"the gradient must have the shape of the logits\"\nassert np.array_equal(logits, saved), \"the logits must not be changed\"\n\np = 1 / (1 + np.exp(-logits))\nwant = -np.sum(labels * np.log(p) + (1 - labels) * np.log(1 - p)) / 2\nassert abs(loss - want) < 1e-12, \"sum over the labels of a sample, then the mean over the samples\"\n\nh = 1e-5\nfor i, k in np.ndindex(2, 3):\n    plus, minus = logits.copy(), logits.copy()\n    plus[i, k] += h\n    minus[i, k] -= h\n    slope = (multi_label_loss(plus, labels)[0] - multi_label_loss(minus, labels)[0]) / (2 * h)\n    assert abs(gradient[i, k] - slope) < 1e-8, \"the gradient must be the slope of the returned loss\"\n\n# Large logits: exact, and without a warning.\nwith np.errstate(all=\"raise\", under=\"ignore\"):\n    loss, gradient = multi_label_loss(np.array([[800.0, -800.0, 800.0, 40.0]]), np.array([[0, 1, 1, 0]]))\nassert abs(loss - 1640.0) < 1e-9, \"large logits need the exact loss, not a capped one\"\nassert np.allclose(gradient, [[1.0, -1.0, 0.0, 1.0]], atol=1e-12), \"wrong gradient on large logits\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Sections 3.1, 4 and 7: each label has a sigmoid and a binary cross-entropy of its own. The loss is computed from the logits as $\\log(1 + e^z) - yz$, so it needs no clip. Each logit enters one term of the sum, and the sum is divided by $N$, so the gradient is $(\\sigma(z) - y)/N$. Dividing by $N \\cdot K$ in one place and by $N$ in the other would break the match.",
+      "hints": [
+        "Section 3.1 has a form of the loss that starts from the logit.",
+        "The gradient is divided by the number that divides the sum in the loss.",
+        "Both the loss and the sigmoid can be written with $e^{-|z|}$, which never overflows."
+      ]
+    },
+    {
+      "id": "nn-034-q23",
+      "type": "code",
+      "track": "edge",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "4",
+      "est_minutes": 12,
+      "tags": [
+        "fix",
+        "weighted-loss"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A colleague wants every sample with the label 1 to count $w$ times in the loss. The loss below is right. The gradient at the logits is not, although it passes a gradient check at $w = 1$. Repair `weighted_gradient`. It must also stay finite where the output is exactly 0 or 1.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef weighted_loss(y_hat, y, w):\n    \"\"\"Mean binary cross-entropy in which every sample with label 1 counts w times.\"\"\"\n    return float(np.mean(-(w * y * np.log(y_hat) + (1 - y) * np.log(1 - y_hat))))\n\n\ndef weighted_gradient(y_hat, y, w):\n    \"\"\"The slope of weighted_loss at the logits z, where y_hat = sigmoid(z).\"\"\"\n    return (y_hat - w * y) / len(y)\n",
+      "solution": "import numpy as np\n\n\ndef weighted_loss(y_hat, y, w):\n    \"\"\"Mean binary cross-entropy in which every sample with label 1 counts w times.\"\"\"\n    return float(np.mean(-(w * y * np.log(y_hat) + (1 - y) * np.log(1 - y_hat))))\n\n\ndef weighted_gradient(y_hat, y, w):\n    \"\"\"The slope of weighted_loss at the logits z, where y_hat = sigmoid(z).\"\"\"\n    return (w * y * (y_hat - 1) + (1 - y) * y_hat) / len(y)\n",
+      "tests": "import numpy as np\n\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nrng = np.random.default_rng(3)\nh = 1e-5\nfor w in (1.0, 5.0, 0.25):\n    z = rng.normal(scale=2.0, size=(6, 1))\n    y = np.array([[1.0], [0.0], [1.0], [1.0], [0.0], [0.0]])\n    gradient = weighted_gradient(sigmoid(z), y, w)\n    assert gradient.shape == (6, 1), \"one entry per logit\"\n    for i in range(6):\n        plus, minus = z.copy(), z.copy()\n        plus[i] += h\n        minus[i] -= h\n        slope = (weighted_loss(sigmoid(plus), y, w) - weighted_loss(sigmoid(minus), y, w)) / (2 * h)\n        assert abs(gradient[i, 0] - slope) < 1e-8, f\"wrong slope for w = {w}, label {y[i, 0]:.0f}\"\n\n# The loss itself must stay as it was.\nassert abs(weighted_loss(np.array([[0.5], [0.5]]), np.array([[1.0], [0.0]]), 3.0) - 2 * np.log(2)) < 1e-12\n\n# A saturated output must not give nan.\nedge = weighted_gradient(np.array([[1.0], [1.0], [0.0], [0.0]]), np.array([[1.0], [0.0], [1.0], [0.0]]), 4.0)\nassert np.allclose(edge[:, 0], [0.0, 0.25, -1.0, 0.0]), \"an output of exactly 0 or 1 needs a finite gradient\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 4, once for each label: with the label 1, the loss is $-w \\log \\hat{y}$, and its slope at the logit is $w(\\hat{y} - 1)$. With the label 0 it is $\\hat{y}$, as before. The colleague put $w$ on the label only. For the label 1 that gives $\\hat{y} - w$, which does not vanish when the prediction is perfect.",
+      "hints": [
+        "Differentiate the loss for the label 1 and for the label 0 separately.",
+        "The slope of the sigmoid cancels the denominator in both cases. The factor $w$ stays.",
+        "What should the gradient be for the label 1 and a perfect prediction?"
+      ]
+    }
+  ]
+}

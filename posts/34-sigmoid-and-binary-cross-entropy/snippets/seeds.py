@@ -1,9 +1,10 @@
-"""Post 34, section 7: ten seeds of the two-moons network, once with each head.
+"""Ten seeds of the two-moons network, once with each head.
 
-One row per seed, measured forward-only after the last update. A seed fixes the data, the split
-and the initial weights together. Both loss columns are data losses, without the L2 penalty.
+A seed fixes the data, the split and the initial weights together. Each row is measured on the finished
+network, and both loss columns are data losses, without the L2 penalty. Compare the two tables row by
+row. The last lines count on how many seeds each head was ahead.
 
-Float64 weights, no nnfs.init(). Needs only NumPy. Takes 15 to 40 seconds.
+Everything is float64 and takes 15 to 40 seconds.
 """
 from network import SETUP, spread
 

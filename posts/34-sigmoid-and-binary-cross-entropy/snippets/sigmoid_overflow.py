@@ -1,6 +1,10 @@
-"""Post 34, section 2.1: what the one-line sigmoid does on large logits, and the form that avoids it.
+"""Three ways to write the sigmoid, on logits so large that the exponential overflows.
 
-Float64 unless a line says float32; no nnfs.init(). Needs only NumPy. Takes about a second.
+In the first table, compare the warnings with the values: one form warns and is still right, and another
+returns nan. The last lines show from which logit on the output is exactly 1 or exactly 0. The two limits
+lie far apart, and both are lower for float32.
+
+This takes about a second.
 """
 import warnings
 

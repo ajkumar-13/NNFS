@@ -1,8 +1,11 @@
-"""Post 34, sections 2, 4 and 5: the stable sigmoid, the combined class, and one worked batch.
+"""The sigmoid that does not overflow, the combined class, and one worked batch.
 
-Activation_Sigmoid is the class of post 17 with a new forward; its backward is unchanged.
-Activation_Sigmoid_Loss_BinaryCrossentropy is new. The other scripts of this post import both.
-Float64, no nnfs.init(). Needs only NumPy. Takes about a second.
+Activation_Sigmoid is the class of post 17 with a new forward. Its backward is unchanged. The combined
+class returns the mean loss in forward, and stores the gradient at the logits in backward. The other
+scripts of this post import both.
+
+The worked batch has four samples. Look at the last one: its true class gets little probability, so it
+has the largest loss and the largest gradient. Everything is float64 and takes about a second.
 """
 import numpy as np
 

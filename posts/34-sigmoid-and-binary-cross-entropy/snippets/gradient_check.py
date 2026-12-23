@@ -1,7 +1,12 @@
-"""Post 34, sections 4 and 6: the combined gradient against a central difference, and the two-step route.
+"""The combined gradient against a central difference, and against the two separate backward steps.
 
-Central difference with h = 1e-5 in float64, relative error with a pass mark of 1e-7 (posts 10, 16
-and 21). The script does not call nnfs.init(). Needs only NumPy. Takes about a second.
+A central difference moves one number by +h and by -h, and measures the slope of the loss between the two.
+A check passes if the largest relative error is below 1e-7. One check on random logits does not pass: look
+at its absolute gap before you suspect the formula.
+
+The part on saturated logits sends the same gradient through the loss and the sigmoid one after the other.
+Compare its rows with the exact values. The last parts show where the clip makes a check fail, and what a
+squared error would send to a badly wrong output. Everything is float64 and takes about a second.
 """
 import warnings
 

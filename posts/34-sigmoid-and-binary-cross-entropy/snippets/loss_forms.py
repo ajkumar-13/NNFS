@@ -1,6 +1,10 @@
-"""Post 34, section 3: binary cross-entropy without a clip, with the clip, and from the logit.
+"""Binary cross-entropy computed without a clip, with the clip, and from the logit.
 
-Float64, no nnfs.init(). Needs only NumPy. Takes about a second.
+Look at the two ends of the table. Without the clip, a large logit gives inf or nan. With it, the loss
+stops at 16.12. The form that starts from the logit has neither problem. The last lines compare the
+clipped form with it on random logits, first inside the range that the clip leaves alone, then beyond.
+
+Everything is float64 and takes about a second.
 """
 import warnings
 

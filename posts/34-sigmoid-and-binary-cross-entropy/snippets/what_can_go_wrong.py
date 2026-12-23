@@ -1,6 +1,10 @@
-"""Post 34, section 9: mistakes around the sigmoid head, each run and measured.
+"""Five mistakes around the sigmoid head, each one run and measured.
 
-Float64, no nnfs.init(). Needs only NumPy. Takes about a second.
+Most of them raise no error, so look at the numbers: an accuracy computed from the wrong shapes, a wrong
+array or a missing division in backward, labels of -1 and +1, two output neurons in place of one, and a
+sigmoid output handed to the categorical loss.
+
+Everything is float64 and takes about a second.
 """
 import numpy as np
 

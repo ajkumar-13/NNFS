@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-02-three-sigmoids-title" aria-describedby="nn-02-three-sigmoids-desc">
-<title id="nn-02-three-sigmoids-title">A one-line sigmoid fails on one side; the stable one never</title>
+<title id="nn-02-three-sigmoids-title">One-line sigmoids overflow on one side; the stable one never</title>
 <desc id="nn-02-three-sigmoids-desc">A grid of three rows and seven columns, float64. Columns are the logits minus 1,000, minus 720, minus 40, 0, 40, 720 and 1,000. Row 1, the naive form 1/(1 + e to the minus z): 0, 0, 4.248 times 10 to the minus 18, 0.5, 1, 1, 1, with an overflow warning at minus 1,000 and minus 720. Row 2, the other form e to the z over (1 + e to the z): 0, 2.032 times 10 to the minus 313, 4.248 times 10 to the minus 18, 0.5, 1, nan, nan; the two nan cells at 720 and 1,000 are red and outlined. Row 3, the stable form, chosen by the sign of z: 0, 2.032 times 10 to the minus 313, 4.248 times 10 to the minus 18, 0.5, 1, 1, 1, with no warning, filled green. Braces under the grid: for z below 0 the stable form uses e to the z over (1 + e to the z), for z of 0 or more 1/(1 + e to the minus z). A key names the three cell styles: overflow warning with a value returned, nan with warnings, and no warning with a value returned. np.exp overflows above 709.78.</desc>
 <style>
   :root {
@@ -139,7 +139,7 @@
 <marker id="nn-02-three-sigmoids-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="698">A one-line sigmoid fails on one side; the stable one never</text>
+<text x="40" y="48" class="t-title" data-w="745">One-line sigmoids overflow on one side; the stable one never</text>
 <text x="40" y="76" class="t-subtitle" data-w="648">Float64: np.exp overflows above 709.78, so each one-line form overflows on one side of 0.</text>
 <rect x="192" y="128" width="104" height="76" class="cell"/>
 <rect x="296" y="128" width="104" height="76" class="cell"/>

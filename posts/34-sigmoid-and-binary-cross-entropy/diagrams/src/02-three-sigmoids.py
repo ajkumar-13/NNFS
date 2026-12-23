@@ -88,7 +88,7 @@ F_NAIVE = rich("1/(1 + ", EMZ, ")")
 F_OTHER = rich(EZ, "/(1 + ", EZ, ")")
 
 fig = Figure(
-    "02-three-sigmoids", "A one-line sigmoid fails on one side; the stable one never",
+    "02-three-sigmoids", "One-line sigmoids overflow on one side; the stable one never",
     "A grid of three rows and seven columns, float64. Columns are the logits minus 1,000, minus 720, minus 40, 0, "
     "40, 720 and 1,000. Row 1, the naive form 1/(1 + e to the minus z): 0, 0, 4.248 times 10 to the minus 18, 0.5, "
     "1, 1, 1, with an overflow warning at minus 1,000 and minus 720. Row 2, the other form e to the z over (1 + e "

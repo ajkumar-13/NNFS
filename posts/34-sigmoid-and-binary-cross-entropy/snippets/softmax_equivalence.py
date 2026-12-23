@@ -1,7 +1,10 @@
-"""Post 34, section 7: a two-output softmax head and a one-output sigmoid head are the same model.
+"""A two-output softmax head and a one-output sigmoid head give the same probabilities, loss and gradient.
 
-The softmax classes are those of post 19, imported from network.py. Float64, no nnfs.init().
-Needs only NumPy. Takes about a second.
+The softmax head gets six random pairs of logits, and the sigmoid head gets their differences. Every gap
+is 0 or at the level of rounding. The last parts add 100 to both logits, and count the parameters of the
+last layer for each head.
+
+Everything is float64 and takes about a second.
 """
 import numpy as np
 

@@ -1,13 +1,13 @@
 id: nn-034
 slug: 34-sigmoid-and-binary-cross-entropy
 title: "34 - Sigmoid and binary cross-entropy"
-summary: "With two classes, one sigmoid output and binary cross-entropy replace two softmax outputs. The post derives the gradient at the logit, builds a sigmoid that cannot overflow and the combined class, and checks both numerically."
+summary: "With two classes, one sigmoid output can replace two softmax outputs. The post derives the gradient at the logit, builds a sigmoid that does not overflow and the combined class, and compares both heads on ten seeds."
 date: 2026-05-30
-updated: 2026-10-06
+updated: 2026-12-23
 status: complete
 part: "Part VIII - Practical training and extensions"
 level: intermediate
-reading_time: 26
+reading_time: 13
 tags: [neural-networks, from-scratch, binary-classification, sigmoid, binary-cross-entropy, combined-derivative]
 hero: diagrams/01-combined-class.svg
 prerequisites: [nn-019]
