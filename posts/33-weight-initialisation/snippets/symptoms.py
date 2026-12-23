@@ -1,15 +1,14 @@
-"""Post 33, section 7: the symptoms of a wrong weight scale, each produced on purpose.
+"""What training looks like when the first weights are far too small, or far too large.
 
-Setup, as train_stack() in network.py builds it: nnfs.init() once (seed 0, float32, float32 np.dot),
-then per run np.random.seed(s), spiral_data(samples=100, classes=3), ten Layer_Dense layers of 64
-neurons with ReLU, Layer_Dense(64, 3), the combined softmax and loss, full-batch epochs.
+Both parts train ten hidden layers of 64 ReLU neurons on the spiral, with the full batch.
 
-1. Scale 0.01 (init="small"): gradients near zero, an update that changes almost nothing, and a
-   loss that stays at ln 3 from the first epoch.
-2. Scale 1.0 (plain randn): a finite loss on the first pass and NaN after the first update of
-   plain gradient descent; under Adam no NaN, and a loss that comes down over 200 updates.
+1. Scale 0.01. Look at the largest gradient, and at the number of weights that one step changes. The
+   table shows loss and accuracy after 200 updates for five seeds, under two optimisers.
+2. Scale 1.0. The first loss is finite, although the outputs are in the tens of millions. Look at
+   the epoch of the first NaN under plain gradient descent, and at the last column, where Adam
+   slowly brings the loss down.
 
-Needs NumPy and the nnfs package. Takes 30 to 40 seconds.
+Takes 30 to 40 seconds.
 """
 import warnings
 

@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-033",
+  "questions": [
+    {
+      "id": "nn-033-q32",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "5",
+      "est_minutes": 12,
+      "tags": [
+        "implement",
+        "data-driven-scale"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The formulas of this post choose the scale from the sizes of a layer. You can also measure it. Write `rescale_layers(weights, X)`. `weights` is a list of arrays, one per dense layer, each of shape `(n_inputs, n_neurons)`. The biases are zero, and a ReLU follows each layer. The function returns a new list, in which each array is the old one times a single positive number. The numbers are chosen so that, when the batch `X` runs through the new layers, the activations after *every* ReLU have a mean square of exactly 1. Leave the arrays in `weights` unchanged.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef rescale_layers(weights, X):\n    \"\"\"Return rescaled copies of the weight arrays: mean square 1 after every ReLU on the batch X.\"\"\"\n    # your code here\n",
+      "solution": "import numpy as np\n\n\ndef rescale_layers(weights, X):\n    \"\"\"Return rescaled copies of the weight arrays: mean square 1 after every ReLU on the batch X.\"\"\"\n    rescaled = []\n    values = X\n    for W in weights:\n        activations = np.maximum(0, np.dot(values, W))\n        factor = 1 / np.sqrt(np.mean(activations ** 2))\n        rescaled.append(factor * W)\n        values = factor * activations                       # what the next layer will receive\n    return rescaled\n",
+      "tests": "import numpy as np\n\nrng = np.random.default_rng(3)\ncases = [\n    ([5, 40, 40, 40], [0.01, 0.01, 0.01]),\n    ([2, 64, 16, 64, 8], [3.0, 0.02, 1.0, 0.5]),\n    ([12, 30], [7.0]),\n]\nfor number, (sizes, scales) in enumerate(cases, start=1):\n    X = rng.standard_normal((200, sizes[0])) + 0.5\n    old = [s * rng.standard_normal((a, b)) for a, b, s in zip(sizes[:-1], sizes[1:], scales)]\n    kept = [W.copy() for W in old]\n    X_kept = X.copy()\n    new = rescale_layers(old, X)\n    assert len(new) == len(old), f\"case {number}: one array per layer\"\n    assert all(np.array_equal(a, b) for a, b in zip(old, kept)), f\"case {number}: the old arrays must stay unchanged\"\n    assert np.array_equal(X, X_kept), f\"case {number}: X must stay unchanged\"\n    values = X\n    for i, (W, W_old) in enumerate(zip(new, old), start=1):\n        ratio = np.asarray(W) / W_old\n        assert np.allclose(ratio, ratio.flat[0], rtol=1e-9) and ratio.flat[0] > 0, \\\n            f\"case {number}, layer {i}: one positive factor for the whole array\"\n        values = np.maximum(0, values @ W)\n        assert np.isclose(np.mean(values ** 2), 1.0, rtol=1e-9), \\\n            f\"case {number}, layer {i}: mean square {np.mean(values ** 2):.4g} instead of 1\"\nprint(\"all checks passed\")\n",
+      "expected_output": "all checks passed",
+      "explanation": "Section 5 measures the mean square layer by layer, and this function acts on the measurement at once. A positive factor on the weights passes through the ReLU, so a factor of $1/\\sqrt{m}$ turns a mean square of $m$ into 1. The next layer has to see the rescaled activations. If you use the old ones, only the first layer comes out right.",
+      "hints": [
+        "If all weights of a layer are multiplied by $c > 0$, by what is the mean square after its ReLU multiplied?",
+        "Go through the layers in order, and hand the activations of the *new* layer to the next one."
+      ]
+    }
+  ]
+}

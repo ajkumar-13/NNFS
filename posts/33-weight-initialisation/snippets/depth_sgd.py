@@ -1,11 +1,10 @@
-"""Post 33, section 7: the 0.01 scale against He under plain gradient descent, one to three hidden layers.
+"""Plain gradient descent from the 0.01 scale and from He's, with one to three hidden layers.
 
-Setup, as train_stack() in network.py builds it: nnfs.init() once, then per run np.random.seed(s),
-spiral_data(samples=100, classes=3), 1, 2 or 3 hidden Layer_Dense layers of 64 neurons with ReLU,
-Layer_Dense(64, 3), softmax and cross-entropy, Optimizer_SGD(learning_rate=1.0) of post 22,
-501 full-batch epochs, seeds 0 to 4 or the seeds given as arguments.
+Each line is one depth, and each cell one seed: the loss at epoch 500, and in brackets the first epoch
+with a loss below 1.0. Compare the two blocks at two and three hidden layers. ln 3 = 1.0986 is the loss
+of a network that gives every class a third.
 
-Needs NumPy and the nnfs package. Takes 20 to 30 seconds.
+Takes 20 to 30 seconds.
 """
 import nnfs
 

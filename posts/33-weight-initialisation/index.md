@@ -1,9 +1,32 @@
 # 33 - Weight initialisation
 
-> **TL;DR.** A dense layer multiplies the mean square of its input by $n_\text{in} \cdot \text{Var}(W)$, and a ReLU after it keeps half of that. With the fixed scale 0.01 of posts 04 to 32 and 64 neurons per layer, the factor is 0.0032 per layer, forward and backward: ten such layers start at a loss of exactly $\ln 3$, and neither plain gradient descent nor Adam moved them in 200 epochs. Glorot initialisation sets the factor to 1 for an activation that is linear near zero, He initialisation sets it to 1 for ReLU, and `Layer_Dense` gains an `init` argument that chooses between them. On the series' own one-hidden-layer spiral network both raised training accuracy over the 0.01 scale, on 19 and on 20 of 20 seeds, and He was not ahead of Glorot there.
+> **TL;DR.** Since [post 04](nn-004), our layers have started with weights of `0.01 * randn`, a cautious choice for shallow networks. In this post we send a signal through ten layers, and ask which starting scale brings it through in one piece, forwards and backwards. We derive Glorot's and He's answers, build both into `Layer_Dense`, and learn what the first losses of a run give away.
+
+![A log-scale chart of the standard deviation of each layer's activations in ten 64-neuron ReLU layers on seed 0. At scale 0.01 it falls from 0.0036 at layer 1 to 1.3 times 10 to the minus 14 at layer 10, with Glorot from 0.062 to 0.0017, and with He it stays between 0.22 and 0.36. A table below gives the factor per layer on the mean square, mean over seeds 0 to 99: predicted 0.0032, 0.5 and 1, measured within 4 percent of each, forward and backward.](diagrams/01-activation-spread-by-depth.svg)
+
+*The same random weights at three scales. The **mean square** is the mean of the squared values.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **A dense layer multiplies the mean square of its input by $n_\text{in} \cdot \text{Var}(W)$.** On the way back, the factor for the gradient is $n_\text{out} \cdot \text{Var}(W)$.
+- **ReLU keeps half of the mean square.** He initialisation, $\text{Var}(W) = 2/n_\text{in}$, makes up for that. Glorot initialisation, $2/(n_\text{in} + n_\text{out})$, balances the two directions for activations such as tanh.
+- **Depth turns a small error into a large one.** With the scale 0.01 and 64 neurons, each ReLU layer keeps 0.0032 of the mean square.
+- **Too small looks like this:** the loss starts at $\ln C$ for $C$ classes and stays there, without an error.
+- **Too large looks like this:** a finite first loss far above $\ln C$, and `nan` after the first plain gradient step.
+- **On our network with one hidden layer, both new scales beat 0.01 on the training data,** on 19 and 20 of 20 seeds. He was not ahead of Glorot there.
+
+**Have ten minutes?** Read [Section 4](#4-he-initialisation-relu-keeps-half-of-the-mean-square) for He's 2, and [Section 7](#7-symptoms-of-a-wrong-scale) for the symptoms.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 04 - The Dense layer class and spiral data](nn-004), [Post 06 - Activation functions: ReLU and Softmax](nn-006).
-> **Safe to skip?** Skip it if the reader can already derive the weight variances $2/(n_\text{in} + n_\text{out})$ and $2/n_\text{in}$ from the factor by which one layer scales its signal, and can tell a vanished forward pass from an exploded one by the first two losses of a run.
+>
+> **Safe to skip?** Yes, if you can derive the weight variances $2/(n_\text{in} + n_\text{out})$ and $2/n_\text{in}$, and can tell a vanished forward pass from an exploded one by the first losses of a run.
 >
 > **After reading, you will be able to:**
 >
@@ -11,40 +34,94 @@
 > - Implement both in Layer_Dense through an init argument and say which one fits which activation.
 > - Recognise the symptoms of bad initialisation: gradients near zero, a NaN loss in the first steps, a plateau from the start.
 
-![A log-scale chart of the standard deviation of each layer's activations in ten 64-neuron ReLU layers on seed 0. At scale 0.01 it falls from 0.0036 at layer 1 to 1.3 times 10 to the minus 14 at layer 10, with Glorot from 0.062 to 0.0017, and with He it stays between 0.22 and 0.36. A table below gives the factor per layer on the mean square, mean over seeds 0 to 99: predicted 0.0032, 0.5 and 1, measured within 4 percent of each, forward and backward.](diagrams/01-activation-spread-by-depth.svg)
-
-*One set of weight draws at three scales through the same ten layers. Each layer multiplies the mean square by the same factor, so ten layers apply it ten times.*
-
 ---
 
 ## 1. The question: why does a fixed scale work in a shallow network and fail in a deep one?
 
-Every dense layer of posts 04 to 32 drew its weights as `0.01 * np.random.randn(n_inputs, n_neurons)`, mean 0 and standard deviation 0.01, and set its biases to zero. [Post 04](nn-004), section 5.1, measured six stacked 64-neuron layers with nothing between them: at 0.01 the outputs shrink about 12 times per layer, to a standard deviation of $2.2 \times 10^{-8}$; at 1.0 they grow 8 times per layer; at $1/\sqrt{64} = 0.125$ they keep their size.
+A village football club has lost the original of its membership form. So every January, the secretary copies last year's copy. The machine prints a little too pale: each copy keeps 80 percent of the darkness of the one before. After ten years, about a tenth of the darkness is left, because $0.8^{10} \approx 0.11$. The tennis club's machine prints too dark, and every speck of dust grows until nobody finds the line for the signature.
 
-The question here is: **which weight scale lets a signal, and the gradient that returns through the same weights, keep its size through any number of layers, and what does a network look like when the scale is wrong?** The answer is a derivation with four assumptions and a factor of one half for ReLU, each factor measured on ten stacked layers, and one new argument of `Layer_Dense`.
+A deep network is such a chain. Each layer multiplies its input by its weights and hands on the result, and the gradient returns through the same weights. We want a machine that hands on the darkness it was given.
 
----
+In [post 04](nn-004), a signal went through six layers of 64 neurons. At the scale 0.01 it shrank about 12 times per layer, and $1/\sqrt{64} = 0.125$ kept its size. Now we add ReLU, the way back, and training: **which weight scale lets signal and gradient keep their size through many layers, and how does a network behave when the scale is wrong?**
 
 ## 2. One linear layer: the factor $n_\text{in} \cdot \text{Var}(W)$
 
-Take one neuron of a layer with $n_\text{in}$ inputs and zero bias, as at initialisation. Its pre-activation is a sum over the inputs:
+Take one neuron with $n_\text{in}$ inputs. The biases start at zero, so its pre-activation is a sum:
 
 $$z_k = \sum_{j=1}^{n_\text{in}} w_{kj} \, x_j$$
 
-Two assumptions are needed, and both hold exactly for a freshly constructed layer:
+Two assumptions hold for a layer that has just been created:
 
-1. the weights $w_{kj}$ are drawn independently of each other from one distribution that is symmetric about 0, hence of mean 0, with variance $\text{Var}(W)$;
-2. the weights are independent of the layer's inputs $x_j$.
+1. The weights are drawn independently from one distribution that is symmetric about 0. So their mean is 0, and we call their variance $\text{Var}(W)$.
+2. The weights are independent of the inputs $x_j$.
 
-Hold the inputs fixed and average over the draw of the weights. The mean of $z_k$ is 0, because every weight has mean 0. Its mean square is
+Hold the inputs fixed, and average over the draw of the weights. For the mean square of $z_k$, we multiply the sum by itself:
 
 $$\mathbb{E}\left[ z_k^2 \right] = \sum_{j} \sum_{j'} \mathbb{E}\left[ w_{kj} \, w_{kj'} \right] x_j \, x_{j'} = \text{Var}(W) \sum_{j=1}^{n_\text{in}} x_j^2$$
 
-The cross terms with $j \ne j'$ vanish: two independent weights of mean 0 have $\mathbb{E}[w_{kj} w_{kj'}] = 0$. The terms with $j = j'$ contribute $\text{Var}(W) \, x_j^2$ each. Since $z_k$ has mean 0, its mean square is its variance, and writing the sum as $n_\text{in}$ times the mean of the $x_j^2$ gives
+The terms with $j \ne j'$ vanish, because two independent weights of mean 0 have $\mathbb{E}[w_{kj} w_{kj'}] = 0$. Each term with $j = j'$ leaves $\text{Var}(W) \, x_j^2$. Now write the sum as $n_\text{in}$ times $\overline{x^2}$, the mean square of the inputs:
 
-$$\text{Var}(z_k) = n_\text{in} \cdot \text{Var}(W) \cdot \overline{x^2}, \qquad \overline{x^2} = \frac{1}{n_\text{in}} \sum_{j=1}^{n_\text{in}} x_j^2$$
+$$\mathbb{E}\left[ z_k^2 \right] = n_\text{in} \cdot \text{Var}(W) \cdot \overline{x^2}$$
 
-**One linear layer multiplies the mean square of its input by $n_\text{in} \cdot \text{Var}(W)$.** The quantity on the right is the mean square of the inputs, not their variance. The two agree only when the inputs have mean 0, a third assumption that textbook versions of the argument add and that the outputs of a ReLU do not satisfy. [`variance_factors.py`](codebox) feeds one input row of 64 values with mean 1 to 100,000 neurons:
+**One linear layer multiplies the mean square of its input by $n_\text{in} \cdot \text{Var}(W)$.** In a stack of equal layers, it is applied once per layer. Above 1, the signal grows exponentially with depth (**exploding activations**), and below 1 it fades (**vanishing activations**). For 64 inputs and the scale 0.01, the factor is $64 \cdot 0.01^2 = 0.0064$. Its root, 0.08, is the shrinkage of post 04. The factor is 1 for
+
+$$\text{Var}(W) = \frac{1}{n_\text{in}}$$
+
+This is a standard deviation of $1/\sqrt{n_\text{in}}$, the scale that LeCun, Bottou, Orr and Müller recommended in 1998.
+
+> **Find the mistake.** "Then I need no random numbers," says a colleague. "With 64 inputs, I set every weight to $1/\sqrt{64} = 0.125$. The mean of the squared weights is $1/64$, just as the formula asks." What goes wrong?
+
+<details>
+<summary>Show the mistake</summary>
+
+**The cross terms no longer vanish,** because equal weights are not independent draws around 0. If all 64 inputs are 1, the output is $64 \cdot 0.125 = 8$, and the mean square is 64 in place of 1. And all neurons of the layer compute the same thing, the symmetry of post 04.
+
+</details>
+
+## 3. Glorot initialisation: the backward pass has a factor too
+
+`Layer_Dense.backward` sends the gradient back with `np.dot(dvalues, self.weights.T)` ([post 16](nn-016)). For one input, this is a sum over the $n_\text{out}$ neurons of the layer:
+
+$$\frac{\partial L}{\partial x_j} = \sum_{k=1}^{n_\text{out}} w_{kj} \, \frac{\partial L}{\partial z_k}$$
+
+This is the sum of Section 2 with $n_\text{out}$ terms. We need one more assumption:
+
+3. The weights are independent of the gradient $\partial L / \partial z_k$ that arrives from above.
+
+Then the same steps give a factor of $n_\text{out} \cdot \text{Var}(W)$ on the mean square of the gradient. This is only roughly true, because that gradient comes from a forward pass through these very weights.
+
+So the signal wants a variance of $1/n_\text{in}$, and the gradient $1/n_\text{out}$. A layer with two different sizes cannot have both. Glorot and Bengio (2010) proposed a compromise, with the average of the two sizes:
+
+$$\text{Var}(W) = \frac{2}{n_\text{in} + n_\text{out}}$$
+
+This is **Glorot initialisation**, also called **Xavier initialisation** after the first name of its first author. The paper draws from a uniform distribution on $(-a, a)$, with $a = \sqrt{6/(n_\text{in} + n_\text{out})}$. Its variance is $a^2/3$, which is the value above. We draw from a normal distribution instead, because only the variance enters the derivation.
+
+Tanh ([post 17](nn-017)) keeps 98 percent of the mean square of values with a standard deviation of 0.1, but only 39 percent at 1. So Glorot's factor of 1 fits a tanh layer while the values stay small. ReLU is different.
+
+## 4. He initialisation: ReLU keeps half of the mean square
+
+ReLU replaces every negative pre-activation by zero, $a_k = \max(0, z_k)$. The weights are symmetric about zero, so $z_k$ is too. The negative half is lost, and the positive half carries half of the total of $z_k^2$:
+
+$$\mathbb{E}\left[ a_k^2 \right] = \frac{1}{2} \, \mathbb{E}\left[ z_k^2 \right]$$
+
+![Left, the density of a zero-centred normal pre-activation z, its negative half shaded red and labelled set to 0, its positive half blue and labelled kept. Right, the ReLU output a: the same blue half, and a spike at a = 0 that holds half of the draws. A table gives the fraction of outputs at 0 as 1/2, measured 0.4995, the ratio of mean squares as 1/2, measured 0.5003, and the ratio of variances as 1/2 minus 1/(2π) = 0.3408, measured 0.3408.](diagrams/02-the-factor-of-two.svg)
+
+*Half of the mean square survives. The variance falls further, to 0.34 for a normal $z$, because the outputs now have a positive mean.*
+
+The next layer scales the mean square of what it receives, so the half is the number that counts. With the *variance* in its place, the rule of Section 2 is right only for inputs with mean 0, and the outputs of a ReLU do not have that ([`variance_factors.py`](codebox)).
+
+<details>
+<summary>Show how wrong the variance can be, and the script's output</summary>
+
+For 64 inputs with a mean near 1, the factor of Section 2 is right within 0.2 percent for the mean square. For the variance, it is wrong by a factor of 14.
+
+First the ReLU, on a million draws. Then one linear layer with 64 inputs, at the scale 0.01 (`small`), at Glorot's scale (`xavier`), and at the scale that we derive next (`he`).
+
+```text
+ReLU: fraction of zeros 0.4995
+ReLU: mean square of a / mean square of z = 0.5003   (closed form 1/2)
+ReLU: variance of a / variance of z       = 0.3408   (closed form 1/2 - 1/(2 pi) = 0.3408)
+```
 
 ```text
 input: mean 1.0008, mean square 1.0790, variance 0.0775
@@ -54,59 +131,9 @@ xavier   1.0000          0.9982                                13.9031
 he       2.0000          1.9963                                27.8063
 ```
 
-The mean-square column reproduces the factor to the third decimal. The variance column is off by a factor of 14, the ratio of the input's mean square to its variance.
+</details>
 
-After $L$ linear layers of the same width the factor is applied $L$ times, $(n_\text{in} \cdot \text{Var}(W))^L$. Above 1 the signal grows exponentially with depth, **exploding activations**; below 1 it shrinks exponentially, **vanishing activations**. With the scale 0.01 and 64 inputs the factor is $64 \cdot 0.01^2 = 0.0064$, whose square root 0.08 is the shrinkage per layer of [post 04](nn-004). The factor is 1 when
-
-$$\text{Var}(W) = \frac{1}{n_\text{in}}$$
-
-that is, a standard deviation of $1/\sqrt{n_\text{in}}$, the scale LeCun, Bottou, Orr and Müller (1998) recommend and the 0.125 of [post 04](nn-004)'s third column.
-
----
-
-## 3. Glorot initialisation: the backward pass has a factor too
-
-The gradient travels through the same weights in the other direction. `Layer_Dense.backward` computes `dinputs = np.dot(dvalues, self.weights.T)` ([post 16](nn-016)), which for one input is a sum over the layer's $n_\text{out}$ neurons:
-
-$$\frac{\partial L}{\partial x_j} = \sum_{k=1}^{n_\text{out}} w_{kj} \, \frac{\partial L}{\partial z_k}$$
-
-This is the sum of [section 2](#2-one-linear-layer-the-factor-n_textin-cdot-textvarw) with $n_\text{out}$ terms in place of $n_\text{in}$. Under a further assumption,
-
-3. the weights are independent of the gradient $\partial L / \partial z_k$ that arrives from above,
-
-the same steps give a factor of $n_\text{out} \cdot \text{Var}(W)$ on the mean square of the gradient. Assumption 3 is only approximately true: the arriving gradient was computed from a forward pass through these very weights. The script checks the arithmetic on a fixed gradient row, where the assumption holds, and prints 0.0064, 1.0035 and 2.0070 against factors of 0.0064, 1 and 2; [section 5](#5-ten-layers-measured-forward-and-backward) checks the assumption itself on a real backward pass.
-
-So there are two conditions, $n_\text{in} \cdot \text{Var}(W) = 1$ for the signal and $n_\text{out} \cdot \text{Var}(W) = 1$ for the gradient, and a layer whose two sizes differ cannot meet both. Glorot and Bengio (2010) proposed the compromise that uses the average of the two sizes:
-
-$$\text{Var}(W) = \frac{2}{n_\text{in} + n_\text{out}}$$
-
-This is **Glorot initialisation**, also called **Xavier initialisation** after its first author's given name. The paper proposes it as a uniform distribution on $(-a, a)$ with $a = \sqrt{6/(n_\text{in} + n_\text{out})}$. A uniform distribution on $(-a, a)$ has variance $a^2/3$, which is the value above. This series draws from a normal distribution with that variance instead, as its released projects do; only the variance enters the derivation, and [`network.py`](codebox) prints 0.015625 for both forms at $n_\text{in} = n_\text{out} = 64$.
-
-The derivation treats the activation as the identity, a fair description of one with slope 1 at zero and outputs centred on zero. Tanh is the standard example: it keeps 0.9806 of the mean square of inputs with standard deviation 0.1, and 0.3942 at standard deviation 1. A sigmoid, with slope $1/4$ at zero and outputs centred on $1/2$, meets neither condition. ReLU fails the description in a way that can be computed.
-
----
-
-## 4. He initialisation: ReLU keeps half of the mean square
-
-ReLU replaces every negative pre-activation by zero, $a_k = \max(0, z_k)$. Under assumptions 1 and 2 the pre-activation $z_k$ is symmetric about zero, because the weights are: $z_k$ and $-z_k$ are equally likely. Half of the values are therefore set to zero, and the positive half carries half of the total of $z_k^2$:
-
-$$\mathbb{E}\left[ a_k^2 \right] = \frac{1}{2} \, \mathbb{E}\left[ z_k^2 \right]$$
-
-The one half is a factor of the mean square. It is not a factor of the variance: the outputs of a ReLU have a positive mean, and for a normal $z$ with standard deviation $s$ the mean of $a$ is $s/\sqrt{2\pi}$ and its variance is $(1/2 - 1/(2\pi)) \, s^2$. The script prints all three for a million draws:
-
-```text
-ReLU: fraction of zeros 0.4995
-ReLU: mean square of a / mean square of z = 0.5003   (closed form 1/2)
-ReLU: variance of a / variance of z       = 0.3408   (closed form 1/2 - 1/(2 pi) = 0.3408)
-```
-
-The figure below draws the two halves of $z$ and sets the three ratios beside their closed forms.
-
-![Left, the density of a zero-centred normal pre-activation z, its negative half shaded red and labelled set to 0, its positive half blue and labelled kept. Right, the ReLU output a: the same blue half, and a spike at a = 0 that holds half of the draws. A table gives the fraction of outputs at 0 as 1/2, measured 0.4995, the ratio of mean squares as 1/2, measured 0.5003, and the ratio of variances as 1/2 minus 1/(2π) = 0.3408, measured 0.3408.](diagrams/02-the-factor-of-two.svg)
-
-*What ReLU does to a zero-centred pre-activation: the negative half moves to zero, half of the mean square survives, and 0.34 of the variance.*
-
-The mean square is the quantity that matters, because [section 2](#2-one-linear-layer-the-factor-n_textin-cdot-textvarw) showed that the next layer scales the mean square of what it receives. A dense layer followed by a ReLU therefore multiplies the mean square by
+A dense layer followed by a ReLU multiplies the mean square by
 
 $$\frac{n_\text{in} \cdot \text{Var}(W)}{2}$$
 
@@ -114,26 +141,45 @@ He, Zhang, Ren and Sun (2015) set this factor to 1:
 
 $$\text{Var}(W) = \frac{2}{n_\text{in}}$$
 
-This is **He initialisation**, also called **Kaiming initialisation** after its first author's given name. The 2 undoes the halving and is not a tuned constant.
+This is **He initialisation**, also called **Kaiming initialisation**. The 2 is not tuned. It undoes the halving.
 
-The backward pass has its own half. `Activation_ReLU.backward` zeroes the gradient where the pre-activation was not positive, which is half of the entries. Under a fourth assumption,
+On the way back, ReLU sets the gradient to zero wherever its gate was closed, which is again half of the entries. One last assumption:
 
-4. whether a gate is open is independent of the gradient that arrives at it,
+4. Whether a gate is open is independent of the gradient that arrives at it.
 
-the gate keeps half of the mean square of the gradient, and the backward factor of a dense layer with its ReLU is $n_\text{out} \cdot \text{Var}(W) / 2$. With $\text{Var}(W) = 2/n_\text{in}$ that is $n_\text{out}/n_\text{in}$ per layer. Over a whole network these ratios multiply to the number of outputs of the last layer over the number of inputs of the first, a fixed number that does not shrink or grow with depth, so the input size alone is enough and no average is needed; He et al. derive both versions and note that either one suffices.
+Then the backward factor of a dense layer with its ReLU is $n_\text{out} \cdot \text{Var}(W) / 2$. With He's variance, that is $n_\text{out}/n_\text{in}$.
 
-| Hidden activation | Scheme | Standard deviation of the weights | Factor per layer at equal widths |
-|---|---|---|---|
-| tanh | Glorot | $\sqrt{2/(n_\text{in} + n_\text{out})}$ | 1 while the inputs stay small |
-| ReLU | He | $\sqrt{2/n_\text{in}}$ | 1 |
-| ReLU | Glorot | $\sqrt{2/(n_\text{in} + n_\text{out})}$ | $1/2$ |
-| ReLU | fixed 0.01, 64 inputs | 0.01 | $64 \cdot 0.01^2 / 2 = 0.0032$ |
+> **Predict first.** Ten ReLU layers with He's weights have 64 and 256 neurons in turn: from 64 inputs to 256 neurons, back to 64, and so on, until the tenth layer ends with 64. A gradient travels back through all ten. By the derivation, which factor does its mean square pick up in total?
+>
+> - **A.** $4^{10}$, about a million
+> - **B.** 1
+> - **C.** $4^5$, about a thousand
 
----
+<details>
+<summary>Check your prediction</summary>
+
+**B.** Five layers multiply by $256/64 = 4$, and five by $64/256 = 1/4$. Each layer's $n_\text{out}$ is the next one's $n_\text{in}$, so the sizes in the middle cancel, and the last over the first remains, whatever the depth. That is why He's formula needs no average of the two sizes.
+
+</details>
+
+So Glorot's scale belongs to tanh, and He's to ReLU. Equal ReLU layers with Glorot's scale keep only half of the mean square each, and with the fixed 0.01 and 64 inputs $64 \cdot 0.01^2 / 2 = 0.0032$.
 
 ## 5. Ten layers, measured forward and backward
 
-[`ten_layers.py`](codebox) builds the stack of the first figure on the spiral data: ten `Layer_Dense` layers of 64 neurons, each followed by `Activation_ReLU`, then `Layer_Dense(64, 3)` and the combined softmax and loss. Unlike [post 04](nn-004)'s `init_scale.py` it has an activation after every layer, ten layers, and float64 without `nnfs.init()`; it first repeats [post 04](nn-004)'s six linear layers and prints the same $2.2 \times 10^{-8}$. The three schemes get the same standard normal draws, so only the scale differs. On seed 0:
+[`ten_layers.py`](codebox) puts the four assumptions to the test. The spiral data goes through ten layers of 64 neurons, a ReLU after each, and an output layer, without training.
+
+The chart at the top shows seed 0. With 0.01, the standard deviation of the activations falls by eleven orders of magnitude between layers 1 and 10, with Glorot by a factor of 36, and with He it stays between 0.22 and 0.36.
+
+The derivation speaks of the average over all draws. On seed 0 alone, He's factors run from 0.66 to 1.39. The table in the figure averages over 100 seeds. **Forward, every mean lies within 4 percent of the prediction, and backward within 2 percent.** Assumptions 3 and 4 are not exact, and do little harm here.
+
+For learning, a faded signal is worse than it looks. The gradient of a weight is a product of what arrives from below and what arrives from above. Near the input, the signal is strong and the gradient has faded. Near the output, it is the other way round. So with 0.01, the weight gradients are tiny in *every* layer.
+
+<details>
+<summary>Show the script's output</summary>
+
+On seed 0, the typical size of the weight gradients with 0.01 is below $10^{-15}$ in every layer, against 0.002 to 0.016 with He.
+
+The standard deviation of each layer's activations on seed 0. A positive factor on the weights changes the size of a pre-activation and not its sign, so the zeros are the same for all three.
 
 ```text
 layer   small       xavier      he          fraction of zeros (the same for all three)
@@ -150,9 +196,7 @@ layer   small       xavier      he          fraction of zeros (the same for all 
 loss at initialisation: small 1.0986123, xavier 1.0986607, he 1.1187940   (ln 3 = 1.0986123)
 ```
 
-The columns are the standard deviation of each layer's activations. With 0.01 it falls by eleven orders of magnitude between layers 1 and 10, with Glorot by a factor of 36, and with He it stays between 0.22 and 0.36. The fraction of zeros is the same in all three columns: a positive factor on the weights changes the size of a pre-activation and not its sign. With 0.01 the ten-layer network outputs three equal probabilities and its loss equals $\ln 3$ to seven decimals.
-
-A single draw scatters around the derived factor, from 0.66 to 1.39 for He on seed 0 in layers 2 to 10. The derivation is about the average over draws, so the script averages each factor over seeds 0 to 99:
+The factor on the mean square, averaged over seeds 0 to 99. Layer 1 has only two inputs, so its factor is $2 \cdot \text{Var}(W)/2$.
 
 ```text
 init     forward, layer 1      forward, layers 2 to 10        backward, dense layers 2 to 10
@@ -162,19 +206,13 @@ xavier   0.0303     0.0305     0.5        0.4846 to 0.5077    0.5        0.4922 
 he       1          1.006      1          0.9692 to 1.0153    1          0.9896 to 1.0091
 ```
 
-**Forward, every mean is within 4 percent of the predicted factor.** Layer 1 has two inputs, so its factor is $2 \cdot \text{Var}(W)/2$: 1 for He, $2/66 = 0.0303$ for Glorot, whose scale also looks at the 64 outputs, and $10^{-4}$ for 0.01. Layers 2 to 10 give 0.0032, 0.5 and 1.
+With tanh in place of ReLU, Glorot's forward factor is 0.94 to 0.99 per layer. He's variance is twice too large there. Tanh flattens large values, so the signal's factor is only 1.02 to 1.10 per layer, but the gradient's is 1.16 to 1.83.
 
-**Backward, the factors are the same three numbers,** measured on the mean square of `dinputs` from one dense layer to the one before it. Assumptions 3 and 4 are not exact, and on this stack the means are still within 2 percent of the prediction.
-
-**The weight gradients are small in every layer at once.** `dweights` of a layer is the product of what arrives from below and what arrives from above ([post 16](nn-016)), so a layer near the input has a full-size signal and a shrunken gradient, and a layer near the output the reverse. On seed 0 the root mean square of `dweights` under 0.01 is between $1.0 \times 10^{-16}$ and $7.8 \times 10^{-16}$ in all eleven layers; under Glorot it is $1.8 \times 10^{-5}$ to $2.5 \times 10^{-5}$ in layers 2 to 10; under He it is between 0.0023 and 0.016 in all eleven. A vanished network has no layer that still learns.
-
-**Tanh is the mirror case, and a milder one.** The same stack with `Activation_Tanh` of [post 17](nn-017) gives a forward factor of 0.94 to 0.99 with Glorot. He's variance is twice too large for tanh: saturation holds the forward factor to 1.02 to 1.10, and the backward factor is 1.16 to 1.83 per layer.
-
----
+</details>
 
 ## 6. The `init` argument of `Layer_Dense`
 
-The class is that of [post 30](nn-030) with one new argument and the lines that turn it into a scale. `forward`, `backward` and the four regulariser attributes are unchanged. The constructor now begins:
+The class of [post 30](nn-030) gets one new argument. Only the constructor changes:
 
 ```python
     def __init__(self, n_inputs, n_neurons, init="he",
@@ -194,32 +232,88 @@ The class is that of [post 30](nn-030) with one new argument and the lines that 
         self.biases = np.zeros((1, n_neurons))
 ```
 
-This is the spelling of the released project [binary classifier on two moons](nn-p02), which needs the argument: the same four names, the same default, the same error. The projects [MNIST](nn-p01), [Fashion-MNIST](nn-p03) and [California housing](nn-p04) keep the fixed 0.01 and have no such argument.
+The names are lower case: `init="He"` stops with `ValueError: unknown init: 'He'`.
 
-**The default is `"he"`, and that changes what an unchanged script computes.** A script of posts 04 to 32 that calls `Layer_Dense(2, 64)` with this class draws weights 100 times larger in its first layer and gets other results. Every number of those posts was produced with 0.01, and reproducing one requires `init="small"`. [`network.py`](codebox) shows the three scales on the same draws, and the first line is a row that [post 04](nn-004) prints:
+> **Watch out.** The default is `"he"`. An old script that calls `Layer_Dense(2, 64)` now starts with weights 100 times as large, and gets other results without an error. The numbers of posts 04 to 32 belong to `init="small"`.
 
-```text
-init='small'   [0.01764052 0.00400157 0.00978738]
-init='xavier'  [1.11568467 0.25308164 0.61900825]
-init='he'      [1.76405235 0.40015721 0.97873798]
-```
-
----
+Of our four projects, only the [binary classifier on two moons](nn-p02) has this argument. The others keep the fixed 0.01.
 
 ## 7. Symptoms of a wrong scale
 
-The training runs of this section and the next share one setup, printed by the scripts: `nnfs.init()` once (seed 0, float32, and its own `np.dot`); per run `np.random.seed(s)`, `spiral_data(samples=100, classes=3)`, a number of hidden `Layer_Dense` layers of 64 neurons with ReLU, `Layer_Dense(64, 3)`, the combined softmax and loss, and full-batch epochs.
+Now we train on the 300 spiral points, with hidden layers of 64 ReLU neurons and the full batch.
 
-**Too small: gradients near zero and a plateau from the first epoch.** [`symptoms.py`](codebox) gives ten hidden layers the scale 0.01:
+<details>
+<summary>The exact setup</summary>
+
+`nnfs.init()` is called once, which sets float32. Each run then calls `np.random.seed(s)` and `spiral_data(samples=100, classes=3)`, and draws the weights layer by layer. The loss is softmax with cross-entropy. Plain gradient descent has a learning rate of 1.0, and Adam has 0.02 with a decay of 1e-5.
+
+</details>
+
+### Too small
+
+We give ten hidden layers the scale 0.01 ([`symptoms.py`](codebox)). The outputs are practically zero, so softmax gives each class a third, and the first loss is $\ln 3 = 1.0986$, or $\ln C$ for $C$ classes ([post 08](nn-008)).
+
+> **Predict first.** On seed 0, the largest gradient of any weight is $2.3 \times 10^{-15}$. Typical weights are around 0.01, and float32 stores about seven significant digits. We make one step of plain gradient descent with a learning rate of 1.0. How many of the 37,184 weights change?
+>
+> - **A.** All of them
+> - **B.** Only those of the last layer
+> - **C.** None of them
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** Near 0.01, neighbouring float32 numbers lie $9.3 \times 10^{-10}$ apart. A step of $10^{-15}$ is lost in the rounding. Near zero the numbers lie closer, but even at our smallest weight, their distance is more than ten times the largest step. And the last layer is no exception: the gradient there is healthy, but the signal from below has vanished.
+
+</details>
+
+After 200 updates, the loss is still 1.0986 on each of seeds 0 to 4, under Adam too. No error appears.
+
+### Too large
+
+With plain `randn` weights, a scale of 1.0, the factor per ReLU layer is $64/2 = 32$. The outputs of the ten-layer network reach tens of millions.
+
+> **Predict first.** How large is the loss of the *first* forward pass?
+>
+> - **A.** Around 10
+> - **B.** `nan`
+> - **C.** Tens of millions
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** It is 10.76 on seed 0, and between 10.38 and 11.19 on ten seeds. The softmax of [post 06](nn-006) subtracts the largest logit first, so it does not overflow, and gives one class everything. If that is the wrong class, the clip of post 08 limits the loss to $-\ln 10^{-7} = 16.118$. About two thirds of the points are wrong, and $16.118 \cdot 2/3 = 10.745$.
+
+The `nan` comes one update later, on all ten seeds with plain gradient descent. Gradients in the millions push the weights into the millions, and the next forward pass overflows float32. Adam produced none.
+
+</details>
+
+<details>
+<summary>Show the script's output for two seeds</summary>
 
 ```text
-seed 0, first pass: loss 1.0986123 (ln 3 = 1.0986123), largest |dweights| over the 11 layers 2.3e-15
-one step of Optimizer_SGD(learning_rate=1.0): 0 of 37,184 weights changed; spacing of float32 at 0.01: 9.3e-10
+seed  loss, first pass  largest |output|  largest |dweights|  first NaN loss, SGD at 1.0  loss at epoch 3 and at epoch 200, Adam at 0.02
+   0           10.7564           4.5e+07             2.9e+06  epoch 1                      10.6379  2.2565
+   1           10.7027           6.7e+07             3.4e+06  epoch 1                      10.6917  0.5373
 ```
 
-The first loss is $\ln C$ for $C$ classes, the loss of answering $1/C$ for every sample: 1.0986 for three classes, 0.6931 for two, 2.3026 for ten. The largest gradient is $2.3 \times 10^{-15}$, and a step of that size is below the distance between neighbouring float32 numbers near 0.01, so the subtraction returns the old weight: not one of the 37,184 weights changes. After 200 updates the loss is still 1.0986 and the accuracy 0.3333 on each of seeds 0 to 4, under `Optimizer_SGD(learning_rate=1.0)` and under `Optimizer_Adam(learning_rate=0.02, decay=1e-5)` alike. No error is raised at any point.
+Epochs count from 0, so epoch 1 is the second loss. Over ten seeds, the loss under Adam was between 9.51 and 11.23 after three updates, and between 0.16 and 2.26 after 200.
 
-**How deep is too deep depends on the optimiser.** Each extra hidden layer divides the first gradient by about 18, the square root of $1/0.0032$. Plain gradient descent takes steps proportional to the gradient and feels every one of those divisions; [`depth_sgd.py`](codebox) runs it for 501 epochs on seeds 0 to 4:
+</details>
+
+### How deep is too deep?
+
+With 0.01, each extra hidden layer divides the first gradient by about 18, the root of $1/0.0032$. A plain gradient step shrinks with it. Adam divides each gradient by its own typical size ([post 27](nn-027)), so the factor cancels, until the gradient falls below Adam's $\epsilon = 10^{-7}$.
+
+![Two panels of bands of the loss at epoch 500, each band spanning five seeds with one tick per seed, 0.01 in grey and He in blue, with a dashed line at ln 3. Plain gradient descent: with one hidden layer both scales end between 1.02 and 1.07; with two and three He ends between 0.38 and 0.59 while 0.01 stays between 1.07 and 1.10. Adam: 0.01 trains at two and four hidden layers, leaves one run at ln 3 at five and three at six, and He ends below 0.1 at every depth. Two columns give the runs below a loss of 1.0 and the first epoch below 1.0.](diagrams/03-depth-and-optimiser.svg)
+
+*Five seeds per row, 501 epochs.*
+
+Under plain gradient descent, 0.01 is stuck at $\ln 3$ with three hidden layers. Under Adam, the first run is lost at five, where the first gradients are well below $\epsilon$. He gets every run going with two or more hidden layers.
+
+<details>
+<summary>Show the numbers behind the figure</summary>
+
+Plain gradient descent, seeds 0 to 4:
 
 | Hidden layers | Loss at epoch 500, 0.01 | Loss at epoch 500, He |
 |:---:|:---:|:---:|
@@ -227,9 +321,9 @@ The first loss is $\ln C$ for $C$ classes, the loss of answering $1/C$ for every
 | 2 | 1.0745 to 1.0946 | 0.4205 to 0.5755 |
 | 3 | 1.0986 on all five seeds | 0.3769 to 0.5887 |
 
-With one hidden layer the two scales are close after 501 epochs. With two, He is below a loss of 1.0 after 77 to 133 epochs on every seed and 0.01 has barely left $\ln 3$; with three, 0.01 has not moved in the fourth decimal.
+With two hidden layers, He is below a loss of 1.0 after 77 to 133 epochs on every seed.
 
-Adam divides each gradient by a running size of that gradient ([post 27](nn-027)), so the scale of the gradient cancels until it falls to the size of Adam's $\epsilon = 10^{-7}$. [`depth_small.py`](codebox) and [`depth_he.py`](codebox), 501 epochs, seeds 0 to 4:
+Adam, seeds 0 to 4:
 
 | Hidden layers | Largest first gradient, 0.01 | Runs with 0.01 that never go below 1.0 | Loss at epoch 500, 0.01 | Loss at epoch 500, He |
 |:---:|:---:|:---:|:---:|:---:|
@@ -238,44 +332,47 @@ Adam divides each gradient by a running size of that gradient ([post 27](nn-027)
 | 5 | $4.3 \times 10^{-9}$ to $6.8 \times 10^{-9}$ | 1 of 5 | 0.0956 to 1.0986 | 0.0121 to 0.0470 |
 | 6 | $2.3 \times 10^{-10}$ to $4.6 \times 10^{-10}$ | 3 of 5 | 0.1120 to 1.0986 | 0.0111 to 0.0978 |
 
-With Adam the 0.01 scale trains through four hidden layers on all five seeds, loses one seed at five and three at six. The two seeds that escape at six hidden layers need 186 and 191 epochs to pass a loss of 1.0, against 15 to 27 for He. The failure line sits where the first gradient drops well below $\epsilon$, for this width and this number of epochs. With He every run at every depth is below 1.0 within 37 epochs. The figure below draws every run of the two sweeps, one tick per seed.
+The two seeds that escape at six hidden layers need 186 and 191 epochs to pass a loss of 1.0, against 15 to 27 for He. Under Adam with He, every run at every depth is below 1.0 within 37 epochs.
 
-![Two panels of bands of the loss at epoch 500, each band spanning five seeds with one tick per seed, 0.01 in grey and He in blue, with a dashed line at ln 3. Plain gradient descent: with one hidden layer both scales end between 1.02 and 1.07; with two and three He ends between 0.38 and 0.59 while 0.01 stays between 1.07 and 1.10. Adam: 0.01 trains at two and four hidden layers, leaves one run at ln 3 at five and three at six, and He ends below 0.1 at every depth. Two columns give the runs below a loss of 1.0 and the first epoch below 1.0.](diagrams/03-depth-and-optimiser.svg)
+</details>
 
-*Under plain gradient descent the 0.01 scale stays at ln 3 from three hidden layers; under Adam it first loses runs at five.*
+> **Good to know.** The [two-moons project](nn-p02) shows the difference on held-out points. With two hidden layers of 16 neurons under Adam, He got 197 to 200 of 200 right on seeds 0 to 9, and 0.01 at most 181.
 
-The released project [binary classifier on two moons](nn-p02) documents the failure on two 16-neuron hidden layers under Adam. Its published evaluation reports, for two moons at noise 0.1, 200 of 200 held-out points with He against 174 of 200, 87.0 percent, with the 0.01 scale on seed 0, and 197 to 200 against at most 181 over seeds 0 to 9.
+### Reading the first losses
 
-**Too large: a finite first loss, then NaN.** With every weight drawn at scale 1.0, a plain `randn`, the factor per ReLU layer is $64/2 = 32$. The same script, ten hidden layers:
+For $C$ classes of equal size:
 
-```text
-seed  loss, first pass  largest |output|  largest |dweights|  first NaN loss, SGD at 1.0  loss at epoch 3 and at epoch 200, Adam at 0.02
-   0           10.7564           4.5e+07             2.9e+06  epoch 1                      10.6379  2.2565
-   1           10.7027           6.7e+07             3.4e+06  epoch 1                      10.6917  0.5373
-```
-
-The first loss is not NaN, on any of the ten seeds the script runs. The softmax of [post 06](nn-006) subtracts the row maximum before exponentiating, so logits of $10^7$ produce a one-hot row without overflow, and the loss of [post 08](nn-008) clips at $10^{-7}$, so a confidently wrong sample costs $-\ln 10^{-7} = 16.118$. About two thirds of the samples are wrong, and the loss is near $16.118 \cdot 2/3 = 10.745$: between 10.38 and 11.19 on the ten seeds. The NaN arrives one update later. Gradients of $10^6$ under a learning rate of 1.0 move the weights to $10^6$, the next forward pass overflows float32, and the loss of epoch 1, the second epoch, is NaN on all ten seeds, with the warnings `overflow encountered in cast` and `invalid value encountered in dot`. Adam, whose steps are bounded by the learning rate, produces no NaN. Its loss after three updates is still between 9.51 and 11.23, and after 200 it is between 0.16 and 2.26.
-
-| First two losses | Largest gradient | Reading |
+| First losses | Largest gradient | Reading |
 |---|---|---|
-| $\ln C$, then $\ln C$ | many orders below the weights | vanished: scale too small for the depth |
-| about $16 \cdot (1 - 1/C)$, then NaN, or a slow fall under Adam | many orders above the weights | exploded: scale too large |
-| a little above $\ln C$, then falling | within a few orders of the weights | healthy |
+| $\ln C$, and no change | many orders below the weights | vanished: scale too small for the depth |
+| about $16 \cdot (1 - 1/C)$, then `nan`, or a slow fall under Adam | many orders above the weights | exploded: scale too large |
+| near $\ln C$, and lower after a few steps | within a few orders of the weights | healthy |
 
-One forward pass and the table of [section 5](#5-ten-layers-measured-forward-and-backward) separate the cases before any training.
-
----
+> **Tip.** Before any training, send one batch through the network, and print the standard deviation of each layer's activations. If it falls or rises steadily, repair the scale first.
 
 ## 8. What changes for the series' own network
 
-The network of Part VI has one hidden layer, so the factor of [section 4](#4-he-initialisation-relu-keeps-half-of-the-mean-square) is applied once and no signal vanishes. The scale still matters. [`spiral_wins.py`](codebox) repeats the documented run of [post 28](nn-028), `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, `Optimizer_Adam(learning_rate=0.02, decay=1e-5)`, 10,001 epochs, with nothing changed but `init` on both layers. Accuracies are measured forward-only after the last update, and the test set is 100 points per class drawn after training. Run without arguments it trains seed 0, and its `small` columns are the figures of [post 28](nn-028):
+Does the scale matter with a single hidden layer? [`spiral_wins.py`](codebox) repeats the run of [post 28](nn-028), with Adam and 10,001 epochs, and changes only `init`. On the 300 *training* points, both new scales beat 0.01: He on 19 of 20 seeds, and Glorot on all 20.
 
-```text
-seed  train acc: small     he  xavier   test acc: small     he  xavier
-   0             96.33  91.33  97.67             82.33  72.00  79.33
-```
+> **Predict first.** The network uses ReLU. Which of the two new scales has the higher accuracy on 300 new *test* points?
+>
+> - **A.** He, on most of the 20 seeds
+> - **B.** Each of them, on about half of the seeds
+> - **C.** Glorot, on most of the 20 seeds
 
-Given the seeds 0 to 19 as arguments, the script ends with the ranges and with the number of seeds on which the first of a pair has the higher accuracy, ties in brackets:
+<details>
+<summary>Check your prediction</summary>
+
+**C.** Glorot was ahead on 17 of 20 seeds, with a mean of 81.48 percent against 78.72. On the training points, the two were about level.
+
+This does not contradict Section 5. He's advantage repeats with depth, and here nothing repeats. The two differ mainly in the first layer, with a standard deviation of 1 for He and $\sqrt{2/66} = 0.17$ for Glorot. We have not tested whether that decides the result.
+
+</details>
+
+<details>
+<summary>Show the ranges and counts over 20 seeds</summary>
+
+The counts say on how many seeds the first of a pair has the higher accuracy.
 
 ```text
 range and mean over the 20 seeds, in percent
@@ -290,82 +387,94 @@ xavier over small  20 (0)     15 (0)
 xavier over he     11 (1)     17 (0)
 ```
 
-**Both derived scales fit the training set better than 0.01.** He has the higher training accuracy on 19 of the 20 seeds and Glorot on all 20. The exception is seed 0, the documented seed of Part VI, where 0.01 reaches 96.33 percent and He 91.33.
+On seed 0, the scale 0.01 reaches 96.33 percent on the training points, and He 91.33.
 
-**Test accuracy follows for Glorot and not for He.** Glorot is ahead of 0.01 on 15 of the 20 seeds. He is ahead on 12 and level on one: on 8 of the first ten seeds and on 4 of the next ten.
+</details>
 
-**He is not ahead of Glorot on this ReLU network.** Glorot has the higher test accuracy on 17 of the 20 seeds, and in training accuracy the two are level, 11 seeds to 8. This does not contradict [section 5](#5-ten-layers-measured-forward-and-backward). With one hidden layer there is no depth over which Glorot's half per layer could compound, and the two schemes differ mainly in the first layer, where two inputs give He a standard deviation of 1 and Glorot one of $\sqrt{2/66} = 0.17$. The evaluation of the [two-moons project](nn-p02) reports the same for its two hidden layers: Glorot at 197 to 200 of 200, as He. The case for He over Glorot on ReLU is the factor of one half per layer, and it is a case about depth.
-
----
+> **Watch out.** Our usual seed 0 is the only one of the 20 on which 0.01 beats He on the training points. That seed alone would have misled us.
 
 ## 9. Normalisation and depth
 
-An initialisation sets the scale once, before the first update, and nothing keeps the factors near 1 afterwards. Much deeper architectures therefore add parts that act at every step: normalisation layers, which rescale activations during training, and skip connections, which carry the signal around a block of layers. Both are topics of the series `cnn-from-scratch`, which starts from the He scale of this post.
-
----
+After the first update, nothing keeps the factors near 1. Much deeper networks therefore add parts that act at every step: **normalisation layers** rescale the activations, and **skip connections** carry the signal around a block of layers. *Convolutional Neural Networks from Scratch* builds both.
 
 ## 10. Make it run: the scripts
 
-Every code block and every number of this post comes from a script in the [code panel](codebox):
-
-| Script | Contents | Time |
-|---|---|---|
-| [`network.py`](codebox) | `Layer_Dense` with `init`, the other classes unchanged, the shared training loop; prints [section 6](#6-the-init-argument-of-layer_dense) | 1 s |
-| [`variance_factors.py`](codebox) | the factors of sections 2 to 4 on random numbers | 1 s |
-| [`ten_layers.py`](codebox) | ten layers under three schemes, forward and backward, ReLU and tanh ([section 5](#5-ten-layers-measured-forward-and-backward)) | 10 s |
-| [`symptoms.py`](codebox) | ten hidden layers at scale 0.01 and at scale 1.0 ([section 7](#7-symptoms-of-a-wrong-scale)) | 30 to 40 s |
-| [`depth_sgd.py`](codebox), [`depth_small.py`](codebox), [`depth_he.py`](codebox) | depth sweeps over five seeds ([section 7](#7-symptoms-of-a-wrong-scale)) | 25 to 40 s each |
-| [`spiral_wins.py`](codebox) | the run of [post 28](nn-028) under each scheme, seed by seed, with ranges and counts ([section 8](#8-what-changes-for-the-series-own-network)) | 25 s for seed 0; 7 min for seeds 0 to 19 |
-
-The first three run in float64 without `nnfs.init()`. The training scripts call it once and reseed for each run; the depth scripts and `spiral_wins.py` take seeds as arguments. All need NumPy and the `nnfs` package.
-
----
-
-## 11. What can go wrong?
-
-**A misspelt scheme.** The names are lower case and the constructor checks them. `Layer_Dense(2, 3, init="He")` prints:
-
-```text
-ValueError: unknown init: 'He'
-```
-
-**An earlier script rerun with the new default.** Nothing is raised: the first layer's weights are 100 times larger and every figure of the run differs from the post it came from. `init="small"` is the argument that restores a result of posts 04 to 32.
-
----
-
-## 12. Summary
-
-| Concept | Takeaway |
+| Script | What it shows |
 |---|---|
-| One linear layer | mean square of the signal times $n_\text{in} \cdot \text{Var}(W)$, of the gradient times $n_\text{out} \cdot \text{Var}(W)$ |
-| ReLU | keeps half of the mean square and 0.34 of the variance |
-| Glorot | $\text{Var}(W) = 2/(n_\text{in} + n_\text{out})$; factor 1 for tanh on small inputs, $1/2$ for ReLU |
-| He | $\text{Var}(W) = 2/n_\text{in}$; factor 1 for ReLU, where the fixed 0.01 gives 0.0032 at 64 neurons |
-| Symptoms | $\ln C$ and no movement; or a loss near $16 \cdot (1 - 1/C)$ and NaN after the first plain gradient step |
-| On the spiral | 0.01 fails from three hidden layers under plain gradient descent and from five or six under Adam; with one, Glorot is not behind He |
+| [`network.py`](codebox) | the classes, and the weights that each `init` gives |
+| [`variance_factors.py`](codebox) | the factors of Sections 2 to 4 |
+| [`ten_layers.py`](codebox) | the ten layers of Section 5, with ReLU and with tanh |
+| [`symptoms.py`](codebox) | ten hidden layers at the scales 0.01 and 1.0 |
+| [`depth_sgd.py`](codebox), [`depth_small.py`](codebox), [`depth_he.py`](codebox) | the runs of the depth figure |
+| [`spiral_wins.py`](codebox) | the three scales on the network of post 28, for seed 0 |
 
----
+The counts over 20 seeds in Section 8 come from a run of about seven minutes.
+
+## Case file: the break in the voice
+
+The school is invented. The numbers come from small experiments on made-up recordings.
+
+In a yodel, the voice jumps from the chest to the head. A yodelling school wants a network that tells beginners whether their break was clean, late or missing. It gets 12 measurements per recording, scaled to a mean square of 1. Eight hidden layers of 64 ReLU neurons follow.
+
+The loss hardly moves. The author of the code is on tour, and has left a note: "He initialisation, uniform draw, biases zero." You draw the weights 50 times, and average the mean square of the activations after each layer:
+
+| After layer | 1 | 2 | 3 | 4 | ... | 8 |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Mean square | 0.334 | 0.113 | 0.037 | 0.012 | ... | 0.00015 |
+
+> **Case question 1.** Which mistake in the code fits this table?
+>
+> - **A.** The 2 is missing: the variance is $1/n_\text{in}$
+> - **B.** The limits are wrong: the draw runs from $-\sqrt{2/n_\text{in}}$ to $\sqrt{2/n_\text{in}}$
+> - **C.** The two sizes are swapped: the variance is $2/n_\text{out}$
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** Each layer keeps a third. A uniform draw with the limit $a$ has the variance $a^2/3$, here $2/(3 n_\text{in})$. That makes the dense layer's factor $2/3$, and the ReLU halves it. The right limit is $\sqrt{6/n_\text{in}}$. Mistake A would leave a half per layer. Mistake C would show in the first layer alone, as $12/64$, because the later ones have as many neurons as inputs.
+
+</details>
+
+You correct the line. The technician objects: "I tried both lines on a network with *one* hidden layer, ten seeds each. The old one gets 60.9 percent of new recordings right, and yours 61.7. So we can leave the big network as it is."
+
+> **Case question 2.** What do you answer?
+>
+> - **A.** "We cannot tell yet, because this was another network"
+> - **B.** "Yes, because 0.8 points are too few to matter"
+> - **C.** "No, because my line is ahead by 0.8 points"
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** With one hidden layer, the wrong factor is applied once, and with eight, eight times. We ran the big network too, for 100 epochs of plain gradient descent at a rate of 0.1. With the old line, the loss was still above 1.04 on all ten seeds, close to $\ln 3$. With the new one, it was between 0.27 and 1.00.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+The new line goes in, and the table is printed before every training. Then comes a surprise: the repaired big network gets 58.4 percent of new recordings right on average, and the small one 61.7. A good start makes a deep network trainable, and not necessarily better. The school takes the small one.
+
+</details>
 
 ## Common pitfalls
 
-1. **Carrying the fixed 0.01 into a deeper network.** Each 64-neuron ReLU layer keeps 0.0032 of the signal and of the gradient. The run starts at $\ln C$ and stays there without an error.
-2. **Using the Glorot scale for a deep ReLU stack.** It was derived for an activation that is linear near zero, and ReLU halves the mean square it lets through.
-3. **Expecting NaN on the first loss of an exploded network.** The stable softmax and the clipped loss keep the first loss finite, near 10.7 for three classes. The NaN comes with the first large update.
-4. **Rerunning an earlier post's script with the new default.** The default is `"he"`; the results of posts 04 to 32 belong to `init="small"`.
-5. **Comparing two schemes on one seed.** On seed 0 the 0.01 scale had the higher training accuracy than He on the spiral, and on 19 other seeds it did not.
+A last look at the traps, each of which you have now met:
 
----
+1. Carrying the fixed 0.01 into a deeper network, where the loss stays at $\ln C$ without an error.
+2. Using Glorot's scale for a deep stack of ReLU layers.
+3. Expecting `nan` in the first loss of an exploded network.
+4. Running an old script with the new default.
+5. Comparing two scales on one seed, or at another depth than the one you need.
 
 ## Further reading
 
-- Glorot, X. and Bengio, Y., *["Understanding the Difficulty of Training Deep Feedforward Neural Networks"](https://proceedings.mlr.press/v9/glorot10a.html)* (AISTATS, 2010). The forward and backward conditions and the compromise between them.
-- He, K., Zhang, X., Ren, S., and Sun, J., *["Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification"](https://arxiv.org/abs/1502.01852)* (ICCV, 2015). The derivation for rectifiers.
-- LeCun, Y., Bottou, L., Orr, G. B., and Müller, K.-R., *["Efficient BackProp"](https://doi.org/10.1007/3-540-49430-8_2)* (Neural Networks: Tricks of the Trade, 1998).
+- Glorot, X. and Bengio, Y., *["Understanding the Difficulty of Training Deep Feedforward Neural Networks"](https://proceedings.mlr.press/v9/glorot10a.html)* (AISTATS, 2010).
 - Goodfellow, I., Bengio, Y., and Courville, A., *[Deep Learning](https://www.deeplearningbook.org/contents/optimization.html)*, section 8.4 (MIT Press, 2016).
-
----
+- He, K., Zhang, X., Ren, S., and Sun, J., *["Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification"](https://arxiv.org/abs/1502.01852)* (ICCV, 2015).
+- LeCun, Y., Bottou, L., Orr, G. B., and Müller, K.-R., *["Efficient BackProp"](https://doi.org/10.1007/3-540-49430-8_2)* (Neural Networks: Tricks of the Trade, 1998).
 
 ## What to read next
 
-- **[Post 34 - Sigmoid and binary cross-entropy](nn-034):** the output layer and the loss for two classes, used by the project whose initialisation failure [section 7](#7-symptoms-of-a-wrong-scale) quotes.
-- **[Post 27 - Adam optimiser](nn-027):** the normalisation by gradient size that lets a small initial scale survive a few more layers.
+- **[Post 34 - Sigmoid and binary cross-entropy](nn-034):** the output layer and the loss for two classes.
+- **[Post 27 - Adam optimiser](nn-027):** why dividing by the size of the gradient lets a small scale survive a few more layers.

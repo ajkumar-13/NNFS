@@ -1,15 +1,17 @@
-"""Post 33, sections 2 to 5: ten stacked 64-neuron layers under the three schemes, forward and backward.
+"""Ten stacked layers of 64 neurons under three weight scales, forward and backward, without training.
 
-The stack: spiral_data(samples=100, classes=3), ten Layer_Dense layers of 64 neurons, each followed
-by an activation, then Layer_Dense(64, 3) and the combined softmax and loss. After np.random.seed(s)
-the draws are the data and then the weights, layer by layer, so the three schemes see the same
-standard normal draws and differ only in the scale.
+The spiral data runs through ten dense layers, each followed by an activation, then through an output
+layer with softmax and loss. For each seed, the three scales use the same random draws, so nothing
+else differs between them.
 
-It differs from init_scale.py of post 04 in three ways: an activation follows every layer, there
-are ten layers instead of six, and it runs in float64 without nnfs.init(). Part 1 repeats post 04's
-six linear layers to show that the numbers agree.
+What to look for:
+1. Six linear layers without activations, the experiment of post 04, with the same result.
+2. The standard deviation after each ReLU on seed 0. One column collapses, one fades, one holds.
+3. The factor per layer, averaged over 100 seeds, beside its prediction.
+4. The size of the weight gradients. At the scale 0.01 they are tiny in every layer.
+5. The same measurements with tanh, where Glorot's scale fits and He's is too large.
 
-Needs NumPy and the nnfs package (spiral_data). Takes about ten seconds.
+Takes about ten seconds.
 """
 import numpy as np
 from nnfs.datasets import spiral_data

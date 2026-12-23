@@ -1,10 +1,10 @@
-"""Post 33, sections 2 to 5: the factors of the variance argument, each checked on random numbers.
+"""The factors of the derivation, each checked on random numbers. Nothing is trained.
 
-1. One linear layer: the mean square of z against n_in * Var(W) * the mean square of x.
-2. What ReLU, tanh and a leaky ReLU keep of the mean square of a zero-mean normal input.
-3. One linear layer backwards: the mean square of the gradient against n_out * Var(W).
-
-float64, no nnfs.init(), NumPy only. Takes about two seconds.
+1. One linear layer, forward. The inputs have a mean near 1. Compare the two right-hand columns: the
+   ratio of the mean squares matches n_in * Var(W), and the ratio of the variances does not.
+2. What an activation keeps of the mean square of its input: ReLU, a leaky ReLU, and tanh for inputs
+   of four sizes.
+3. One linear layer, backward: the gradient's mean square against n_out * Var(W).
 """
 import numpy as np
 

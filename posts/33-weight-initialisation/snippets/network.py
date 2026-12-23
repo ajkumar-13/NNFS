@@ -1,14 +1,12 @@
-"""Post 33: Layer_Dense with the init argument, and the classes the other scripts of this post share.
+"""The dense layer with the init argument, and the classes and functions that the other scripts share.
 
-Contents: Layer_Dense of post 30 with one new argument, init, and the lines that turn it into a
-weight scale; Activation_ReLU (post 16), Activation_Tanh (post 17), Activation_Softmax, Loss,
-Loss_CategoricalCrossentropy and the combined class (post 19, Loss as extended in post 30),
-Optimizer_SGD (post 22) and Optimizer_Adam (post 27), all unchanged; build_stack(), forward_stack(),
-backward_stack(), train_stack() and the helpers built on them, which the other scripts import.
+Only Layer_Dense changes in this post: init turns a name into the scale of the first weights. The
+other classes come from earlier posts. The functions below them build a stack of layers of any
+depth, run it forward and backward, and train it on the spiral.
 
-Run on its own, the script prints what the init argument does (section 6), in float64 and
-without training. Needs NumPy and the nnfs package (spiral_data; the training scripts also call
-nnfs.init). Takes about a second.
+The output shows what each name does. In the second block, compare the three rows: the random draws
+are the same, and only the scale differs. The last block checks that a uniform draw with Glorot's
+limit has the variance of the normal draw used here.
 """
 import sys
 
@@ -255,7 +253,7 @@ def build_stack(sizes, init, activation=Activation_ReLU):
 
     sizes = [2, 64, 64, 3] gives Layer_Dense(2, 64), activation, Layer_Dense(64, 64), activation,
     Layer_Dense(64, 3). The weights are drawn from the global stream in that order. A number as
-    init is used as a fixed scale for every layer (init_scale.py of post 04 does the same).
+    init is used as a fixed scale for every layer.
     """
     dense, activations = [], []
     for n_inputs, n_neurons in zip(sizes[:-1], sizes[1:]):

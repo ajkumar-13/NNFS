@@ -1,10 +1,10 @@
-"""Post 33, section 7: the depth sweep of depth_small.py with He initialisation.
+"""The runs of depth_small.py with He's scale in place of 0.01.
 
-The same setup as depth_small.py with init="he": 2, 4, 5 or 6 hidden layers of 64 ReLU neurons on
-the spiral, Optimizer_Adam(learning_rate=0.02, decay=1e-5), 501 full-batch epochs, seeds 0 to 4 or
-the seeds given as arguments.
+The data, the depths, the optimiser and the seeds are the same. Look at the numbers in brackets, the
+first epoch with a loss below 1.0: every run gets there. The first gradients, at the end of each line,
+no longer shrink with the depth.
 
-Needs NumPy and the nnfs package. Takes 30 to 40 seconds.
+Takes 30 to 40 seconds.
 """
 import nnfs
 

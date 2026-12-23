@@ -1,20 +1,13 @@
-"""Post 33, section 8: the three values of init on the series' spiral network, compared seed by seed.
+"""The three scales on the series' own network, with one hidden layer.
 
-Arguments:
-    (none)  seed 0 alone, about 25 seconds
-    seeds   the seeds to run, such as 0 1 2 ... 19 (about 7 minutes for twenty)
+This is the run of post 28 with nothing changed but init. For init = small it is that run itself, with
+its 96.33 percent on the training points and 82.33 on the test points. Accuracies are measured after the
+last update, forward only.
 
-Every run is the documented run of post 28 with init="small", "he" or "xavier" on both layers; the
-setup is printed by the script. With init="small" it is post 28's run itself, and seed 0 reproduces
-its 96.33 and 82.33 percent. Accuracies are measured forward-only after the last update; the test
-set is a second spiral_data call made after training. For every seed the script trains all three,
-then prints the range and mean per value of init and counts on how many seeds one value has the
-higher accuracy than another.
+The script trains seed 0. On this one seed, the 0.01 scale has a higher training accuracy than He's. The
+post reports the same comparison over 20 seeds, where that is the exception.
 
-Without arguments it runs seed 0 alone, the documented seed of Part VI. The ranges and counts of
-section 8 are printed by the second command, seeds 0 to 19, which takes about seven minutes.
-
-Needs NumPy and the nnfs package. Takes 20 to 25 seconds for one seed.
+Takes 20 to 25 seconds.
 """
 import sys
 
