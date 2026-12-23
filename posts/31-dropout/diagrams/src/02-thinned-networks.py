@@ -43,8 +43,8 @@ for line in OUT.split("kept   masks   lowest    mean   highest\n")[1].splitlines
 assert [r["k"] for r in rows] == list(range(N + 1)) and all(r["n"] == comb(N, r["k"]) for r in rows)
 assert min(r["lo"] for r in rows) == LO_ALL and max(r["hi"] for r in rows) == HI_ALL
 assert abs(sum(r["n"] * r["mean"] for r in rows) / 2 ** N - MEAN_ALL) < 0.05     # p = 0.5: every mask 1/256
-assert "the mean disagreement falls from 64.6 percent with one neuron kept to 15.4 with seven" in INDEX
-assert "picks another class on 8.0 percent of the points" in INDEX
+assert "picks another class than the full network on 37.5 percent of the points" in INDEX and MEAN_ALL == 37.5
+assert "keeps all eight disagrees on 8.0 percent of the points" in INDEX
 assert (rows[1]["mean"], rows[7]["mean"], rows[8]["mean"]) == (64.6, 15.4, 8.0)
 
 KEPT = [1, 0, 1, 1, 0, 1, 1, 0]                          # drawn: one of the masks that keep 5

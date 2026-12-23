@@ -102,7 +102,7 @@ def listing(n):
 
 
 fig = Figure(
-    "03-three-accuracies", "Test beats training only when training runs through the mask",
+    "03-three-accuracies", "In these runs, test beats training only through the mask",
     "Twenty rows, seeds 0 to 4 in four groups: no dropout layer and Layer_Dropout at p = 0.1, 0.2 and 0.5, on an "
     "accuracy axis from 50 to 100 percent. Each row has three marks: the training accuracy through the mask (mean "
     "of 100 masks, hollow green circle), the training accuracy with the mask off (solid green circle) and the test "

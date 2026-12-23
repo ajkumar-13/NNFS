@@ -1,12 +1,11 @@
-"""Post 31, section 6: the backward pass through a dropout layer, checked with the mask held fixed.
+"""Is the backward pass of the dropout layer right? A check with one fixed mask.
 
-A network with a dropout layer is a random function, so a central difference across two forward
-passes would compare two different masks. The check draws one mask, stores it, and differences the
-loss of that one thinned network. This file does not call nnfs.init(), so np.dot is NumPy's own
-and every array is float64. Network: 2 inputs, 4 ReLU neurons, Layer_Dropout(0.5), 3 classes,
-parameters redrawn at scale 1, on the spiral data; h = 1e-5.
+A gradient check compares the loss before and after a tiny change of one parameter. With dropout, two passes
+would draw two masks and so compare two different networks. The script therefore draws one mask, keeps it, and
+checks the network that this mask leaves. All arrays are float64, because the differences are tiny.
 
-Needs NumPy and the nnfs package (spiral_data only). Takes about a second.
+A relative error below 1e-7 counts as a pass. Over ten seeds, one lies above that mark. Its absolute gap is
+at the level of rounding, which happens when the gradient itself is almost zero.
 """
 import numpy as np
 from nnfs.datasets import spiral_data

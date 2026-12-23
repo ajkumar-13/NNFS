@@ -1,9 +1,33 @@
 # 31 - Dropout
 
-> **TL;DR.** Dropout sets each activation of a layer to zero with probability $p$ on every training forward pass and divides the survivors by $1 - p$, so the expected activation is unchanged and evaluation uses the layer as the identity. `Layer_Dropout` is three short methods, and the `training` argument of its `forward` is the switch between the two modes. On the 64-neuron spiral network of [post 28](nn-028) it did not help: at $p = 0.1$ the test accuracy fell on each of ten seeds, by 9.33 to 31.33 points, because the network stopped fitting its training data. Test accuracy exceeded training accuracy only where the training figure was measured through the mask; with the mask off, training accuracy was the higher one in every run.
+> **TL;DR.** Dropout switches off a random part of a layer on every training pass, and leaves the whole layer on when the network is used. It takes about twenty lines of code, and the papers that introduced it report better results on new data. In this post we build it, check its gradient, and try it on our spiral network, where things go differently. We also take a popular sign of success, a test accuracy above the training accuracy, and find out what it measures.
+
+![Three rows of five cells for one dropout layer at drop rate 0.2. Training, forward: activations of 1 times the stored mask 1.25, 1.25, 1.25, 1.25, 0 give the output 1.25, 1.25, 1.25, 1.25, 0, which sums to 5 as the input does. Training, backward: dvalues 0.1, minus 0.2, 0.3, 0.4, minus 0.5 times the same mask give dinputs 0.125, minus 0.25, 0.375, 0.5, 0. Evaluation with training=False: no mask is drawn and the output is a copy of the input.](diagrams/01-two-modes.svg)
+
+*One dropout layer that drops 20 percent of its inputs on average. In training, a random **mask** zeroes some entries and enlarges the others, and the backward pass uses the same mask again. In evaluation the layer copies its input. [Section 4](#4-the-inverted-dropout-scale) explains the 1.25.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **Dropout zeroes each activation with probability $p$ during training.** Every sample gets its own random pattern, so no neuron can count on a particular other one.
+- **The survivors are divided by $1 - p$.** This keeps the average unchanged, so in evaluation the layer only copies its input.
+- **One network stands in for a crowd.** A layer of $n$ neurons contains $2^n$ smaller networks that share their weights. With one hidden layer, the full network has exactly the average of their logits.
+- **On our 64-neuron spiral network, dropout did harm.** At $p = 0.1$ the test accuracy fell on all ten seeds, by 9.33 to 31.33 points, because the network no longer fitted its training data.
+- **"Test above training" came from the mask.** It showed up in 17 of 30 dropout runs when the training data were scored through the mask, and in none of them with the mask off.
+- **With 512 neurons, the harm was gone.** The gap between training and test narrowed on all five seeds, and the test accuracy stayed about where it was.
+- **Pass `training=False` for every number that you report.** Forgetting it raises no error. In our test it cost up to 8 points.
+
+**Have ten minutes?** Read [Section 4](#4-the-inverted-dropout-scale) for the scale, and [Section 8](#8-results-on-the-spiral) for the experiment.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 28 - Generalization and testing](nn-028).
-> **Safe to skip?** Skip it if the reader can already write an inverted-dropout layer with its backward pass from memory, say why evaluation runs it as the identity, and say why a training accuracy measured through the mask cannot be compared with a test accuracy.
+>
+> **Safe to skip?** Yes, if you can write an inverted-dropout layer with its backward pass from memory, and can say why a training accuracy measured through the mask should not be compared with a test accuracy.
 >
 > **After reading, you will be able to:**
 >
@@ -11,37 +35,43 @@
 > - Implement Layer_Dropout with the inverted convention: scale by 1/(1 - p) in training, identity at test time.
 > - Wire dropout into the forward and backward passes of the pipeline with the train-versus-test switch.
 
-![Three rows of five cells for one dropout layer at drop rate 0.2. Training, forward: activations of 1 times the stored mask 1.25, 1.25, 1.25, 1.25, 0 give the output 1.25, 1.25, 1.25, 1.25, 0, which sums to 5 as the input does. Training, backward: dvalues 0.1, minus 0.2, 0.3, 0.4, minus 0.5 times the same mask give dinputs 0.125, minus 0.25, 0.375, 0.5, 0. Evaluation with training=False: no mask is drawn and the output is a copy of the input.](diagrams/01-two-modes.svg)
-
-*One layer at a drop rate of 0.2, on the five activations of [section 4](#4-the-inverted-dropout-scale). In training the stored mask zeroes one entry and scales the other four by 1/0.8, in the forward and the backward pass; in evaluation the layer copies its input.*
-
 ---
 
 ## 1. The question: what does zeroing random activations do?
 
-[Post 28](nn-028) listed four levers against overfitting and left the last one unmeasured: dropout. A weight penalty acts on the loss. Dropout acts on the forward pass: on every training pass each activation of a layer is set to zero with probability $p$, and at evaluation nothing is removed. The question of this post is: **what does zeroing random activations during training do to a network, and why must evaluation leave every neuron on?**
+A lifeboat crew practises every Thursday. Before each launch the coxswain draws lots, and a few of the crew stay ashore. Nobody knows in advance who it will be. So everybody learns to read the radar, and nobody remains the only one who can start the pump. When a real call comes in, the whole crew goes.
 
-Hinton and co-authors, who introduced the method in 2012, described the failure it is aimed at as **co-adaptation**: a hidden neuron that is useful only in combination with particular other neurons. Two pictures make the idea concrete; both illustrate that paper's argument, and neither is measured here.
+Dropout does this to a layer. On every training pass, each activation is set to zero with probability $p$. When the network is evaluated, every neuron is on. The weight penalties of [post 30](nn-030) act on the loss, and dropout acts on the forward pass.
 
-**A neuron that leans on another.** Suppose neurons $A$ and $B$ learn similar features. Gradient descent can settle on a pair in which $B$ contributes only a small correction to what $A$ already does. On the training data the pair fits. On new data, where $A$ responds a little differently, the correction is tuned to the wrong value.
+What is the drill meant to prevent? Hinton and co-authors, who introduced the method in 2012, called it **co-adaptation**: a hidden neuron is useful only together with particular other neurons. Two pictures illustrate the idea, and we do not measure either of them here.
 
-**A neuron that stores an example.** A wide layer can spend a neuron on a handful of training points, firing for them and for almost nothing else. That neuron lowers the training loss and says nothing about a point it has not seen.
+- **A neuron that leans on another.** Neuron $B$ learns a small correction to what neuron $A$ does. On the training data, the pair fits. On new data $A$ responds a little differently, and the correction is wrong.
+- **A neuron that stores examples.** It fires for a handful of training points and for almost nothing else. The training loss falls, and points that the network has not seen gain nothing.
 
-Both are dependencies that the training set rewards and new data does not. Dropout makes them unreliable instead of forbidding them: $B$ cannot count on $A$, because on any pass $A$ may be missing, and the neuron that stores a point may itself be missing when that point comes round. What survives such training is a set of features that still help when a random part of the layer is gone.
+Dropout does not forbid such habits. It makes them unreliable, because $A$ may be missing on any pass, and so may the neuron that stores a point. What should survive is features that still help when part of the layer is gone.
 
----
+The drill has a price, though. A crew of twelve can spare two people. A crew that is only just large enough to launch the boat cannot. So our question has two halves: **what does zeroing random activations during training do to a network, and why must evaluation leave every neuron on?**
 
 ## 2. Two readings: co-adaptation and the implicit ensemble
 
-The papers give two explanations of why this helps. They describe the same algorithm.
+Co-adaptation is one way to explain dropout. The other is statistical, and starts by counting. A layer of $n$ neurons has $2^n$ subsets, so a network with one dropout layer contains $2^n$ **thinned networks**, one for each choice of which neurons stay on. The rate $p$ does not change this number, only how often each one is drawn. For the 64 neurons of our spiral network, that is about $1.8 \times 10^{19}$. Training can draw only a tiny part of them. But they all use the same weights, so a step for one of them changes the others too.
 
-**Co-adaptation.** The first is the mechanical one of [section 1](#1-the-question-what-does-zeroing-random-activations-do): no weight can become critical to the output, because the pass that needs it may not include its neuron.
+Averaging the predictions of several models, an **ensemble**, is a standard way to reduce the test error, and it normally costs a training run for each model. Seen this way, dropout trains a huge ensemble with shared weights, and the full network stands in for its average in a single pass. If that works, a better test result is no surprise.
 
-**An ensemble that shares its weights.** The second is statistical. A layer of $n$ neurons has $2^n$ subsets, so a network with one dropout layer contains $2^n$ **thinned networks**, one for each choice of which neurons stay on. The count does not depend on $p$; the rate only sets how often each pattern is drawn. A training pass draws a thinned network and takes one optimiser step on it, and since all of them use the same weight arrays, the step changes every other thinned network too. The 64-neuron layer of this series has $2^{64} \approx 1.8 \times 10^{19}$ of them; the point is the sharing, not the coverage.
+### How good is the stand-in?
 
-Averaging the predictions of many models is a standard way to reduce test error, at the cost of one training run and one forward pass per model. The ensemble reading says that the full network stands in for an average over its thinned networks at the cost of a single pass. For a network with one hidden layer feeding a softmax, Hinton et al. (2012) state the relation exactly: the full network outputs the renormalised geometric mean of the class probabilities of all $2^n$ thinned networks. The reason is one line. The logits are linear in the mask, so with the scale of [section 4](#4-the-inverted-dropout-scale) their expectation over masks is the logits of the full network, and the softmax of a mean of logits is the renormalised geometric mean of the softmaxes.
+For a network whose single hidden layer feeds a softmax, Hinton et al. (2012) give an exact answer. The full network outputs the **renormalised geometric mean** of the class probabilities of all thinned networks: average the logarithms, undo the logarithm, and rescale so that the probabilities sum to 1.
 
-[`ensemble.py`](codebox) checks it by enumeration on a network small enough to list: 2 inputs, 8 ReLU neurons, 3 classes, random parameters at scale 1, $p = 0.5$, all 256 masks on the 300 spiral points.
+The argument has two steps. First, the logits are linear in the mask, and [Section 4](#4-the-inverted-dropout-scale) scales the mask so that each entry is 1 on average. So the average of the logits over all masks, each weighted by its probability, equals the logits of the full network. Second, a logit is the logarithm of a probability plus a constant that all classes share, and the softmax removes that constant. Averaging logits is therefore averaging logarithms.
+
+[`ensemble.py`](codebox) checks this on a network that is small enough to list in full: 2 inputs, 8 ReLU neurons, 3 classes, random weights and $p = 0.5$. It runs all 256 masks on 300 spiral points. The averaged logits agree with the full network to within $8.4 \times 10^{-15}$, which is rounding. The ordinary mean of the probabilities differs by up to 0.23, although it picks the same class on all 300 points. One thinned network alone is a poor stand-in: on average, it picks another class than the full network on 37.5 percent of the points.
+
+![Left: a network of 2 inputs, 8 ReLU neurons and 3 classes with a mask that keeps 5 neurons; the 3 dropped ones are dashed and unconnected. Right: for 0 to 8 kept neurons, a band from the lowest to the highest share of the 300 points on which a thinned network picks another class than the full network, with its mean: 76.7, 64.6, 54.2, 45.0, 36.8, 29.4, 22.4, 15.4 and 8.0 percent, and a dotted line at the mean over all 256 masks, 37.5.](diagrams/02-thinned-networks.svg)
+
+*All 256 thinned networks of the small example. On average, the fewer neurons a mask keeps, the more often the thinned network disagrees with the full one. Even the mask that keeps all eight disagrees on 8.0 percent of the points, because the scale doubles every activation.*
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 masks: 256, their probabilities sum to 1.000000; points: 300; p = 0.5
@@ -63,19 +93,13 @@ kept   masks   lowest    mean   highest
    8       1      8.0     8.0       8.0
 ```
 
-The first two lines are equalities up to rounding. The third shows what the identity is not: the full network is not the arithmetic mean of the thinned networks' probabilities, which differs from it by up to 0.23 in a probability, although the two choose the same class on all 300 points here. The sixth line is the reason the switch of [section 7](#7-the-train-versus-test-switch) matters: a single thinned network disagrees with the full one on 37.5 percent of the points on average. The table under it, drawn in the figure below, splits that figure by the number of neurons a mask keeps: the mean disagreement falls from 64.6 percent with one neuron kept to 15.4 with seven, and even the mask that keeps all eight, which doubles every activation, picks another class on 8.0 percent of the points.
+</details>
 
-![Left: a network of 2 inputs, 8 ReLU neurons and 3 classes with a mask that keeps 5 neurons; the 3 dropped ones are dashed and unconnected. Right: for 0 to 8 kept neurons, a band from the lowest to the highest share of the 300 points on which a thinned network picks another class than the full network, with its mean: 76.7, 64.6, 54.2, 45.0, 36.8, 29.4, 22.4, 15.4 and 8.0 percent, and a dotted line at the mean over all 256 masks, 37.5.](diagrams/02-thinned-networks.svg)
-
-*All 256 thinned networks of the network of [`ensemble.py`](codebox) at $p = 0.5$. One of them alone often picks another class than the full network, and the fewer neurons it keeps, the more often; their logits averaged over the masks are the full network's.*
-
-The identity needs the dropped layer to feed the softmax through a linear layer. With a non-linearity after the dropout layer, as in a deeper network, the full network is only an approximation to the average; Srivastava et al. (2014) report that the approximation works well in practice. Neither reading says how much a given network gains; [section 8](#8-results-on-the-spiral) measures it.
-
----
+With another non-linear layer behind the dropout, the full network only approximates the average. Srivastava et al. (2014) report that this works well in practice. How much a given network gains, neither reading tells us. That we have to measure.
 
 ## 3. The dropout rate
 
-The method has one hyperparameter, the **dropout rate** $p$: the probability that an activation is set to zero on a training pass. Each entry is drawn on its own, so the number of neurons one sample keeps is itself random. For the 64-neuron layer, from [`layer_dropout.py`](codebox):
+The one hyperparameter is the **dropout rate** $p$, the probability that an activation is set to zero. Each entry is drawn on its own, so the number of neurons that a sample keeps is random too. For 64 neurons, [`layer_dropout.py`](codebox) prints:
 
 ```text
    p   mean kept   standard deviation   P(all 64 kept)   scale 1 / (1 - p)
@@ -85,32 +109,51 @@ The method has one hyperparameter, the **dropout rate** $p$: the probability tha
  0.8        12.8                 3.20         1.84e-45                   5
 ```
 
-The columns are closed forms: the mean is $64(1 - p)$, the standard deviation $\sqrt{64 p (1 - p)}$, and the chance that a sample passes untouched is $(1 - p)^{64}$. Even at $p = 0.1$ only about one sample in 850 sees the whole layer.
+The mean is $64(1 - p)$, the standard deviation $\sqrt{64 p (1 - p)}$, and the chance of keeping everything $(1 - p)^{64}$. Even at $p = 0.1$, only about one sample in 850 sees the whole layer.
 
-The original papers used $p = 0.5$ for hidden layers and a smaller rate, 0.2, on the inputs, in networks with hundreds or thousands of neurons per layer. This post uses 0.1, the rate of the released projects of this series ([MNIST](nn-p01), [Fashion-MNIST](nn-p03)), and [section 8](#8-results-on-the-spiral) also runs 0.2 and 0.5. The rate is a hyperparameter like $\lambda$ or the learning rate, and it is chosen on validation data ([post 29](nn-029)), never on the test set.
+The original papers mostly used $p = 0.5$ for hidden layers and 0.2 for the inputs, in networks with hundreds or thousands of neurons per layer. We use 0.1, like the [MNIST](nn-p01) and [Fashion-MNIST](nn-p03) projects of this series, and we also try 0.2 and 0.5.
 
----
+> **Tip.** Choose the rate as you choose a learning rate: on validation data ([post 29](nn-029)), never on the test set, and over several seeds. In our runs, the results differ more from seed to seed than from one rate to the next.
 
 ## 4. The inverted-dropout scale
 
-Setting a fraction $p$ of a layer's activations to zero lowers their expected sum by the same fraction. The next layer then learns weights that suit inputs of that reduced size, and at evaluation, with every neuron on, it receives inputs that are larger by a factor $1/(1 - p)$: 25 percent larger at $p = 0.2$. Something has to rescale, and there are two places to do it.
+If we zero a fraction $p$ of a layer, its sum shrinks by the same fraction on average. The next layer learns weights that suit these smaller inputs. Then comes evaluation with every neuron on, and the inputs are suddenly larger by a factor of $1/(1 - p)$. At $p = 0.2$, that is 25 percent. There are two places to correct this:
 
-**At evaluation.** The papers train with the bare mask and, at test time, multiply by the keep probability $1 - p$. Every evaluation pass then carries an extra step.
+- **At evaluation.** The original papers train with a mask of 0 and 1, and multiply by the keep probability $1 - p$ at test time.
+- **In training.** **Inverted dropout** divides the surviving activations by $1 - p$ during training. Evaluation then needs no correction at all.
 
-**In training.** **Inverted dropout** divides the surviving activations by $1 - p$ during training. With a mask entry $m \in \{0, 1\}$ that is 1 with probability $1 - p$, the output for an activation $a$ is $a m / (1 - p)$ and
+This series uses the second. Let $a$ be an activation, and let $m$ be its mask entry, which is 1 with probability $1 - p$ and 0 otherwise. The layer outputs $a m / (1 - p)$. The average of $m$ is $1 - p$, so the average output is
 
-$$\mathbb{E}\left[\frac{a \, m}{1 - p}\right] = \frac{a (1 - p)}{1 - p} = a, \qquad \text{Var}\left[\frac{a \, m}{1 - p}\right] = a^2 \, \frac{p}{1 - p}$$
+$$\mathbb{E}\left[\frac{a \, m}{1 - p}\right] = \frac{a (1 - p)}{1 - p} = a$$
 
-The expected input of the next layer is the same in both modes, so evaluation is the identity. This is the convention of this series. The variance is the price: the layer's output is right on average and noisy on every pass, and at $p = 0.5$ the standard deviation of an entry equals the entry.
+The next layer therefore receives the same input on average in both modes. The price is noise. The variance of $m$ is $p(1 - p)$, and a constant factor enters a variance squared, so
 
-[`layer_dropout.py`](codebox) runs both statements. Five activations of 1 at $p = 0.2$, with a seed whose mask drops one of them:
+$$\text{Var}\left[\frac{a \, m}{1 - p}\right] = \frac{a^2}{(1 - p)^2} \, p (1 - p) = a^2 \, \frac{p}{1 - p}$$
+
+At $p = 0.5$, the standard deviation of an entry is as large as the entry itself. Here is one draw for five activations of 1 at $p = 0.2$, the one in the figure at the top:
 
 ```text
 mask of 0 and 1:        [1 1 1 1 0]  sum of a * mask: 4.0
 mask / (1 - p):         [1.25 1.25 1.25 1.25 0.  ]  sum: 5.0
 ```
 
-The four survivors carry 1.25 each and the sum is back at 5, as the first row of the figure at the top of the post shows. That is one draw; a mask that kept all five would give 6.25. The claim is about the mean, here over 200,000 masks:
+> **Predict first.** On the next pass, the mask happens to keep all five activations. What is the sum of the output now?
+>
+> - **A.** 5, because the scale restores the sum
+> - **B.** 6.25
+> - **C.** 4, because one in five is dropped on average
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** All five survivors are divided by 0.8, and $5 \times 1.25 = 6.25$. The scale restores the *average over many masks*, and not the sum of each draw. A sum of exactly 5 needs exactly four survivors, which happens on about two passes in five. All five survive with probability $0.8^5$, on about one pass in three.
+
+</details>
+
+Over 200,000 masks the averages settle. For activations between 0.5 and 3, the mean output came within about 0.1 percent of the input, and the variance within 0.4 percent of the formula.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 activations a:               [0.5 1.  2.  0.  3. ]
@@ -119,13 +162,11 @@ mean, mask / (1 - p):        [0.4997 1.     1.9999 0.     2.9966]  closed form a
 variance, mask / (1 - p):    [0.0626 0.25   1.0002 0.     2.2577]  closed form a^2 * p / (1 - p): [0.0625 0.25   1.     0.     2.25  ]
 ```
 
-The bare mask shrinks every mean by the factor 0.8, the scaled mask returns the input to within sampling error, and the variance matches its closed form.
-
----
+</details>
 
 ## 5. The `Layer_Dropout` class
 
-The layer has no parameters. Its forward pass draws a mask, scales it and multiplies; its backward pass multiplies by the same array.
+The layer has no parameters to learn, only a mask to draw and to remember.
 
 ```python
 class Layer_Dropout:
@@ -148,131 +189,140 @@ class Layer_Dropout:
         self.dinputs = dvalues * self.binary_mask               # the mask of the last training forward
 ```
 
-**The argument is the drop probability, the attribute is the keep probability.** `Layer_Dropout(0.2)` drops 20 percent and stores `self.rate = 0.8`, because both the draw and the division need $1 - p$. The glossary, the cheatsheet and the released projects use the same convention.
+**The mask has the shape of the input.** For a batch of 300 samples and 64 neurons, `np.random.binomial` draws 19,200 zeros and ones. Every sample gets its own pattern, so one pass can train up to 300 thinned networks at once. Despite its name, `binary_mask` holds 0 and $1/(1 - p)$, because the scale is already in it.
 
-**The mask has the shape of the input.** `np.random.binomial(1, self.rate, size=inputs.shape)` draws one 0 or 1 per entry, so for a batch of 300 samples and 64 neurons it draws 19,200 values and every sample gets its own pattern: one pass trains up to 300 thinned networks at once. Run on the network of [section 6](#6-dropout-in-the-network), [`network.py`](codebox) prints:
+> **Watch out.** The argument is the drop probability, and the attribute is the *keep* probability: after `Layer_Dropout(0.2)`, `layer.rate` is 0.8. With a drop rate of 1 the class divides zero by zero, and every output is `nan`. NumPy only warns. The papers can mislead you too: Srivastava et al. write $p$ for the keep probability, so their 0.8 is our 0.2.
 
-```text
-training mode:   output (300, 64), mask values [0.         1.11111111], entries dropped 1927 of 19200 (0.1004), loss 1.0986
-rows of the mask that differ from row 0: 299 of 299
-```
+**The backward pass follows from the chain rule.** In training the layer computes $o = a \, m'$ for each entry, where $m'$ is the stored mask of 0 and $1/(1 - p)$. So $\partial o / \partial a = m'$, and with the rule of [post 16](nn-016), `dinputs = dvalues * binary_mask`. A dropped entry passes back zero. A kept one passes back its gradient, enlarged by the same factor as on the way forward.
 
-Despite its name, `binary_mask` holds 0 and $1/(1 - p)$: the scale is folded into the mask.
-
-**A new mask on every call.** The draw is inside `forward`. A stored mask reused across epochs would hand every sample the same thinned network each time, a fixed pattern the weights can adapt to.
-
-**The backward pass is one line.** In training mode the layer computes $o = a \, m'$ entry by entry, with $m'$ the stored mask of 0 and $1/(1 - p)$. Then $\partial o / \partial a = m'$, and the chain rule of [post 16](nn-016) gives `dinputs = dvalues * binary_mask`: a dropped entry passes back zero, a kept one passes back its gradient times the same $1/(1 - p)$ it was scaled by going forward. As in every layer of the series, `backward` stores `dinputs` and returns nothing.
-
-```text
-mask:    [1.25 1.25 1.25 1.25 0.  ]
-dinputs: [ 0.125 -0.25   0.375  0.5   -0.   ]
-```
-
-**`training=False` makes the layer the identity.** No mask is drawn, the output is a copy of the input, and the random stream is left where it was:
-
-```text
-output: [7. 7. 7. 7. 7.]  equals the input: True  random stream untouched: True
-```
-
-The default is `training=True`, so a call that omits the argument drops. The class matches the reference implementation in the [MNIST project](nn-p01) except for one check: the project's constructor rejects a rate outside $[0, 1)$, and this class does not ([section 11](#11-what-can-go-wrong)).
-
----
+> **Watch out.** Set the random seed once, before the data and the weights are drawn. If `np.random.seed(0)` stands inside the training loop, "to make the run repeatable", every pass draws the same mask. [`what_can_go_wrong.py`](codebox) shows it for three epochs. The weights can then adapt to that fixed pattern, which is what dropout was meant to prevent.
 
 ## 6. Dropout in the network
 
-The layer goes after the activation and before the next dense layer, so that it acts on the hidden layer's outputs:
+The layer goes after the activation and before the next dense layer:
 
 ```text
 X -> Layer_Dense(2, 64) -> ReLU -> Layer_Dropout(0.1) -> Layer_Dense(64, 3) -> softmax and loss
 ```
 
-The loop is the one of posts [27](nn-027) and [28](nn-028) with one object and two calls added. From [`network.py`](codebox):
+The training loop is the one of posts [27](nn-027) and [28](nn-028). Two calls are new, and their neighbours read from them:
 
 ```python
-    for epoch in range(epochs):
-        dense1.forward(X)
-        activation1.forward(dense1.output)
-        dropout1.forward(activation1.output, training=True)
-        dense2.forward(dropout1.output)
-        loss = loss_activation.forward(dense2.output, y)
+dense1.forward(X)
+activation1.forward(dense1.output)
+dropout1.forward(activation1.output, training=True)     # new
+dense2.forward(dropout1.output)                         # reads the dropout layer
+loss = loss_activation.forward(dense2.output, y)
 
-        predictions = np.argmax(loss_activation.output, axis=1)
-        accuracy = np.mean(predictions == y)
-
-        loss_activation.backward(loss_activation.output, y)
-        dense2.backward(loss_activation.dinputs)
-        dropout1.backward(dense2.dinputs)
-        activation1.backward(dropout1.dinputs)
-        dense1.backward(activation1.dinputs)
-
-        optimizer.pre_update_params()
-        optimizer.update_params(dense1)
-        optimizer.update_params(dense2)
-        optimizer.post_update_params()
+loss_activation.backward(loss_activation.output, y)
+dense2.backward(loss_activation.dinputs)
+dropout1.backward(dense2.dinputs)                       # new
+activation1.backward(dropout1.dinputs)                  # reads the dropout layer
+dense1.backward(activation1.dinputs)
 ```
 
-`dense2` now reads `dropout1.output` and `activation1.backward` reads `dropout1.dinputs`: the layer sits in both directions of the chain, in mirrored order. The optimiser is not told about it, since the layer has no parameters. The `loss` and `accuracy` of this loop are measured through the mask of that epoch; [section 8](#8-results-on-the-spiral) shows how far that puts them from the figures of the same weights with the mask off. The dense layers are those of [post 16](nn-016).
+The optimiser never hears about the new layer, which has no parameters. The whole loop stands in [`network.py`](codebox).
 
-**Checking the backward pass.** A network with a dropout layer is a random function: two forward passes draw two masks, so a central difference across them would compare two different networks. The check therefore draws one mask, keeps it, and differences the loss of that one thinned network, with $h = 10^{-5}$ in float64 and without `nnfs.init()`, as in [post 21](nn-021). [`gradient_check.py`](codebox), on 2 inputs, 4 ReLU neurons, `Layer_Dropout(0.5)` and 3 classes with parameters at scale 1:
+### Checking a gradient that changes on every pass
 
-```text
-gradient         largest relative error   largest absolute gap
-dense2.dweights  2.9e-09                  2.8e-11   pass
-dense2.dbiases   2.4e-10                  2.0e-11   pass
-dense1.dweights  4.3e-09                  3.1e-11   pass
-dense1.dbiases   2.9e-10                  4.5e-11   pass
-mask values [0. 2.], entries dropped 595 of 1200
+The gradient check of [post 21](nn-021) compares two forward passes. With dropout, these would draw two different masks and compare two different networks. So [`gradient_check.py`](codebox) draws one mask, keeps it, and checks that one thinned network, with 4 hidden neurons and $p = 0.5$.
 
-== Seeds 0 to 9: the largest relative error over the four arrays
-largest relative error 1.1e-06, largest absolute gap 4.6e-11, seeds above the pass mark: [2]
-```
+On seed 0, all four gradients have a relative error of at most $4.3 \times 10^{-9}$. Over ten seeds, nine stay below the pass mark of $10^{-7}$. Seed 2 reaches $1.1 \times 10^{-6}$, while no absolute gap on any seed exceeds $4.6 \times 10^{-11}$. That is the tiny-gradient case of post 21, and not a wrong formula.
 
-Nine of the ten seeds are below the pass mark of $10^{-7}$. Seed 2 is above it with an absolute gap of at most $4.6 \times 10^{-11}$, the rounding level of the passing checks: the tiny-gradient case of [post 21](nn-021), not a wrong formula. [Section 11](#11-what-can-go-wrong) runs the same check on three wrong `backward` methods.
+> **Find the mistake.** A colleague writes `self.dinputs = dvalues.copy()` in `backward` and forgets the mask. The gradient check gives a relative error of $2.9 \times 10^{-9}$ for `dense2.dweights` and $2.4 \times 10^{-10}$ for `dense2.dbiases`. "Both pass," says the colleague, "so my dropout layer is correct." What is wrong with that?
 
----
+<details>
+<summary>Show the mistake</summary>
+
+**The check looked on the wrong side of the layer.** The gradients of `dense2` are finished before the gradient reaches the dropout layer, so they are right whatever its `backward` does. The mistake shows in `dense1`, where the relative error of the weights is 0.85. Two other wrong versions, one without the scale and one with a freshly drawn mask, also pass at `dense2` and fail at `dense1`. None of them raises an error.
+
+</details>
 
 ## 7. The train-versus-test switch
 
-The rule is short: the mask is on in the passes that are followed by an update, and off in every pass whose figures are reported.
+The rule is short. The mask is on in passes that are followed by an update, and off in every pass whose numbers you report.
 
 | Pass | `training=` | The dropout layer | The network that runs |
 |---|:---:|---|---|
-| Training, forward | `True` | draws a mask, scales by $1/(1 - p)$ | a different thinned network for every sample |
-| Training, backward | none: `backward` takes no flag | multiplies by the stored mask | the same thinned networks |
-| Validation or test, forward | `False` | identity | the full network, the same on every pass |
+| Training, forward | `True` | draws a mask, scales by $1/(1 - p)$ | its own thinned network for each sample |
+| Training, backward | no argument | multiplies by the stored mask | the same thinned networks |
+| Validation or test, forward | `False` | copies its input | the full network |
 
-In this series the switch is an argument of one method of one layer. `Layer_Dropout.forward` takes `training`, the other layers do not know about it, and the caller passes it. In the released projects a model object's `forward(X, y, training)` hands the flag on to each dropout layer. The test pass of [post 28](nn-028) gains one argument:
+In code, the test pass of post 28 gains one argument: `dropout1.forward(activation1.output, training=False)`.
 
-```python
-    dense1.forward(X)
-    activation1.forward(dense1.output)
-    dropout1.forward(activation1.output, training=training)
-    dense2.forward(dropout1.output)
-    loss = loss_activation.forward(dense2.output, y)
+> **Watch out.** `forward` defaults to `training=True`. A test pass that omits the argument drops neurons, and nothing complains. We scored one trained network 100 times this way. The test accuracy changed from pass to pass, was too low in 99 of the 100, and missed the true value by up to 8.00 points. If two test passes over the same weights disagree, look here first.
 
-    predictions = np.argmax(loss_activation.output, axis=1)
-    accuracy = np.mean(predictions == y)
-```
+That answers the second half of our question. The full network stands in for the ensemble, and a masked pass shows only random members of it. The scale was chosen so that the full network needs no correction. And a number that changes from pass to pass is hard to compare with anything.
 
-These lines are the body of `evaluate` in [`network.py`](codebox), whose `training` argument defaults to `False`. It is still forward-only.
-
-**Why evaluation leaves every neuron on.** Three reasons, each from an earlier section. The full network is the ensemble of [section 2](#2-two-readings-co-adaptation-and-the-implicit-ensemble), and a pass through a mask reports one random member of it. The scale of [section 4](#4-the-inverted-dropout-scale) was chosen so that the full network needs no correction. And a figure that changes from pass to pass cannot be compared with anything.
-
-**`backward` has no switch and must follow a training forward.** It multiplies by `self.binary_mask`, which only a training-mode `forward` writes. Called after an evaluation pass it uses the mask of an earlier pass, or fails if there has been none ([section 11](#11-what-can-go-wrong)). In a correct loop the situation does not arise, because evaluation never calls `backward`.
-
----
+`backward` has no switch and uses the mask of the last *training* pass. If there has been none, it stops with an `AttributeError`. Called after an evaluation pass, it silently uses an old mask, so evaluation should never call it.
 
 ## 8. Results on the spiral
 
-**The setup**, printed by every training script: `nnfs.init()` once (seed 0, float32, and its own `np.dot`); then for each seed $s$, `np.random.seed(s)`, `spiral_data(samples=100, classes=3)`, `Layer_Dense(2, 64)`, ReLU, the dropout layer, `Layer_Dense(64, 3)`, the combined softmax and loss, weights at `0.01 * randn`, a test set from a second `spiral_data` call, `Optimizer_Adam(learning_rate=0.02, decay=1e-5)` and 10,001 full-batch epochs. This is the documented run of [post 28](nn-028) with one layer added, and that run is the baseline. [Post 28](nn-028) drew its test points after training; the loop now draws masks, so they are drawn just before it, which gives the same 300 points. In the baseline a pass-through object, `No_Dropout`, stands where the dropout layer will stand, and `seeds_none.py` reproduces [post 28](nn-028)'s figures digit for digit: 96.33 and 82.33 percent on seed 0, and 78.00 to 96.33 against 67.33 to 82.67 percent over seeds 0 to 4.
+Now the drill meets our crew. We take the network of [post 28](nn-028), with 2 inputs, 64 hidden neurons and 3 classes, trained on 300 spiral points and tested on 300 fresh ones. The only change is the dropout layer.
 
-**Three figures per run**, all measured forward-only after the last update, on the same weights:
+<details>
+<summary>The exact setup</summary>
 
-- the training accuracy **through the mask**, as the mean over 100 fresh masks: what a training loop prints;
-- the training accuracy with the **mask off**;
-- the test accuracy with the mask off.
+`nnfs.init()` is called once. Then, for each seed, we draw the training points, the weights at `0.01 * randn`, and the test points from a second `spiral_data` call. The optimiser is Adam with a learning rate of 0.02 and a decay of 1e-5, for 10,001 epochs on the full batch. Post 28 drew its test points after training. The loop now draws masks, so we draw the test points just before it, which gives the same 300 points. Without a dropout layer, the runs reproduce the results of post 28 digit for digit.
 
-Each cell is the range over seeds 0 to 4, in percent; the last two columns are differences in points.
+</details>
+
+> **Predict first.** Without dropout, seeds 0 to 4 reach 78 to 96 percent on the training points and 67 to 83 percent on the test points. The network overfits. Now we drop one activation in ten during training. What happens to the test accuracy?
+>
+> - **A.** It rises by a few points, because overfitting is what dropout is for
+> - **B.** It stays about the same, because one activation in ten is too little to matter
+> - **C.** It falls on every seed
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** Over seeds 0 to 9, it fell by 9.33 to 31.33 points. The other rates did harm on all ten seeds too, by 4.33 to 32.00 points at $p = 0.2$ and by 5.00 to 23.67 at $p = 0.5$. Answer A is the usual hope, and the reason to try dropout at all. Why it fails here is what we look at next.
+
+</details>
+
+### The network stopped fitting
+
+At $p = 0.1$, the gap between training and test accuracy did narrow on all ten seeds, which is easy to report as a success. But it narrowed because the training accuracy fell even further than the test accuracy. With the mask off, the ten networks reach 55.00 to 74.33 percent on their own training points, where the networks without dropout reach 78.00 to 96.33.
+
+This is **under-fitting**: the network no longer learns the data that it is given. Post 28 saw the same pattern when it cut the layer to 8 neurons, a smaller gap and a worse model. Dead neurons, which output 0 for every training point, do not explain it, because there are about as many without dropout as with it. One number is mixed: the test *loss* was lower with dropout on 2 to 4 of the ten seeds at each rate, probably because these networks are less confident when they are wrong.
+
+Can so small a rate really do that? Here is a clue. We take the five networks that were trained *without* dropout, change no weight, and score their training points through random masks.
+
+> **Predict first.** With every neuron on, these networks get 78 to 96 percent of their training points right. What do they get through a mask that drops one activation in ten?
+>
+> - **A.** Less than 50 percent
+> - **B.** About 70 to 87 percent, a tenth less than before
+> - **C.** The same as before, because the scale preserves the average
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** They got 41.10 to 47.73 percent, where guessing gives 33. The loss rose from between 0.08 and 0.47 to between 7.37 and 8.09. Answer B treats the accuracy as if each neuron held its own share of it. Answer C is right about the average input of the next layer, but each pass sees one noisy draw, and here the noise is large.
+
+</details>
+
+The variance of [Section 4](#4-the-inverted-dropout-scale) shows where the noise comes from. Logit $k$ is a sum of terms $w_{kj} a_j$, one for each hidden neuron $j$, and the mask adds noise of variance $\frac{p}{1 - p} \sum_j w_{kj}^2 a_j^2$ to it. The larger the terms, the more a mask disturbs their sum.
+
+Training with the mask leads away from such a fit. We trained the five fitted networks for another 10,001 epochs, now with dropout. Their training accuracy with the mask off fell on every seed, by 9.33 to 32.33 points. This crew had nobody to spare. Post 28 had already found that 128 neurons test better than 64.
+
+### When the test accuracy is the higher one
+
+A test accuracy above the training accuracy is sometimes taken as a sign that dropout works. To see what is behind it, we measured three things on every finished network: the training accuracy through the mask (the mean over 100 masks), the training accuracy with the mask off, and the test accuracy.
+
+![Twenty rows, seeds 0 to 4 without dropout and at p = 0.1, 0.2 and 0.5, on an accuracy axis from 50 to 100 percent, each with three marks: training accuracy through the mask, training accuracy with the mask off, and test accuracy. Without dropout the two training marks coincide. With dropout the mask-on mark is left of the mask-off mark in every row, and the test mark is right of the mask-on mark on 1, 1 and 4 of the five seeds, but left of the mask-off mark in all 20 rows. Two columns print the two differences in points.](diagrams/03-three-accuracies.svg)
+
+*Seeds 0 to 4 at each rate. In some rows the test accuracy (diamond) lies to the right of the hollow circle, the training accuracy through the mask. In no row does it lie to the right of the filled circle, the same network with the mask off.*
+
+Over ten seeds, the test accuracy was above the masked training accuracy in 4 runs at $p = 0.1$, in 4 at $p = 0.2$, and in 9 at $p = 0.5$. With the mask off on both sides, that happened in none of the thirty runs. With ten times the data it is starker still: on all five seeds, the test accuracy was 5.23 to 6.38 points above the masked training accuracy, and below the one with the mask off.
+
+The mask alone costs 3.31 to 8.49 points of training accuracy at $p = 0.1$, and 6.13 to 10.88 at $p = 0.5$. So the comparison sets thinned networks on the training data against the full one on the test data. The difference mixes the handicap of the mask with the real gap, and the test accuracy comes out higher when the handicap is the larger of the two.
+
+> **Tip.** The accuracy that a training loop prints comes through the mask of that epoch. For a fair gap, score the training data again after the last update, forward only and with `training=False`.
+
+<details>
+<summary>Show the ranges for each rate</summary>
+
+Seeds 0 to 4. Accuracies are in percent, and the last two columns are differences in points.
 
 | Dropout layer | Script | Training, mask on | Training, mask off | Test | Mask off minus test | Mask on minus test |
 |---|---|:---:|:---:|:---:|:---:|:---:|
@@ -281,170 +331,112 @@ Each cell is the range over seeds 0 to 4, in percent; the last two columns are d
 | $p = 0.2$ | `seeds_rate_20.py` | 54.81 to 64.88 | 61.33 to 72.67 | 50.67 to 63.00 | 6.67 to 11.33 | $-0.89$ to 5.88 |
 | $p = 0.5$ | `seeds_rate_50.py` | 56.11 to 58.44 | 64.33 to 67.00 | 53.33 to 62.33 | 3.00 to 11.00 | $-4.97$ to 2.78 |
 
-The figure below draws the three figures of each of these twenty runs.
+</details>
 
-![Twenty rows, seeds 0 to 4 without dropout and at p = 0.1, 0.2 and 0.5, on an accuracy axis from 50 to 100 percent, each with three marks: training accuracy through the mask, training accuracy with the mask off, and test accuracy. Without dropout the two training marks coincide. With dropout the mask-on mark is left of the mask-off mark in every row, and the test mark is right of the mask-on mark on 1, 1 and 4 of the five seeds, but left of the mask-off mark in all 20 rows. Two columns print the two differences in points.](diagrams/03-three-accuracies.svg)
+### More data, smaller steps, or a bigger crew?
 
-*Every run of the table, seed by seed. The training figure through the mask sits below the mask-off figure of the same weights, which is why a test accuracy here can exceed the one and never the other.*
+We changed one thing at a time and ran seeds 0 to 4 again, without dropout and with $p = 0.1$. The table shows the test accuracy in percent.
 
-**Dropout lowered the test accuracy on every seed, at every rate.** [`paired.py`](codebox) runs seeds 0 to 9 and prints every seed-by-seed count of this section. Against the baseline of the same seed, the test accuracy is lower on ten of ten seeds at each rate: by 9.33 to 31.33 points at $p = 0.1$, by 4.33 to 32.00 at $p = 0.2$ and by 5.00 to 23.67 at $p = 0.5$. The test loss, in contrast, is lower with dropout on 2 to 4 of the ten seeds at each rate: the baseline is confidently wrong on some test points ([post 28](nn-028), section 4), and the dropout networks are less confident.
+| Setup | Without dropout | With $p = 0.1$ | Change, seed by seed |
+|---|:---:|:---:|---|
+| As above | 67.33 to 82.67 | 54.00 to 66.33 | lower on all five |
+| Ten times the data, training and test | 81.47 to 87.77 | 50.67 to 65.13 | lower on all five, by 22.63 to 35.23 points |
+| A learning rate of 0.002 | 75.67 to 84.67 | 45.67 to 52.33 | lower on all five, by 25.33 to 39.00 points |
+| 512 hidden neurons | 82.00 to 88.67 | 83.33 to 88.33 | higher on three, equal on one, lower on one |
 
-**The cause is under-fitting, not better generalisation.** With the mask off, the training accuracy at $p = 0.1$ is 13.00 to 38.33 points below the baseline's over the ten seeds: 55.00 to 74.33 percent where the baseline has 78.00 to 96.33. The network no longer fits the data it is trained on. The gap between training and test accuracy does narrow, on all ten seeds at $p = 0.1$, and it narrows because the training figure falls further than the test figure. This is the pattern [post 28](nn-028) measured when it cut the layer to 8 neurons: a smaller gap and a worse model. The number of dead neurons is no explanation: 10 to 26 of the 64 without dropout and 11 to 27 at $p = 0.1$, over the ten seeds.
+More data did not rescue the small network. Neither did smaller steps, which we tried because the mask makes every gradient noisy. Srivastava et al. advise the opposite, a larger learning rate or more momentum, and report that dropout networks typically take two to three times as long to train. We have measured neither.
 
-**Why so small a rate costs so much.** The last line of `seeds_none.py` scores each baseline network through a `Layer_Dropout(0.1)` it was not trained with: the training accuracy is then 41.10 to 47.73 percent where the mask-off figure is 78.00 to 96.33, and the loss 7.37 to 8.09 where it was 0.08 to 0.47. The fit found without dropout does not survive the mask. By [section 4](#4-the-inverted-dropout-scale) a mask adds noise of variance $\frac{p}{1 - p} \sum_j w_{kj}^2 a_j^2$ to logit $k$, so the larger the terms a logit is summed from, the more a mask disturbs it, and training with the mask leaves such a fit: the job [`paired.py`](codebox) trains the fitted networks of seeds 0 to 4 for 10,001 more epochs with the mask on, and the mask-off training accuracy falls on all five, by 9.33 to 32.33 points.
+The bigger crew changed the picture. With 512 neurons, dropout stopped doing harm. Did it help? The changes run from $-0.33$ to $+2.67$ points. One test point is worth 0.33, and an accuracy on 300 points scatters by about 2.2 (post 28), so this is no measured gain. But on all five seeds the test loss fell and the gap narrowed, from between 8.33 and 17.33 points to between 4.33 and 9.67. That is how a regulariser is supposed to act.
 
-**The mask alone costs 3 to 11 points of training accuracy.** On the same weights, the training accuracy through the mask is below the mask-off figure in every run: by 3.31 to 8.49 points at $p = 0.1$ and by 6.13 to 10.88 points at $p = 0.5$, over ten seeds. This difference says nothing about new data. It is the handicap of scoring thinned networks, the disagreement that [section 2](#2-two-readings-co-adaptation-and-the-implicit-ensemble) measured on a small network.
+> **Good to know.** `Layer_Dropout(0.0)` drops nothing, and yet it is not quite the same as no layer. Its mask is stored in float64, which changes the rounding of one gradient. After 10,001 epochs on seed 0, the test accuracy differed by 2.67 points. So our baseline has no dropout layer at all, and one run decides little.
 
-**Test accuracy above training accuracy is an effect of that handicap.** The claim that goes with dropout, a test accuracy higher than the training accuracy, appears in these runs only when the training figure is taken through the mask: on 4 of ten seeds at $p = 0.1$, 4 of ten at $p = 0.2$ and 9 of ten at $p = 0.5$. With the mask off on both sides, the training accuracy is above the test accuracy in all thirty runs. A negative gap between a masked training figure and an unmasked test figure compares two different networks, and is not a sign of generalisation.
-
-**With ten times the data the picture is sharper.** [`more_data.py`](codebox) repeats the first two rows with 1,000 samples per class in both sets, seeds 0 to 4:
-
-```text
-no dropout layer; 64 neurons; 1000 samples per class; learning rate 0.02; seeds (0, 1, 2, 3, 4)
-train accuracy, mask on 84.50 to 88.93, mask off 84.50 to 88.93 percent; test accuracy 81.47 to 87.77 (mean 85.20) percent
-mask off minus test 1.17 to 3.03 (mean 1.89) points; mask on minus test 1.17 to 3.03 (mean 1.89) points; test loss 0.329 to 0.441
-
-Layer_Dropout(0.1); 64 neurons; 1000 samples per class; learning rate 0.02; seeds (0, 1, 2, 3, 4)
-train accuracy, mask on 44.29 to 59.90, mask off 50.97 to 66.50 percent; test accuracy 50.67 to 65.13 (mean 56.86) percent
-mask off minus test 0.30 to 1.37 (mean 0.79) points; mask on minus test -6.38 to -5.23 (mean -5.97) points; test loss 0.791 to 1.005
-runs whose test accuracy is above the mask-on training accuracy: 5 of 5; above the mask-off training accuracy: 0 of 5
-```
-
-With 3,000 training points the gap without dropout is already 1.17 to 3.03 points, so there is little left to regularise. Dropout then lowers the test accuracy by 22.63 to 35.23 points, seed by seed. The test accuracy is above the masked training accuracy in all five runs, by 5.23 to 6.38 points, and below the mask-off training accuracy in all five, by 0.30 to 1.37 points. The whole of the "negative gap" is the mask.
-
-**A step ten times smaller does not rescue it.** The mask makes every gradient noisy, and the learning rate of 0.02 was chosen without that noise, so the optimiser is the first suspect. [`smaller_step.py`](codebox) repeats the first two rows at a learning rate of 0.002. Without dropout the test accuracy is 75.67 to 84.67 percent over seeds 0 to 4; with $p = 0.1$ it is 45.67 to 52.33 percent, lower by 25.33 to 39.00 points seed by seed. The damage is not a matter of this step size, nor of dead neurons: these runs have 5 to 14 without dropout and 3 to 13 with it. Whether a much longer schedule would undo it is not measured here. Seed 1 of these runs is the only run of this post whose masked training figure, 49.50 percent, is not below the mask-off one, 49.00.
-
-**With eight times the neurons, dropout stops hurting and does not measurably help.** [`wider.py`](codebox) uses 512 hidden neurons in place of 64. A width changes how many draws the weights take, so its test points are not those of the rows above.
-
-```text
-no dropout layer; 512 neurons; 100 samples per class; learning rate 0.02; seeds (0, 1, 2, 3, 4)
-train accuracy, mask on 97.00 to 99.33, mask off 97.00 to 99.33 percent; test accuracy 82.00 to 88.67 (mean 84.53) percent
-mask off minus test 8.33 to 17.33 (mean 13.93) points; mask on minus test 8.33 to 17.33 (mean 13.93) points; test loss 0.680 to 1.450
-
-Layer_Dropout(0.1); 512 neurons; 100 samples per class; learning rate 0.02; seeds (0, 1, 2, 3, 4)
-train accuracy, mask on 89.57 to 92.88, mask off 92.00 to 94.33 percent; test accuracy 83.33 to 88.33 (mean 85.20) percent
-mask off minus test 4.33 to 9.67 (mean 7.67) points; mask on minus test 2.64 to 8.21 (mean 5.95) points; test loss 0.506 to 0.850
-```
-
-Seed by seed, the test accuracy with dropout is higher on three seeds, by 0.33, 0.67 and 2.67 points, equal on one, and lower by 0.33 points on one. One test point is 0.33 points, and a test accuracy on 300 points scatters by about 2.2 points ([post 28](nn-028), section 4), so this is not a measured gain. Two things did move on all five seeds. The gap narrowed, to 4.33 to 9.67 points from 8.33 to 17.33, with the mask-off training accuracy falling to 92.00 to 94.33 percent from 97.00 to 99.33. And the test loss fell. On a layer with neurons to spare, dropout at 0.1 did what a regulariser is described as doing, less fit and a smaller gap, and left the test accuracy where it was. These are five seeds at one width and one rate.
-
-**What these runs support.** On the spiral, with one hidden layer of 64 neurons trained full-batch, dropout at 0.1 to 0.5 is the wrong tool: the network is not too large for the problem ([post 28](nn-028) found that 128 neurons test better than 64), and removing part of it at random on every pass costs more fit than it buys. The runs do not show that dropout is ineffective in general. The released project [MNIST from scratch](nn-p01) trains two hidden layers of 128 neurons on 60,000 images with $p = 0.1$ and an L2 penalty and publishes a test accuracy of 98.00 percent, with a training accuracy of 98.47 percent measured through the mask in the last epoch; it has no run without dropout, so that figure does not measure what dropout contributed either.
-
----
+So, for a single hidden layer of 64 neurons on the spiral, trained as here, dropout is the wrong tool. These runs do not show that it is useless in general. The [MNIST project](nn-p01) uses $p = 0.1$ and an L2 penalty on two hidden layers of 128 neurons, and reaches 98.00 percent on the test set. It has no run without dropout, so it does not tell us what dropout contributed.
 
 ## 9. Where dropout sits in the toolkit
 
-[Post 28](nn-028) named four levers. With this post each has been measured on the spiral network, in its own post's setup; the first row is added here:
+[Post 28](nn-028) named four levers against overfitting. With more data as a fifth, all have now been tried on the spiral, each in the setup of its own post:
 
-| Lever | Acts on | At evaluation | Measured on the spiral |
-|---|---|---|---|
-| More data | the training set | nothing changes | 1,000 samples per class: gap 1.17 to 3.03 points, from 10.67 to 14.00 ([section 8](#8-results-on-the-spiral)) |
-| Capacity | the architecture | nothing changes | 8 neurons: smaller gap, far lower test accuracy; 128 neurons: higher test accuracy ([post 28](nn-028)) |
-| Epoch budget | the schedule | nothing changes | stopping at the lowest test loss lowered the test accuracy in all five runs ([post 28](nn-028)) |
-| L1, L2 penalties | the loss and the weight gradients | the penalty is left out of the reported loss | L1 raised test accuracy on ten of ten seeds, L2 on eight ([post 30](nn-030)) |
-| Dropout | the forward and backward passes of training | the layer is the identity | lowered test accuracy on ten of ten seeds at each of three rates ([section 8](#8-results-on-the-spiral)) |
+| Lever | Acts on | What we measured |
+|---|---|---|
+| More data | the training set | 1,000 samples per class: gap of 1.17 to 3.03 points instead of 10.67 to 14.00 |
+| Capacity | the architecture | 8 neurons: smaller gap, far lower test accuracy; 128 neurons: higher test accuracy (post 28) |
+| Epoch budget | the schedule | stopping at the lowest test loss lowered the test accuracy in all five runs (post 28) |
+| L1, L2 penalties | the loss and the weight gradients | L1 raised the test accuracy on ten of ten seeds, L2 on eight ([post 30](nn-030)) |
+| Dropout | the forward and backward passes of training | lowered the test accuracy on ten of ten seeds at each of three rates |
 
-Dropout is the only one of these that makes the training-time network differ from the evaluation-time network, which is why it is the only one that needs a switch, and why its training figures need the care of [section 8](#8-results-on-the-spiral).
+A penalty inflates the training loss that the loop prints, but the network is the same in both modes. Dropout alone trains a different network from the one it evaluates. That is why it needs a switch, and why its training numbers need care.
 
-One deliberate exception to the switch exists. Gal and Ghahramani (2016) keep the mask on at test time, run many passes and read the spread of the predictions as a measure of the model's uncertainty. The default of this series, and of its projects, is the mask off.
-
----
+> **Good to know.** Leaving the mask on at test time can be a decision instead of a mistake. Gal and Ghahramani (2016) run many masked passes over the same input, and read the spread of the predictions as a measure of the model's uncertainty.
 
 ## 10. Make it run: the scripts
 
-Every code block and every number of this post comes from a script in the [code panel](codebox):
-
-| Script | Contents | Time |
-|---|---|---|
-| [`network.py`](codebox) | the classes, the loop, the setup; prints the two modes of [section 5](#5-the-layer_dropout-class) | 1 s |
-| [`layer_dropout.py`](codebox) | the mask, the scale, the expectation, the table of [section 3](#3-the-dropout-rate) | 1 s |
-| [`ensemble.py`](codebox) | all 256 thinned networks against the full one ([section 2](#2-two-readings-co-adaptation-and-the-implicit-ensemble)) | 1 s |
-| [`gradient_check.py`](codebox) | the central-difference check with a fixed mask ([section 6](#6-dropout-in-the-network)) | 1 s |
-| [`what_can_go_wrong.py`](codebox) | the mistakes of [section 11](#11-what-can-go-wrong) | 30 s |
-| [`seeds_none.py`](codebox), [`seeds_rate_10.py`](codebox), [`seeds_rate_20.py`](codebox), [`seeds_rate_50.py`](codebox) | five seeds each ([section 8](#8-results-on-the-spiral)) | 30 to 60 s each |
-| [`paired.py`](codebox), a job | seeds 0 to 9 at every rate, the seed-by-seed counts, fitted networks trained on with the mask ([section 8](#8-results-on-the-spiral)) | 6 to 12 min |
-| [`smaller_step.py`](codebox), a job | ten runs at a learning rate of 0.002 ([section 8](#8-results-on-the-spiral)) | 2 to 4 min |
-| [`more_data.py`](codebox), a job | ten runs on 3,000 points ([section 8](#8-results-on-the-spiral)) | 20 to 40 min |
-| [`wider.py`](codebox), a job | ten runs with 512 neurons ([section 8](#8-results-on-the-spiral)) | 25 to 45 min |
-
-The four jobs are too slow for the two-minute limit of the others and are run on their own. The seed scripts take other seeds as arguments, such as `5 6 7 8 9`. All need NumPy and the `nnfs` package, which supplies `spiral_data` and `nnfs.init()`.
-
----
-
-## 11. What can go wrong?
-
-[`what_can_go_wrong.py`](codebox) runs each mistake.
-
-**The mask left on in the test pass.** `forward` defaults to `training=True`, so a test pass that omits the argument drops. On the trained network of seed 0 at $p = 0.1$:
-
-```text
-training=False: test accuracy 0.6633, test loss 0.7623, the same on every pass
-training=True, 100 passes: test accuracy 0.5833 to 0.6633 (mean 0.6222), test loss 0.8040 to 1.0265; passes below the training=False accuracy: 99
-```
-
-Nothing is raised. The reported figure is that of a random thinned network: it changes from pass to pass, and in 99 of 100 passes it is below the full network's, by up to 8.00 points. Two test passes over the same weights that disagree are the symptom.
-
-**A wrong `backward`.** The gradient check of [section 6](#6-dropout-in-the-network), on seed 0, with three wrong versions of the method: one that ignores the mask, one that applies the 0 and 1 pattern without the scale, and one that draws a new mask. Each cell is the largest relative error with the largest absolute gap in brackets.
-
-```text
-gradient         correct              no mask               mask without the scale   a new mask
-dense2.dweights  2.9e-09 (2.8e-11)   2.9e-09 (2.8e-11)   2.9e-09 (2.8e-11)   2.9e-09 (2.8e-11)
-dense2.dbiases   2.4e-10 (2.0e-11)   2.4e-10 (2.0e-11)   2.4e-10 (2.0e-11)   2.4e-10 (2.0e-11)
-dense1.dweights  4.3e-09 (3.1e-11)   8.5e-01 (6.6e-02)   5.0e-01 (5.2e-02)   1.1e+00 (1.1e-01)
-dense1.dbiases   2.9e-10 (4.5e-11)   8.4e-01 (5.4e-01)   5.0e-01 (3.2e-01)   8.3e-01 (5.4e-01)
-```
-
-The gradients of `dense2` pass in every column, because they are computed before the gradient reaches the dropout layer. Only the layers behind it are wrong, and none of the three raises an error. The middle column is wrong by exactly the missing factor: at $p = 0.5$ the scale is 2, and the relative error is 0.50.
-
-**`backward` after an evaluation forward.**
-
-```text
-a layer that has never run in training mode: AttributeError: 'Layer_Dropout' object has no attribute 'binary_mask'
-training forward, mask:           [2. 2. 2. 2. 0. 2.]
-evaluation forward, then backward: [2. 2. 2. 2. 0. 2.]  (the output was [1. 1. 1. 1. 1. 1.] )
-```
-
-The first case fails loudly. The second is silent: the evaluation pass was the identity, and `backward` applied the mask of the training pass before it.
-
-**The seed set inside the loop.** A `np.random.seed(0)` before each forward pass, put there to make a run repeatable, restarts the stream: the script prints the same mask, `[2. 2. 2. 2. 0. 2.]`, for three epochs in a row. The seed is set once, before the data and the weights are drawn.
-
-**A drop rate of 1.** The class stores a keep probability of 0, draws a mask of zeros and divides it by 0: every output is `nan`. NumPy warns and does not stop. The class of the [MNIST project](nn-p01) rejects a rate outside $[0, 1)$ in its constructor; the class of this post is the shorter one of the cheatsheet and does not.
-
-**Taking a drop rate of 0 for the baseline.** `Layer_Dropout(0.0)` keeps every entry and scales by 1, so it should be the network without the layer. Under `nnfs.init()` it is not, bit for bit:
-
-```text
-dtypes with Layer_Dropout: ReLU output float32, mask float64, dropout output float64, dense1.dbiases float64, dense1.dweights float32
-no dropout layer  : dense1.dbiases float32, training accuracy 0.9633, test accuracy 0.8233
-Layer_Dropout(0.0): dense1.dbiases float64, training accuracy 0.9733, test accuracy 0.7967
-```
-
-`np.random.binomial` returns integers and the division makes the mask float64, so the gradient behind the layer is float64 and the bias gradient of `dense1`, a plain `np.sum`, stays float64, where the weight gradient passes through the float32 `np.dot` of `nnfs.init()`. The arithmetic is the same and the rounding is not, and after 10,001 epochs the two runs of seed 0 differ by 1.00 point in training accuracy and 2.67 points in test accuracy. This is why the baseline of [section 8](#8-results-on-the-spiral) runs without the layer. It also shows how little a single run decides: a change in rounding alone moved 8 test points of 300.
-
----
-
-## 12. Summary
-
-| Concept | Takeaway |
+| Script | What it shows |
 |---|---|
-| Mechanism | each activation is set to zero with probability $p$ on every training forward pass; each sample gets its own mask |
-| Two readings | no neuron can rely on a particular other one; $2^n$ thinned networks share one set of weights |
-| Inverted dropout | kept activations are divided by $1 - p$; the mean is unchanged and the variance is $a^2 p / (1 - p)$ |
-| `Layer_Dropout` | `rate` is the drop probability, `self.rate` the keep probability; `backward` multiplies by the stored mask |
-| The switch | `training=True` in passes followed by an update, `training=False` in every reported pass |
-| Reading the figures | training accuracy through the mask was 3 to 11 points below the mask-off figure; only the mask-off figure is comparable with a test figure |
-| Measured, 64 neurons | test accuracy lower on ten of ten seeds at $p$ = 0.1, 0.2 and 0.5; test above training only through the mask |
+| [`network.py`](codebox) | the classes and the training loop, and one pass in each mode |
+| [`layer_dropout.py`](codebox) | the mask, the scale and the averages of Sections 3 to 5 |
+| [`ensemble.py`](codebox) | all 256 thinned networks of Section 2 |
+| [`gradient_check.py`](codebox) | the check with one fixed mask |
+| [`what_can_go_wrong.py`](codebox) | six mistakes, made on purpose |
+| [`seeds_none.py`](codebox), [`seeds_rate_10.py`](codebox), [`seeds_rate_20.py`](codebox), [`seeds_rate_50.py`](codebox) | seeds 0 to 4 at each rate, with the three accuracies of Section 8 |
 
----
+The first four take about a second each. The others train networks and take half a minute to a minute and a half. Four longer jobs, of 2 to 45 minutes on a laptop CPU, gave the counts over ten seeds, the retrained networks, and the last three rows of the table of setups.
+
+## Case file: the knock on the cheese
+
+The dairy below is invented, and so are its numbers. The rules that you need come from this post.
+
+A dairy checks its wheels of cheese by knocking on them. A small network with 48 hidden neurons hears two numbers per knock and sorts each wheel into one of three grades. The team trained it with and without dropout, five seeds each, and measured everything with the mask off:
+
+| Network | Training accuracy, mean | Validation accuracy, mean |
+|---|:---:|:---:|
+| no dropout | 94% | 81% |
+| `Layer_Dropout(0.3)` | 75% | 72% |
+
+A colleague wants the second one: "The gap fell from 13 points to 3. It generalises better." You decide which network goes into the cellar.
+
+> **Case question 1.** Which one do you choose?
+>
+> - **A.** The one with dropout, because its gap is smaller
+> - **B.** Neither, because a gap of 13 points rules out the first, and 72% the second
+> - **C.** The one without dropout
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** On wheels that it has not trained on, it is right 81 times in 100, and the other one 72 times. The gap shrank because the training accuracy fell by 19 points, more than the validation accuracy did. That is under-fitting, as on our spiral. Answer B treats the gap as a verdict, but the 81 percent were measured on new wheels.
+
+</details>
+
+> **Case question 2.** Meanwhile, a technician has put the dropout network on the device in the cellar. The technician followed the original paper: no mask, and every hidden activation multiplied by $1 - p = 0.7$. The network was trained with the class of this post. What does the output layer receive?
+>
+> - **A.** Inputs of the right size on average
+> - **B.** Inputs that are 30 percent too small
+> - **C.** Inputs that are about 43 percent too large
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The class already divided the survivors by 0.7 during training, so the output layer has learned to expect the full activations. The device corrects a second time. Each convention is right by itself, and the mixture is wrong. Answer C describes the opposite mixture: a bare mask in training and no correction afterwards, which gives $1/0.7 \approx 1.43$.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+The network without dropout goes into the cellar, and the scaling step on the device goes out. Your note gives both accuracies and not only the gap. If the team wants to try dropout again, it should start with a wider layer, compare several seeds with and without it on validation data, and keep a test set for the end.
+
+</details>
 
 ## Common pitfalls
 
-1. **Leaving the mask on at evaluation.** `forward` defaults to `training=True`. Every pass whose figure is reported passes `training=False`.
-2. **Comparing a masked training figure with a test figure.** The loop's accuracy scores thinned networks. The gap is read between two mask-off figures on the same weights.
-3. **Reading a small gap as success.** Dropout narrowed the gap on the spiral network by making the training fit worse. The test figure is the one that counts.
-4. **Reading `layer.rate` as the drop rate.** The attribute holds the keep probability $1 - p$.
-5. **Choosing the rate from one run, or on the test set.** Runs differ by more than neighbouring rates do; the rate is compared over several seeds on validation data.
+A last look at the traps, each of which you have now met:
 
----
+1. Leaving the mask on in a test pass, because `forward` defaults to `training=True`.
+2. Comparing a training accuracy through the mask with a test accuracy without it.
+3. Taking a small gap for success, when the network has stopped fitting its training data.
+4. Reading `layer.rate` as the drop rate. It holds the keep probability $1 - p$.
+5. Correcting the scale twice, or not at all, by mixing the two conventions.
+6. Checking only the gradients that are computed before the dropout layer is reached.
 
 ## Further reading
 
@@ -454,8 +446,6 @@ Layer_Dropout(0.0): dense1.dbiases float64, training accuracy 0.9733, test accur
 - Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 15 (2020).
 - Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., and Salakhutdinov, R., *["Dropout: A Simple Way to Prevent Neural Networks from Overfitting"](https://jmlr.org/papers/v15/srivastava14a.html)* (Journal of Machine Learning Research, 2014). The full account, with thinned networks and the choice of rates.
 - Wager, S., Wang, S., and Liang, P., *["Dropout Training as Adaptive Regularization"](https://arxiv.org/abs/1307.1493)* (NeurIPS, 2013). Dropout related to an L2 penalty for generalised linear models.
-
----
 
 ## What to read next
 

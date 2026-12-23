@@ -1,9 +1,13 @@
-"""Post 31, section 10: the mistakes a dropout layer invites, each one run.
+"""Six mistakes with a dropout layer, each made on purpose.
 
-Parts 1 to 4 run in float64 before nnfs.init() is called; parts 5 and 6 call it and train the
-network of network.py twice on seed 0.
+1. Three wrong backward methods. The gradients of dense2 pass in every column, and those of dense1 fail.
+2. A backward pass after an evaluation pass. It fails loudly once, and then silently uses an old mask.
+3. The random seed set inside the training loop. Every epoch draws the same mask.
+4. A drop rate of 1. The output is nan.
+5. The mask left on in the test pass. The test accuracy changes from pass to pass.
+6. A drop rate of 0 in place of no dropout layer. The rounding differs, and so do the final networks.
 
-Needs NumPy and the nnfs package. Takes 20 to 40 seconds.
+The last two parts train networks, so the script takes about half a minute.
 """
 import numpy as np
 import nnfs

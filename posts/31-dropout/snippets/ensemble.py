@@ -1,11 +1,11 @@
-"""Post 31, section 2: every subnetwork of a small network, enumerated, against the full network.
+"""All 256 thinned networks of a small network, compared with the full network.
 
-A 2-8-3 network with a dropout layer after the ReLU has 2^8 = 256 masks. For each one the
-script computes the logits and the class probabilities of that thinned network (kept neurons
-scaled by 1 / (1 - p)), weights it by the probability of its mask, and compares three averages
-with the output of the full network, mask off. This file does not call nnfs.init(): float64.
+The network has 2 inputs, 8 ReLU neurons and 3 classes, so its dropout layer has 2^8 = 256 possible masks.
+The script runs every one of them and weights each result by the probability of its mask.
 
-Needs NumPy and the nnfs package (spiral_data only). Takes about a second.
+Compare the first three gaps in the output. The average of the logits and the renormalised geometric mean of
+the probabilities agree with the full network up to rounding. The ordinary mean of the probabilities does
+not. The table at the end shows how often a single thinned network picks another class.
 """
 from itertools import product
 

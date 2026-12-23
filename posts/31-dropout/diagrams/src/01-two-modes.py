@@ -5,7 +5,7 @@ Writes posts/31-dropout/diagrams/01-two-modes.svg. Takes about a second.
 
 layer_dropout.py is run as it is and its printout gives the mask of 0 and 1, the stored mask of 0 and
 1 / (1 - p), the output and its sum, and the dinputs of the backward pass; every printed line used is asserted
-against the listings of sections 4 and 5 in index.md. The dvalues of the backward pass are read from the
+against section 4 or the alt text in index.md. The dvalues of the backward pass are read from the
 snippet's source, and dvalues * mask is checked against the printed dinputs. The evaluation row runs the post's
 own Layer_Dropout (network.py) on the same activations with training=False.
 """
@@ -42,7 +42,7 @@ def arr(s):
 L_MASK, L_SCALED = line("mask of 0 and 1:"), line("mask / (1 - p):")
 assert L_MASK in INDEX and L_SCALED in INDEX
 P = 0.2
-assert "p = 0.2\n" in SRC and "Five activations of 1 at $p = 0.2$" in INDEX
+assert "p = 0.2\n" in SRC and "five activations of 1 at $p = 0.2$" in INDEX
 A = np.ones(5)
 M = arr(re.search(r"\[(.*?)\]", L_MASK).group(0))
 M_SCALED = arr(re.search(r"\[(.*?)\]", L_SCALED).group(0))
@@ -53,18 +53,18 @@ assert SUM_RAW == (A * M).sum() == 4.0 and SUM_OUT == (A * M_SCALED).sum() == 5.
 OUT_TRAIN = A * M_SCALED
 L_LAYER = line("Layer_Dropout(0.2):")
 assert np.allclose(arr(re.search(r"\[(.*?)\]", L_LAYER).group(0)), OUT_TRAIN)        # the class gives the same
-assert "The four survivors carry 1.25 each and the sum is back at 5, as the first row of the figure" in INDEX
+assert "0 give the output 1.25, 1.25, 1.25, 1.25, 0, which sums to 5 as the input does." in INDEX
 
 # -- section 5: backward with the stored mask
 L_BM, L_DIN = line("mask:   "), line("dinputs:")
-assert f"mask:    [1.25 1.25 1.25 1.25 0.  ]\ndinputs: [ 0.125 -0.25   0.375  0.5   -0.   ]" in INDEX
+assert "times the same mask give dinputs 0.125, minus 0.25, 0.375, 0.5, 0." in INDEX             # the alt text
 assert L_BM == "mask:    [1.25 1.25 1.25 1.25 0.  ]" and L_DIN == "dinputs: [ 0.125 -0.25   0.375  0.5   -0.   ]"
 DVALUES = np.array(eval(re.search(r"layer\.backward\(np\.array\(\[\[(.*?)\]\]\)\)", SRC).group(1).join("[]")))
 DINPUTS = arr(L_DIN.split(":", 1)[1])
 assert np.allclose(DVALUES * M_SCALED, DINPUTS) and DVALUES.tolist() == [0.1, -0.2, 0.3, 0.4, -0.5]
 
 # -- section 5: evaluation is the identity (the post's class, run here on the same activations)
-assert "output: [7. 7. 7. 7. 7.]  equals the input: True  random stream untouched: True" in INDEX
+assert "output: [7. 7. 7. 7. 7.]  equals the input: True  random stream untouched: True" in OUT
 sys.path.insert(0, str(SNIP))
 from network import Layer_Dropout  # noqa: E402
 

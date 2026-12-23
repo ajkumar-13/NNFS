@@ -1,13 +1,12 @@
-"""Post 31: Layer_Dropout, the network it joins, the training loop and the shared setup.
+"""The dropout layer, the network around it, and the training loop.
 
-Contents: Layer_Dropout, new in this post, and No_Dropout for the baseline; the network classes
-of posts 16 and 19 and Optimizer_Adam of post 27, all unchanged, as in post 28's network.py;
-build(), train(), evaluate(), masked_accuracy(), run(), spread() and paired(), which the other
-scripts import.
+Layer_Dropout is new in this post. No_Dropout takes its place in the runs without dropout and passes
+everything through. The other classes come from earlier posts and are unchanged. The functions below them
+build a network, train it, and measure it with the mask on or off. The other scripts use them too.
 
-Run on its own, the script builds the network of seed 0 with a drop rate of 0.1 and prints one
-training-mode and one evaluation-mode forward pass, without training.
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). Takes about a second.
+The output shows one training pass and one evaluation pass through an untrained network with a drop rate
+of 0.1. In training mode, look at the two mask values and at the share of dropped entries. In evaluation
+mode, the output of the layer equals its input.
 """
 import sys
 
@@ -37,7 +36,7 @@ class Layer_Dropout:
 
 
 class No_Dropout:
-    """Stands where the dropout layer stands in the baseline runs: passes both ways, untouched."""
+    """Takes the place of the dropout layer in the runs without dropout, and changes nothing."""
 
     def forward(self, inputs, training=True):
         self.output = inputs
@@ -70,7 +69,7 @@ class Activation_ReLU:
 
     def backward(self, dvalues):
         self.dinputs = dvalues.copy()                           # the caller's array stays intact
-        self.dinputs[self.inputs <= 0] = 0                      # closed gates pass nothing back
+        self.dinputs[self.inputs <= 0] = 0                      # where ReLU output 0, no gradient passes
 
 
 class Activation_Softmax:
@@ -222,12 +221,11 @@ PROBE_RATE = 0.1
 
 
 def build(seed, rate, samples=100, n_neurons=64, learning_rate=0.02):
-    """Training data, the five objects, test data and the optimiser. nnfs.init() must have been called.
+    """Draw the data and the weights of one seed, and create the network and its optimiser.
 
-    rate=None puts No_Dropout where the dropout layer stands: the network of posts 27 and 28.
-    The draws from the global stream, in order: the training points, the weights of dense1, the
-    weights of dense2, the test points. This is the order of post 28, whose test points are drawn
-    after a loop that draws nothing; here the loop draws masks, so the test points come first.
+    rate=None gives the network without dropout. The test points are drawn before training starts,
+    because the training loop uses random numbers for its masks. So a seed has the same test points
+    at every drop rate.
     """
     np.random.seed(seed)
     X, y = spiral_data(samples=samples, classes=3)
@@ -244,10 +242,10 @@ def build(seed, rate, samples=100, n_neurons=64, learning_rate=0.02):
 
 
 def train(X, y, dense1, activation1, dropout1, dense2, loss_activation, optimizer, epochs=10001):
-    """The full-batch loop of post 28 with the dropout layer in it. Draws one mask per epoch.
+    """Train on all points at once, with a new mask in every epoch.
 
-    Returns the loss and the accuracy of the last epoch, both measured through that epoch's
-    mask and before its update.
+    Returns the loss and the accuracy of the last epoch. Both are measured through the mask of that
+    epoch, and before its update.
     """
     for epoch in range(epochs):
         dense1.forward(X)

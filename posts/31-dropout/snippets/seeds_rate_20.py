@@ -1,11 +1,12 @@
-"""Post 31, section 8: five seeds with Layer_Dropout(0.2) after the ReLU.
+"""Five training runs with a drop rate of 0.2, seeds 0 to 4.
 
-One row per seed, measured forward-only after the last update: the training accuracy through
-100 fresh masks (mean, lowest and highest), the training and test accuracy with the mask off,
-the two differences in points, the test data loss and the number of dead hidden neurons.
-Other seeds can be given as arguments, as in seeds_rate_20.py 5 6 7 8 9.
+Each row is one seed, measured on the finished network. Look at three numbers: the training accuracy
+through the mask (the mean over 100 random masks, with the lowest and highest in brackets), the
+training accuracy with the mask off, and the test accuracy. The next two columns are their differences
+in points. The last two are the loss on the test points and the number of dead hidden neurons, which
+output 0 for every training point.
 
-Needs NumPy and the nnfs package. Takes 40 to 90 seconds.
+The runs take between half a minute and a minute and a half.
 """
 import nnfs
 

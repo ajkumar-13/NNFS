@@ -1,9 +1,12 @@
-"""Post 31, sections 3 to 5: the mask, the scale, the expectation and the two modes of Layer_Dropout.
+"""One dropout layer on its own: the mask, the scale, and the average over many masks.
 
-The class is imported from network.py. This file does not call nnfs.init(), so every array is
-float64 and the seed is the one set here.
+Look for three things in the output:
 
-Needs NumPy (and the nnfs package, which network.py imports). Takes about a second.
+1. With five activations of 1, the mask divided by 1 - p brings the sum back to 5 in this one draw.
+2. Over 200,000 masks, the mean output comes back to the input, and the variance fits its formula.
+3. In evaluation mode the output equals the input, and no random number is used.
+
+The table shows how many of 64 neurons a sample keeps at four drop rates.
 """
 import numpy as np
 
