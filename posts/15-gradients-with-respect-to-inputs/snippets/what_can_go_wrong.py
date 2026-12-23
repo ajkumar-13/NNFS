@@ -1,18 +1,15 @@
-"""Post 15, section 8: five ways in which an input gradient goes wrong, or is checked wrongly.
+"""Five ways in which an input gradient goes wrong, or looks wrong, made on purpose.
 
-Contents: a closed ReLU gate that removes one path from every sum, and a layer with every
-gate closed; the transpose placed wrongly, which raises an error in a layer with different
-numbers of inputs and neurons and returns wrong numbers silently in a square one; the input
-gradient summed over the batch; the division by N applied a second time; and the central
-difference check repeated in float32.
-
-Needs only NumPy. Nothing here is random.
+A closed ReLU gate takes one path out of the sum, and with all gates closed nothing is left. A
+missing transpose raises an error in most layers, but not in a square one. The other three are a
+sum over the batch, a second division by N, and a check in float32. Look at the gaps to the
+central difference, and at the shapes: a wrong result often has the right shape.
 """
 import numpy as np
 
 X = np.array([[1.0, 2.0, 3.0, 2.5],
               [2.0, 5.0, -1.0, 2.0],
-              [-1.5, 2.7, 3.3, -0.8]])          # the three-sample batch of post 14
+              [-1.5, 2.7, 3.3, -0.8]])          # three samples, one per row
 weights = np.array([[0.1, 0.2, 0.3, 0.4],
                     [0.5, 0.6, 0.7, 0.8],
                     [0.9, 1.0, 1.1, 1.2]])      # (3, 4): one row per neuron
@@ -20,7 +17,7 @@ b = np.array([[0.1, 0.2, 0.3]])
 
 
 def loss(X, W, b):
-    """Layer_Dense layout: W is (n_inputs, n_neurons). Mean over the batch of Y squared."""
+    """The mean of Y squared over the batch. W has one column per neuron, as in Layer_Dense."""
     Y = np.sum(np.maximum(0, np.dot(X, W) + b), axis=1, keepdims=True)
     return np.mean(Y ** 2)
 

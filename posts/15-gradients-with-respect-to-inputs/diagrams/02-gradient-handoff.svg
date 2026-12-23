@@ -182,9 +182,9 @@
 <text x="592" y="400" class="t-code"><tspan class="mono f-purple-ink">dbiases2</tspan></text>
 <text x="752" y="400" text-anchor="end" class="t-label">(1, 2)</text>
 <text x="592" y="428" class="t-note">to the optimiser</text>
-<text x="408" y="260" class="t-note">layer 2's <tspan class="mono f-purple-ink">dinputs2</tspan></text>
-<text x="408" y="280" class="t-note">is layer 1's <tspan class="mono f-purple-ink">dvalues1</tspan></text>
+<text x="408" y="260" class="t-note">the gate turns <tspan class="mono f-purple-ink">dinputs2</tspan></text>
+<text x="408" y="280" class="t-note">into layer 1's <tspan class="mono f-purple-ink">dvalues1</tspan></text>
 <text x="40" y="260" class="t-note">nothing</text>
 <text x="40" y="280" class="t-note">reads it</text>
-<text x="40" y="504" class="t-note">Only the input gradient leaves a layer; it is the upstream gradient of the layer before.</text>
+<text x="40" y="504" class="t-note">Only the input gradient leaves a layer. Past the gate, it is the upstream gradient of the layer before.</text>
 </svg>

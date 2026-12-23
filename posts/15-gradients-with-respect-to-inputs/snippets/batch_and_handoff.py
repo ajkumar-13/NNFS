@@ -1,16 +1,14 @@
-"""Post 15, sections 5, 6, 7.2 and 7.3: the input gradient of a batch, and the hand-off.
+"""The input gradient of a batch, and the hand-off from one layer to the layer before it.
 
-Contents: the input gradient of the layer of posts 13 and 14 for the three-sample batch of
-post 14, one row per sample, checked against a central difference on all twelve inputs; the
-three lines of a dense layer's backward pass in the layout Layer_Dense stores, each checked
-against a central difference; and a second layer placed after the first, whose input
-gradient is what the first layer needs before it can compute its own weight gradient.
-
-Needs only NumPy. Nothing here is random, and every array is float64.
+The first part sends three samples through one layer and checks all twelve input gradients. The
+second runs the three lines of a dense layer's backward pass. The third puts a second layer
+behind the first. Look at dinputs2: the second layer returns it, and the first layer cannot
+compute its own weight gradient without it. Every "gap" compares a result with a central
+difference, which needs only the forward pass.
 """
 import numpy as np
 
-# The three-sample batch of post 14 and the layer of posts 13 and 14.
+# Three samples, one per row, and the layer of posts 13 and 14.
 X = np.array([[1.0, 2.0, 3.0, 2.5],
               [2.0, 5.0, -1.0, 2.0],
               [-1.5, 2.7, 3.3, -0.8]])          # (3, 4): N = 3 samples
@@ -23,7 +21,7 @@ N = len(X)
 
 
 def central_difference(loss, array, h=1e-5):
-    """Central difference of loss() along every entry of array, changed in place and restored."""
+    """Central difference of loss() along every entry of array. Each entry is moved and then put back."""
     grad = np.zeros_like(array)
     for index in np.ndindex(*array.shape):
         saved = array[index]
@@ -52,10 +50,10 @@ Z = np.dot(X, W) + b                            # (3, 3)
 Y = np.sum(np.maximum(0, Z), axis=1, keepdims=True)     # (3, 1)
 dL_dZ = 2 * Y / N * (Z > 0)                     # (3, 3): the 1/N of the mean is in here
 
-# Section 5: the input gradient of the whole batch is one product, in either layout.
+# The input gradient of the whole batch is one product. Row i belongs to sample i.
 dL_dX = dL_dZ @ weights                         # (3, 3) @ (3, 4) = (3, 4)
 
-# Section 6: the three lines of the backward pass, in the layout Layer_Dense stores.
+# The three lines of the backward pass, for weights with one column per neuron.
 inputs, dvalues = X, dL_dZ
 dweights = np.dot(inputs.T, dvalues)                    # (4, 3), the shape of W
 dbiases = np.sum(dvalues, axis=0, keepdims=True)        # (1, 3), the shape of b
@@ -79,8 +77,8 @@ print(f"dinputs  = np.dot(dvalues, W.T)                      shape {dinputs.shap
 print(f"dinputs against dL_dZ @ weights: gap {gap(dinputs, dL_dX):.1e}")
 print(f"dweights against the one-row-per-neuron form (dL_dZ.T @ X).T: gap {gap(dweights, (dL_dZ.T @ X).T):.1e}")
 
-# Section 7.3: a second dense layer after the first one's ReLU. Its two neurons are summed
-# into Y, and the loss is again the mean of Y squared.
+# A second dense layer behind the ReLU of the first. Its two outputs are added to Y, and the
+# loss is again the mean of Y squared.
 W2 = np.array([[0.2, -0.4],
                [-0.5, 0.1],
                [0.3, 0.6]])                     # (3, 2) = (n_inputs, n_neurons)

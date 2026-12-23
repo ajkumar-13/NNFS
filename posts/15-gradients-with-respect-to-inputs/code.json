@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-015",
+  "questions": [
+    {
+      "id": "nn-015-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5",
+        "o3"
+      ],
+      "section": "6",
+      "est_minutes": 15,
+      "tags": [
+        "dense-backward",
+        "gradient-check"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Complete `dense_backward(inputs, weights, dvalues)` for a dense layer whose forward pass is `np.dot(inputs, weights) + biases`, with `weights` of shape `(n_inputs, n_neurons)`. It must return `dweights`, `dbiases` of shape `(1, n_neurons)`, and `dinputs`, and must not change its arguments. The tests compare each result with a central difference.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef dense_backward(inputs, weights, dvalues):\n    \"\"\"Backward pass of a dense layer whose forward pass is np.dot(inputs, weights) + biases.\n\n    inputs is (N, n_inputs), weights is (n_inputs, n_neurons), dvalues is (N, n_neurons).\n    Return the tuple (dweights, dbiases, dinputs).\n    \"\"\"\n    dweights = np.zeros_like(weights)\n    dbiases = np.zeros((1, weights.shape[1]))\n    dinputs = np.zeros_like(inputs)\n    # TODO: one line for each of the three gradients\n    return dweights, dbiases, dinputs\n",
+      "solution": "import numpy as np\n\n\ndef dense_backward(inputs, weights, dvalues):\n    \"\"\"Backward pass of a dense layer whose forward pass is np.dot(inputs, weights) + biases.\n\n    inputs is (N, n_inputs), weights is (n_inputs, n_neurons), dvalues is (N, n_neurons).\n    Return the tuple (dweights, dbiases, dinputs).\n    \"\"\"\n    dweights = np.dot(inputs.T, dvalues)                 # sums over the batch\n    dbiases = np.sum(dvalues, axis=0, keepdims=True)     # sums over the batch\n    dinputs = np.dot(dvalues, weights.T)                 # sums over the neurons, one row per sample\n    return dweights, dbiases, dinputs\n",
+      "tests": "def check(n_samples, n_inputs, n_neurons):\n    inputs = np.sin(np.arange(n_samples * n_inputs, dtype=np.float64)).reshape(n_samples, n_inputs)\n    weights = np.cos(np.arange(n_inputs * n_neurons, dtype=np.float64)).reshape(n_inputs, n_neurons)\n    biases = np.linspace(-0.5, 0.5, n_neurons).reshape(1, n_neurons)\n    coeff = np.sin(1.0 + np.arange(n_samples * n_neurons, dtype=np.float64)).reshape(n_samples, n_neurons)\n\n    def loss():\n        # L = sum of coeff * Z, so the gradient arriving at the layer is coeff itself\n        return np.sum(coeff * (np.dot(inputs, weights) + biases))\n\n    def numeric(array, h=1e-5):\n        grad = np.zeros_like(array)\n        for index in np.ndindex(*array.shape):\n            saved = array[index]\n            array[index] = saved + h\n            plus = loss()\n            array[index] = saved - h\n            minus = loss()\n            array[index] = saved\n            grad[index] = (plus - minus) / (2 * h)\n        return grad\n\n    kept = (inputs.copy(), weights.copy(), coeff.copy())\n    dweights, dbiases, dinputs = dense_backward(inputs, weights, coeff)\n    assert np.array_equal(inputs, kept[0]) and np.array_equal(weights, kept[1]) and np.array_equal(coeff, kept[2]), \"the arguments must not be modified\"\n    assert dweights.shape == weights.shape, f\"dweights has shape {dweights.shape}, expected {weights.shape}\"\n    assert dbiases.shape == biases.shape, f\"dbiases has shape {dbiases.shape}, expected {biases.shape}\"\n    assert dinputs.shape == inputs.shape, f\"dinputs has shape {dinputs.shape}, expected {inputs.shape}\"\n    assert np.max(np.abs(dweights - numeric(weights))) < 1e-6, \"dweights disagrees with a central difference\"\n    assert np.max(np.abs(dbiases - numeric(biases))) < 1e-6, \"dbiases disagrees with a central difference\"\n    assert np.max(np.abs(dinputs - numeric(inputs))) < 1e-6, \"dinputs disagrees with a central difference\"\n\n\ncheck(3, 4, 2)\ncheck(5, 3, 3)      # a square layer: a misplaced transpose has the right shape here\ncheck(1, 2, 6)\nprint(\"all three gradients pass\")\n",
+      "expected_output": "all three gradients pass\n",
+      "explanation": "Section 6 lists the three lines. The weight gradient is the transposed inputs times `dvalues`. The bias gradient is `dvalues` summed over the batch axis, with `keepdims=True`. The input gradient is `dvalues` times the transposed weights. The tests use a loss that is linear in the layer's output, so `dvalues` is a fixed array, and a central difference is exact up to rounding. The second test uses a square layer. There, a missing transpose in the last line keeps the right shape, and only the values give it away.",
+      "hints": [
+        "Each returned array must have the shape of the array that it belongs to.",
+        "Two of the three lines sum over the samples, and one sums over the neurons. In a matrix product, the axis that is summed is the inner one."
+      ]
+    }
+  ]
+}

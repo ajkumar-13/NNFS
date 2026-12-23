@@ -1,12 +1,10 @@
-"""Post 15, sections 2 to 4 and 7.1: the input gradient of the layer of posts 13 and 14.
+"""The input gradient of a layer with four inputs and three neurons, computed in three ways.
 
-Contents: the forward pass and the upstream gradient of the three-neuron layer; the input
-gradient as a sum over paths, one path per neuron, written as two loops; the same gradient as
-one matrix product, in the one-row-per-neuron layout of posts 13 and 14 and in the layout
-Layer_Dense stores; a central difference on every input as the check; and the change in the
-loss when one input is nudged.
-
-Needs only NumPy. Nothing here is random, and every array is float64.
+First as a sum over paths, with one term for each neuron that an input feeds. Then as one matrix
+product, for both ways of storing the weights. And then measured: a central difference moves one
+input at a time and needs only the forward pass. Look at the lines that begin "largest gap": the
+three ways agree, up to rounding. The last block raises one input by 0.01 and compares the change
+of the loss with the prediction of the gradient.
 """
 import numpy as np
 
@@ -19,7 +17,7 @@ biases = np.array([[0.1, 0.2, 0.3]])            # (1, 3)
 
 
 def forward(X):
-    """Z = X W + b with ReLU, then Y = the sum of the activations and L = Y squared."""
+    """Pre-activations, ReLU, then Y = the sum of the outputs and L = Y squared."""
     Z = X @ weights.T + biases                  # (1, 3): one pre-activation per neuron
     A = np.maximum(0, Z)                        # ReLU
     Y = np.sum(A)
@@ -27,25 +25,25 @@ def forward(X):
 
 
 Z, Y, L = forward(X)
-dL_dZ = 2 * Y * (Z > 0)                         # (1, 3): 2Y through each ReLU gate
+dL_dZ = 2 * Y * (Z > 0)                         # (1, 3): 2Y for each open gate, 0 for a closed one
 
-# Section 2: one input at a time, one path per neuron, summed.
+# The sum over paths: one input at a time, one term per neuron.
 n_neurons, n_inputs = weights.shape
 by_paths = np.zeros((1, n_inputs))
 for j in range(n_inputs):
     for k in range(n_neurons):
         by_paths[0, j] += dL_dZ[0, k] * weights[k, j]
 
-# Section 3: the same sums as one matrix product.
+# The same sums as one matrix product.
 dL_dX = dL_dZ @ weights                         # (1, 3) @ (3, 4) = (1, 4)
 
-# Section 3.1: Layer_Dense stores the transposed array, one column per neuron.
+# Layer_Dense stores the transposed array, one column per neuron, so the line needs a .T.
 W = weights.T                                   # (4, 3) = (n_inputs, n_neurons)
 dinputs = np.dot(dL_dZ, W.T)                    # (1, 3) . (3, 4) = (1, 4)
 
 
 def numerical_input_gradient(X, h=1e-5):
-    """Central difference of the loss along each input in turn (post 10, section 2.5)."""
+    """Central difference of the loss along each input in turn."""
     grad = np.zeros_like(X)
     for index in np.ndindex(*X.shape):
         step = np.zeros_like(X)

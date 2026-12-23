@@ -106,8 +106,8 @@ for (x, w), k in ((L1, "1"), (L2, "2")):
 
 # -- the one that travels: the hand-off, and the end of the line
 fig.note(Box(GATE[0] - 24, YC + CH, GATE[1] + 48, 0),
-         [rich("layer 2's ", code("dinputs2")), rich("is layer 1's ", code("dvalues1"))])
+         [rich("the gate turns ", code("dinputs2")), rich("into layer 1's ", code("dvalues1"))])
 fig.note(Box(DATA[0], YC + CH, DATA[1], 0), ["nothing", "reads it"])
 
-fig.caption("Only the input gradient leaves a layer; it is the upstream gradient of the layer before.")
+fig.caption("Only the input gradient leaves a layer. Past the gate, it is the upstream gradient of the layer before.")
 fig.write()
