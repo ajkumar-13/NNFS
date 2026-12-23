@@ -1,10 +1,10 @@
-"""Post 12: 200 iterations of gradient descent on one three-input ReLU neuron.
+"""200 rounds of gradient descent on one ReLU neuron with three inputs.
 
-Contents: the loop of section 9.2 (forward pass, backward pass, update), the loss at iterations
-0, 4, ..., 20, then every twentieth up to 120 and at 199, the first iteration at which the loss is exactly 0.0,
-and the parameters at the end.
+Each round has three stages: forward pass, backward pass, update. The loss is printed twice, with four
+decimal places and in scientific notation. Look at iteration 20: the first form says 0.0000, and the second
+shows that the loss is not zero yet. It reaches exactly zero much later, when rounding cancels the sum z.
 
-Needs NumPy. Nothing here is random, so the output is the same on every run.
+Nothing here is random.
 """
 import numpy as np
 

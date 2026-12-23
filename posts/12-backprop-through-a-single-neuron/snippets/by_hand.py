@@ -1,11 +1,11 @@
-"""Post 12: the forward pass, the four chain-rule factors and one update, checked in code.
+"""One neuron by hand: the forward pass, the four gradients, and one step of gradient descent.
 
-Contents: the forward pass of section 3; the four local derivatives and the four gradients of
-sections 4 and 5; a central-difference check of those gradients with h = 1e-5 (post 10,
-section 6.1); the single gradient-descent step of section 6; and the shrink factor 0.7 of the
-pre-activation that section 6 derives.
+The forward pass gives a loss of 36. The backward pass multiplies the factors that all parameters share
+into one number, 12, and then multiplies it by each input. Compare these four gradients with the measured
+ones below them: the central difference uses only forward passes and knows nothing about the chain rule.
+The last two blocks take one step, and then five, and compare the loss with the predicted 36 * 0.49^t.
 
-Needs NumPy. Nothing here is random, so the output is the same on every run.
+Nothing here is random.
 """
 import numpy as np
 

@@ -57,7 +57,7 @@ LAST = first_zero - 1                                   # the last iteration wit
 assert all(v > 0 for v in LOSS[:first_zero]) and all(v == 0.0 for v in LOSS[first_zero:])
 FIRST_DOT = next(i for i, v in enumerate(LOSS) if f"{v:.4f}" == "0.0000")
 assert FIRST_DOT == 19 and f"{LOSS[18]:.4f}" == "0.0001"                 # section 6.1: from iteration 19 onward
-for i in range(61):                                      # section 9.2: 36 * 0.49^i to the digits shown up to 60
+for i in range(61):                                      # section 8.2: 36 * 0.49^i to the digits shown up to 60
     assert f"{LOSS[i]:.3e}" == f"{36 * 0.49 ** i:.3e}"
 assert f"{LOSS[80]:.3e}" == "5.916e-24" and f"{36 * 0.49 ** 80:.3e}" == "5.915e-24"
 assert f"{ZS[100]:.1e}" == "1.8e-15"
@@ -94,7 +94,7 @@ fig = Figure(
     "is exactly 0.0, which a log axis cannot show. A table lists what the loop prints at iterations 0, 16, 20, "
     "100 and 120: 36.0000, 0.0004, 0.0000, 0.0000 and 0.0000, against the values 36, 3.976 times 10 to the "
     "minus 4, 2.292 times 10 to the minus 5, 3.155 times 10 to the minus 30, and 0.",
-    subtitle=rich("The loop of section 9.2, ", var("y"), " = 0, learning rate 0.01; the loss on a log axis."))
+    subtitle=rich("The loop of section 8.2, ", var("y"), " = 0, learning rate 0.01; the loss on a log axis."))
 
 XS = list(range(0, LAST + 1))
 TS = list(range(0, 121))
@@ -118,5 +118,5 @@ fig.legend(XT, 376, [dict(color="error", label="the float64 run", mark="line"),
                      dict(color="ink-muted", label=rich("36 ", "\u00b7", " ", sup("0.49", "t", italic=False)),
                           mark="line", dash="proj")])
 
-fig.caption("A straight line on a log axis is a constant factor per step; 0.0000 is rounding, not zero.")
+fig.caption("A constant factor per step gives a straight line. At iteration 20, 0.0000 is rounding; at 120 it is zero.")
 fig.write()

@@ -3,11 +3,11 @@ slug: 12-backprop-through-a-single-neuron
 title: "12 - Backpropagation through a single neuron"
 summary: "The chain rule worked by hand on one three-input ReLU neuron with a squared-error loss: four local derivatives, one shared upstream gradient, four gradients, one update, and a 200-iteration loop that checks them."
 date: 2026-05-28
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate
-reading_time: 20
+reading_time: 17
 tags: [neural-networks, from-scratch, backpropagation, gradients, chain-rule, gradient-descent]
 hero: diagrams/01-single-neuron-backprop.svg
 prerequisites: [nn-010, nn-011]

@@ -141,7 +141,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title">Every step multiplies the loss by 0.49, until rounding</text>
-<text x="40" y="76" class="t-subtitle">The loop of section 9.2, <tspan class="i">y</tspan> = 0, learning rate 0.01; the loss on a log axis.</text>
+<text x="40" y="76" class="t-subtitle">The loop of section 8.2, <tspan class="i">y</tspan> = 0, learning rate 0.01; the loss on a log axis.</text>
 <g data-grid="skip">
 <path d="M96,387.46H608M96,306.38H608M96,225.3H608M96,144.22H608" class="gridline"/>
 <text x="88" y="391.46" text-anchor="end" class="t-tick">10<tspan class="sub" dy="-6">−30</tspan><tspan dy="6">​</tspan></text>
@@ -218,5 +218,5 @@
 <text x="680" y="376" class="t-label">the float64 run</text>
 <path d="M648,396 H672" class="s-ink-muted w15 nofill d-proj"/>
 <text x="680" y="400" class="t-label">36 · 0.49<tspan class="sub" dy="-6">t</tspan><tspan dy="6">​</tspan></text>
-<text x="40" y="504" class="t-note">A straight line on a log axis is a constant factor per step; 0.0000 is rounding, not zero.</text>
+<text x="40" y="504" class="t-note">A constant factor per step gives a straight line. At iteration 20, 0.0000 is rounding; at 120 it is zero.</text>
 </svg>

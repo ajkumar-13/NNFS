@@ -1,0 +1,65 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-012",
+  "questions": [
+    {
+      "id": "nn-012-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o1"
+      ],
+      "section": "8.1",
+      "est_minutes": 15,
+      "tags": [
+        "backward-pass",
+        "implement"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "prompt": "Complete `backward(inputs, weights, bias, target)` so that it returns the gradient of the loss $(\\text{ReLU}(z) - y)^2$ with respect to each weight and to the bias of a single neuron with any number of inputs. Use plain Python lists, and a ReLU derivative of 0 at $z = 0$.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "def backward(inputs, weights, bias, target):\n    \"\"\"Gradients of L = (ReLU(z) - target)^2 for one neuron, z = sum(x_i * w_i) + bias.\n\n    inputs and weights are lists of floats of the same length.\n    Returns (dweights, dbias): a list with one gradient per weight, and the bias gradient.\n    \"\"\"\n    dweights = [0.0 for _ in weights]\n    dbias = 0.0\n    # TODO: forward pass, then the upstream gradient, then one multiplication per parameter\n    return dweights, dbias\n",
+      "solution": "def backward(inputs, weights, bias, target):\n    \"\"\"Gradients of L = (ReLU(z) - target)^2 for one neuron, z = sum(x_i * w_i) + bias.\n\n    inputs and weights are lists of floats of the same length.\n    Returns (dweights, dbias): a list with one gradient per weight, and the bias gradient.\n    \"\"\"\n    # Forward pass: the backward pass needs z and the output.\n    z = sum(x * w for x, w in zip(inputs, weights)) + bias\n    yhat = max(0.0, z)\n    # The factors every parameter shares.\n    dloss_dyhat = 2.0 * (yhat - target)\n    dyhat_dz = 1.0 if z > 0 else 0.0\n    upstream = dloss_dyhat * dyhat_dz          # the sum contributes a factor of 1\n    dweights = [upstream * x for x in inputs]  # last factor: the connected input\n    dbias = upstream                           # last factor: 1\n    return dweights, dbias\n",
+      "tests": "def close(a, b):\n    return abs(a - b) < 1e-9\n\n\ndw, db = backward([1.0, -2.0, 3.0], [-3.0, -1.0, 2.0], 1.0, 0.0)\nassert len(dw) == 3\nassert all(close(a, b) for a, b in zip(dw, [12.0, -24.0, 36.0])), dw\nassert close(db, 12.0), \"the bias gradient is the upstream gradient, with no input in it\"\n\ndw, db = backward([2.0, -1.0, 0.5], [1.0, -2.0, 4.0], -1.0, 3.0)\nassert all(close(a, b) for a, b in zip(dw, [8.0, -4.0, 2.0])), dw\nassert close(db, 4.0), db\n\ndw, db = backward([1.0, -2.0, 3.0], [-3.0, -1.0, -2.0], 1.0, 1.0)\nassert all(close(a, 0.0) for a in dw) and close(db, 0.0), \"a negative z passes back no gradient\"\n\ndw, db = backward([1.0, -2.0, 3.0], [-3.0, -1.0, 0.0], 1.0, 1.0)\nassert all(close(a, 0.0) for a in dw) and close(db, 0.0), \"the series uses a ReLU derivative of 0 at z = 0\"\n\ndw, db = backward([3.0, 4.0], [1.0, 1.0], 0.0, 10.0)\nassert all(close(a, b) for a, b in zip(dw, [-18.0, -24.0])) and close(db, -6.0), (dw, db)\nprint(\"all backward-pass checks passed\")\n",
+      "expected_output": "all backward-pass checks passed\n",
+      "explanation": "Section 8.1 writes the same function for NumPy arrays. The forward pass gives $z$ and $\\hat{y}$; the upstream gradient is $2(\\hat{y} - y)$ times the ReLU derivative; each weight gradient is the upstream gradient times its input, and the bias gradient is the upstream gradient alone. The tests use the post's neuron, $(12, -24, 36)$ and 12, a second neuron, a dead neuron, a pre-activation of exactly 0, and an output below its target, where the upstream gradient is negative.",
+      "hints": [
+        "The backward pass cannot start until the forward pass has produced the pre-activation and the output.",
+        "Compute one shared number from the loss derivative and the ReLU derivative, then multiply it by each input in turn; the bias takes it unchanged."
+      ]
+    },
+    {
+      "id": "nn-012-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "8.2",
+      "est_minutes": 15,
+      "tags": [
+        "training-loop",
+        "fix"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The function `train` is meant to run gradient descent on one ReLU neuron with a squared-error loss and return the loss before each update. On the post's neuron with a learning rate of 0.01 its losses should be $36 \\cdot 0.49^{t}$, but it returns 36, 17.64, 5.76, 0.36, 0, 0. Find the bug and fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def train(inputs, weights, bias, target, lr, steps):\n    \"\"\"Gradient descent on one ReLU neuron with a squared-error loss.\n\n    Returns the list of losses, one per step, each measured before that step's update.\n    \"\"\"\n    weights = list(weights)\n    losses = []\n    z = sum(x * w for x, w in zip(inputs, weights)) + bias\n    yhat = max(0.0, z)\n    upstream = 2.0 * (yhat - target) * (1.0 if z > 0 else 0.0)\n    for _ in range(steps):\n        z = sum(x * w for x, w in zip(inputs, weights)) + bias\n        yhat = max(0.0, z)\n        losses.append((yhat - target) ** 2)\n        for i, x in enumerate(inputs):\n            weights[i] -= lr * upstream * x\n        bias -= lr * upstream\n    return losses\n",
+      "solution": "def train(inputs, weights, bias, target, lr, steps):\n    \"\"\"Gradient descent on one ReLU neuron with a squared-error loss.\n\n    Returns the list of losses, one per step, each measured before that step's update.\n    \"\"\"\n    weights = list(weights)\n    losses = []\n    for _ in range(steps):\n        z = sum(x * w for x, w in zip(inputs, weights)) + bias\n        yhat = max(0.0, z)\n        losses.append((yhat - target) ** 2)\n        # The upstream gradient belongs to this forward pass, so it is recomputed every step.\n        upstream = 2.0 * (yhat - target) * (1.0 if z > 0 else 0.0)\n        for i, x in enumerate(inputs):\n            weights[i] -= lr * upstream * x\n        bias -= lr * upstream\n    return losses\n",
+      "tests": "start = [-3.0, -1.0, 2.0]\nlosses = train([1.0, -2.0, 3.0], start, 1.0, 0.0, 0.01, 8)\nassert start == [-3.0, -1.0, 2.0], \"the caller's weights must not be modified\"\nassert len(losses) == 8\nassert abs(losses[0] - 36.0) < 1e-9\nassert abs(losses[1] - 17.64) < 1e-9\nfor t in range(8):\n    assert abs(losses[t] - 36.0 * 0.49 ** t) < 1e-9, (t, losses[t])\nother = train([1.0, -2.0, 3.0], start, 1.0, 1.0, 0.03, 4)\nfor t in range(4):\n    assert abs(other[t] - 25.0 * 0.01 ** t) < 1e-9, (t, other[t])\nscaled = train([2.0, -1.0, 0.5], [1.0, -2.0, 4.0], -1.0, 3.0, 0.04, 5)\nfor t in range(5):\n    assert abs(scaled[t] - 4.0 * 0.25 ** t) < 1e-9, \"the bias update has no input in it\"\ndead = train([1.0, -2.0, 3.0], [-3.0, -1.0, -2.0], 1.0, 1.0, 0.1, 4)\nassert all(abs(loss - 1.0) < 1e-9 for loss in dead), \"a negative z passes back no gradient\"\nprint(\"all training-loop checks passed\")\n",
+      "expected_output": "all training-loop checks passed\n",
+      "explanation": "The starter computes the upstream gradient once, before the loop, and reuses it at every step. The first update is right, because the gradient belongs to the current parameters. The later ones subtract the same $0.01 \\cdot 12 \\cdot 15 = 1.8$ from $z$ each time, giving $z = 6, 4.2, 2.4, 0.6, -1.2$ where the correct run has $6 \\cdot 0.7^{t}$. Section 8.2 warns of this: the forward and the backward pass have to be computed again in every round of the loop.",
+      "hints": [
+        "Compare the second and third losses with what a constant factor of 0.49 would give; the first update is correct and the later ones are not.",
+        "Check which quantities are computed inside the loop and which only once before it."
+      ]
+    }
+  ]
+}

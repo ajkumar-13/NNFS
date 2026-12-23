@@ -1,10 +1,11 @@
-"""Post 12: four ways the single-neuron backward pass goes wrong, each reproduced.
+"""Four ways in which the backward pass of a single neuron misleads.
 
-Contents (section 10): a sweep over the learning rate with the target at 0 and at 1; a neuron
-that starts with a negative pre-activation; a bias gradient wrongly multiplied by an input,
-caught by a central-difference check; and a central difference that straddles the ReLU corner.
+First, learning rates that are too large, with the target 0 and with the target 1. Look at z after the first
+update: a negative z means that the ReLU is off, and with the target 0 the loss does not show it. Then a neuron
+that starts with a negative z and never learns. Then a bias gradient that is wrongly multiplied by an input,
+which a central difference catches. Last, a central difference taken exactly at the corner of the ReLU.
 
-Needs NumPy. Nothing here is random, so the output is the same on every run.
+Nothing here is random.
 """
 import numpy as np
 
@@ -14,12 +15,14 @@ BIAS = 1.0
 
 
 def forward(weights, bias, target):
+    """Weighted sum plus bias, ReLU, squared error. Returns (z, yhat, loss)."""
     z = float(np.dot(INPUTS, weights)) + bias
     yhat = max(0.0, z)
     return z, yhat, (yhat - target) ** 2
 
 
 def gradients(z, yhat, target):
+    """The upstream gradient times each input, and times 1 for the bias."""
     upstream = 2.0 * (yhat - target) * (1.0 if z > 0 else 0.0)
     return upstream * INPUTS, upstream * 1.0
 
