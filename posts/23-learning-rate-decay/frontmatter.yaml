@@ -1,15 +1,15 @@
 id: nn-023
 slug: 23-learning-rate-decay
 title: "23 - Learning-rate decay"
-summary: "A learning rate that shrinks with the number of updates stops the loss from jumping, at the price of shorter steps. The post derives the schedule, adds it to the optimiser, and measures both effects on five seeds."
+summary: "A learning rate that shrinks with the number of updates calms the loss, at the price of shorter steps. The post derives the schedule, adds it to the optimiser, measures both effects on five seeds, and tests whether a flat loss is a minimum."
 date: 2026-05-29
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate
-reading_time: 22
+reading_time: 14
 tags: [neural-networks, from-scratch, optimisation, learning-rate, scheduling]
-hero: diagrams/01-last-epochs-per-seed.svg
+hero: diagrams/02-schedule-and-budget.svg
 prerequisites: [nn-022]
 code: included
 outcomes:

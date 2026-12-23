@@ -228,5 +228,5 @@
 <rect x="496" y="616" width="16" height="16" class="f-purple s-purple w1"/>
 <text x="528" y="628" class="t-label" data-w="63">gradients</text>
 <text x="624" y="628" class="t-label" data-w="140">optimiser state in ink</text>
-<text x="40" y="684" class="t-note" data-w="518">Every layer of a step reads the same <tspan class="i">α</tspan><tspan class="sub i" dy="4">t</tspan><tspan dy="-4">​</tspan>; the counter moves after the last one.</text>
+<text x="40" y="684" class="t-note" data-w="543">Every layer of a step reads the same <tspan class="i">α</tspan><tspan class="sub i" dy="4">t</tspan><tspan dy="-4">​</tspan> and the counter moves after the last one.</text>
 </svg>

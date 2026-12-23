@@ -221,5 +221,5 @@
 <text x="920" y="592" text-anchor="end" class="t-value f-blue-ink" data-w="88">24.0 percent</text>
 <text x="920" y="622" text-anchor="end" class="t-value f-ink-muted" data-w="80">4.6 percent</text>
 </g>
-<text x="40" y="684" class="t-note" data-w="530">Each sum is how far a parameter moves if its gradient has length 1 throughout.</text>
+<text x="40" y="684" class="t-note" data-w="586">Each sum is the distance covered if every gradient has length 1 and the same direction.</text>
 </svg>

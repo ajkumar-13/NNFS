@@ -1,10 +1,12 @@
-"""Post 23, section 10: five ways the decay code goes wrong, four of them without raising anything.
+"""Five mistakes with the decay code. Only the last one raises an error here.
 
-Contents: the counter incremented once per layer; a hook that is never called; an update that reads
-the base rate; an optimiser object used for a second run; and a negative decay.
+The counter is raised once per layer; one of the two new calls is missing; the update reads the initial
+rate; one optimiser serves two runs; and the decay is negative.
 
-Needs only NumPy. Seeded with np.random.seed(0). Nothing is trained: the two layers are given
-gradients of ones, so that the size of every step can be read off the weights.
+Nothing is trained. The two layers get gradients of ones, so a weight moves by exactly the rate in each
+step. "distance moved" is therefore the sum of the rates that were really used. Compare it with the
+reference at the top: two of the mistakes print the right last rate or the right counter, and still move
+the weights too far.
 """
 import numpy as np
 

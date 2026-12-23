@@ -1,12 +1,12 @@
-"""Post 23, sections 6 and 7: a constant rate against decay=1e-3, for five seeds.
+"""A constant learning rate against decay=1e-3, for seeds 0 to 4. Takes about a minute.
 
-Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; the training loop of
-train_with_decay.py as a function; and ten runs of 10,001 epochs, Optimizer_SGD(learning_rate=1.0)
-(the run of post 22) and Optimizer_SGD(learning_rate=1.0, decay=1e-3), each for seeds 0 to 4.
+Ten runs of 10,001 epochs each. For every run we print where it ended, on how many steps the loss rose,
+the largest single rise, the band in which the loss moved during the last 1,000 epochs, and the means over
+those epochs. Compare the two rows of each seed: first "largest" and the band, then "mean loss".
 
-Needs NumPy and the nnfs package. nnfs.init() is called once; every run then calls
-np.random.seed(seed) and draws its own spiral data and its own weights. Seed 0 is the documented
-run. Takes about a minute.
+nnfs.init() is called once and makes float32 the default. Each run then calls np.random.seed(seed)
+and draws its own spiral data and its own weights.
+Seed 0 gives the run of train_with_decay.py.
 """
 import numpy as np
 import nnfs

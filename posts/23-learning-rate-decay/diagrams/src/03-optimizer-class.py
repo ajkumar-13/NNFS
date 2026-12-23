@@ -151,5 +151,5 @@ assert KY <= 656
 fig.legend(CX, KY, [dict(color=W, label="parameters"), dict(color=G, label="gradients")], direction="row")
 fig.text(CX + 264, KY, "optimiser state in ink", "label")
 
-fig.caption(rich("Every layer of a step reads the same ", isub("α", "t"), "; the counter moves after the last one."))
+fig.caption(rich("Every layer of a step reads the same ", isub("α", "t"), " and the counter moves after the last one."))
 fig.write()

@@ -1,11 +1,10 @@
-"""Post 23, sections 2 to 4: the decay schedule and the optimiser class that implements it.
+"""The decay schedule, and the optimiser class that follows it. Nothing is random and nothing is trained.
 
-Contents: Optimizer_SGD with a decay argument and the three-method contract; the learning rate the
-class uses at given updates for four decay rates; when the rate reaches a half, a quarter, an
-eighth and a tenth; the same budget under an exponential and a step schedule; and the sum of all
-the rates of a run.
-
-Needs only NumPy. Nothing is random and nothing is trained.
+First comes Optimizer_SGD with its decay argument and its three methods. Then we read the rate off the
+class itself, for four decay rates and for none, and compare it with the formula. Look at three things in
+the output: when the rate reaches a half, a quarter, an eighth and a tenth; how an exponential and a step
+schedule compare that agree with ours at update 1,000; and the sum of all the rates of a run, the
+distance it would cover if every gradient had length 1 and pointed the same way.
 """
 import numpy as np
 

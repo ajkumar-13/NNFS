@@ -110,5 +110,5 @@ with fig.data():
         fig.text(920, plot.y + step * (i + 0.5) + 5, f"{SUMS[d][1]} percent", "value", anchor="end",
                  color=COLOR[d], snap=False)
 
-fig.caption("Each sum is how far a parameter moves if its gradient has length 1 throughout.")
+fig.caption("Each sum is the distance covered if every gradient has length 1 and the same direction.")
 fig.write()

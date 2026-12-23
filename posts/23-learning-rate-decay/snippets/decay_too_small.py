@@ -1,12 +1,10 @@
-"""Post 23, section 6.2: a decay that is too small to change much, decay=1e-4, for five seeds.
+"""A decay of 1e-4, which leaves half of the rate at the end, for seeds 0 to 4. Takes about 35 seconds.
 
-Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; the training loop of
-train_with_decay.py as a function; and five runs of 10,001 epochs with
-Optimizer_SGD(learning_rate=1.0, decay=1e-4), for seeds 0 to 4.
+Compare the number of rises and the range of the final losses with the constant-rate runs that
+seed_spread.py prints for the same seeds: they are about the same.
 
-Needs NumPy and the nnfs package. nnfs.init() is called once; every run then calls
-np.random.seed(seed) and draws its own spiral data and its own weights. The runs with a constant
-rate and with decay=1e-3 for the same seeds are in seed_spread.py. Takes about 35 seconds.
+nnfs.init() is called once and makes float32 the default. Each run then calls np.random.seed(seed)
+and draws its own spiral data and its own weights.
 """
 import numpy as np
 import nnfs

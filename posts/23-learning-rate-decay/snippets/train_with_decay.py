@@ -1,11 +1,11 @@
-"""Post 23, section 5: the documented training run with learning-rate decay.
+"""One training run on the spiral with learning-rate decay: 10,001 epochs, seed 0.
 
-Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; and the training
-loop of post 22 with the two new optimiser calls, run for 10,001 epochs on the spiral data.
+The layers and the loss are the ones built earlier in the series. New are Optimizer_SGD with its decay,
+and the two calls around the updates in the loop. In the output, watch the last column: lr is the rate
+that the update of this epoch used. The loss was measured just before that update.
 
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). nnfs.init() sets the seed to 0, makes
-float32 the default dtype and replaces np.dot. One run of one seed: seed_spread.py repeats it for
-five seeds, with and without decay.
+nnfs.init() sets the seed to 0, makes float32 the default and replaces np.dot. This is one run of one
+seed; seed_spread.py repeats it for five seeds, with and without decay.
 """
 import numpy as np
 import nnfs

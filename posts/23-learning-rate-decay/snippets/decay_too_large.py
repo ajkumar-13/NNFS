@@ -1,13 +1,12 @@
-"""Post 23, sections 6.2 and 7.1: a decay that is too large, decay=1e-2, and the plateau test.
+"""A decay of 1e-2, for seeds 0 to 4, and a test of what stopped the runs. Takes about 45 seconds.
 
-Contents: the classes of posts 16 and 19, unchanged; Optimizer_SGD with decay; the training loop of
-train_with_decay.py as a function; five runs of 10,001 epochs with
-Optimizer_SGD(learning_rate=1.0, decay=1e-2), for seeds 0 to 4; and, after each of them, 3,000 more
-epochs on the same network at a constant rate of 1.0, to see whether its plateau was a minimum.
+After 10,001 epochs, the loss of each run stands almost still and the gradient is short. That looks like a
+minimum. So we go on with the same network for 3,000 more epochs, at a constant rate of 1.0. The last table
+shows the loss and the accuracy before and after: compare "loss" with "loss after".
 
-Needs NumPy and the nnfs package. nnfs.init() is called once; every run then calls
-np.random.seed(seed) and draws its own spiral data and its own weights. The runs with a constant
-rate and with decay=1e-3 for the same seeds are in seed_spread.py. Takes about 45 seconds.
+nnfs.init() is called once and makes float32 the default. Each run then calls np.random.seed(seed)
+and draws its own spiral data and its own weights.
+The runs with a constant rate and with decay=1e-3 for the same seeds are in seed_spread.py.
 """
 import numpy as np
 import nnfs

@@ -66,7 +66,7 @@ STYLE = {"constant": ("neutral-soft", "rule", "ink-muted"),         # d = 0 in i
          "decay 1e-3": ("blue-soft", "blue-line", "blue")}          # the post's decay, the one accent
 
 fig = Figure(
-    "01-last-epochs-per-seed", "Decay removes the jumps but mostly ends higher",
+    "01-last-epochs-per-seed", "The last 1,000 epochs, with and without decay",
     "For seeds 0 to 4, two rows each: the constant rate, d = 0, in grey and decay d = 10 to the minus 3 in blue, on "
     "a loss axis from 0.3 to 2.7. Each row is a band from the lowest to the highest loss of the last 1,000 of the "
     "10,001 epochs, a tick at their mean and a dot at the loss of epoch 10,000. Constant rate: seed 0 0.835 to "
@@ -79,7 +79,7 @@ fig = Figure(
     "and 0.0017 with decay, a column repeats the mean loss, and a column gives the band width: 0.098, 0.748, 0.533, "
     "2.283 and 0.978 with the constant rate, 0.021, 0.030, 0.023, 0.035 and 0.022 with decay. A key explains the "
     "band, the tick and the dot, and that grey is d = 0 and blue is d = 10 to the minus 3.",
-    subtitle=rich("Spiral classifier, ", sub("α", "0"), " = 1, 10,001 epochs: the last 1,000 epochs of each run."),
+    subtitle=rich("Spiral classifier, ", sub("α", "0"), " = 1, 10,001 epochs per run, seeds 0 to 4."),
     height=720, data_w=True)
 
 LO, HI, TICKS = 0.3, 2.7, [0.5, 1.0, 1.5, 2.0, 2.5]
@@ -157,5 +157,4 @@ with fig.data():
         x = key_text(x + 36, lab)
 assert x - GAP <= 920
 
-fig.caption("By the mean of the last 1,000 epochs, decay is the lower run on seed 0 only.")
 fig.write()

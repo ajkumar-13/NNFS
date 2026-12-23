@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-04-plateau-test-title" aria-describedby="nn-04-plateau-test-desc">
-<title id="nn-04-plateau-test-title">Restoring the rate ends the plateau on every seed</title>
+<title id="nn-04-plateau-test-title">Five flat runs, before and after the rate is restored</title>
 <desc id="nn-04-plateau-test-desc">A dot chart, one row per seed 0 to 4, on a loss axis from 0.7 to 1.15 with a dotted line at ln 3 = 1.0986. A hollow circle marks the loss after 10,001 epochs with decay 10 to the minus 2, a diamond the loss of the same network after 3,000 more epochs at a constant rate of 1, joined by a line. Seed 0: 1.0725 to 0.9548, accuracy 39.7 to 53.3 percent. Seed 1: 1.0539 to 0.8449, 44.0 to 54.7. Seed 2: 1.0636 to 0.9019, 46.3 to 56.7. Seed 3: 1.0636 to 0.7486, 42.0 to 59.7. Seed 4: 1.0457 to 0.7384, 46.3 to 63.7. The caption gives the gradient length at the plateaus, 0.0030 to 0.0094.</desc>
 <style>
   :root {
@@ -139,7 +139,7 @@
 <marker id="nn-04-plateau-test-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="606">Restoring the rate ends the plateau on every seed</text>
+<text x="40" y="48" class="t-title" data-w="609">Five flat runs, before and after the rate is restored</text>
 <text x="40" y="76" class="t-subtitle" data-w="697">Five runs of 10,001 epochs with <tspan class="i">d</tspan> = 10<tspan class="sub" dy="-6">−2</tspan><tspan dy="6">​</tspan>, then 3,000 more epochs on the same network at <tspan class="i">α</tspan> = 1.</text>
 <g data-grid="skip">
 <path d="M136,152V368M251.56,152V368M367.11,152V368M482.67,152V368M598.22,152V368" class="gridline"/>

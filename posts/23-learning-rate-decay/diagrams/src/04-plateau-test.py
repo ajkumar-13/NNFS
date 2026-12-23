@@ -49,7 +49,7 @@ PLATEAU, AFTER = dict(color="ink-muted", shape="circle", hollow=True), dict(colo
 pct = lambda a: f"{100 * a:.1f}"  # noqa: E731
 
 fig = Figure(
-    "04-plateau-test", "Restoring the rate ends the plateau on every seed",
+    "04-plateau-test", "Five flat runs, before and after the rate is restored",
     "A dot chart, one row per seed 0 to 4, on a loss axis from 0.7 to 1.15 with a dotted line at ln 3 = 1.0986. A "
     "hollow circle marks the loss after 10,001 epochs with decay 10 to the minus 2, a diamond the loss of the same "
     "network after 3,000 more epochs at a constant rate of 1, joined by a line. Seed 0: 1.0725 to 0.9548, accuracy "

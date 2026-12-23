@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-023",
+  "questions": [
+    {
+      "id": "nn-023-q31",
+      "type": "code",
+      "track": "edge",
+      "difficulty": 4,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "8",
+      "est_minutes": 20,
+      "tags": [
+        "extend",
+        "milestones"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Write another schedule for the same three calls. `Optimizer_SGD_Milestones` keeps the learning rate constant, except at the updates listed in `milestones`: there it is multiplied by `drop`. With `learning_rate=1.0, drop=0.5, milestones=(3000, 8000)`, the updates 0 to 2,999 use 1.0, the updates 3,000 to 7,999 use 0.5, and from update 8,000 on the rate is 0.25. The list need not be sorted, and it may be empty. Complete the two methods that are left open. The tests run the class through the update part of a training loop with two layers.",
+      "kind": "extend",
+      "language": "python",
+      "starter": "class Optimizer_SGD_Milestones:\n    \"\"\"Gradient descent whose rate is multiplied by `drop` at each update listed in `milestones`.\n\n    The update with index m, for m in milestones, is the first one to use the lower rate.\n    Same three-method contract as Optimizer_SGD.\n    \"\"\"\n\n    def __init__(self, learning_rate=1.0, drop=0.5, milestones=(3000, 8000)):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.drop = drop\n        self.milestones = milestones\n        self.iterations = 0\n\n    def pre_update_params(self):\n        # TODO: set current_learning_rate for this update\n        pass\n\n    def update_params(self, layer):\n        layer.weights -= self.current_learning_rate * layer.dweights\n        layer.biases -= self.current_learning_rate * layer.dbiases\n\n    def post_update_params(self):\n        # TODO: count the update\n        pass\n",
+      "solution": "class Optimizer_SGD_Milestones:\n    \"\"\"Gradient descent whose rate is multiplied by `drop` at each update listed in `milestones`.\n\n    The update with index m, for m in milestones, is the first one to use the lower rate.\n    Same three-method contract as Optimizer_SGD.\n    \"\"\"\n\n    def __init__(self, learning_rate=1.0, drop=0.5, milestones=(3000, 8000)):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.drop = drop\n        self.milestones = milestones\n        self.iterations = 0\n\n    def pre_update_params(self):\n        passed = sum(self.iterations >= m for m in self.milestones)\n        self.current_learning_rate = self.learning_rate * self.drop ** passed\n\n    def update_params(self, layer):\n        layer.weights -= self.current_learning_rate * layer.dweights\n        layer.biases -= self.current_learning_rate * layer.dbiases\n\n    def post_update_params(self):\n        self.iterations += 1\n",
+      "tests": "import numpy as np\n\n\nclass Layer:\n    \"\"\"Stands in for a dense layer: parameters and gradients of fixed values.\"\"\"\n\n    def __init__(self, shape, seed):\n        rng = np.random.default_rng(seed)\n        self.weights = rng.normal(size=shape)\n        self.biases = rng.normal(size=(1, shape[1]))\n        self.dweights = rng.normal(size=shape)\n        self.dbiases = rng.normal(size=(1, shape[1]))\n\n\ndef run(optimizer, layers, steps):\n    rates = []\n    for _ in range(steps):\n        optimizer.pre_update_params()\n        rates.append(optimizer.current_learning_rate)\n        for layer in layers:\n            optimizer.update_params(layer)\n        optimizer.post_update_params()\n    return np.array(rates)\n\n\nlayers = [Layer((2, 3), 0), Layer((3, 2), 1)]\nstart = [layer.weights.copy() for layer in layers]\noptimizer = Optimizer_SGD_Milestones(learning_rate=0.8, drop=0.5, milestones=(3, 5))\nrates = run(optimizer, layers, 8)\nwant = np.array([0.8, 0.8, 0.8, 0.4, 0.4, 0.2, 0.2, 0.2])\nassert np.allclose(rates[:3], 0.8, rtol=0, atol=1e-12), \"before the first milestone the rate is learning_rate\"\nassert np.allclose(rates, want, rtol=0, atol=1e-12), \"the rate drops at updates 3 and 5, and is constant in between\"\nassert optimizer.iterations == 8, \"iterations counts updates, not layers\"\nassert optimizer.learning_rate == 0.8, \"learning_rate is the initial rate and must not be overwritten\"\nfor layer, weights in zip(layers, start):\n    assert np.allclose(weights - layer.weights, want.sum() * layer.dweights, rtol=0, atol=1e-10), \"weights must move by the scheduled rates\"\n\nunsorted = run(Optimizer_SGD_Milestones(learning_rate=1.0, drop=0.1, milestones=[4, 2]), [], 6)\nassert np.allclose(unsorted, [1, 1, 0.1, 0.1, 0.01, 0.01], rtol=0, atol=1e-12), \"milestones may come in any order\"\n\nconstant = run(Optimizer_SGD_Milestones(learning_rate=0.3, drop=0.5, milestones=()), [], 5)\nassert np.allclose(constant, 0.3, rtol=0, atol=1e-12), \"without milestones the rate stays constant\"\nprint(\"all Optimizer_SGD_Milestones checks passed\")\n",
+      "expected_output": "all Optimizer_SGD_Milestones checks passed\n",
+      "explanation": "Sections 3 and 8: another schedule changes what `pre_update_params` computes, and nothing else. The number of milestones that the counter has reached is the number of drops so far, so the rate is `learning_rate * drop ** passed`. It is computed from the initial rate each time, as in the post, and not from the last one.",
+      "hints": [
+        "Only one method differs from the class of the post. The counter works exactly as it does there.",
+        "How many of the milestones has the counter reached? Compute the rate from the initial one and that number."
+      ]
+    }
+  ]
+}
