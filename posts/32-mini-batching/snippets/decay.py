@@ -1,12 +1,9 @@
-"""Post 32, section 5: a decay chosen for full-batch epochs, kept and then chosen again.
-
-Arguments:
-    (none)
-    0 1 2 3 4 5 6 7 8 9  (the ten seeds of the post)
+"""A decay that was chosen for the full batch, kept for batches of 32, and then chosen again.
 
 1,000 epochs each. decay = 1e-2 brings the rate to a tenth after 1,000 full-batch updates.
 With batches of 32 the same 1,000 epochs are 10,000 updates: the unchanged decay brings the
-rate to a hundredth, and decay = 1e-3 restores the tenth.
+rate to a hundredth, and decay = 1e-3 restores the tenth. Compare the last rates first, and then
+the training losses.
 
 Needs NumPy and the nnfs package. Takes about 35 seconds.
 """

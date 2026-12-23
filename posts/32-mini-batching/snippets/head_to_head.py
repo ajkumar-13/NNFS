@@ -1,8 +1,4 @@
-"""Post 32, section 6: batches of 32 against the full batch, each seed's two runs paired.
-
-Arguments:
-    (none)
-    0 1 2 3 4 5 6 7 8 9  (the ten seeds of the post)
+"""Batches of 32 against the full batch, seed by seed.
 
 Each seed trains two networks from the same data and weights. The full batch (300 rows, one
 update per epoch) is measured after 1,000 and after 10,000 epochs of one run; the batches of 32
@@ -11,7 +7,7 @@ followed by three comparisons, seed by seed: equal epochs (1,000 each), equal up
 (10,000 each) and equal updates early (1,000 each). Every figure is forward-only on all 300
 training rows or on the test set.
 
-Needs NumPy and the nnfs package. Takes about 50 seconds for five seeds and twice that for ten.
+Needs NumPy and the nnfs package. Takes about 50 seconds.
 """
 import nnfs
 

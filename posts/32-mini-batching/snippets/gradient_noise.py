@@ -1,14 +1,11 @@
-"""Post 32, section 2: what a mini-batch gradient is, measured on one fixed network.
+"""How far is the gradient of a random batch from the gradient of all rows?
 
-The network is not trained here. Its parameters are set once and stay fixed, so the only thing
-that varies is which rows form the batch. Three checks: the batch gradients of one epoch,
-weighted by batch size, average to the full-batch gradient; the size of the noise against the
-batch size, compared with the closed form for sampling without replacement; and the noise left
-after the moving average of Optimizer_Adam's first moment, for batches drawn independently and
-for the disjoint batches of shuffled epochs.
+Nothing is trained here. The weights stay fixed, so only the choice of the rows changes. There are three
+checks. The batch gradients of one epoch, weighted by batch size, average to the full gradient. The error
+of a single batch shrinks with its size: compare the measured column with the formula beside it. And
+Adam's moving average removes much of that error, more of it when the batches of an epoch share no row.
 
-Runs in float64 and does not call nnfs.init(). Needs NumPy and the nnfs package (spiral_data).
-Takes about 5 seconds.
+Runs in float64. Needs NumPy and the nnfs package. Takes about 3 seconds.
 """
 import numpy as np
 from nnfs.datasets import spiral_data

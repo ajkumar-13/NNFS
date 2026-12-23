@@ -37,7 +37,7 @@ assert "   300   300        1               300" in OUT
 SIZES = [32] * (N_BATCH - 1) + [LAST]
 assert sum(SIZES) == N
 assert "For the 300 spiral points and $B = 32$ it is 10," in INDEX
-assert "with 300 rows and $B = 32$ the tenth batch holds 12" in INDEX
+assert "it is 10, and the tenth batch holds 12" in INDEX
 
 # -- the loop: one update per batch, the counter raised after each, the optimiser made once
 NET = (SNIP / "network.py").read_text(encoding="utf-8")

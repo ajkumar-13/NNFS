@@ -1,10 +1,9 @@
-"""Post 32, section 10: two mistakes in the batch loop, each run.
+"""Two mistakes in the batch loop that raise no error.
 
-Contents: the optimiser created inside the batch loop, and the rows shuffled while the labels
-are not. The loop below is train() of network.py written out again with one switch for each
-mistake. The correct runs to compare the first mistake with are the table for batch size 32
-and 1,000 epochs that head_to_head.py prints; the third mistake of the section, the last
-batch's loss read as the epoch's, is printed by network.py.
+The first creates the optimiser inside the batch loop, so its counter restarts with every batch. The run
+still learns: compare it with the correct one for batches of 32 and 1,000 epochs in head_to_head.py. The
+second shuffles the rows and not the labels. Look at the loss, which stays near ln 3, and at the accuracy.
+The loop below is train() of network.py, written out again with one switch for each mistake.
 
 Needs NumPy and the nnfs package. Takes about 15 seconds.
 """
@@ -17,7 +16,7 @@ BATCH_SIZE = 32
 
 
 def loop(seed, epochs, optimizer_in_loop=False, shuffle_labels=True):
-    """The loop of section 3 with two deliberate mistakes that can be switched on."""
+    """The mini-batch loop with two deliberate mistakes that can be switched on."""
     X, y, X_test, y_test, dense1, activation1, dense2, loss_activation, optimizer = build(seed)
     n_samples = len(X)
     epoch_losses = []

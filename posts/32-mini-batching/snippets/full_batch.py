@@ -1,4 +1,4 @@
-"""Post 32, section 4: with the batch size equal to N the two loops are the full-batch loop.
+"""With a batch of all 300 rows, the two loops are the old full-batch loop.
 
 Seed 0 for 10,001 epochs, two networks side by side: one sees the rows in their stored order
 in every epoch, which is the documented run of post 28, and the other sees them reshuffled

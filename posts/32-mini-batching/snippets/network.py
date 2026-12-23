@@ -1,14 +1,14 @@
-"""Post 32: the network of posts 16, 19 and 27, the mini-batch training loop, and the shared setup.
+"""Training in small batches: the classes of the earlier posts, and a loop inside the loop.
 
-Contents: Layer_Dense and Activation_ReLU (post 16), Activation_Softmax, Loss,
-Loss_CategoricalCrossentropy and the combined class (post 19) and Optimizer_Adam (post 27), all
-unchanged; build(), which draws the training data, the weights and the test data; train(), the
-two-loop mini-batch loop this post adds; evaluate(), the forward-only pass of post 28; and
-spread() and spread_checkpoints(), which the batch-size scripts call.
+The layers, the loss and the optimiser are unchanged. What is new is train(): the outer loop runs over
+the epochs, the inner one over the batches, and every batch gets an update of its own. build() draws
+the data and the weights, evaluate() scores a network forward-only, and the functions after it repeat
+a run over several seeds for the other scripts.
 
-Run on its own, the script trains the documented run of section 4 (seed 0, batches of 32,
-1,000 epochs), prints its log, and compares the two ways of averaging batch losses.
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). Takes about 3 seconds.
+The script trains seed 0 for 1,000 epochs with batches of 32. In the log, look at the updates: ten per
+epoch. Then compare the loss of the last epoch with that of the finished network. The last lines
+compare two means of the batch losses, one of which counts the short batch like a full one.
+Needs NumPy and the nnfs package. Takes about 3 seconds.
 """
 import sys
 
@@ -194,7 +194,7 @@ def build(seed, learning_rate=0.02, decay=1e-5):
 
     The draws from the global stream, in order: the training points, the weights of dense1, the
     weights of dense2, the test points. That is the order of post 28, whose full-batch loop draws
-    nothing, so a seed gives the data, the weights and the test set of post 28.
+    nothing, so each seed gives the same data, weights and test set as there.
     """
     np.random.seed(seed)                          # seed 0 is the seed nnfs.init() itself sets
     X, y = spiral_data(samples=100, classes=3)    # (300, 2), (300,), sorted by class
@@ -337,7 +337,7 @@ def spread(epochs, batch_size, order=np.random.permutation, learning_rate=0.02, 
     The last column counts the dead neurons of the hidden layer: those whose output is zero on
     every one of the training rows (post 22).
 
-    The seeds are the argument, or else the integers on the command line, or else SEEDS.
+    Without the argument seeds, the five seeds of SEEDS are used.
     """
     if seeds is None:
         seeds = command_line_seeds()

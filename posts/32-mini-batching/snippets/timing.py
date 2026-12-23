@@ -1,13 +1,13 @@
-"""Post 32, sections 2 and 7: the wall-clock time of one epoch against the batch size.
+"""How long does one epoch take with batches of different sizes?
 
 Random data in the shape of a small image problem: 6,400 rows of 784 float32 values, ten
 classes, Layer_Dense(784, 128), ReLU, Layer_Dense(128, 10), Optimizer_Adam. Nothing is learned
 (the labels are random); only the clock is read. Each batch size runs three epochs and the
 fastest is printed, except batch size 1, which runs one. The times depend on the machine and
-on what else it is doing, so the figures differ from run to run; the pattern is what the post
-uses.
+on what else it is doing, so the figures differ from run to run. Look at the pattern: very small batches
+pay for many updates.
 
-Does not call nnfs.init(). Needs NumPy only. Takes about 20 seconds.
+Needs NumPy only. Takes about 20 seconds.
 """
 import time
 

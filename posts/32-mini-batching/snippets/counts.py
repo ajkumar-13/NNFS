@@ -1,6 +1,8 @@
-"""Post 32, sections 1, 3 and 5: the counts and closed forms the prose quotes. No training.
+"""Mini-batches in numbers, without any training.
 
-Needs only the standard library. Takes well under a second.
+First, the memory that a full batch needs. Then the updates in an epoch and the rows in its last batch,
+for several sizes. At the end, the learning rate after a decay that counts updates: compare the same
+decay with one update per epoch and with ten. Needs only the standard library.
 """
 import math
 

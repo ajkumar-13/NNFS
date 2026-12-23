@@ -1,14 +1,11 @@
-"""Post 32, section 10: the batch loop without the shuffle, on data stored class by class.
+"""What happens when the shuffle is missing and the data are stored class by class?
 
-Arguments:
-    (none)
-    5 6 7 8 9  (other seeds)
+spiral_data returns the 100 rows of class 0, then class 1, then class 2. With order=np.arange, the
+batches are cut from that stored order in every epoch. The first lines count the classes in each batch.
+Then come five seeds of 1,000 epochs for batches of 100 and of 32. Compare the training accuracy with the
+shuffled runs in batch_100.py and head_to_head.py, and look at the last column, the dead neurons.
 
-spiral_data returns the 100 rows of class 0, then class 1, then class 2. With order=np.arange
-the batches are cut from that stored order in every epoch. 1,000 epochs each; the shuffled
-runs to compare with are batch_100.py and batch_32.py.
-
-Needs NumPy and the nnfs package. Takes about 25 seconds.
+Needs NumPy and the nnfs package. Takes about 20 seconds.
 """
 import numpy as np
 import nnfs

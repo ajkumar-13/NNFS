@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-032",
+  "questions": [
+    {
+      "id": "nn-032-q22",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "3",
+      "est_minutes": 15,
+      "tags": [
+        "counter",
+        "batches"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A run went wrong at update `t`, and you want to see the rows that it used. The script saved the row order of every epoch. Write `rows_of_update(t, batch_size, orders)`. `t` counts the updates of the whole run from 0, and `orders` is a list with one array of row numbers per epoch. Return the row numbers of that batch, in order. A last batch that is shorter is kept in every epoch.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef rows_of_update(t, batch_size, orders):\n    \"\"\"Return the row numbers that update t (counted from 0) used.\n\n    orders holds one row order per epoch, as the training loop drew them.\n    \"\"\"\n    # TODO: find the epoch of update t and the place of its batch in that epoch, then return its rows.\n    raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\ndef rows_of_update(t, batch_size, orders):\n    \"\"\"Return the row numbers that update t (counted from 0) used.\n\n    orders holds one row order per epoch, as the training loop drew them.\n    \"\"\"\n    n_samples = len(orders[0])\n    per_epoch = -(-n_samples // batch_size)          # rounded up: the short last batch counts\n    epoch, k = divmod(t, per_epoch)\n    return orders[epoch][k * batch_size:(k + 1) * batch_size]\n",
+      "tests": "import numpy as np\n\n\ndef check(n_samples, batch_size, epochs, seed):\n    rng = np.random.default_rng(seed)\n    orders = [rng.permutation(n_samples) for _ in range(epochs)]\n    before = [order.copy() for order in orders]\n    t = 0\n    for epoch, order in enumerate(before):                 # walk through the training loop and count its updates\n        for start in range(0, n_samples, batch_size):\n            got = np.asarray(rows_of_update(t, batch_size, orders))\n            want = order[start:start + batch_size]\n            assert np.array_equal(got, want), (f\"N = {n_samples}, B = {batch_size}: update {t} belongs to epoch {epoch} \"\n                                               f\"and used {want.tolist()}, got {got.tolist()}\")\n            t += 1\n    assert all(np.array_equal(a, b) for a, b in zip(orders, before)), \"orders must not be changed\"\n\n\ncheck(10, 4, 3, 0)       # 4, 4, 2 in every epoch\ncheck(8, 4, 3, 1)        # the batch size divides N: no short batch\ncheck(9, 9, 3, 2)        # the full batch: one update per epoch\ncheck(5, 1, 2, 3)        # one row per update\ncheck(70, 32, 4, 4)\nprint(\"all checks passed\")\n",
+      "expected_output": "all checks passed\n",
+      "explanation": "Section 3: an epoch holds $\\lceil N/B \\rceil$ updates, and the counter runs on from one epoch to the next. Dividing `t` by the updates per epoch gives the epoch, and the remainder gives the batch within it. With the number rounded down, the result would be off by one more update after each epoch.",
+      "hints": [
+        "How many updates does each epoch take, with the short last batch included?",
+        "Whole division of `t` by that number gives the epoch. What does the remainder tell you?"
+      ]
+    }
+  ]
+}

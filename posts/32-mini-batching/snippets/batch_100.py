@@ -1,8 +1,4 @@
-"""Post 32, section 6: batch size 100 over five seeds, at 1,000 and at 3,334 epochs.
-
-Arguments:
-    (none)
-    5 6 7 8 9  (other seeds)
+"""Batches of 100 over five seeds, measured after 1,000 and after 3,334 epochs.
 
 Three updates per epoch, so 1,000 epochs are 3,000 updates and 3,334 epochs are 10,002 updates.
 Each seed is one training run, measured at both epoch counts.

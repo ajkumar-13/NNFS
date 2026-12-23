@@ -1,13 +1,13 @@
 id: nn-032
 slug: 32-mini-batching
 title: "32 - Mini-batching"
-summary: "The full-batch loop gains an inner loop over shuffled batches. The post builds it on the series' classes, measures gradient noise against batch size, recounts the decay in updates, and compares batch sizes on the spiral over seeds."
+summary: "The training loop gets a second loop over shuffled batches. The post measures how rough the gradient of a batch is, shows why a decay has to be chosen again, and compares batch sizes on the spiral after equal epochs and after equal updates."
 date: 2026-05-30
-updated: 2026-10-06
+updated: 2026-12-23
 status: complete
 part: "Part VIII - Practical training and extensions"
 level: intermediate
-reading_time: 25
+reading_time: 14
 tags: [neural-networks, from-scratch, training, mini-batch, sgd, practical-training]
 hero: diagrams/01-two-loops.svg
 prerequisites: [nn-022, nn-028]

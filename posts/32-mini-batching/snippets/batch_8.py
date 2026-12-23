@@ -1,10 +1,7 @@
-"""Post 32, sections 6 and 7: batch size 8 over five seeds, at 264 epochs, at two learning rates.
+"""Batches of 8 over five seeds, at two learning rates.
 
-Arguments:
-    (none)
-    0 1 2 3 4 5 6 7 8 9  (the ten seeds of the post)
-
-Thirty-eight updates per epoch, so 264 epochs are 10,032 updates.
+Thirty-eight updates per epoch, so 264 epochs are 10,032 updates, about as many as batches of 32 make in
+1,000. Look at the last column, the dead neurons, and at what half the learning rate changes.
 Needs NumPy and the nnfs package. Takes about 30 seconds.
 """
 import nnfs
