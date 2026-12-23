@@ -1,9 +1,33 @@
 # 19 - Softmax derivatives and the combined backward pass
 
-> **TL;DR.** Every softmax output depends on every logit, so the softmax Jacobian of one sample is a full $K \times K$ matrix with $\hat{y}_k(1 - \hat{y}_k)$ on the diagonal and $-\hat{y}_k \hat{y}_j$ off it. Multiplied by the cross-entropy gradient $-\mathbf{y}/\hat{\mathbf{y}}$ of [post 18](nn-018), the matrix collapses: each division by $\hat{y}_k$ meets a factor $\hat{y}_k$, and what is left is $\partial L / \partial \mathbf{Z} = (\hat{\mathbf{y}} - \mathbf{y})/N$ for one-hot labels and a batch-mean loss. `Activation_Softmax_Loss_CategoricalCrossentropy` computes that in three lines, agrees with the Jacobian route to $10^{-16}$ and with a central difference to $10^{-10}$, and stays finite where the separate route returns `nan`.
+> **TL;DR.** One `backward` method is still missing, the one of the softmax. Every output of a softmax depends on every input, so its slopes fill a whole square table. We derive that table, multiply it by the gradient of the loss, and watch nearly all of it cancel. What remains fits into three lines of code, and it also works where the long way returns `nan`.
+
+![Two routes for one sample with softmax output 0.7, 0.2, 0.1 and true class 0. Top, the Jacobian route: the row minus y over y-hat, -1.43, 0, 0, times the 3 by 3 softmax Jacobian gives -0.30, 0.20, 0.10; the non-zero entry and the first Jacobian row are outlined, and a worked line shows that row is 0.7 times 0.3, -0.2, -0.1, so the 0.7 cancels the 1/0.7. Bottom, the combined route: y-hat minus the one-hot y, 1, 0, 0, gives the same -0.30, 0.20, 0.10.](diagrams/01-two-routes.svg)
+
+*Two ways to the same row, for one sample. The **Jacobian** is the table of all slopes of the softmax: how much each output $\hat{y}_k$ changes with each input $z_j$.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The Jacobian of the softmax is full.** It has $\hat{y}_k(1 - \hat{y}_k)$ on the diagonal and $-\hat{y}_k \hat{y}_j$ elsewhere, because every input is part of the shared denominator.
+- **With cross-entropy behind it, the table cancels.** The loss divides by $\hat{y}_k$, and every entry in row $k$ of the table contains the factor $\hat{y}_k$.
+- **What remains is predicted minus true,** divided once by the batch size: $(\hat{\mathbf{y}} - \mathbf{y})/N$.
+- **In code, that is three lines:** copy the softmax output, subtract 1 at the true class, divide by $N$.
+- **The shortcut is exact.** It agrees with the long route up to rounding, and with a central difference to about $2 \times 10^{-11}$.
+- **It is also safer.** It never divides by a probability, so a probability of exactly 0 does no harm.
+- **It belongs to this pair.** With a squared error behind the softmax, the same three lines give a wrong gradient.
+
+**Have ten minutes?** Read [Section 3](#3-the-cancellation) for the cancellation, and [Section 5](#5-the-combined-class) for the class.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 17 - Backpropagation through activation functions](nn-017), [Post 18 - Backpropagation through the loss function](nn-018).
-> **Safe to skip?** Skip it if the reader can already derive the softmax Jacobian, show that it multiplies the cross-entropy gradient into $(\hat{\mathbf{y}} - \mathbf{y})/N$, and code that result for integer and one-hot labels.
+>
+> **Safe to skip?** Yes, if you can derive the softmax Jacobian, show how it turns the cross-entropy gradient into $(\hat{\mathbf{y}} - \mathbf{y})/N$, and code the result for integer and one-hot labels.
 >
 > **After reading, you will be able to:**
 >
@@ -11,61 +35,55 @@
 > - Apply the combined formula (y-hat - y) / N and recognise the cancellation that produces it.
 > - Implement Activation_Softmax_Loss_CategoricalCrossentropy with a three-line backward method.
 
-![Two routes for one sample with softmax output 0.7, 0.2, 0.1 and true class 0. Top, the Jacobian route: the row minus y over y-hat, -1.43, 0, 0, times the 3 by 3 softmax Jacobian gives -0.30, 0.20, 0.10; the non-zero entry and the first Jacobian row are outlined, and a worked line shows that row is 0.7 times 0.3, -0.2, -0.1, so the 0.7 cancels the 1/0.7. Bottom, the combined route: y-hat minus the one-hot y, 1, 0, 0, gives the same -0.30, 0.20, 0.10.](diagrams/01-two-routes.svg)
-
-*Both routes give the same row. The combined route never builds the Jacobian and never divides by a prediction.*
-
 ---
 
 ## 1. The question: does the softmax backward need a matrix?
 
-One `backward` method is still missing after [post 18](nn-018), the softmax's. The loss now produces the first gradient, $\partial L / \partial \hat{\mathbf{y}} = -\mathbf{y} / (N \hat{\mathbf{y}})$, and the softmax has to turn it into $\partial L / \partial \mathbf{Z}$, the gradient with respect to the logits, which the last dense layer receives as its `dvalues`.
+A removal firm was to bring 50 boxes to the bakery. The driver left 35 of them there, 10 at the mill, and 5 at the school.
 
-[Post 17](nn-017) showed why this step cannot be the one-line multiply of ReLU. For one sample with logits $z_1, \dots, z_K$, softmax is
+At the office, the case goes through two departments. The first divides by the 35 boxes that reached the bakery. The second multiplies by the same 35, in a large table for all three houses, and hands on one line: 15 too few at the bakery, 10 too many at the mill, 5 too many at the school. The driver knew that on the pavement. It is what was delivered, minus what should have been.
 
-$$\hat{y}_k = \frac{e^{z_k}}{\sum_{j} e^{z_j}},$$
+Our network still works like the office. The loss of [post 18](nn-018) divides by the prediction and hands on $\partial L / \partial \hat{\mathbf{y}} = -\mathbf{y} / (N \hat{\mathbf{y}})$. The softmax has to turn that into $\partial L / \partial \mathbf{Z}$, the gradient for its inputs, the **logits**. The last dense layer needs it as its `dvalues`.
 
-and the denominator contains every logit. [Post 17](nn-017) wrote the output as $a_k$; at the output layer it is the prediction $\hat{y}_k$ of [post 08](nn-008). Raising $z_2$ raises the denominator, which changes $\hat{y}_1$, $\hat{y}_3$, and every other output, so the table of local derivatives $\partial \hat{y}_k / \partial z_j$, the Jacobian, has no zero entries. [Post 17](nn-017) quoted those entries and promised a derivation.
+For one sample with $K$ classes, the softmax is
 
-This post gives it, and then answers the practical question. Building a $K \times K$ matrix for every sample of the batch works and is wasteful. Softmax is almost always followed by categorical cross-entropy, and differentiating the two together cancels nearly all of the matrix.
+$$\hat{y}_k = \frac{e^{z_k}}{\sum_{j} e^{z_j}}$$
 
----
+The denominator contains every logit, so a change in one logit moves every output. [Post 17](nn-017) gave the table of slopes without a proof (there with $a_k$ for $\hat{y}_k$). We now derive it, and then ask: **does the softmax need that table, or can we do it like the driver?**
 
 ## 2. The softmax Jacobian
 
 ### 2.1. One new derivative: the exponential
 
-[Post 10](nn-010) left the exponential for this post. Its difference quotient is
+[Post 10](nn-010), Section 2.4, mentioned that $e^x$ has its own value as its slope. Here is the reason. Its difference quotient is
 
-$$\frac{e^{x + h} - e^{x}}{h} = e^{x} \cdot \frac{e^{h} - 1}{h},$$
+$$\frac{e^{x + h} - e^{x}}{h} = e^{x} \cdot \frac{e^{h} - 1}{h}$$
 
-and $(e^h - 1)/h$ tends to 1 as $h$ shrinks, which is the property that singles out the base $e$ (the mirror image of the limit [post 18](nn-018) used for the logarithm). So
+As $h$ shrinks, $(e^h - 1)/h$ tends to 1. This property singles out the base $e$, as its mirror image did for the logarithm in post 18. So
 
-$$\frac{d}{dx} e^{x} = e^{x}:$$
-
-the slope of the exponential is its own value. A central difference agrees at every point tried: at $x = 1$ it measures 2.718282, which is $e$ ([`softmax_jacobian.py`](codebox)).
+$$\frac{d}{dx} e^{x} = e^{x}$$
 
 ### 2.2. The entries
 
-Taking the logarithm of softmax turns the quotient into a difference:
+The logarithm turns the quotient of the softmax into a difference:
 
-$$\log \hat{y}_k = z_k - \log \sum_{j} e^{z_j}.$$
+$$\log \hat{y}_k = z_k - \log \sum_{m} e^{z_m}$$
 
-Both sides are now differentiated with respect to one logit $z_j$, the others held fixed.
+We differentiate both sides with respect to one logit $z_j$, and hold the others fixed.
 
-- **Left side.** By the chain rule of [post 11](nn-011) and the derivative of the logarithm from [post 18](nn-018), it is $\dfrac{1}{\hat{y}_k} \dfrac{\partial \hat{y}_k}{\partial z_j}$.
-- **First term on the right.** $z_k$ has slope 1 with respect to $z_j$ when $k = j$ and slope 0 otherwise.
-- **Second term on the right.** The chain rule again: the outer logarithm gives one over the sum, and inside the sum only $e^{z_j}$ depends on $z_j$, with slope $e^{z_j}$. The product is $e^{z_j} / \sum_{m} e^{z_m}$, which is $\hat{y}_j$.
+- **The left side** gives $\dfrac{1}{\hat{y}_k} \dfrac{\partial \hat{y}_k}{\partial z_j}$, by the chain rule and the slope of the logarithm.
+- **The first term on the right,** $z_k$, gives 1 when $k = j$, and 0 otherwise.
+- **The second term** needs the chain rule again. The logarithm gives one over the sum. Inside the sum, only $e^{z_j}$ depends on $z_j$, and its slope is $e^{z_j}$. The product is $e^{z_j} / \sum_{m} e^{z_m}$, and that is $\hat{y}_j$.
 
-Multiplying through by $\hat{y}_k$ gives the entries [post 17](nn-017) quoted:
+Now we multiply by $\hat{y}_k$:
 
-$$\frac{\partial \hat{y}_k}{\partial z_j} = \begin{cases} \hat{y}_k (1 - \hat{y}_k) & k = j \\ -\hat{y}_k \hat{y}_j & k \ne j. \end{cases}$$
+$$\frac{\partial \hat{y}_k}{\partial z_j} = \begin{cases} \hat{y}_k (1 - \hat{y}_k) & k = j \\ -\hat{y}_k \hat{y}_j & k \ne j \end{cases}$$
 
-The convention is that of [post 17](nn-017): row $k$ is an output, column $j$ is a logit. Every probability lies strictly between 0 and 1, so no entry is zero. The diagonal is positive, since raising a logit raises its own probability, and everything off the diagonal is negative, since that probability is taken from the other classes. This is the whole reason the Jacobian is **full**: an element-wise activation has $\partial a_k / \partial z_j = 0$ for $k \ne j$, and softmax has $-\hat{y}_k \hat{y}_j$ there.
+Row $k$ stands for an output, and column $j$ for a logit. On paper, every probability lies strictly between 0 and 1, so no entry is zero. That is what a **full** Jacobian means. For ReLU or the sigmoid, everything with $k \ne j$ is 0.
 
 ### 2.3. The Jacobian of one sample
 
-For the softmax output $[0.7, 0.2, 0.1]$ the diagonal is $0.7 \times 0.3$, $0.2 \times 0.8$, $0.1 \times 0.9$, and the off-diagonal entries are the negated pairwise products. In code the matrix is `np.diagflat(y_hat) - np.outer(y_hat, y_hat)`, and [`softmax_jacobian.py`](codebox) prints
+In code, the table is `np.diagflat(y_hat) - np.outer(y_hat, y_hat)`. For the output $[0.7, 0.2, 0.1]$, [`softmax_jacobian.py`](codebox) prints:
 
 ```text
 [[ 0.210000 -0.140000 -0.070000]
@@ -75,84 +93,90 @@ largest gap to a central difference: 7.6e-12
 column sums: [0.000000 0.000000 0.000000]  symmetric: True
 ```
 
-All nine entries are non-zero and match slopes measured by nudging one logit at a time. The matrix is symmetric, and each column sums to zero because the three outputs always sum to 1: what one output gains, the others lose.
+The first entry is $0.7 \times 0.3$, and its neighbour is $-0.7 \times 0.2$. Each column sums to zero, because the three outputs always sum to 1: what one gains, the others lose. The table is symmetric, so its rows sum to zero as well.
 
----
+> **Predict first.** A network is badly wrong: it gives the true class a probability of 0.001. The gradient of post 18 at this output is $-1/0.001 = -1000$. For one sample, how large is the gradient that reaches the *logit* of the true class?
+>
+> - **A.** About $-1000$
+> - **B.** About $-0.001$
+> - **C.** About $-1$
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** All other entries of the incoming gradient are 0, so one product is left: $-1000$ times the diagonal entry $0.001 \times 0.999$, which is $-0.999$. The softmax is almost flat here, but the loss is steep to the same degree, and the two make up for each other.
+
+</details>
 
 ## 3. The cancellation
 
-The backward step of an activation is the incoming gradient times the Jacobian ([post 17](nn-017)). For one sample the incoming gradient is that of [post 18](nn-018), $\partial L_i / \partial \hat{y}_k = -y_k / \hat{y}_k$, so
+Now we put the two halves together. As in post 17, the softmax multiplies the incoming gradient by its Jacobian. For one sample, that gradient is $\partial L_i / \partial \hat{y}_k = -y_k / \hat{y}_k$, so
 
-$$\frac{\partial L_i}{\partial z_j} = \sum_{k} \left(-\frac{y_k}{\hat{y}_k}\right) \frac{\partial \hat{y}_k}{\partial z_j}.$$
+$$\frac{\partial L_i}{\partial z_j} = \sum_{k} \left(-\frac{y_k}{\hat{y}_k}\right) \frac{\partial \hat{y}_k}{\partial z_j}$$
 
-Every Jacobian entry in row $k$ carries a factor $\hat{y}_k$, and it cancels the division by $\hat{y}_k$. The term with $k = j$ becomes $-y_j (1 - \hat{y}_j)$ and each other term becomes $+y_k \hat{y}_j$:
+Every entry in row $k$ of the Jacobian contains the factor $\hat{y}_k$, and it cancels the division by $\hat{y}_k$. The term with $k = j$ becomes $-y_j (1 - \hat{y}_j)$, and each other term becomes $+y_k \hat{y}_j$. We collect everything that contains $\hat{y}_j$:
 
-$$\frac{\partial L_i}{\partial z_j} = -y_j + \hat{y}_j \sum_{k} y_k = \hat{y}_j - y_j,$$
+$$\frac{\partial L_i}{\partial z_j} = -y_j + \hat{y}_j \sum_{k} y_k = \hat{y}_j - y_j$$
 
-because the entries of a label row sum to 1. Predicted minus true. The exponentials, the logarithm and the division are gone, and so is the sum over $k$: the gradient at logit $j$ needs only the prediction and the label of class $j$.
+The last step uses that the entries of a label row sum to 1. **Predicted minus true:** the exponentials, the logarithm, the division and the sum are gone.
 
-The script runs the product for $[0.7, 0.2, 0.1]$ with true class 0:
+In a batch, $L$ is the mean of the $L_i$, and each logit belongs to one sample. So the $1/N$ of post 18 comes along unchanged:
 
-```text
-dvalues           = [-1.428571  0.000000  0.000000]
-dvalues @ J       = [-0.300000  0.200000  0.100000]
-y_hat - y         = [-0.300000  0.200000  0.100000]
-```
+$$\frac{\partial L}{\partial \mathbf{Z}} = \frac{\hat{\mathbf{y}} - \mathbf{y}}{N}$$
 
-The single non-zero entry of [post 18](nn-018)'s gradient, $-1/0.7$, picks out the first row of the Jacobian and rescales it into $\hat{\mathbf{y}} - \mathbf{y}$. The figure at the top of the post draws this product and the subtraction side by side.
-
-For a batch, $L$ is the mean of the $L_i$ and logit $z_{i,k}$ belongs to sample $i$ alone, so the factor $1/N$ of [post 18](nn-018) carries over unchanged:
-
-$$\frac{\partial L}{\partial \mathbf{Z}} = \frac{\hat{\mathbf{y}} - \mathbf{y}}{N}.$$
-
-The division by $N$ happens once. In the Jacobian route it is the one inside `Loss_CategoricalCrossentropy.backward`; the combined route skips that method and has to divide for itself.
+> **Watch out.** The $1/N$ used to live in the `backward` of the loss. The shortcut skips that method, so it has to divide for itself, once. In a batch of five, a forgotten division makes every entry 5 times too large, and a second one makes it 5 times too small. Neither raises an error.
 
 ### 3.1. Why this is not magic
 
-A second derivation reaches the same place without a Jacobian. With a one-hot label whose true class is $c$, the loss of the sample is $L_i = -\log \hat{y}_c$, and the identity of [section 2.2](#22-the-entries) writes it in the logits directly:
+There is a second way to the same result, without a Jacobian. Let $c$ be the true class. The loss of the sample is $-\log \hat{y}_c$, and the first formula of [Section 2.2](#22-the-entries) writes it in the logits:
 
-$$L_i = -z_c + \log \sum_{j} e^{z_j}.$$
+$$L_i = -z_c + \log \sum_{j} e^{z_j}$$
 
-For $[0.7, 0.2, 0.1]$ both forms give 0.356675. Differentiating with respect to $z_k$ takes two steps:
+Now differentiate with respect to $z_k$. The term $-z_c$ gives $-1$ when $k = c$, and 0 otherwise, which is $-y_k$. The second term gives $\hat{y}_k$, as in Section 2.2. Together: $\hat{y}_k - y_k$.
 
-- The term $-z_c$ contributes $-1$ when $k = c$ and 0 otherwise, which is exactly $-y_k$.
-- The term $\log \sum_j e^{z_j}$ contributes $\hat{y}_k$, as in [section 2.2](#22-the-entries).
+So the logarithm in the loss undoes the exponential in the softmax. An arbitrary activation and loss do not fit together like that.
 
-The sum is $\hat{y}_k - y_k$ again. The Jacobian has not disappeared; its effect is folded into the rewritten loss. The logarithm in the loss undoes the exponential in softmax, and that is why this particular pair cancels and an arbitrary activation and loss do not.
+> **Predict first.** Two samples both belong to class 0. The network gives the first $[0.4, 0.6, 0]$, rounded, and the second $[0.4, 0.3, 0.3]$. Both have the same loss, $-\log 0.4$. What about their gradients at the logits?
+>
+> - **A.** They agree at class 0 and differ at the other two
+> - **B.** They are the same
+> - **C.** They differ in all three entries
 
-The result reads easily. The entry at the true class is $\hat{y}_c - 1$, negative, and every other entry is $\hat{y}_k$, positive. Gradient descent subtracts the gradient, so the true-class logit is pushed up and the others down, each by an amount proportional to its own error, and a row sums to zero. A prediction that already equals its label has a zero gradient.
+<details>
+<summary>Check your prediction</summary>
+
+**A.** Predicted minus true gives $[-0.6, 0.6, 0]$ and $[-0.6, 0.3, 0.3]$. The *loss* reads only the probability of the true class. But through the shared denominator, every logit has a part in that probability. In the first sample, class 1 took nearly all of the missing 0.6, so it gets nearly all of the blame.
+
+</details>
+
+The entry of the true class is negative, and all others are positive. Gradient descent subtracts the gradient, so it pushes the logit of the true class up and the others down, each in proportion to its own error.
+
+> **Find the mistake.** A colleague trains a softmax network with the squared error $\sum_k (\hat{y}_k - y_k)^2$ instead of cross-entropy. "The softmax and the labels are the same as before, so $(\hat{\mathbf{y}} - \mathbf{y})/N$ is still the gradient at the logits." What is wrong with that?
+
+<details>
+<summary>Show the mistake</summary>
+
+**The other half of the cancellation is missing.** A squared error has no logarithm, so nothing divides by $\hat{y}_k$, and the factors of the Jacobian stay. For one sample of a batch of five, the measured slopes are $-0.0069$, $-0.0489$, $0.0666$ and $-0.0108$. The formula gives $0.0122$, $-0.1804$, $0.1232$ and $0.0451$. The sizes are wrong, and so are two signs.
+
+</details>
 
 ### 3.2. Why frameworks ship a combined version
 
 ![Two panels. Left, a table of the numbers each route computes for one sample: 9 against 3 at 3 classes, 1,000,000 against 1,000 at 1,000 classes, and 2,500,000,000 against 50,000 at 50,000 classes. Right, the logits 0, -800, 0 with true class 1: the softmax output 0.5, 0, 0.5, the Jacobian route's minus y over y-hat with minus infinity in the middle and the nan row it ends in, and the combined route's finite 0.5, -1, 0.5.](diagrams/02-why-combined.svg)
 
-*The gap between the two routes is a factor of $K$, the number of classes, and only the Jacobian route divides by a probability.*
+*Left, the work, counted and not timed. Right, one extreme sample, sent through both routes.*
 
-Two reasons, and both are counted or measured in this post, not timed; the figure above shows one of each.
+**Less work.** The Jacobian route fills a table of $K^2$ numbers for each sample, and the combined route needs $K$. With 50,000 classes, the size of a language model's vocabulary, that is 2.5 billion against 50,000.
 
-**Work.** The Jacobian route builds $K^2$ numbers for every sample and multiplies a row into them; the combined route computes $K$. For the spiral's three classes that is 9 against 3. At 1,000 classes it is 1,000,000 against 1,000, and at 50,000 classes, the size of a language-model vocabulary, 2,500,000,000 against 50,000 for each sample. The ratio is $K$ itself.
+**No division.** On paper, dividing by $\hat{y}$ and multiplying by it cancel. In the computer they do not, if any $\hat{y}$ was rounded to exactly 0. At a wrong class, $0/0$ has no value ([post 18](nn-018)). At the true class, $-1/0$ gives $-\infty$, and infinity times 0 has no value either. Both turn the whole row into `nan`. The combined route stays finite. So the sample that needs a correction most gets one, and no entry of $\hat{\mathbf{y}} - \mathbf{y}$ is ever larger than 1 in size.
 
-**No division.** The separate route divides by $\hat{y}$ and then multiplies by it. On paper the two cancel; in floating point they do not when $\hat{y}$ has underflowed to exactly 0, and [section 8](#8-what-can-go-wrong) shows the separate route returning `nan` where $\hat{\mathbf{y}} - \mathbf{y}$ is finite. Every entry of $\hat{\mathbf{y}} - \mathbf{y}$ lies between $-1$ and 1.
+> **Good to know.** Even without the loss, the softmax can do without the table, and use rows of $K$ numbers only. But the division by $\hat{y}$ has already happened in the loss, so this version returns `nan` as well.
 
-Framework losses go one step further. PyTorch's `CrossEntropyLoss`, for instance, takes the logits and computes the logarithm of the softmax in one step. The form $-z_c + \log \sum_j e^{z_j}$ is what makes that possible: with the max-subtraction of [post 06](nn-006) it needs no probability before the logarithm, and so no clip. The class of this series joins the two functions for the backward pass only: its forward pass still runs softmax and then the clipped loss of [post 08](nn-008). The same cancellation appears once more in the series, for sigmoid with binary cross-entropy ([post 34](nn-034)).
-
----
+PyTorch's `CrossEntropyLoss` goes further. It starts from the logits, which [Section 3.1](#31-why-this-is-not-magic) makes possible, and never stores a probability. Our class joins the two for the backward pass only.
 
 ## 4. Worked example
 
-The batch of [post 08](nn-008), three samples and three classes:
-
-| Sample | Softmax output $\hat{\mathbf{y}}$ | True class | $\mathbf{y}$ (one-hot) | $\hat{\mathbf{y}} - \mathbf{y}$ |
-|:---:|:---:|:---:|:---:|:---:|
-| 1 | $[0.7, 0.1, 0.2]$ | 0 | $[1, 0, 0]$ | $[-0.3, 0.1, 0.2]$ |
-| 2 | $[0.1, 0.5, 0.4]$ | 1 | $[0, 1, 0]$ | $[0.1, -0.5, 0.4]$ |
-| 3 | $[0.02, 0.9, 0.08]$ | 1 | $[0, 1, 0]$ | $[0.02, -0.1, 0.08]$ |
-
-Dividing by $N = 3$:
-
-$$\frac{\partial L}{\partial \mathbf{Z}} = \frac{1}{3}\begin{bmatrix} -0.3 & 0.1 & 0.2 \\ 0.1 & -0.5 & 0.4 \\ 0.02 & -0.1 & 0.08 \end{bmatrix} = \begin{bmatrix} -0.100 & 0.033 & 0.067 \\ 0.033 & -0.167 & 0.133 \\ 0.007 & -0.033 & 0.027 \end{bmatrix}.$$
-
-In code ([`worked_example.py`](codebox)):
+Here are the three samples of post 08 ([`worked_example.py`](codebox)):
 
 ```python
 import numpy as np
@@ -171,27 +195,19 @@ dinputs /= len(y_true)                         # divide by batch size
 print(dinputs)
 ```
 
-**Output:**
-
-```text
-[[-0.1         0.03333333  0.06666667]
- [ 0.03333333 -0.16666667  0.13333333]
- [ 0.00666667 -0.03333333  0.02666667]]
-```
+The second of the three lines is the advanced indexing of post 08: row $i$, column `y_true[i]`. A one-hot row is 0 everywhere else, so subtracting $\mathbf{y}$ changes one entry per row, and we never build the one-hot matrix.
 
 ![The three lines of the combined backward, as in the snippet and as in the class of section 5, above the batch they act on: the labels 0, 1, 1; the copy of the softmax output; the copy with 1 subtracted at each true class, the three changed cells outlined; and dinputs after the division by 3, rows -0.100, 0.033, 0.067; 0.033, -0.167, 0.133; 0.007, -0.033, 0.027.](diagrams/03-three-lines.svg)
 
-*Line 2 changes one entry per row, at the true class; line 3 divides every entry by the batch size.*
+*The batch after each of the three lines.*
 
-The figure follows the batch through the three lines. [Post 18](nn-018)'s gradient had one non-zero entry in each row. This one has none that is zero: the Jacobian has spread each row's single entry over all the logits. Sample 3, the most confident and correct, has the smallest gradient, and sample 2, with only 0.5 on its true class, the largest.
+The gradient of post 18 had one non-zero entry per row. Here, the softmax has spread it over all three logits. Sample 3, the most confident and correct one, gets the smallest correction, and sample 2, with 0.5 on its true class, the largest.
 
-The subtraction uses the advanced indexing of [post 08](nn-008): row $i$, column `y_true[i]`. With integer labels the one-hot matrix is never built, because subtracting $\mathbf{y}$ changes only one entry per row.
-
----
+> **Tip.** Each row of this gradient sums to zero, because its predictions sum to 1, and so does its label. `dinputs.sum(axis=1)` is a quick first look. It does not replace a gradient check.
 
 ## 5. The combined class
 
-For completeness, and for the check of [section 7](#7-make-it-run-both-routes-against-a-central-difference), the Jacobian route is a `backward` method on the softmax class of [post 06](nn-006):
+First, the long route in code, as a method of the softmax class of [post 06](nn-006). We need it for the comparison in [Section 7](#7-make-it-run-both-routes-against-a-central-difference), and not for training:
 
 ```python
     def backward(self, dvalues):
@@ -203,7 +219,7 @@ For completeness, and for the check of [section 7](#7-make-it-run-both-routes-ag
             self.dinputs[index] = single_dvalues @ jacobian
 ```
 
-It needs a Python loop over the samples, because each row has its own matrix. The series does not use it for training. It uses this class:
+Each sample has a table of its own, so there is a loop. And this is the class that the series uses from now on:
 
 ```python
 class Activation_Softmax_Loss_CategoricalCrossentropy:
@@ -232,31 +248,48 @@ class Activation_Softmax_Loss_CategoricalCrossentropy:
 
 ![The combined class between the last dense layer and the loss. Its forward card takes the logits, shape N by K, stores self.output, tagged cached, and returns the loss, one number. A purple arrow carries softmax_loss.output, N by K, down into the backward card as dvalues, and a purple arrow carries dinputs, N by K, left to the dense layer, which reads it as its dvalues. The dense layer appears twice, a forward card and a backward card joined by a dashed edge labelled the same object. A note says neither standalone backward method is called, and a key gives grey for forward, purple for backward and the cached tag.](diagrams/04-combined-class.svg)
 
-*The caller passes the cached `output` back as `dvalues`, and `dinputs` goes straight to the last dense layer.*
+*Follow the purple arrows: the predictions go in, and the gradient for the dense layer comes out.*
 
-Three things to flag, each visible in the figure.
+**`dvalues` holds the predictions,** as in post 18. You pass `softmax_loss.output`.
 
-**`forward` is a thin wrapper.** It runs the softmax of [post 06](nn-006) on the logits and the loss of [post 08](nn-008) on the result, stores the probabilities as `self.output`, and returns the batch loss. The reported loss is the number the two separate classes would give.
+**`dinputs` has the shape of the logits,** $(N, K)$. Neither of the two separate `backward` methods is called.
 
-**`dvalues` is the softmax output.** As in [post 18](nn-018), nothing comes after this class, so its upstream gradient is 1 and the argument carries the predictions: the caller passes `softmax_loss.output`. The copy keeps the subtraction from changing that array.
+> **Predict first.** We forget `.copy()` and write `self.dinputs = dvalues`. After each backward pass, the training loop computes the accuracy from `softmax_loss.output`. No prediction is exactly 0 or 1. What does it report?
+>
+> - **A.** The right accuracy
+> - **B.** 0 percent
+> - **C.** 100 percent
 
-**`dinputs` is the gradient with respect to the logits.** It has shape $(N, K)$, one row per sample and one column per class, the shape of the logits, and the last dense layer reads it as its `dvalues`. All $K$ columns are needed because column $k$ feeds the weights of output neuron $k$. `Loss_CategoricalCrossentropy.backward` and `Activation_Softmax.backward` are not called at all; calling either as well applies part of the chain twice ([section 8](#8-what-can-go-wrong)).
+<details>
+<summary>Check your prediction</summary>
 
----
+**B.** Without the copy, `dinputs` and `output` are two names for one array. After the subtraction, the entry of the true class is negative, and all others are still positive. So `argmax` never picks the true class. The gradient itself is right, and the network learns while its log says that it knows nothing.
+
+</details>
+
+> **Watch out.** The combined `dinputs` is finished. If you also send it through `Activation_Softmax.backward`, it meets the Jacobian a second time. On the batch of Section 7, two of the four signs in the first row are then wrong. The shape is right, and no error appears.
 
 ## 6. Label formats
 
-The class works on integer labels, because the subtraction is an indexing operation. One-hot labels are converted first: `np.argmax(y_true, axis=1)` returns the column of the single 1 in each row. This is the reverse of [post 18](nn-018), whose `backward` turned integer labels into one-hot rows for its division. After the conversion `y_true` is a 1-D array of class indices, and the three lines do not branch on the format.
+The three lines need integers, so one-hot labels are converted first. `np.argmax(y_true, axis=1)` finds the column of the 1 in each row.
 
-Two inputs pass the check on the number of dimensions and are still wrong. Integer labels stored as an $(N, 1)$ column are taken for one-hot rows, as in posts [08](nn-008) and [18](nn-018). Soft labels such as $[0.9, 0.05, 0.05]$ are two-dimensional as well, and `argmax` reduces each to its largest entry. The derivation of [section 3](#3-the-cancellation) does hold for them, since it needed only a label row that sums to 1, but the code for it is `(dvalues - y_true) / samples`, not an index, and `forward` would have to change with it: the multiply-and-sum path of [post 08](nn-008) reports the cross-entropy for one-hot rows only. The series uses hard labels only; [section 8](#8-what-can-go-wrong) measures both failures.
+> **Watch out.** Any array with two dimensions counts as one-hot here, and two kinds are not. A column of integers, of shape $(N, 1)$, becomes class 0 everywhere. A **soft label** such as $[0.9, 0.05, 0.05]$ is rounded to $[1, 0, 0]$. For the prediction $[0.7, 0.1, 0.2]$, the class then returns $[-0.3, 0.1, 0.2]$, where $[-0.2, 0.05, 0.15]$ would be right.
 
----
+The *formula* is fine with soft labels, because the derivation only needed a row that sums to 1. The code for them would be `(dvalues - y_true) / samples`. The loss in `forward` would have to change as well ([post 08](nn-008), section 5.2), so this series keeps to hard labels.
 
 ## 7. Make it run: both routes against a central difference
 
-[`combined_class.py`](codebox) holds the two `backward` methods of [section 5](#5-the-combined-class) with the softmax class of [post 06](nn-006) and the loss classes of posts [08](nn-008) and [18](nn-018) around them. It needs NumPy only and runs in under a second.
+Is the shortcut exact, or only close? [`combined_class.py`](codebox) draws five random samples with four classes, in float64, and computes $\partial L / \partial \mathbf{Z}$ in three ways: with the combined class, with the two separate `backward` methods, and with the central difference of post 10, which moves each of the 20 logits by $h = 10^{-5}$.
 
-The script draws five rows of four logits and five labels in float64 from a generator with seed 4, chosen so that the five labels cover all four classes. It computes $\partial L / \partial \mathbf{Z}$ three ways: with the combined class, with [post 18](nn-018)'s loss `backward` followed by the softmax `backward`, and with the central difference of [post 10](nn-010) ($h = 10^{-5}$), which nudges each of the 20 logits in turn and divides the change in the loss returned by `forward` by $2h$.
+| Compared with the combined class | Largest gap |
+|---|:---:|
+| the Jacobian route | $2.8 \times 10^{-17}$ |
+| the central difference | $2.3 \times 10^{-11}$ |
+
+So this is the same derivative, and not an approximation: the first gap is rounding. The central difference measures the *mean* loss, so it confirms the single division by $N$ as well. One-hot labels give the same result.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 labels: [1 2 1 3 0]  loss: 1.891199
@@ -274,74 +307,63 @@ section 4 batch, largest |combined - Jacobian route| = 5.55e-17
 numbers built: Jacobian route 80  combined 20
 ```
 
-The two analytic routes differ by rounding in the last bit, on this batch and on the batch of [section 4](#4-worked-example). That is the statement that the shortcut is exact and not an approximation. Both agree with the measured slopes to about $2 \times 10^{-11}$, for integer and for one-hot labels, and since the measurement differentiates the batch mean, it confirms the single division by $N$ as well. The Jacobian route built $5 \times 4^2 = 80$ numbers to get there and the combined route 20.
+</details>
 
-Three more scripts in the same directory print the other numbers of this post, each in under a second: `softmax_jacobian.py` (sections [2](#2-the-softmax-jacobian) and [3](#3-the-cancellation)), `worked_example.py` ([section 4](#4-worked-example)), and `what_can_go_wrong.py` ([section 8](#8-what-can-go-wrong)).
+> **Tip.** If such a check fails on a single sample, look at its true class. Below the clip of post 08, the reported loss is flat, and the measured slopes are 0. `backward` still returns the slope of the loss without the clip, and that is the one you want ([`what_can_go_wrong.py`](codebox)).
 
----
+## Case file: twelve thousand keys
 
-## 8. What can go wrong?
+The key shop below is invented, and so is its story. The rules that you need come from this post.
 
-[`what_can_go_wrong.py`](codebox) runs each case on the seeded batch of [section 7](#7-make-it-run-both-routes-against-a-central-difference) unless another input is named.
+A customer puts a key under the camera, and a small network names the blank, the uncut key from which the copy will be made. For years, it knew 40 blanks. Now the shop has a catalogue with 12,000, and trains the network again, on an old computer with 2 GB of memory. A batch has 64 photos with one-hot labels, and softmax and loss each run their own `backward`. In the very first step, `Activation_Softmax.backward` stops with an error: NumPy cannot get 1.07 GiB for an array of shape (12000, 12000).
 
-- **The division by $N$ is left out, or done twice.** Without `self.dinputs /= samples` every entry is exactly 5 times the measured slope at $N = 5$. A second division, in a layer or an optimiser, leaves 0.2 times the slope. Neither raises an error or changes the direction of the step.
+"Too many photos at once," says the apprentice. "I will take 4 instead of 64."
 
-- **The standalone `backward` methods are called as well.** Passing the combined `dinputs` through `Activation_Softmax.backward` multiplies a finished gradient by the Jacobian a second time. The first row changes from `[0.0122 -0.1804 0.1232 0.0451]` to `[-0.0035 -0.0244 0.0333 -0.0054]`, with two signs flipped, and the largest gap to the central difference is 0.183. The shape is right, so nothing complains.
+> **Case question 1.** What does the smaller batch do for the memory that the Jacobians need?
+>
+> - **A.** A sixteenth is enough, because every photo has a table of its own
+> - **B.** Nothing, because the tables are built one after the other
+> - **C.** Each table shrinks, because fewer photos share it
 
-- **A soft label is passed.** For the label $[0.9, 0.05, 0.05]$ and the prediction $[0.7, 0.1, 0.2]$:
+<details>
+<summary>Check your answer</summary>
 
-```text
-   combined class:       [[-0.3  0.1  0.2]]
-   Jacobian route:       [[-0.2   0.05  0.15]]
-   central difference:   [[-0.2   0.05  0.15]]
-```
+**B.** The loop works on one photo at a time, so a smaller batch means fewer rounds, and not smaller ones. The size of a table comes from the number of classes: $12{,}000^2$ is 144 million numbers of 8 bytes each. With 40 blanks, a table had 1,600 numbers, and nobody noticed it.
 
-The class returns the gradient for the hard label $[1, 0, 0]$. The measured slopes of the cross-entropy $-\sum_k y_k \log \hat{y}_k$ are $\hat{\mathbf{y}} - \mathbf{y}$ with the soft label, which the Jacobian route reproduces because [post 18](nn-018)'s `backward` keeps the general division.
+</details>
 
-- **Integer labels arrive as a column.** With the labels `[1 2 1 3 0]` reshaped to $(5, 1)$, `argmax` over a row of one number returns 0 every time, so the 1 is subtracted in column 0 of every row. The largest gap to the central difference is 0.200, which is $1/N$, and no error is raised. `y.ravel()` restores the right answer.
+You put the combined class in. It needs 12,000 numbers per photo, and the training runs. The apprentice has tested it: "Every row of `dinputs` sums to zero, as it should. So the gradient is right."
 
-- **A probability is exactly zero.** The logits $[0, -800, 0]$ with true class 1 give the softmax output `[0.5 0. 0.5]`:
+> **Case question 2.** Which of these mistakes would that test have noticed?
+>
+> - **A.** The division by the batch size is missing
+> - **B.** The old softmax `backward` still runs, on the finished `dinputs`
+> - **C.** `backward` was given the logits instead of the predictions
 
-```text
-   Jacobian route: [[nan nan nan]]
-   raised:         RuntimeWarning: divide by zero encountered in divide
-   raised:         RuntimeWarning: invalid value encountered in matmul
-   combined class: [[ 0.5 -1.   0.5]]
-```
+<details>
+<summary>Check your answer</summary>
 
-The separate route computes $-1/0 = -\infty$ and then multiplies it by Jacobian entries that are 0, which is `nan`. The combined class returns $\hat{\mathbf{y}} - \mathbf{y}$, the correct gradient, and the sample that most needs a correction gets the largest one.
+**C.** Predictions sum to 1, and logits in general do not, so the rows would no longer sum to zero. With A, every entry is 64 times too large, and 64 times zero is still zero. With B, the result is a mixture of rows of the Jacobian, and each of those sums to zero as well.
 
-- **The gradient is expected to follow the clipped loss.** For the logits $[-20, 0, 0]$ with true class 0, the true-class probability is $1.031 \times 10^{-9}$, below the lower clip bound of [post 08](nn-008). `forward` reports 16.1181 where the unclipped loss is 20.6931, and the reported number is flat there: its measured slopes are `[0. 0. 0.]`. `backward` returns `[-1. 0.5 0.5]`, the gradient of the unclipped loss. The clip changes the number that is logged and leaves the gradient alone, which is the useful behaviour; a gradient check on such a sample fails for a reason that is not a bug.
+</details>
 
-- **The formula is used with another loss.** The cancellation belongs to softmax with cross-entropy. For softmax followed by a squared error against the one-hot labels, the measured slopes of the first row are `[-0.0069 -0.0489 0.0666 -0.0108]` and $(\hat{\mathbf{y}} - \mathbf{y})/N$ is `[0.0122 -0.1804 0.1232 0.0451]`: different sizes and, in two places, different signs.
+<details>
+<summary>Close the case</summary>
 
----
+You sign the combined class, and add a better test. On a small copy of the network with five blanks and a batch of several photos, `dinputs` is compared with a central difference, which would show all three mistakes. The batch stays at 64. Until photos of known keys show that the network can tell 12,000 blanks apart, the locksmith holds every blank against the original before cutting.
 
-## 9. Summary
-
-| Concept | Takeaway |
-|---|---|
-| Derivative of the exponential | $\frac{d}{dx} e^x = e^x$ |
-| Softmax Jacobian | $\hat{y}_k(1 - \hat{y}_k)$ on the diagonal, $-\hat{y}_k \hat{y}_j$ off it; full, symmetric, columns sum to zero |
-| Jacobian route | `-y / y_hat`, then one $K \times K$ matrix and one product per sample; $N K^2$ numbers |
-| The cancellation | each $1/\hat{y}_k$ meets a factor $\hat{y}_k$, and the label row sums to 1 |
-| Combined gradient | $\partial L / \partial \mathbf{Z} = (\hat{\mathbf{y}} - \mathbf{y})/N$; $N K$ numbers, no division by a prediction |
-| Second derivation | $L_i = -z_c + \log \sum_j e^{z_j}$, differentiated term by term |
-| The class | copy the softmax output, subtract 1 at the true class, divide by $N$ once |
-| Exactness | equal to the Jacobian route to rounding; $2 \times 10^{-11}$ from a central difference |
-
----
+</details>
 
 ## Common pitfalls
 
-1. **Forgetting to divide by `samples`.** The combined class replaces the loss `backward`, which is where the $1/N$ lived. Without it the gradient is $N$ times too large.
-2. **Calling the standalone `backward` methods too.** The combined `dinputs` goes straight to the last dense layer. Passing it through the softmax or the loss `backward` gives a wrong gradient of the right shape.
-3. **Using $\hat{\mathbf{y}} - \mathbf{y}$ with another activation or loss.** The cancellation is a property of softmax with cross-entropy (and of sigmoid with binary cross-entropy), not of output layers in general.
-4. **Passing soft labels or an $(N, 1)$ column.** Both are two-dimensional, both go through `argmax`, and both produce a wrong gradient without an error.
-5. **Reading `dvalues` as a gradient.** In this class it is the softmax output; the upstream gradient is 1.
-6. **Treating the shortcut as an approximation.** It is the same derivative as the Jacobian route, equal to rounding, and better behaved when a probability underflows.
+A last look at the traps, each of which you have now met:
 
----
+1. Using $\hat{\mathbf{y}} - \mathbf{y}$ behind a softmax when the loss is not cross-entropy.
+2. Leaving out `.copy()`, so that the predictions are overwritten.
+3. Sending the finished `dinputs` through the softmax `backward` as well.
+4. Leaving out the division by $N$, which the loss `backward` no longer does for you.
+5. Passing soft labels, or integers in a column.
+6. Trusting row sums of zero as proof of a right gradient.
 
 ## Further reading
 
@@ -350,8 +372,6 @@ The separate route computes $-1/0 = -\infty$ and then multiplies it by Jacobian 
 - Goodfellow, I., Bengio, Y., and Courville, A., *[Deep Learning](https://www.deeplearningbook.org/contents/mlp.html)*, section 6.2.2.3 (MIT Press, 2016).
 - Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 9 (2020).
 - PyTorch documentation, [`torch.nn.CrossEntropyLoss`](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html) (latest).
-
----
 
 ## What to read next
 

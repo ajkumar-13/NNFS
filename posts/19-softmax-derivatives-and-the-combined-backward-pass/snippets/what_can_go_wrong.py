@@ -1,6 +1,7 @@
-"""Post 19, section 8: seven ways to get the combined backward wrong, each measured.
+"""Seven cases around the combined backward: mistakes that raise no error, and two extreme samples.
 
-Needs only NumPy. The classes are imported from combined_class.py in the same directory.
+Each result stands beside a central difference or beside the correct gradient. In cases 5 and 6 the combined
+class is the one that is right. The classes come from combined_class.py.
 """
 import warnings
 
@@ -21,7 +22,7 @@ def combined(logits, y):
 
 
 def jacobian_route(logits, y):
-    """The loss backward of post 18, then the softmax backward."""
+    """The backward of the loss, then the backward of the softmax."""
     activation, loss_fn = Activation_Softmax(), Loss_CategoricalCrossentropy()
     activation.forward(logits)
     loss_fn.backward(activation.output, y)

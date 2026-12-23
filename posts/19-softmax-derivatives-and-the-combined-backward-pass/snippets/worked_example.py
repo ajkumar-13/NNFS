@@ -1,6 +1,7 @@
-"""Post 19, section 4: the combined gradient of a batch of three, in three lines.
+"""The gradient of softmax and cross-entropy together, for a batch of three samples, in three lines.
 
-Needs only NumPy.
+Each row of the result has one negative entry, at the true class, and sums to zero. The last line shows that
+the predictions themselves were not changed.
 """
 import numpy as np
 

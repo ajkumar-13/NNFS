@@ -1,6 +1,7 @@
-"""Post 19, sections 5 to 7: the softmax backward, the combined class, and a check of both.
+"""The softmax backward, the combined softmax and loss class, and a check of both.
 
-Needs only NumPy.
+The gradient at the logits is computed in three ways: by the combined class, by the two separate backward
+methods, and by a central difference, which uses only the forward pass. Look at the largest gaps between them.
 """
 import numpy as np
 
@@ -109,7 +110,7 @@ if __name__ == "__main__":
     loss = softmax_loss.forward(logits, y)
     softmax_loss.backward(softmax_loss.output, y)
 
-    # Route 2: the loss backward of post 18, then the softmax backward.
+    # Route 2: the backward of the loss, then the backward of the softmax.
     activation = Activation_Softmax()
     loss_fn = Loss_CategoricalCrossentropy()
     activation.forward(logits)
@@ -129,7 +130,7 @@ if __name__ == "__main__":
     softmax_loss.backward(softmax_loss.output, np.eye(4)[y])
     print("largest |one-hot labels - central difference| =", f"{np.abs(softmax_loss.dinputs - measured).max():.2e}")
 
-    # The worked batch of section 4, through both routes.
+    # The three samples of the worked example, through both routes.
     worked = np.array([[0.7, 0.1, 0.2], [0.1, 0.5, 0.4], [0.02, 0.9, 0.08]])
     worked_y = np.array([0, 1, 1])
     softmax_loss.backward(worked, worked_y)

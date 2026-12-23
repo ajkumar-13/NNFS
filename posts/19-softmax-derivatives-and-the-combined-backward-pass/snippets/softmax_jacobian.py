@@ -1,6 +1,8 @@
-"""Post 19, sections 2 and 3: the softmax Jacobian, and what cross-entropy does to it.
+"""The softmax Jacobian, and what the gradient of the cross-entropy does to it.
 
-Needs only NumPy.
+The Jacobian is the table of all slopes: row k is an output, column j a logit. The script builds it for one
+sample and compares it with measured slopes. Then it multiplies the gradient of the loss by the table: look at
+the last two rows of that block, which are the same.
 """
 import numpy as np
 
@@ -37,7 +39,7 @@ print("column sums:", jacobian.sum(axis=0) + 0.0, " symmetric:", bool(np.allclos
 print()
 print("== Section 3: the cross-entropy gradient times the Jacobian, true class 0")
 y = np.array([1.0, 0.0, 0.0])
-dvalues = -y / y_hat                            # post 18: the gradient with respect to y_hat
+dvalues = -y / y_hat                            # the gradient of the loss with respect to y_hat
 print("dvalues           =", dvalues + 0.0)
 print("dvalues @ J       =", dvalues @ jacobian)
 print("y_hat - y         =", y_hat - y)
