@@ -56,7 +56,7 @@ assert f"{XMIN:.2f}" == "-2.84" and PLAIN[:, 0].min() > 1.4
 LEVELS = [2, 8, 18, 32, 50, 72, 100]                                     # semi-axes 2, 4, ..., 12 and 14.14 along x
 
 fig = Figure(
-    "01-ravine-paths", "Same bounce across, twice the travel along the floor",
+    "01-ravine-paths", "100 steps on the ravine, without and with momentum",
     "Two charts of the ravine L(x, y) = (x squared + 100 y squared)/2, x from minus 4 to 11 along the floor, y "
     "from minus 1.2 to 1.2 across it, drawn at twice the scale of x, with the elliptical contours L = 2, 8, 18, 32, "
     "50, 72 and 100 and the minimum at (0, 0). Both paths start at (10, 1), where L is 100, and take 100 steps with "
@@ -109,5 +109,4 @@ fig.legend(296, A.y - 12, [dict(color="weight", label="start, (10, 1)", mark="ci
                                       dict(color="border", label=rich("contours of ", var("L")), mark="line")],
            direction="row")
 
-fig.caption("Momentum keeps the bounce across about the same and doubles the distance covered along the floor.")
 fig.write()

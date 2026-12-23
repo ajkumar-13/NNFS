@@ -1,10 +1,8 @@
-"""Post 24, section 7: decay only against decay plus momentum 0.9, over five seeds.
+"""Decay alone against decay with momentum 0.9, from five seeds.
 
-The setup and the 10,001 epochs are those of momentum_sgd.py. Each run calls np.random.seed(s)
-after nnfs.init(), so the data and the initial weights both change with the seed. Seed 0
-reproduces the documented run.
-
-Needs NumPy and the nnfs package. Ten full runs: about 70 seconds.
+The network and the 10,001 epochs are those of momentum_sgd.py. The seed sets both the data and the
+starting weights, and seed 0 repeats the run of that script. In the table, look for what holds on
+every seed and what does not: the last lines count it. Ten full runs take about 70 seconds.
 """
 import nnfs
 

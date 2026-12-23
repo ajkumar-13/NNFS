@@ -63,7 +63,7 @@ for b in BETAS:
                      f"accuracy {P(min(acc))} to {P(max(acc))} percent (seed 0 {P(ROWS[b][0][1])}), mean "
                      f"{P(MEANS[b])}")
 fig = Figure(
-    "04-beta-over-seeds", "On the spiral, 0.5 and 0.9 help and 0.99 does not",
+    "04-beta-over-seeds", "Four momentum coefficients on the spiral, five seeds each",
     "Two dot charts, one row per momentum coefficient, each row a band from the lowest to the highest of five "
     "seeds with one tick per seed and a dot for seed 0. Left the final loss on an axis from 0 to 1.1, right the "
     "accuracy in percent from 30 to 100, with the mean accuracy printed at the right. " + "; ".join(desc_rows) + ".",
@@ -91,5 +91,4 @@ with fig.data():
 fig.legend(la.x, 468, [dict(color="output", label="five seeds, one tick each", mark="band"),
                             dict(color="output", label="seed 0, the documented run", mark="circle")],
            direction="row")
-fig.caption("Every coefficient is spread over its five seeds; only 0.99 is below no momentum in accuracy every time.")
 fig.write()

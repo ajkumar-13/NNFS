@@ -1,10 +1,11 @@
-"""Post 24, sections 5 to 7: Optimizer_SGD with momentum, the training loop, and the documented run.
+"""Optimizer_SGD with momentum, and the spiral network trained without and with it.
 
-Contents: the network classes of posts 16 and 19, unchanged; Optimizer_SGD of post 23 with a
-momentum argument added; train(), one full-batch run of the shared setup of Part VI that also
-records what the path does; and the documented run, decay only against decay plus momentum 0.9.
+The network classes are those of posts 16 and 19, and Optimizer_SGD is that of post 23 with one
+more argument, momentum. train() makes one run and also records its path: the highest loss, how
+often the loss rose, and how many steps pointed against the step before.
 
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). Takes about 15 seconds.
+The script trains the network twice from seed 0, with decay alone and with decay and momentum 0.9.
+Compare the losses at epoch 1000, and then the last table. It takes about 15 seconds.
 """
 import numpy as np
 import nnfs
@@ -207,7 +208,7 @@ def train(optimizer, seed=0, epochs=10001):
         optimizer.update_params(dense2)
         optimizer.post_update_params()
 
-        # Bookkeeping for the post: does this step point against the one before it?
+        # Does this step point against the one before it? A negative dot product says yes.
         new_position = flat_parameters((dense1, dense2))
         step = new_position - position
         opposed.append(step @ previous_step < 0)

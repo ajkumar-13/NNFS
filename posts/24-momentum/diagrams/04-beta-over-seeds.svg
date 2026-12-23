@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-04-beta-over-seeds-title" aria-describedby="nn-04-beta-over-seeds-desc">
-<title id="nn-04-beta-over-seeds-title">On the spiral, 0.5 and 0.9 help and 0.99 does not</title>
+<title id="nn-04-beta-over-seeds-title">Four momentum coefficients on the spiral, five seeds each</title>
 <desc id="nn-04-beta-over-seeds-desc">Two dot charts, one row per momentum coefficient, each row a band from the lowest to the highest of five seeds with one tick per seed and a dot for seed 0. Left the final loss on an axis from 0 to 1.1, right the accuracy in percent from 30 to 100, with the mean accuracy printed at the right. beta 0: loss 0.7310 to 0.9107 (seed 0 0.7612), accuracy 58.0 to 69.3 percent (seed 0 64.7), mean 64.5; beta 0.5: loss 0.3661 to 0.7216 (seed 0 0.5531), accuracy 71.3 to 85.7 percent (seed 0 78.0), mean 80.2; beta 0.9: loss 0.0865 to 0.5986 (seed 0 0.1209), accuracy 68.7 to 98.0 percent (seed 0 95.7), mean 83.4; beta 0.99: loss 0.5612 to 1.0237 (seed 0 0.7509), accuracy 39.0 to 67.7 percent (seed 0 58.7), mean 54.5.</desc>
 <style>
   :root {
@@ -139,7 +139,7 @@
 <marker id="nn-04-beta-over-seeds-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="584">On the spiral, 0.5 and 0.9 help and 0.99 does not</text>
+<text x="40" y="48" class="t-title" data-w="715">Four momentum coefficients on the spiral, five seeds each</text>
 <text x="40" y="76" class="t-subtitle" data-w="677">The spiral, 10,001 epochs, learning rate 1.0 with decay 0.001; seeds 0 to 4 for each coefficient.</text>
 <g data-grid="skip">
 <path d="M128,128V408M204.36,128V408M280.73,128V408M357.09,128V408M433.45,128V408" class="gridline"/>
@@ -208,5 +208,4 @@
 <text x="160" y="468" class="t-label" data-w="165">five seeds, one tick each</text>
 <circle cx="368" cy="464" r="5" class="f-green s-surface w1"/>
 <text x="392" y="468" class="t-label" data-w="189">seed 0, the documented run</text>
-<text x="40" y="504" class="t-note" data-w="688">Every coefficient is spread over its five seeds; only 0.99 is below no momentum in accuracy every time.</text>
 </svg>

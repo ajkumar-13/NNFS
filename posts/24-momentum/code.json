@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-024",
+  "questions": [
+    {
+      "id": "nn-024-q20",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "4",
+      "est_minutes": 15,
+      "tags": [
+        "fix",
+        "velocity-buffer",
+        "design"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A colleague keeps the velocities inside the optimiser and not on the layers. The class below works for a network with one dense layer. With two layers of different shapes it stops with an error, and with two layers of the same shape it runs and trains badly. Find the cause and repair the class. The velocities must stay inside the optimiser, so that a new optimiser always starts from zero. The tests compare the weights and biases of one, two and three layers with the rule of the post, with and without decay.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import numpy as np\n\n\nclass Optimizer_SGD:\n\n    def __init__(self, learning_rate=1.0, decay=0.0, momentum=0.0):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.decay = decay\n        self.momentum = momentum\n        self.iterations = 0\n        self.weight_velocity = 0.0\n        self.bias_velocity = 0.0\n\n    def pre_update_params(self):\n        if self.decay:\n            self.current_learning_rate = self.learning_rate / (1.0 + self.decay * self.iterations)\n\n    def update_params(self, layer):\n        self.weight_velocity = self.momentum * self.weight_velocity - self.current_learning_rate * layer.dweights\n        self.bias_velocity = self.momentum * self.bias_velocity - self.current_learning_rate * layer.dbiases\n\n        layer.weights += self.weight_velocity\n        layer.biases += self.bias_velocity\n\n    def post_update_params(self):\n        self.iterations += 1\n",
+      "solution": "import numpy as np\n\n\nclass Optimizer_SGD:\n\n    def __init__(self, learning_rate=1.0, decay=0.0, momentum=0.0):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.decay = decay\n        self.momentum = momentum\n        self.iterations = 0\n        # One pair of velocities for each layer. The layer object itself is the key.\n        self.velocities = {}\n\n    def pre_update_params(self):\n        if self.decay:\n            self.current_learning_rate = self.learning_rate / (1.0 + self.decay * self.iterations)\n\n    def update_params(self, layer):\n        # A layer that is not in the dictionary yet starts from a velocity of zero.\n        weight_velocity, bias_velocity = self.velocities.get(layer, (0.0, 0.0))\n\n        weight_velocity = self.momentum * weight_velocity - self.current_learning_rate * layer.dweights\n        bias_velocity = self.momentum * bias_velocity - self.current_learning_rate * layer.dbiases\n        self.velocities[layer] = (weight_velocity, bias_velocity)\n\n        layer.weights += weight_velocity\n        layer.biases += bias_velocity\n\n    def post_update_params(self):\n        self.iterations += 1\n",
+      "tests": "import numpy as np\n\n\nclass Stand_In:\n    \"\"\"What the optimiser needs of a layer.\"\"\"\n\n    def __init__(self, shape, seed):\n        rng = np.random.default_rng(seed)\n        self.weights = rng.normal(size=shape)\n        self.biases = rng.normal(size=(1, shape[1]))\n\n\ndef check(shapes, learning_rate, decay, momentum, steps=4, optimizer=None, first_step=None):\n    \"\"\"Train several layers with one optimiser, and compare each with the rule written out.\"\"\"\n    layers = [Stand_In(shape, k) for k, shape in enumerate(shapes)]\n    first_step = first_step or [0] * len(layers)          # the step at which each layer is first updated\n    expected = [[a.weights.copy(), a.biases.copy(), 0.0, 0.0] for a in layers]\n    optimizer = optimizer or Optimizer_SGD(learning_rate=learning_rate, decay=decay, momentum=momentum)\n    rng = np.random.default_rng(99)\n    for t in range(steps):\n        rate = learning_rate / (1.0 + decay * t)\n        optimizer.pre_update_params()\n        for layer, e, start in zip(layers, expected, first_step):\n            if t < start:\n                continue\n            layer.dweights = rng.normal(size=layer.weights.shape)\n            layer.dbiases = rng.normal(size=layer.biases.shape)\n            e[2] = momentum * e[2] - rate * layer.dweights\n            e[3] = momentum * e[3] - rate * layer.dbiases\n            e[0], e[1] = e[0] + e[2], e[1] + e[3]\n            optimizer.update_params(layer)\n        optimizer.post_update_params()\n    for k, (layer, e) in enumerate(zip(layers, expected)):\n        assert np.allclose(layer.weights, e[0]), f\"layer {k} of {len(layers)}: the weights differ from the rule\"\n        assert np.allclose(layer.biases, e[1]), f\"layer {k} of {len(layers)}: the biases differ from the rule\"\n    return layers\n\n\ncheck([(2, 3)], 0.5, 0.0, 0.9)                              # one layer\ncheck([(3, 3), (3, 3)], 0.5, 0.0, 0.9)                      # two layers of the same shape\ncheck([(2, 5), (5, 4), (4, 3)], 0.5, 0.25, 0.9)             # three shapes, with decay\ncheck([(3, 3), (3, 3)], 0.5, 0.0, 0.9, first_step=[0, 2])   # a layer that joins later starts from zero\ncheck([(2, 3), (3, 3)], 0.5, 0.25, 0.0)                     # without momentum: gradient descent with decay\n\n# The velocities belong to the optimiser: a new one starts from zero on a layer that was used before.\nlayer = check([(2, 3)], 0.5, 0.0, 0.9)[0]\nbefore = layer.weights.copy()\nlayer.dweights, layer.dbiases = np.ones((2, 3)), np.ones((1, 3))\nOptimizer_SGD(learning_rate=0.5, momentum=0.9).update_params(layer)\nassert np.allclose(layer.weights, before - 0.5), \"a new optimiser finds the velocity of an earlier run\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 4: every parameter array needs a velocity of its own. The class has one weight velocity and one bias velocity for the whole network, so the second layer goes on from the velocity of the first. If the shapes differ, NumPy usually cannot add the two arrays. If they agree, the layers mix up their histories, and no error appears. A dictionary with one entry for each layer repairs this. The post avoids the dictionary by storing the buffers on the layers.",
+      "hints": [
+        "Follow `self.weight_velocity` through one training step with two layers. Whose velocity does it hold when the second layer is updated?",
+        "The optimiser needs one pair of velocities for each layer. A dictionary can hold them, with the layer object as the key."
+      ]
+    }
+  ]
+}

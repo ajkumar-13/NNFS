@@ -1,11 +1,12 @@
-"""Post 24, sections 1 to 3 and 8: momentum on a ravine with two parameters.
+"""Momentum on a ravine with two parameters: the first steps, 100 steps, the formula, the two conventions.
 
-The loss is L(x, y) = (x**2 + 100 * y**2) / 2: a gentle slope along x, the floor of the ravine,
-and steep walls along y. Its gradient is (x, 100 * y) and its minimum is at (0, 0). Every path
-starts at (10, 1) and is produced by the Optimizer_SGD class of momentum_sgd.py, driven through
-a stand-in for a layer. Nothing here is random, and nnfs.init() is not called: float64 throughout.
+The loss is L(x, y) = (x**2 + 100 * y**2) / 2. It is gentle along x, the floor of the ravine, and
+steep along y, across it. The gradient is (x, 100 * y), and the minimum is at (0, 0). Every path
+starts at (10, 1) and is made by the Optimizer_SGD class of momentum_sgd.py, which gets a small
+stand-in instead of a layer. Nothing here is random, and all numbers are float64.
 
-Needs NumPy (momentum_sgd.py also imports the nnfs package). Runs in about a second.
+Look first at the second step: with momentum, its part across is zero. Then compare the travel
+across and the travel along after 100 steps. It takes about a second.
 """
 import numpy as np
 
@@ -72,7 +73,7 @@ if __name__ == "__main__":
     for beta in (0.0, 0.5, 0.9, 0.99):
         path = run(Optimizer_SGD(learning_rate=alpha, momentum=beta), 100)
         steps = np.diff(path, axis=0)
-        across = steps[np.abs(steps[:, 1]) > 1e-9, 1]       # leaves out steps that are rounding residue
+        across = steps[np.abs(steps[:, 1]) > 1e-9, 1]       # steps this small are rounding residue
         reversals = int(np.sum(across[1:] * across[:-1] < 0))
         print(f"{beta:4.2f}  {path[-1, 0]:7.4f}  {abs(path[-1, 1]):.2e}  {loss(path[-1]):9.4f}"
               f"  {np.abs(steps[:, 1]).sum():13.3f}  {np.abs(steps[:, 0]).sum():12.3f}  {reversals:25d}")
@@ -119,7 +120,7 @@ if __name__ == "__main__":
         for t in range(100):
             rate = alpha / (1.0 + decay * t)
             g = CURVATURE * theta
-            u = beta * u + g                            # the gradient goes in unscaled
+            u = beta * u + g                            # the gradient goes in without a learning rate
             theta = theta - rate * u                    # the learning rate enters at the step
             other.append(theta.copy())
         other = np.concatenate(other)

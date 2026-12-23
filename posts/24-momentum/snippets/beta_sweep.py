@@ -1,9 +1,8 @@
-"""Post 24, section 8: the momentum coefficients 0.5 and 0.99 over the five seeds of seed_spread.py.
+"""The momentum coefficients 0.5 and 0.99, on the five seeds of seed_spread.py.
 
-Same setup, same 10,001 epochs, same decay of 1e-3. seed_spread.py holds the rows for no
-momentum and for 0.9; this script adds 0.5 and 0.99.
-
-Needs NumPy and the nnfs package. Ten full runs: about 70 seconds.
+Network, epochs, learning rate and decay are those of seed_spread.py, which has the runs without
+momentum and with 0.9. Compare the accuracies of 0.99 with the runs without momentum there: more
+memory is not always better. Ten full runs take about 70 seconds.
 """
 import nnfs
 

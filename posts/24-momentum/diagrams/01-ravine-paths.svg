@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="nn-01-ravine-paths-title" aria-describedby="nn-01-ravine-paths-desc">
-<title id="nn-01-ravine-paths-title">Same bounce across, twice the travel along the floor</title>
+<title id="nn-01-ravine-paths-title">100 steps on the ravine, without and with momentum</title>
 <desc id="nn-01-ravine-paths-desc">Two charts of the ravine L(x, y) = (x squared + 100 y squared)/2, x from minus 4 to 11 along the floor, y from minus 1.2 to 1.2 across it, drawn at twice the scale of x, with the elliptical contours L = 2, 8, 18, 32, 50, 72 and 100 and the minimum at (0, 0). Both paths start at (10, 1), where L is 100, and take 100 steps with learning rate 0.019. Top, no momentum: the path zig-zags from wall to wall while it creeps along the floor and ends at x = 1.4686 with loss 1.0784; it travels 18.999 across and 8.531 along, and the across step reverses 99 times. Bottom, momentum 0.9: the zig-zag holds still on every second step, the path runs past the minimum to x = minus 2.84 and comes back, and ends at x = 0.0523 with loss 0.0027; it travels 18.902 across and 17.834 along, and the across step reverses 49 times. A key above the charts names the start, the point after 100 steps, the minimum and the contours.</desc>
 <style>
   :root {
@@ -143,7 +143,7 @@
 <clipPath id="nn-01-ravine-paths-clip-4"><rect x="96" y="408" width="592" height="200"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="640">Same bounce across, twice the travel along the floor</text>
+<text x="40" y="48" class="t-title" data-w="649">100 steps on the ravine, without and with momentum</text>
 <text x="40" y="76" class="t-subtitle" data-w="685"><tspan class="i">L</tspan> = (<tspan class="i">x</tspan><tspan class="sub" dy="-6">2</tspan><tspan dy="6">​</tspan> + 100<tspan class="i">y</tspan><tspan class="sub" dy="-6">2</tspan><tspan dy="6">​</tspan>)/2 from (10, 1), learning rate 0.019, 100 steps. <tspan class="i">y</tspan> is drawn at twice the scale of <tspan class="i">x</tspan>.</text>
 <g data-grid="skip">
 <path d="M96,319.33H688M96,236H688M96,152.67H688" class="gridline"/>
@@ -300,5 +300,4 @@
 <text x="632" y="124" class="t-label" data-w="105">minimum, (0, 0)</text>
 <path d="M768,120 H792" class="s-border w15 nofill"/>
 <text x="800" y="124" class="t-label" data-w="89">contours of <tspan class="i">L</tspan></text>
-<text x="40" y="684" class="t-note" data-w="693">Momentum keeps the bounce across about the same and doubles the distance covered along the floor.</text>
 </svg>

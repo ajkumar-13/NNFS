@@ -1,9 +1,9 @@
-"""Post 24, section 10: four mistakes with a velocity buffer, measured on the ravine of ravine.py.
+"""Four mistakes with a velocity, measured on the ravine of ravine.py.
 
-Each mistake is a subclass of Optimizer_SGD or a misuse of it, run from (10, 1) with a learning
-rate of 0.019 and a momentum coefficient of 0.9. Nothing here is random; float64 throughout.
-
-Needs NumPy (momentum_sgd.py also imports the nnfs package). Runs in about a second.
+Every run starts at (10, 1) with a learning rate of 0.019, and with a momentum coefficient of 0.9
+where nothing else is said. None of the four raises an error, so look at what gives each one away:
+a path that equals plain gradient descent, a loss that explodes, a first step that is not a
+gradient step, and a loss that never settles. Nothing here is random. It takes about a second.
 """
 import numpy as np
 
@@ -14,7 +14,7 @@ ALPHA = 0.019
 
 
 class Buffer_Recreated(Optimizer_SGD):
-    """Mistake 1: the buffers are zeroed on every call instead of on the first one."""
+    """Mistake 1: the buffers are set to zero in every call, and not only in the first."""
 
     def update_params(self, layer):
         layer.weight_momentums = np.zeros_like(layer.weights)
@@ -23,7 +23,7 @@ class Buffer_Recreated(Optimizer_SGD):
 
 
 class Other_Velocity_Line(Optimizer_SGD):
-    """Mistake 2: the velocity line of the other convention, the += of this one."""
+    """Mistake 2: the velocity line adds the gradient, and the update line adds the velocity."""
 
     def update_params(self, layer):
         if not hasattr(layer, 'weight_momentums'):
