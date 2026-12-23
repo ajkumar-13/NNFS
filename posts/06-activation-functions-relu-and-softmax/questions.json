@@ -245,35 +245,6 @@
       ]
     },
     {
-      "id": "nn-006-q06",
-      "type": "code",
-      "track": "run",
-      "difficulty": 2,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "2.3",
-      "est_minutes": 8,
-      "tags": [
-        "relu",
-        "implementation",
-        "numpy"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "implement",
-      "language": "python",
-      "prompt": "Implement the class `Activation_ReLU` in the pattern of `Layer_Dense`: a `forward(self, inputs)` method that stores $\\max(0, z)$ for every entry $z$ of `inputs` in `self.output`, returns nothing, keeps the shape of `inputs`, and leaves the caller's array unchanged.",
-      "starter": "import numpy as np\n\n\nclass Activation_ReLU:\n\n    def forward(self, inputs):\n        \"\"\"Store max(0, z) for every entry z of inputs in self.output.\"\"\"\n        raise NotImplementedError\n",
-      "solution": "import numpy as np\n\n\nclass Activation_ReLU:\n\n    def forward(self, inputs):\n        \"\"\"Store max(0, z) for every entry z of inputs in self.output.\"\"\"\n        self.output = np.maximum(0, inputs)\n",
-      "tests": "import numpy as np\n\nrelu = Activation_ReLU()\n\n# 1. The five-element example of the post.\nx = np.array([1, -2, 3, -0.5, 0])\nresult = relu.forward(x)\nassert result is None, \"forward stores its result on self.output and returns nothing\"\nassert np.array_equal(relu.output, [1, 0, 3, 0, 0]), relu.output\n\n# 2. A batch keeps its shape, and the caller's array is not modified.\nbatch = np.array([[1.5, -0.3, 0.0], [-2.0, 4.0, -0.1]])\nbefore = batch.copy()\nrelu.forward(batch)\nassert relu.output.shape == (2, 3), relu.output.shape\nassert np.array_equal(relu.output, [[1.5, 0.0, 0.0], [0.0, 4.0, 0.0]]), relu.output\nassert np.array_equal(batch, before), \"forward must not change its input in place\"\n\n# 3. Random batches against the definition.\nrng = np.random.default_rng(6)\nfor shape in [(1, 1), (4, 3), (300, 3), (2, 5)]:\n    z = rng.standard_normal(shape)\n    relu.forward(z)\n    assert relu.output.shape == shape, (relu.output.shape, shape)\n    assert np.all(relu.output >= 0)\n    assert np.array_equal(relu.output, np.where(z > 0, z, 0.0))\nprint(\"all tests passed\")\n",
-      "explanation": "Section 2.3 writes the whole class in one line, `self.output = np.maximum(0, inputs)`. `np.maximum` builds a new array, so the caller's batch is untouched, and it works entry by entry, so the shape is kept. The class needs no `__init__` because an activation owns no weights, and like `Layer_Dense.forward` the method returns nothing. The tests check the stored output, the shape, the untouched input, and random batches.",
-      "hints": [
-        "The method needs one NumPy call that compares every entry with 0 and keeps the larger of the two.",
-        "`np.maximum(0, inputs)` returns a new array of the same shape; assign it to `self.output` and return nothing."
-      ]
-    },
-    {
       "id": "nn-006-q07",
       "type": "mcq",
       "track": "intuition",
@@ -559,38 +530,6 @@
       ]
     },
     {
-      "id": "nn-006-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3",
-        "o4"
-      ],
-      "section": "4.3",
-      "est_minutes": 15,
-      "tags": [
-        "softmax",
-        "implementation",
-        "numerical-stability",
-        "numpy"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "implement",
-      "language": "python",
-      "prompt": "Implement the class `Activation_Softmax`: a `forward(self, inputs)` method that takes a batch of logits of shape $(N, K)$ and stores in `self.output` an array of the same shape whose every row is the softmax of the matching row of `inputs`. It must give finite probabilities, without a NumPy warning, for rows whose logits are in the thousands, positive or negative, and it must work in `float32` as well as `float64`.",
-      "starter": "import numpy as np\n\n\nclass Activation_Softmax:\n\n    def forward(self, inputs):\n        \"\"\"Store the softmax of every row of inputs, shape (N, K), in self.output.\"\"\"\n        raise NotImplementedError\n",
-      "solution": "import numpy as np\n\n\nclass Activation_Softmax:\n\n    def forward(self, inputs):\n        \"\"\"Store the softmax of every row of inputs, shape (N, K), in self.output.\"\"\"\n        # Subtract the per-row max for stability.\n        shifted = inputs - np.max(inputs, axis=1, keepdims=True)\n        # Exponentiate and normalise per row.\n        exp_values = np.exp(shifted)\n        self.output = exp_values / np.sum(exp_values, axis=1, keepdims=True)\n",
-      "tests": "import warnings\n\nimport numpy as np\n\nsoftmax = Activation_Softmax()\n\n# 1. The row worked by hand in the post.\nresult = softmax.forward(np.array([[1.0, 2.0, 3.0]]))\nassert result is None, \"forward stores its result on self.output and returns nothing\"\nassert softmax.output.shape == (1, 3), softmax.output.shape\nassert np.allclose(softmax.output, [[0.09003057, 0.24472847, 0.66524096]]), softmax.output\n\n# 2. Each row is normalised on its own.\nbatch = np.array([[1.0, 2.0, 3.0], [2.0, 2.0, 2.0], [0.0, 5.0, 0.0], [3.0, 1.0, 2.0]])\nsoftmax.forward(batch)\nassert softmax.output.shape == (4, 3), softmax.output.shape\nassert np.allclose(np.sum(softmax.output, axis=1), 1.0), np.sum(softmax.output, axis=1)\nassert np.allclose(softmax.output[1], 1 / 3), softmax.output[1]\nassert np.allclose(softmax.output[3], [0.66524096, 0.09003057, 0.24472847]), softmax.output[3]\nassert np.all(softmax.output > 0) and np.all(softmax.output < 1)\n\n# 3. Large and very negative logits: no overflow, no 0 / 0, and no warning.\nwith warnings.catch_warnings():\n    warnings.simplefilter(\"error\")\n    for row in ([1000.0, 1001.0, 999.0], [-1000.0, -999.0, -1001.0]):\n        softmax.forward(np.array([row, [1.0, 2.0, 3.0]]))\n        assert np.all(np.isfinite(softmax.output)), softmax.output\n        assert np.allclose(softmax.output[0], [0.24472847, 0.66524096, 0.09003057]), softmax.output[0]\n        assert np.allclose(softmax.output[1], [0.09003057, 0.24472847, 0.66524096]), softmax.output[1]\n    # float32, where np.exp overflows above 88.72\n    softmax.forward(np.array([[90.0, 91.0, 89.0]], dtype=np.float32))\n    assert np.allclose(softmax.output, [[0.24472847, 0.66524096, 0.09003057]], atol=1e-6), softmax.output\n    # logits far apart inside one row: only a shift by the row maximum keeps every exponent at or below 0\n    softmax.forward(np.array([[0.0, 1000.0, -1000.0], [1.0, 2.0, 3.0]]))\n    assert np.allclose(softmax.output[0], [0.0, 1.0, 0.0]), softmax.output[0]\n    assert np.allclose(softmax.output[1], [0.09003057, 0.24472847, 0.66524096]), softmax.output[1]\n\n# 4. Random batches, one of them square, against a slow per-row reference.\nrng = np.random.default_rng(6)\nfor shape in [(1, 4), (5, 2), (300, 3), (3, 3)]:\n    z = 10 * rng.standard_normal(shape)\n    softmax.forward(z)\n    assert softmax.output.shape == shape, (softmax.output.shape, shape)\n    for i in range(shape[0]):\n        e = np.exp(z[i] - z[i].max())\n        assert np.allclose(softmax.output[i], e / e.sum()), (shape, i)\nprint(\"all tests passed\")\n",
-      "explanation": "Section 4.3 gives the class: subtract each row's maximum, kept as a column with `axis=1, keepdims=True`, exponentiate, and divide by each row's sum, kept as a column in the same way. The shift makes the largest exponent 0, so rows such as $[1000, 1001, 999]$ cannot overflow and rows such as $[-1000, -999, -1001]$ cannot give $0 / 0$. The tests also pair a huge row with an ordinary one, which a shift by the maximum of the whole batch would fail, and include a square batch, where a missing `keepdims` runs silently. A row whose logits are 2000 apart, $[0, 1000, -1000]$, rules out a shift by the row's minimum or mean, which overflows on it.",
-      "hints": [
-        "The definition overflows for large logits; use the fact that a constant subtracted from a whole row cancels.",
-        "Both reductions, the maximum and the sum, run along `axis=1`, and each must come back as a column of shape `(N, 1)`.",
-        "Subtract `np.max(inputs, axis=1, keepdims=True)`, apply `np.exp`, and divide by `np.sum(..., axis=1, keepdims=True)`."
-      ]
-    },
-    {
       "id": "nn-006-q14",
       "type": "order",
       "track": "workout",
@@ -663,7 +602,7 @@
         "silent-bug"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "connects": [
         "nn-005"
       ],
@@ -701,7 +640,7 @@
           "feedback": "The division still uses a per-row sum kept as a column, so every row sums to 1. That is what makes this version of the bug hard to notice."
         }
       ],
-      "explanation": "Section 4.3 states the two outcomes and section 7 runs them. Without `keepdims` the row maxima have shape $(N,)$, which post 05 shows broadcasts as a row. Against 3 columns that fails for $N = 300$ and succeeds for $N = 3$, where column $j$ loses the maximum of row $j$. The later division by a properly shaped row sum makes every row sum to 1, so the wrong result looks valid: the rows $[1, 2, 3]$, $[3, 2, 1]$, $[0, 0, 5]$ give a first row of $[0.212, 0.576, 0.212]$ where $[0.090, 0.245, 0.665]$ is correct.",
+      "explanation": "Section 4.3 describes both outcomes. Without `keepdims` the row maxima have shape $(N,)$, which post 05 shows broadcasts as a row. Against 3 columns that fails for $N = 300$ and succeeds for $N = 3$, where column $j$ loses the maximum of row $j$. The later division by a properly shaped row sum makes every row sum to 1, so the wrong result looks valid: the rows $[1, 2, 3]$, $[3, 2, 1]$, $[0, 0, 5]$ give a first row of $[0.212, 0.576, 0.212]$ where $[0.090, 0.245, 0.665]$ is correct.",
       "hints": [
         "Write down the shape `np.max(inputs, axis=1)` returns for each batch and apply the broadcasting rules to the subtraction.",
         "For the batch on which the subtraction runs, ask which number is taken off each column, and whether the later division can repair that."
@@ -844,7 +783,7 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "kind": "critique",
       "prompt": "A colleague builds a three-class classifier as Dense, ReLU, Dense, ReLU, Softmax, arguing that ReLU after every dense layer is the default and that it keeps the logits positive, which is tidier. Critique the design. Use the rows of logits $[-2, -1, -3]$ and $[2, -1, -3]$ to show what the second ReLU does to the output, say what the network can no longer express once its logits cannot go below 0, and state the pattern the layers should follow.",
       "answer_length": "half a page",
@@ -871,7 +810,7 @@
           "points": 1
         }
       ],
-      "explanation": "Section 5.1 gives the placement rule, the logits get softmax and never ReLU and then softmax, and section 7 runs both rows of this question: $[-2, -1, -3]$ falls from $[0.245, 0.665, 0.090]$ to uniform and $[2, -1, -3]$ from $[0.946, 0.047, 0.006]$ to $[0.787, 0.107, 0.107]$. Because softmax depends only on the gaps between logits (section 4.2), flooring them at 0 removes every distinction among the classes the network scores below zero.",
+      "explanation": "Section 5.1 gives the rule that the logits go straight into the softmax, and shows what a ReLU in between does to the first row. $[-2, -1, -3]$ falls from $[0.245, 0.665, 0.090]$ to uniform and $[2, -1, -3]$ from $[0.946, 0.047, 0.006]$ to $[0.787, 0.107, 0.107]$. Because softmax depends only on the gaps between logits (section 4.2), flooring them at 0 removes every distinction among the classes the network scores below zero.",
       "hints": [
         "Apply ReLU to each row of logits first and compare the softmax of the result with the softmax of the original row.",
         "Softmax sees only the gaps between logits; ask which gaps survive when every negative logit becomes 0.",
@@ -925,36 +864,6 @@
       "hints": [
         "Write out $\\hat{y}_1$ for $K = 2$ and divide the numerator and the denominator by $e^{z_1}$.",
         "Count how many independent numbers the two-class softmax output depends on."
-      ]
-    },
-    {
-      "id": "nn-006-q20",
-      "type": "code",
-      "track": "edge",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "7",
-      "est_minutes": 10,
-      "tags": [
-        "softmax",
-        "axis",
-        "debugging",
-        "numpy"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "fix",
-      "language": "python",
-      "prompt": "The function below is meant to return the softmax of every row of a batch of logits of shape $(N, K)$. It runs without an error or a warning on ordinary batches, yet the rows of its result do not sum to 1. Find the fault and fix it.",
-      "starter": "import numpy as np\n\n\ndef softmax(logits):\n    \"\"\"Return the softmax of every row of logits, shape (N, K).\"\"\"\n    exp_values = np.exp(logits - np.max(logits))\n    return exp_values / np.sum(exp_values)\n",
-      "solution": "import numpy as np\n\n\ndef softmax(logits):\n    \"\"\"Return the softmax of every row of logits, shape (N, K).\"\"\"\n    exp_values = np.exp(logits - np.max(logits, axis=1, keepdims=True))\n    return exp_values / np.sum(exp_values, axis=1, keepdims=True)\n",
-      "tests": "import numpy as np\n\ntall = np.array([[1.0, 2.0, 3.0], [3.0, 2.0, 1.0], [0.0, 0.0, 5.0], [2.0, 2.0, 2.0]])\nout = softmax(tall)\nassert out.shape == (4, 3), out.shape\nassert np.allclose(np.sum(out, axis=1), 1.0), \"every row must sum to 1, got \" + str(np.sum(out, axis=1))\nassert np.allclose(out[0], [0.09003057, 0.24472847, 0.66524096]), out[0]\nassert np.allclose(out[3], 1 / 3), out[3]\n\n# A square batch: a reduction that comes back as a row instead of a column runs silently here.\nsquare = tall[:3]\nout = softmax(square)\nfor i in range(3):\n    e = np.exp(square[i] - square[i].max())\n    assert np.allclose(out[i], e / e.sum()), (i, out[i])\n\n# Large logits in one row must not disturb another row.\nout = softmax(np.array([[1000.0, 1001.0, 999.0], [1.0, 2.0, 3.0]]))\nassert np.all(np.isfinite(out)), out\nassert np.allclose(out[1], [0.09003057, 0.24472847, 0.66524096]), out[1]\nprint(\"all tests passed\")\n",
-      "explanation": "Both reductions lack `axis=1, keepdims=True`, so `np.max` and `np.sum` run over the whole batch and the function normalises it as if it were one long row: all the entries together sum to 1. Section 7 runs this version on a batch of 4 rows and gets row sums of 0.13, 0.13, 0.646, and 0.095, with no error. The fix reduces along `axis=1` and keeps each result as a column of shape `(N, 1)`, so that it broadcasts back across its own row.",
-      "hints": [
-        "Add up every entry of the faulty result, not only one row, and see what that total is.",
-        "Check which entries `np.max(logits)` and `np.sum(exp_values)` reduce over when no axis is given, and what shape each reduction must have to line up with the rows."
       ]
     }
   ]

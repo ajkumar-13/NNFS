@@ -3,11 +3,11 @@ slug: 06-activation-functions-relu-and-softmax
 title: "06 - Activation functions: ReLU and Softmax"
 summary: "Why dense layers need a non-linear activation between them, and the two the series uses: ReLU after every hidden layer and softmax on a classifier's output, with the max subtraction that stops its exponentials overflowing."
 date: 2026-05-27
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part II - Activations and forward pass"
 level: beginner
-reading_time: 25
+reading_time: 19
 tags: [neural-networks, from-scratch, relu, softmax, activations]
 hero: diagrams/01-why-nonlinearity.svg
 prerequisites: [nn-003, nn-005]

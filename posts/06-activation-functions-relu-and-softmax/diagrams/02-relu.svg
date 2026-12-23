@@ -149,7 +149,7 @@
 <text x="40" y="48" class="t-title">ReLU zeroes negatives and keeps a slope of 1 above zero</text>
 <text x="40" y="76" class="t-subtitle">Left: what the post's Activation_ReLU returns. Right: the slopes a backward signal is multiplied by.</text>
 <text x="40" y="120" class="t-head">ReLU(<tspan class="i">z</tspan>) = max(0, <tspan class="i">z</tspan>)</text>
-<text x="40" y="140" class="t-note">Dots: the five inputs of section 2.3</text>
+<text x="40" y="140" class="t-note">Dots: the five inputs of Section 2.3</text>
 <g data-grid="skip">
 <path d="M96,428H440M96,369H440M96,310H440M96,251H440M96,192H440" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick">−1</text>

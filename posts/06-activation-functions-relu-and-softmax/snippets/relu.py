@@ -1,6 +1,7 @@
-"""Post 06, section 2: the ReLU activation, its class, and the slopes of ReLU, sigmoid and tanh.
+"""The ReLU activation as a class, and its slope beside those of the sigmoid and tanh.
 
-Needs NumPy only.
+In the slope table, look at how fast the two older activations fall towards zero while ReLU stays at 1. The
+last block shows that ReLU moves the average of its inputs above zero.
 """
 import numpy as np
 

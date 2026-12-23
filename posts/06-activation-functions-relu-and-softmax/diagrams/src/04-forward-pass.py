@@ -60,7 +60,7 @@ fig = Figure(
     f"activation1 = Activation_ReLU, A1 = max(0, Z1), which sets {ZEROS_OUT} of the {SIZE} entries to 0 "
     f"({NEG} negative and {ZERO} exactly zero); dense2 = Layer_Dense(3, 3), Z2 = A1 W2 + b2 with W2 of shape "
     "(3, 3); activation2 = Activation_Softmax, y hat = softmax(Z2) per row, every row summing to 1.",
-    subtitle=rich("The spiral batch of ", num(N), " samples; every array is float32. Shapes as the snippet prints them."))
+    subtitle=rich("The spiral batch of ", num(N), " samples; every array is float32. Shapes as the script prints them."))
 
 R = 24
 CY = 200                                         # node centres
@@ -104,5 +104,5 @@ for (name, cls, formula, facts), a, b in zip(CARDS, CX, CX[1:]):
     for k, s in enumerate(facts):
         fig.text(body.x, body.y + 88 + 20 * k, s, "note")
 
-fig.caption("Only the dense layers change a shape, and only its second number.")
+fig.caption("Only a dense layer can change the shape, and only its second number.")
 fig.write()

@@ -1,6 +1,8 @@
-"""Post 06, section 1: one small network run twice, without and with a ReLU between its layers.
+"""One small network run twice, without and with a ReLU between its layers.
 
-Needs NumPy only. Every number is an integer or a half, so the arithmetic is exact.
+Compare the columns of the table. Without an activation, the two layers equal one layer, a straight line.
+With ReLU, the same weights and biases give a zigzag. Every number is a whole number or a half, so the
+arithmetic is exact.
 """
 import numpy as np
 

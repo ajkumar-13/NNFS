@@ -142,7 +142,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title">Four objects in a row, each reading the last one's output</text>
-<text x="40" y="76" class="t-subtitle">The spiral batch of 300 samples; every array is float32. Shapes as the snippet prints them.</text>
+<text x="40" y="76" class="t-subtitle">The spiral batch of 300 samples; every array is float32. Shapes as the script prints them.</text>
 <text x="100" y="136" text-anchor="middle" class="t-code13">X</text>
 <text x="100" y="160" text-anchor="middle" class="t-tick">(300, 2)</text>
 <text x="284" y="136" text-anchor="middle" class="t-code13">dense1.output</text>
@@ -206,5 +206,5 @@
 <text x="672" y="364" class="t-label"><tspan class="b">ŷ</tspan> = softmax(<tspan class="b">Z</tspan><tspan class="sub" dy="4">2</tspan><tspan dy="-4">​</tspan>)</text>
 <text x="672" y="400" class="t-note">the probabilities</text>
 <text x="672" y="420" class="t-note">each row sums to 1</text>
-<text x="40" y="504" class="t-note">Only the dense layers change a shape, and only its second number.</text>
+<text x="40" y="504" class="t-note">Only a dense layer can change the shape, and only its second number.</text>
 </svg>

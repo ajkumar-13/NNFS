@@ -1,7 +1,8 @@
-"""Post 06, section 7: each way of getting an activation wrong, triggered on purpose.
+"""Mistakes with activations, made on purpose.
 
-Needs NumPy and the nnfs helper package (pip install nnfs), which supplies the spiral data for
-case 8. nnfs.init() is not called, so arrays are float64 unless a line says float32.
+Every block prints the error message or the wrong result. Look for the ones without an error, such as the
+square batch in block 2, whose rows still sum to 1. nnfs.init() is not called, so arrays are float64 unless a
+line says float32.
 """
 import warnings
 

@@ -1,6 +1,7 @@
-"""Post 06, section 5: the first complete forward pass, Dense -> ReLU -> Dense -> Softmax.
+"""The first complete forward pass of the series: Dense -> ReLU -> Dense -> Softmax.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+The network is untrained, so every probability comes out close to one third. The rest of the output shows the
+shape of every array, how many numbers ReLU sets to zero, and how close to one third the rows are.
 """
 import numpy as np
 import nnfs

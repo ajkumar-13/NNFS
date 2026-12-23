@@ -1,7 +1,8 @@
-"""Post 06, section 4: softmax by hand, the overflow of the naive formula, the max-subtraction fix,
-and temperature.
+"""Softmax by hand, where the plain formula breaks, and the subtraction that repairs it.
 
-Needs NumPy only. Arrays are float64 unless a line says float32.
+Items 3 and 5 are the ones to look at: very large and very negative logits both turn the plain formula into
+nan, and the class returns the correct probabilities. Item 8 divides the logits by a temperature. Arrays are
+float64 unless a line says float32.
 """
 import warnings
 

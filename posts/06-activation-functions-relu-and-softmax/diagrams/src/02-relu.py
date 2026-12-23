@@ -63,7 +63,7 @@ CHART_TOP = 168
 
 # -- left: the function
 body = fig.panel(left, rich("ReLU(", var("z"), ") = max(0, ", var("z"), ")"))
-fig.text(body.x, body.y + 4, "Dots: the five inputs of section 2.3", "note")
+fig.text(body.x, body.y + 4, "Dots: the five inputs of Section 2.3", "note")
 ax = fig.line_chart(Box(left.x, CHART_TOP, left.w, left.bottom - CHART_TOP),
                     [dict(xs=Z.tolist(), ys=F.tolist(), color="output", label="", points=False)],
                     x=(-3, 3, [-3, -2, -1, 0, 1, 2, 3]), y=(-1, 3, [-1, 0, 1, 2, 3]),
