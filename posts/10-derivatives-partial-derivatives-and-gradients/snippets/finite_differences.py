@@ -1,13 +1,11 @@
-"""Post 10: the forward and the central difference, and the sweep over the step size h.
+"""Measure a slope with two function values, and find out how small the step between them should be.
 
-Contents: the derivative as a rate and not a change (section 2.4); the forward and the central
-difference of f(x) = x^3 at x = 2 with h = 0.001, next to the algebra of section 2.5; the sweep
-over h from 1e-1 down to 1e-16 in float64 (section 6.1); and the rules of sections 2.1 and 2.2
-checked against a central difference (section 6.2).
+Start with the sweep over h. Both error columns shrink at first, then turn round and grow, and at the
+smallest step both estimates claim that the slope is 0. After that, the power rule and the sum rule are
+checked against a measured slope, function by function.
 
-Needs only the standard library. Nothing here is random, and the sweep uses only float64
-additions, subtractions, multiplications and divisions, each of which is correctly rounded, so
-its output is the same on every run and on every machine.
+Nothing here is random. The sweep uses only float64 additions, subtractions, multiplications and
+divisions, each of which is correctly rounded, so it prints the same on every run.
 """
 import math
 import sys

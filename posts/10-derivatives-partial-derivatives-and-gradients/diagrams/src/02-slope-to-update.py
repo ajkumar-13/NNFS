@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box, rich, var, sup, num, CDOT  # noqa: E402
 
-ALPHA, MINUS, ARROW, PARTIAL = "\u03b1", "\u2212", "\u2190", "\u2202"
+ALPHA, MINUS, ARROW, PARTIAL = "\u03b1", "\u2212", "\u2190", "d"
 SNIP = Path(__file__).resolve().parents[2] / "snippets" / "what_can_go_wrong.py"
 ns = runpy.run_path(str(SNIP), run_name="snippet")
 with contextlib.redirect_stdout(io.StringIO()) as out:

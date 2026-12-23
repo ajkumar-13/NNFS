@@ -1,24 +1,27 @@
-"""Post 10, section 7: the places where a derivative or its numerical estimate misleads.
+"""Four places where a derivative, or a measured slope, misleads.
 
-Contents: the sweep over h repeated in float32, the precision nnfs.init() switches to; ReLU at
-its corner, where the forward, backward and central differences disagree; the gradient of the
-same loss under two parameterisations; and the number of function evaluations a numerical
-gradient costs.
+First the search for the best step again, now in float32, which nnfs.init() sets for the arrays of this
+series: compare the best step and its error with those of float64. Then ReLU at its corner, where three
+ways of measuring give three answers. Then one loss written with two different parameters, which has two
+different slopes at the same point. Last, a count of the function calls that a measured gradient costs.
 
-Needs only NumPy. Nothing here is random.
+Nothing here is random.
 """
 import numpy as np
 
 
 def forward_difference(f, x, h):
+    """Slope from x to a point ahead of it."""
     return (f(x + h) - f(x)) / h
 
 
 def backward_difference(f, x, h):
+    """Slope from a point behind x to x."""
     return (f(x) - f(x - h)) / h
 
 
 def central_difference(f, x, h):
+    """Slope from a point behind x to a point ahead of it."""
     return (f(x + h) - f(x - h)) / (2 * h)
 
 
@@ -73,7 +76,7 @@ def main():
         calls += 1
         return float(np.sum(theta * theta))
 
-    theta = np.arange(21, dtype=np.float64) / 10.0      # 21 parameters, like the 2-3-3 network
+    theta = np.arange(21, dtype=np.float64) / 10.0      # 21 parameters, as many as our small network has
     grad = np.zeros_like(theta)
     for k in range(theta.size):
         step = np.zeros_like(theta)

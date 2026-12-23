@@ -17,36 +17,36 @@
         "power-rule"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "What is the slope of $f(x) = x^3$ at the point $x = 2$?",
+      "updated": "2026-12-23",
+      "prompt": "What is the slope of $f(x) = 2x^3$ at the point $x = 2$?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "8",
+          "text": "16",
           "correct": false,
-          "feedback": "That is $f(2) = 2^3$, the height of the curve at $x = 2$, not its slope there."
+          "feedback": "That is $f(2) = 2 \\cdot 2^3$, the height of the curve at $x = 2$, not its slope there."
         },
         {
           "key": "b",
-          "text": "6",
+          "text": "12",
           "correct": false,
-          "feedback": "This is $3x$ at $x = 2$: the exponent came down but the remaining power should be $x^2$, not $x$."
+          "feedback": "This is $6x$ at $x = 2$: the exponent came down, but the remaining power should be $x^2$, not $x$. The slope of $x^3$ without the factor 2 is also 12."
         },
         {
           "key": "c",
-          "text": "12",
+          "text": "24",
           "correct": true,
-          "feedback": "Right: $f'(x) = 3x^2$, and $3 \\cdot 2^2 = 12$."
+          "feedback": "Right: $f'(x) = 6x^2$, and $6 \\cdot 2^2 = 24$."
         },
         {
           "key": "d",
-          "text": "4",
+          "text": "8",
           "correct": false,
-          "feedback": "This is $x^2$ at $x = 2$: the exponent was lowered by one but never brought down as a multiplier."
+          "feedback": "This is $2x^2$ at $x = 2$: the exponent was lowered by one but never brought down as a multiplier."
         }
       ],
-      "explanation": "Section 2.1 gives the power rule $\\frac{d}{dx} a x^n = n a x^{n-1}$, so $f'(x) = 3x^2$ and $f'(2) = 3 \\cdot 4 = 12$. Section 6.1 measures the same slope with a central difference.",
+      "explanation": "Section 2.1 gives the power rule $\\frac{d}{dx} a x^n = n a x^{n-1}$. With $a = 2$ and $n = 3$ it gives $f'(x) = 6x^2$, so $f'(2) = 6 \\cdot 4 = 24$.",
       "hints": [
         "Apply the power rule first, then substitute the point."
       ]
@@ -66,7 +66,7 @@
         "frozen-variable"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "Let $g(x, y) = 4xy + y^2$. What is $\\partial g / \\partial x$?",
       "select": "single",
       "options": [
@@ -95,7 +95,7 @@
           "feedback": "That is the contribution of the first term to $\\partial g / \\partial y$, where $x$ is the frozen one."
         }
       ],
-      "explanation": "Section 3.1 freezes every variable except the live one. With $y$ frozen, $4xy$ is the constant $4y$ times $x$, whose derivative is $4y$, and $y^2$ contains no $x$, so it contributes zero.",
+      "explanation": "Section 3.1 treats every variable except the moving one as a constant. With $y$ frozen, $4xy$ is the constant $4y$ times $x$, whose derivative is $4y$, and $y^2$ contains no $x$, so it contributes zero.",
       "hints": [
         "Decide which symbol is the variable and which behaves as a fixed number.",
         "A fixed number that multiplies the variable survives differentiation; one that stands in a term of its own does not."
@@ -116,7 +116,7 @@
         "steepest-ascent"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "At a point where it is not zero, the gradient $\\nabla f$ points in the direction of what?",
       "select": "single",
       "options": [
@@ -142,7 +142,7 @@
           "key": "d",
           "text": "No change in $f$",
           "correct": false,
-          "feedback": "Directions at right angles to the gradient leave $f$ unchanged to first order; the gradient is the opposite extreme."
+          "feedback": "Directions at right angles to the gradient leave $f$ almost unchanged for a small step; the gradient is the opposite extreme."
         }
       ],
       "explanation": "Section 4.1 shows that the rate of change of $f$ in a unit direction $\\mathbf{u}$ is $\\nabla f \\cdot \\mathbf{u} = \\|\\nabla f\\| \\cos\\phi$, which is largest when $\\mathbf{u}$ lines up with the gradient. That is why gradient descent subtracts the gradient.",
@@ -359,7 +359,7 @@
       "outcomes": [
         "o4"
       ],
-      "section": "7",
+      "section": "3.1",
       "est_minutes": 3,
       "tags": [
         "relu",
@@ -367,7 +367,7 @@
         "central"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A central difference with a small step $h$ is applied to $\\text{ReLU}(z) = \\max(0, z)$ at exactly $z = 0$. What number does it return?",
       "answer": {
         "model": "0.5, for any small positive $h$.",
@@ -375,7 +375,7 @@
           "^(?![\\s\\S]*\\b(?:not|never|isn't|neither|nor|rather\\s+than|instead\\s+of)\\s+(?:(?!but\\b)\\w+\\s+){0,3}(?:(?<![\\d.])0?\\.50*(?!\\d)|\\b(?:a|one)[- ]half\\b|\\bhalf\\b|(?<![\\d/])1\\s*/\\s*2(?![\\d/])))(?=[\\s\\S]*(?:(?<![\\d.])0?\\.50*(?!\\d)|\\b(?:a|one)[- ]half\\b|\\bhalf\\b|(?<![\\d/])1\\s*/\\s*2(?![\\d/])))"
         ]
       },
-      "explanation": "The estimate is $(\\max(0, h) - \\max(0, -h)) / (2h) = h / (2h) = 0.5$ for every $h > 0$. Section 7 prints it: the slope on the right is 1, the slope on the left is 0, and the central difference returns a value that is neither, which is why a numerical check near a corner disagrees with a correct backward pass.",
+      "explanation": "The estimate is $(\\max(0, h) - \\max(0, -h)) / (2h) = h / (2h) = 0.5$ for every $h > 0$. The slope on the right is 1 and the slope on the left is 0, so the measured value is neither. This is why a numerical check that lands on a corner disagrees with a correct backward pass.",
       "hints": [
         "Evaluate ReLU at $+h$ and at $-h$ and substitute into the central-difference quotient."
       ]
@@ -396,10 +396,10 @@
         "derivation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "For $f(x) = x^2$, work out the forward difference and the central difference exactly as functions of $x$ and $h$, state the truncation error of each, and explain what is special about the central difference for this function.",
       "kind": "derive",
-      "solution": "1. Forward difference: $\\frac{(x + h)^2 - x^2}{h} = \\frac{2xh + h^2}{h} = 2x + h$.\n2. The exact derivative is $2x$ by the power rule, so the forward truncation error is $h$: it shrinks in proportion to the step.\n3. Central difference: $\\frac{(x + h)^2 - (x - h)^2}{2h} = \\frac{(x^2 + 2xh + h^2) - (x^2 - 2xh + h^2)}{2h} = \\frac{4xh}{2h} = 2x$.\n4. The central truncation error is zero for every $h$. The $h^2$ terms of the two expansions are equal and cancel in the subtraction, and a quadratic has no higher terms.\n5. In general the central error is of order $h^2$ and its size is set by the third derivative of the function; for a quadratic that derivative is zero. On a computer the estimate still carries rounding error, which grows as $h$ shrinks.",
+      "solution": "1. Forward difference: $\\frac{(x + h)^2 - x^2}{h} = \\frac{2xh + h^2}{h} = 2x + h$.\n2. The exact derivative is $2x$ by the power rule, so the forward truncation error is $h$: it shrinks in proportion to the step.\n3. Central difference: $\\frac{(x + h)^2 - (x - h)^2}{2h} = \\frac{(x^2 + 2xh + h^2) - (x^2 - 2xh + h^2)}{2h} = \\frac{4xh}{2h} = 2x$.\n4. The central truncation error is zero for every $h$. The $h^2$ terms of the two expansions are equal and cancel in the subtraction, and a quadratic has no higher terms.\n5. On a computer the estimate still carries rounding error, which grows as $h$ shrinks.",
       "rubric": [
         {
           "criterion": "Expands the forward difference correctly to $2x + h$",
@@ -423,7 +423,7 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 2.5 does the same expansion for $x^3$. For $x^2$ the forward difference is $2x + h$, with error $h$, and the central difference is exactly $2x$: the $h^2$ terms of the two expansions are equal and cancel in the subtraction, and a quadratic has no higher powers. The hero-figure rows of the script show central differences that agree with $-3$, $1$, and $4$ to all six printed decimals; what is left is rounding error.",
+      "explanation": "Section 2.5 does the same expansion for $x^3$. For $x^2$ the forward difference is $2x + h$, with error $h$, and the central difference is exactly $2x$: the $h^2$ terms of the two expansions are equal and cancel in the subtraction, and a quadratic has no higher powers. The figure at the top of the post shows central differences of $x^2$ that agree with $-3$, $1$, and $4$ to all six printed decimals; what is left is rounding error.",
       "hints": [
         "Expand $(x + h)^2$ and $(x - h)^2$ before subtracting.",
         "Look at which powers of $h$ survive the subtraction in each numerator."
@@ -437,7 +437,7 @@
       "outcomes": [
         "o4"
       ],
-      "section": "7",
+      "section": "6.1",
       "est_minutes": 12,
       "tags": [
         "float32",
@@ -445,10 +445,10 @@
         "diagnosis"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A script calls `nnfs.init()`, builds a small network, and checks one weight's derivative with a forward difference and a step of $10^{-7}$. Every numerical derivative comes out as exactly 0, while the analytic values are not 0. Diagnose the cause and give a check that would work.",
       "kind": "critique",
-      "solution": "**Cause.** `nnfs.init()` makes the arrays float32, which keeps about 7 significant digits (machine epsilon $1.2 \\times 10^{-7}$). Moving one weight by $10^{-7}$ changes the loss by about $|\\partial L / \\partial w| \\times 10^{-7}$, which is below $10^{-7}$ for a slope smaller than 1. A loss near 1 is stored in float32 with a spacing of about $1.2 \\times 10^{-7}$, so the perturbed loss rounds to the same float32 number as the original loss, the numerator is exactly 0, and so is the forward difference. A weight of size 2 or more does not even move, because there `w + h == w`; the post's float32 sweep shows that case for $x^3$ at $x = 2$, where the forward difference at $h = 10^{-7}$ is 0.\n\n**Why a slightly larger step is still poor.** In float32 the rounding error of a difference quotient is about $10^{-6}/h$ for function values of order 1 to 10, so at $h = 10^{-5}$ the estimate is good to only about two or three digits (12.016 for an exact 12), and the best central error on the grid is $8.4 \\times 10^{-5}$ at $h = 10^{-2}$.\n\n**A check that works.** Run the check in float64: convert the inputs and parameters to float64 copies, use the central difference $\\frac{L(w + h) - L(w - h)}{2h}$, and take $h$ near $10^{-5}$, where truncation error ($h^2$) and rounding error (about $10^{-15}/h$) balance. The analytic and numerical values should then agree to many digits unless the step carries the input of some ReLU across its corner at 0.",
+      "solution": "**Cause.** `nnfs.init()` makes the arrays float32, which keeps about 7 significant digits (machine epsilon $1.2 \\times 10^{-7}$). Moving one weight by $10^{-7}$ changes the loss by about $|\\partial L / \\partial w| \\times 10^{-7}$, which is below half of the float32 spacing for a slope below about 0.5. A loss near 1 is stored in float32 with a spacing of about $1.2 \\times 10^{-7}$, so the perturbed loss rounds to the same float32 number as the original loss, the numerator is exactly 0, and so is the forward difference. A weight of size 2 or more does not even move, because there `w + h == w`; the post's float32 sweep shows that case for $x^3$ at $x = 2$, where the forward difference at $h = 10^{-7}$ is 0.\n\n**Why a slightly larger step is still poor.** In float32 the rounding error of a difference quotient is about $10^{-6}/h$ for function values of order 1 to 10, so at $h = 10^{-5}$ the estimate is good to only about two or three digits (12.016 for an exact 12), and the best central error on the grid is $8.4 \\times 10^{-5}$ at $h = 10^{-2}$.\n\n**A check that works.** Run it in a separate program that does not call `nnfs.init()`, with float64 data and parameters. (Converting the arrays is not enough: after that call, `np.dot` still returns float32.) Use the central difference $\\frac{L(w + h) - L(w - h)}{2h}$, and take $h$ near $10^{-5}$, where truncation error ($h^2$) and rounding error (about $10^{-15}/h$) balance. The analytic and numerical values should then agree to many digits unless the step carries the input of some ReLU across its corner at 0.",
       "rubric": [
         {
           "criterion": "Identifies float32 arithmetic after `nnfs.init()` as the source of the problem",
@@ -463,7 +463,7 @@
           "points": 2
         },
         {
-          "criterion": "Proposes float64 arithmetic for the check",
+          "criterion": "Proposes float64 arithmetic for the check, in a program that has not called `nnfs.init()`",
           "points": 2
         },
         {
@@ -472,7 +472,7 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Sections 6.1 and 7 give the cause. After `nnfs.init()` the arrays are float32 (post 04), whose neighbouring numbers near 1 are about $10^{-7}$ apart. A step of $10^{-7}$ in one weight changes the loss by less than that spacing, so both losses are stored as the same number and their difference is exactly 0; a weight of size 2 or more does not even move. A larger step does not rescue float32, because rounding error of about $10^{-7}/h$ or more swamps the estimate.",
+      "explanation": "Section 6.1 gives the cause. After `nnfs.init()` the arrays are float32 (post 04), whose neighbouring numbers near 1 are about $10^{-7}$ apart. A step of $10^{-7}$ in one weight often changes the loss by less than half that spacing, and then both losses are stored as the same number and their difference is exactly 0; a weight of size 2 or more does not even move. A larger step does not rescue float32, because rounding error of about $10^{-7}/h$ or more swamps the estimate.",
       "hints": [
         "Ask what precision the arrays have after `nnfs.init()` and how finely that precision can resolve a small change in the loss.",
         "Compare the step with machine epsilon, then choose the difference and the step that section 6.1 found best for float64."
@@ -493,10 +493,10 @@
         "random-search"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Post 09 showed random perturbation stalling on the spiral data with a 21-parameter network. Using what a gradient is, explain what information one gradient gives that one random perturbation does not, and how the update rule uses each of the 21 components. Refer to the measurement of random directions in this post.",
+      "updated": "2026-12-23",
+      "prompt": "In post 09, random perturbation moved the 21 parameters of a network without knowing which way the loss falls. Using what a gradient is, explain what information one gradient gives that one random perturbation does not, and how the update rule uses each of the 21 components. Refer to the measurement of random directions in this post.",
       "kind": "connect",
-      "solution": "A random perturbation picks one direction in the 21-dimensional parameter space, pays for a forward pass, and learns a single fact: whether the loss went up or down along that one direction. Section 6.3 measures how weak that is: about half of all random directions go the wrong way (4,973 of 10,000 went uphill for the example function), and even the favourable ones are far from the best direction, because a random direction is rarely aligned with the gradient.\n\nThe gradient $\\nabla L$ is a vector of 21 partial derivatives. Component $k$ is the slope of the loss along the axis of parameter $k$ with the other 20 held at their current values, so it says how sensitive the loss is to that one weight or bias and in which sense. The 21 components together give the direction of steepest ascent, and the rate of change in any other direction is $\\nabla L \\cdot \\mathbf{u}$, so nothing has to be tried.\n\nThe update $\\theta \\leftarrow \\theta - \\alpha \\nabla L$ uses every component at once: a parameter with a large positive component is decreased, one with a large negative component is increased, and one with a near-zero component is left almost unchanged, each in proportion to its own sensitivity. That is the difference post 09 called direction-blindness: random perturbation discovers a direction's quality after stepping, and gradient descent knows the best direction before stepping.",
+      "solution": "A random perturbation picks one direction in the 21-dimensional parameter space, pays for a forward pass, and learns a single fact: whether the loss went up or down along that one direction. Section 6.3 measures how weak that is: about half of all random directions go the wrong way (4,973 of 10,000 went uphill for the example function), and with 21 parameters even a favourable one is usually far from the best direction, because a random direction is rarely aligned with the gradient.\n\nThe gradient $\\nabla L$ is a vector of 21 partial derivatives. Component $k$ is the slope of the loss along the axis of parameter $k$ with the other 20 held at their current values, so it says how sensitive the loss is to that one weight or bias and in which sense. The 21 components together give the direction of steepest ascent, and the rate of change along any unit vector $\\mathbf{u}$ is $\\nabla L \\cdot \\mathbf{u}$, so nothing has to be tried.\n\nThe update $\\theta \\leftarrow \\theta - \\alpha \\nabla L$ uses every component at once: a parameter with a large positive component is decreased, one with a large negative component is increased, and one with a near-zero component is left almost unchanged, each in proportion to its own sensitivity. That is the difference post 09 called direction-blindness: random perturbation discovers a direction's quality after stepping, and gradient descent knows the best direction before stepping.",
       "rubric": [
         {
           "criterion": "States that a random perturbation reveals only whether one direction raised or lowered the loss, at the cost of a forward pass",
@@ -527,36 +527,6 @@
       ],
       "connects": [
         "nn-009"
-      ]
-    },
-    {
-      "id": "nn-010-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2",
-        "o4"
-      ],
-      "section": "6.3",
-      "est_minutes": 15,
-      "tags": [
-        "numerical-gradient",
-        "central"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Complete `numerical_gradient(f, point, h)` so that it returns the list of partial derivatives of `f` at `point`, each measured by a central difference in which only one coordinate moves. `f` takes a list of floats; `point` must be left unchanged.",
-      "kind": "complete",
-      "language": "python",
-      "starter": "def numerical_gradient(f, point, h=1e-5):\n    \"\"\"Return the list of partial derivatives of f at point, by central differences.\n\n    f takes a list of floats and returns a float. point is a list of floats.\n    \"\"\"\n    grad = [0.0 for _ in point]\n    # TODO: for each coordinate k, move only that coordinate by +h and by -h\n    return grad\n",
-      "solution": "def numerical_gradient(f, point, h=1e-5):\n    \"\"\"Return the list of partial derivatives of f at point, by central differences.\n\n    f takes a list of floats and returns a float. point is a list of floats.\n    \"\"\"\n    grad = [0.0 for _ in point]\n    for k in range(len(point)):\n        plus = list(point)\n        minus = list(point)\n        plus[k] += h          # move along axis k only; the other coordinates stay frozen\n        minus[k] -= h\n        grad[k] = (f(plus) - f(minus)) / (2 * h)\n    return grad\n",
-      "tests": "def f1(p):\n    x, y = p\n    return x * x + 3 * x * y + y * y\n\n\ndef f2(p):\n    x, y, z = p\n    return 3 * x * x * x * z - y * y + 5 * z + 2 * y * z\n\n\nstart = [1.0, 2.0]\ng1 = numerical_gradient(f1, start)\nassert start == [1.0, 2.0], \"the input point must not be modified\"\nassert len(g1) == 2\nassert abs(g1[0] - 8.0) < 1e-6 and abs(g1[1] - 7.0) < 1e-6, g1\ng2 = numerical_gradient(f2, [1.0, 2.0, 3.0])\nassert all(abs(a - b) < 1e-6 for a, b in zip(g2, [27.0, 2.0, 12.0])), g2\ng3 = numerical_gradient(f2, [1.0, 2.0, -3.0])\nassert abs(g3[0] + 27.0) < 1e-6, g3\ng4 = numerical_gradient(lambda p: p[0] * p[0] * p[0], [2.0], h=1e-3)\nassert abs(g4[0] - 12.000001) < 1e-8, \"use the central difference, not the forward one\"\nprint(\"all gradient checks passed\")\n",
-      "expected_output": "all gradient checks passed\n",
-      "explanation": "Section 6.3 writes the freezing rule as code: for each coordinate $k$, evaluate $f$ with only that coordinate moved to $+h$ and to $-h$, and divide the difference by $2h$. The tests use $x^2 + 3xy + y^2$ at $(1, 2)$, whose gradient is $(8, 7)$, and example 2 of section 3.1 at $(1, 2, 3)$, whose gradient is $(27, 2, 12)$; the last test separates the central from the forward difference through the $h^2$ error of $x^3$.",
-      "hints": [
-        "A partial derivative moves one coordinate and holds the rest, so each coordinate needs its own pair of function evaluations.",
-        "Copy the point before changing coordinate $k$, so that the other coordinates and the caller's list stay as they were."
       ]
     },
     {
@@ -683,43 +653,43 @@
       "outcomes": [
         "o1"
       ],
-      "section": "pitfalls",
+      "section": "2.2",
       "est_minutes": 3,
       "tags": [
         "power-rule",
         "chain-rule-trap"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Which expression is the derivative of $f(x) = (2x + 1)^2$?",
+      "updated": "2026-12-23",
+      "prompt": "Which expression is the derivative of $f(x) = (3x + 1)^2$?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "$2(2x + 1)$",
+          "text": "$2(3x + 1)$",
           "correct": false,
-          "feedback": "This treats the bracket as if it were a bare $x$. It is half the true slope; the missing factor of 2 comes from the inside of the bracket."
+          "feedback": "This treats the bracket as if it were a bare $x$. It is a third of the true slope; the missing factor of 3 comes from the inside of the bracket."
         },
         {
           "key": "b",
-          "text": "$8x + 4$",
+          "text": "$18x + 6$",
           "correct": true,
-          "feedback": "Right: $(2x + 1)^2 = 4x^2 + 4x + 1$, whose derivative term by term is $8x + 4$."
+          "feedback": "Right: $(3x + 1)^2 = 9x^2 + 6x + 1$, whose derivative term by term is $18x + 6$."
         },
         {
           "key": "c",
-          "text": "$4x + 1$",
+          "text": "$9x + 6$",
           "correct": false,
-          "feedback": "This differentiates $4x^2$ to $4x$, forgetting to multiply by the exponent, and keeps the constant 1, whose derivative is zero."
+          "feedback": "This turns $9x^2$ into $9x$, forgetting to multiply by the exponent."
         },
         {
           "key": "d",
-          "text": "$8x + 5$",
+          "text": "$18x + 7$",
           "correct": false,
-          "feedback": "The terms $8x$ and $4$ are right, but the constant 1 of the expansion has derivative zero and adds nothing."
+          "feedback": "The terms $18x$ and $6$ are right, but the constant 1 of the expansion has derivative zero and adds nothing."
         }
       ],
-      "explanation": "Expanding gives $4x^2 + 4x + 1$, and the power and sum rules give $8x + 4$. Section 6.2 confirms it at $x = 1.5$, where the measured slope is 16 and the tempting $2(2x + 1)$ gives 8. The first Common pitfall names the trap: the power rule applies directly only when the thing raised to a power is the variable itself.",
+      "explanation": "Expanding gives $9x^2 + 6x + 1$, and the power and sum rules give $18x + 6$. Section 2.2 names the trap: the power rule applies directly only when the thing raised to a power is the variable itself.",
       "hints": [
         "Expand the square into a polynomial before differentiating."
       ]
@@ -740,25 +710,25 @@
         "descent-step"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "For the bowl $f(x, y) = x^2 + 10y^2$, give the two components of the gradient at $(1, 1)$, and the point reached from $(1, 1)$ by one update $\\theta \\leftarrow \\theta - \\alpha \\nabla f$ with $\\alpha = 0.05$.",
+      "updated": "2026-12-23",
+      "prompt": "For the bowl $f(x, y) = x^2 + 10y^2$, give the two components of the gradient at $(2, -1)$, and the point reached from $(2, -1)$ by one update $\\theta \\leftarrow \\theta - \\alpha \\nabla f$ with $\\alpha = 0.05$.",
       "answer": {
         "parts": [
           {
-            "label": "df/dx at (1, 1)",
-            "value": 2,
+            "label": "df/dx at (2, -1)",
+            "value": 4,
             "tolerance": 0,
             "unit": ""
           },
           {
-            "label": "df/dy at (1, 1)",
-            "value": 20,
+            "label": "df/dy at (2, -1)",
+            "value": -20,
             "tolerance": 0,
             "unit": ""
           },
           {
             "label": "new x",
-            "value": 0.9,
+            "value": 1.8,
             "tolerance": 0.0001,
             "unit": ""
           },
@@ -770,8 +740,8 @@
           }
         ]
       },
-      "precision_note": "Closed form: gradient (2x, 20y) = (2, 20); (1 - 0.05 * 2, 1 - 0.05 * 20) = (0.9, 0).",
-      "explanation": "The partial derivatives are $2x$ and $20y$, so the gradient at $(1, 1)$ is $(2, 20)$ (section 4.3). The update subtracts $0.05 \\cdot 2 = 0.1$ from $x$ and $0.05 \\cdot 20 = 1$ from $y$, reaching $(0.9, 0)$. The step is not aimed at the minimum at the origin: the steep $y$ direction is corrected fully and the shallow $x$ direction hardly at all.",
+      "precision_note": "Closed form: gradient (2x, 20y) = (4, -20); (2 - 0.05 * 4, -1 + 0.05 * 20) = (1.8, 0).",
+      "explanation": "The partial derivatives are $2x$ and $20y$, so the gradient at $(2, -1)$ is $(4, -20)$. The update subtracts $0.05 \\cdot 4 = 0.2$ from $x$ and $0.05 \\cdot (-20) = -1$ from $y$, reaching $(1.8, 0)$. The step is not aimed at the minimum at the origin: the steep $y$ direction is corrected fully and the shallow $x$ direction hardly at all.",
       "hints": [
         "Find each partial derivative with the other variable frozen.",
         "Apply the update to each coordinate separately, using its own component."
@@ -792,8 +762,8 @@
         "rate-not-delta"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "At the current parameters, $\\partial L / \\partial w = -3$ for one weight $w$. If $w$ alone is raised by $0.01$, what happens to the loss, to first order?",
+      "updated": "2026-12-23",
+      "prompt": "At the current parameters, $\\partial L / \\partial w = -3$ for one weight $w$. If $w$ alone is raised by $0.01$, what happens to the loss, approximately?",
       "select": "single",
       "options": [
         {

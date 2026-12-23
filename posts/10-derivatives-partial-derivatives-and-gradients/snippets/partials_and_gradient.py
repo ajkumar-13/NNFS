@@ -1,24 +1,22 @@
-"""Post 10: partial derivatives and the gradient, each checked against a central difference.
+"""Partial derivatives and the gradient of f(x, y, z) = 3x^3 z - y^2 + 5z + 2yz, by rule and by measurement.
 
-Contents: the partial derivatives of examples 1 and 2 of section 3.1 at one point, by the
-freezing rule and by a central difference along each axis (section 6.3); the same partial at a
-different frozen value (section 3.2); the gradient, its length, and the rate of change of f
-along the gradient, against it, across it, and along 10,000 random directions (section 4.1);
-and the change in f when one coordinate at a time is nudged (section 4.2).
+Each partial derivative is found twice: by treating the other variables as constants, and by moving
+one coordinate a little while the others stay where they are. Then look at the 10,000 random
+directions: none of them climbs faster than the gradient, and about half lead uphill.
 
-Needs only NumPy. The random directions are drawn after np.random.seed(0).
+The random directions are drawn after np.random.seed(0), so they are the same on every run.
 """
 import numpy as np
 
 
 def f(p):
-    """Example 2 of section 3.1: f(x, y, z) = 3x^3 z - y^2 + 5z + 2yz."""
+    """The function that is differentiated: f(x, y, z) = 3x^3 z - y^2 + 5z + 2yz."""
     x, y, z = p
     return 3 * x * x * x * z - y * y + 5 * z + 2 * y * z
 
 
 def grad_f(p):
-    """The three partial derivatives of f, each found by freezing the other two variables."""
+    """The three partial derivatives of f, each found by treating the other two variables as constants."""
     x, y, z = p
     return np.array([9 * x * x * z, -2 * y + 2 * z, 3 * x * x * x + 5 + 2 * y])
 
