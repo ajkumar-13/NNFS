@@ -1,17 +1,16 @@
-"""Post 11: the chain rule on scalar functions, each result checked against a central difference.
+"""The chain rule on small functions, each result checked against a central difference.
 
-Contents: the first example of section 2, (2x + 1)^2, and the reparameterisation w = 2u left
-open by post 10; the distance, time and fuel example of section 3; the polynomial 3(2x^2)^5 of
-section 4, with the outer derivative taken at the right and at the wrong point; a chain of
-three functions (section 5); a variable that reaches the output along two paths (section 5.1);
-and ReLU(2x - 1) on both sides of its corner and on it (section 9).
+For each example the script multiplies the local derivatives and compares the product with the slope
+measured through the whole composition. Look at the last column, the relative gap: it stays tiny. Look
+also at the polynomial, where the outer derivative taken at the wrong point gives 60 and not 960. The
+last table shows ReLU(2x - 1) on both sides of its corner and on it, where the two methods disagree.
 
-Needs only the standard library. Nothing here is random, so the output is the same on every run.
+Only the standard library is needed. Nothing here is random, so the output is the same on every run.
 """
 
 
 def central_difference(f, x, h=1e-5):
-    """Slope of the straight line through (x - h, f(x - h)) and (x + h, f(x + h)). Post 10."""
+    """Slope of the straight line through (x - h, f(x - h)) and (x + h, f(x + h))."""
     return (f(x + h) - f(x - h)) / (2 * h)
 
 
@@ -55,7 +54,7 @@ def relu(z):
 
 
 def relu_slope(z):
-    return 1.0 if z > 0 else 0.0
+    return 1.0 if z > 0 else 0.0            # at the corner, z = 0, the slope is 0 by convention
 
 
 def main():
@@ -102,7 +101,7 @@ def main():
     print(f"  central difference {measured:.6f}")
 
     print()
-    print("== Section 9: f(x) = ReLU(2x - 1), whose corner is at x = 0.5")
+    print("== Section 8.1: f(x) = ReLU(2x - 1), whose corner is at x = 0.5")
     print("     x   inner 2x - 1   ReLU slope there   chain rule   central difference")
     for x in (0.0, 0.5, 1.0, 2.0):
         slope, factors = chain_derivative([lambda t: 2 * t - 1, relu], [lambda t: 2.0, relu_slope], x)

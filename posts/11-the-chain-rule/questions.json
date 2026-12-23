@@ -1,7 +1,7 @@
 {
   "standard": "2.1.0",
   "post": "nn-011",
-  "next_ordinal": 20,
+  "next_ordinal": 24,
   "questions": [
     {
       "id": "nn-011-q01",
@@ -142,80 +142,80 @@
       ]
     },
     {
-      "id": "nn-011-q04",
+      "id": "nn-011-q20",
       "type": "mcq",
       "track": "workout",
       "difficulty": 2,
       "outcomes": [
         "o2"
       ],
-      "section": "2.1",
+      "section": "4",
       "est_minutes": 4,
       "tags": [
         "chain-rule",
-        "polynomial"
+        "zero-slope"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "What is the slope of $y = (2x + 1)^3$ at $x = 1$?",
+      "updated": "2026-12-23",
+      "prompt": "At which values of $x$ is the slope of $y = (x^2 + 1)^5$ equal to 0?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "6",
+          "text": "Nowhere, because $x^2 + 1$ is never 0",
           "correct": false,
-          "feedback": "This is $3x^2 \\cdot 2$ at $x = 1$: the outer derivative was taken at $x$ where it belongs at the inner value $2x + 1 = 3$."
+          "feedback": "That shows that the outer factor $5(x^2 + 1)^4$ is never 0. The slope is a product of two factors, and the inner one can still be 0."
         },
         {
           "key": "b",
-          "text": "18",
-          "correct": false,
-          "feedback": "This is $3 \\cdot 3 \\cdot 2$: the exponent came down and the inner factor is there, but the remaining power should be $z^2 = 9$, not $z = 3$."
+          "text": "At $x = 0$ only",
+          "correct": true,
+          "feedback": "Right: the slope is $5(x^2 + 1)^4 \\cdot 2x$. The outer factor is never 0, and the inner factor $2x$ is 0 only at $x = 0$."
         },
         {
           "key": "c",
-          "text": "27",
+          "text": "At $x = -1$ only",
           "correct": false,
-          "feedback": "This is the outer factor $3(2x + 1)^2$ alone. The inner factor $g'(x) = 2$ has been dropped."
+          "feedback": "At $x = -1$ the inner value is $1 + 1 = 2$. The outer factor is $5 \\cdot 16 = 80$, the inner one is $-2$, and the slope is $-160$."
         },
         {
           "key": "d",
-          "text": "54",
-          "correct": true,
-          "feedback": "Right: $3(2x + 1)^2 \\cdot 2 = 6 \\cdot 9 = 54$."
+          "text": "At $x = -1$ and at $x = 1$",
+          "correct": false,
+          "feedback": "At both points the inner value is 2, so the outer factor is 80. The inner factor is $-2$ or 2, and the slope is $-160$ or 160."
         }
       ],
-      "explanation": "With $g(x) = 2x + 1$ and $f(z) = z^3$ the local derivatives are $g'(x) = 2$ and $f'(z) = 3z^2$. At $x = 1$ the inner value is $z = 3$, so the slope is $3 \\cdot 9 \\cdot 2 = 54$. Section 2.1 works the same pattern for $(2x + 1)^2$.",
+      "explanation": "The three steps of section 4 give $dy/dx = 5(x^2 + 1)^4 \\cdot 2x$. A product is 0 only if one of its factors is. The bracket is at least 1, so only the inner factor $2x$ can be 0, at $x = 0$. There a small nudge hardly changes the inner value, so the outer function has nothing to pass on.",
       "hints": [
-        "Name the inner and the outer function, then differentiate each on its own."
+        "Write the slope as a product of two factors, and ask of each one when it is 0."
       ]
     },
     {
-      "id": "nn-011-q05",
+      "id": "nn-011-q21",
       "type": "short",
       "track": "intuition",
-      "difficulty": 1,
+      "difficulty": 2,
       "outcomes": [
         "o1"
       ],
       "section": "2",
-      "est_minutes": 2,
+      "est_minutes": 3,
       "tags": [
         "chain-rule",
         "evaluation-point"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In the chain rule for $y = f(g(x))$ the inner derivative $g'$ is taken at $x$. At which value is the outer derivative $f'$ taken?",
+      "updated": "2026-12-23",
+      "prompt": "You know only these numbers about two functions: $g(1) = 4$, $g'(1) = -2$, $f'(1) = 3$, $f'(4) = 5$ and $f'(-2) = 6$. What is the slope of $f(g(x))$ at $x = 1$?",
       "answer": {
-        "model": "At $z = g(x)$, the value the inner function produced and the outer function received.",
+        "model": "$-10$: the outer slope at $g(1) = 4$ is 5, and $5 \\cdot (-2) = -10$.",
         "accept": [
-          "^(?![\\s\\S]*\\b(?:nor|neither|or|both)\\b)(?![\\s\\S]*\\b(?:not|never|isn't)\\b(?!\\s+(?:at\\s+)?(?:the\\s+)?(?:original\\s+|bare\\s+|point\\s+|input\\s+)?\\$?x\\b(?!\\s*\\()))(?![\\s\\S]*\\b(?:at|is)\\s+\\$?(?:f\\s*\\(\\s*g|g\\s*'|f\\s*\\(\\s*x))(?![\\s\\S]*\\bat\\s+(?:the\\s+)?(?:inner\\s+(?:function's\\s+)?)?(?:derivative|slope)\\b)(?=(?:(?:\\b(?:not|never|instead\\s+of|rather\\s+than|than)\\s+(?:at\\s+)?(?:the\\s+)?(?:original\\s+|bare\\s+|point\\s+|input\\s+)?\\$?x|(?:\\bg\\s*'|\\binner\\s+(?:derivative|slope|one))\\$?\\s+(?:is\\s+)?(?:taken\\s+|evaluated\\s+)?at\\s+\\$?x|\\b(?:g|inner(?:\\s+function)?)\\$?\\s+(?:is\\s+)?(?:evaluated\\s+|taken\\s+)?at\\s+\\$?x|\\b(?:returns|produces|gives)\\s+for\\s+\\$?x|\\bmaps\\s+\\$?x)|(?!(?<![a-z0-9_\\\\(])(?<!\\(\\s)x(?![a-z0-9_])(?!\\s*\\)))[\\s\\S])*$)(?=[\\s\\S]*(?:(?<!f\\()(?<!f\\(\\s)(?<!f\\s\\()(?<![a-z'])g\\s*\\(\\s*x\\s*\\)|(?<![a-z])z\\b(?!\\s*\\^)(?!')|\\b(?:output|value|result)\\s+(?:of|from)\\s+(?:the\\s+)?(?:inner(?:\\s+function)?|g)\\b(?!')|\\binner(?:\\s+function)?(?:'s)?\\s+(?:output|value|result)\\b|\\bintermediate\\s+value\\b|\\b(?:input|argument)\\s+(?:of|to)\\s+(?:the\\s+)?(?:outer(?:\\s+function)?|f)\\b(?!')|\\b(?:outer(?:\\s+function)?|f)'s\\s+(?:own\\s+)?(?:input|argument)\\b|\\b(?:what|whatever|value|number|point)\\s+(?:that\\s+)?(?:the\\s+)?(?:inner(?:\\s+function)?|g)\\s+(?:produced|produces|returns|returned|outputs|gives|gave|hands)\\b|\\b(?:what|whatever|value|number|point)\\s+(?:that\\s+)?(?:the\\s+)?(?:outer(?:\\s+function)?|f)\\s+(?:actually\\s+)?(?:received|receives|gets|got|takes)\\b|\\b(?:handed|passed|given|fed)\\s+to\\s+(?:the\\s+)?(?:outer(?:\\s+function)?|f)\\b(?!')|\\b(?:receives|received|gets|got|comes|came)\\s+from\\s+(?:the\\s+)?(?:inner(?:\\s+function)?|g)\\b(?!')|\\b(?:inner(?:\\s+function)?|g)\\s+maps\\s+\\$?x\\$?\\s+to\\b|\\b(?:inner(?:\\s+function)?|g)\\$?\\s+(?:is\\s+)?(?:evaluated\\s+|taken\\s+)?at\\s+\\$?x\\b))"
+          "^(?![\\s\\S]*\\bor\\b)[\\s\\S]*(?:^|[\\s=:$])(?:-|−|minus\\s|negative\\s)\\s*(?:10(?:\\.0+)?|ten)\\s*\\$?\\s*\\.?\\s*$"
         ]
       },
-      "explanation": "Section 2 makes the point of evaluation part of the rule: $dy/dx = f'(g(x)) \\cdot g'(x)$. The outer function never sees $x$, only $z = g(x)$, so its slope is taken at that value. Section 4 shows the cost of the mistake: 60 in place of 960 for $3(2x^2)^5$ at $x = 1$.",
+      "explanation": "The outer function receives $g(1) = 4$, so its slope is $f'(4) = 5$. The inner slope is $g'(1) = -2$, and the product is $-10$. Taking $f'$ at $x = 1$ gives $-6$, and taking it at the inner slope $-2$ gives $-12$. Section 2 makes the point of evaluation part of the rule.",
       "hints": [
-        "Ask which number the outer function actually receives as its input."
+        "Which number does the outer function receive when $x = 1$?"
       ]
     },
     {
@@ -319,7 +319,7 @@
         "local-derivative"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "For the two-layer classifier with $\\mathbf{z}_1 = \\mathbf{x}\\mathbf{W}_1 + \\mathbf{b}_1$, $\\mathbf{a}_1 = \\text{ReLU}(\\mathbf{z}_1)$, and $\\mathbf{z}_2 = \\mathbf{a}_1\\mathbf{W}_2 + \\mathbf{b}_2$, match each local derivative to what its table of numbers holds.",
       "left": [
         {
@@ -371,13 +371,13 @@
         "c": "p",
         "d": "r"
       },
-      "explanation": "The table of section 6 and the measured tables of section 8.2 show each factor. A weighted sum responds to one of its own weights by the input that weight multiplies, so $\\partial \\mathbf{z}_1 / \\partial \\mathbf{W}_1$ holds the inputs. ReLU's slope is 1 or 0 per neuron. Each logit responds to a hidden activation by the weight that joins them, an entry of $\\mathbf{W}_2$. The loss is one number, so its factor is one row. The entries of $\\mathbf{W}_1$ would be the derivative of $\\mathbf{z}_1$ with respect to $\\mathbf{x}$, which is not in this chain, and the learning rate is no derivative at all.",
+      "explanation": "The table and the figure of section 6 show each factor. A weighted sum responds to one of its own weights by the input that weight multiplies, so $\\partial \\mathbf{z}_1 / \\partial \\mathbf{W}_1$ holds the inputs. ReLU's slope is 1 or 0 per neuron. Each logit responds to a hidden activation by the weight that joins them, an entry of $\\mathbf{W}_2$. The loss is one number, so its factor is one row. The entries of $\\mathbf{W}_1$ would be the derivative of $\\mathbf{z}_1$ with respect to $\\mathbf{x}$, which is not in this chain, and the learning rate is no derivative at all.",
       "hints": [
         "For each factor, ask what multiplies the quantity in the denominator inside the function concerned."
       ]
     },
     {
-      "id": "nn-011-q09",
+      "id": "nn-011-q23",
       "type": "mcq",
       "track": "workout",
       "difficulty": 2,
@@ -387,41 +387,42 @@
       "section": "6.1",
       "est_minutes": 3,
       "tags": [
-        "factor-count"
+        "factor-count",
+        "depth"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In the two-layer classifier (dense, ReLU, dense, then softmax with cross-entropy counted as one function), how many local-derivative factors does the chain rule give for $\\partial L / \\partial \\mathbf{W}_2$?",
+      "updated": "2026-12-23",
+      "prompt": "Somebody puts another dense layer with a ReLU *in front of* a two-layer classifier. How does the number of local-derivative factors change for the weights of the layer that used to be the first?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "1",
-          "correct": false,
-          "feedback": "The loss factor alone gives $\\partial L / \\partial \\mathbf{z}_2$. The dense layer that holds $\\mathbf{W}_2$ contributes a factor of its own, $\\partial \\mathbf{z}_2 / \\partial \\mathbf{W}_2$."
+          "text": "It stays the same.",
+          "correct": true,
+          "feedback": "Right: only the functions from the weight to the loss count, and none of them is new."
         },
         {
           "key": "b",
-          "text": "2",
-          "correct": true,
-          "feedback": "Right: one factor for the second dense layer, in which $\\mathbf{W}_2$ sits, and one for the loss function after it."
+          "text": "It grows by one.",
+          "correct": false,
+          "feedback": "No function between this weight and the loss has been added. The new ones all come before it."
         },
         {
           "key": "c",
-          "text": "3",
+          "text": "It grows by two.",
           "correct": false,
-          "feedback": "Three would count softmax and cross-entropy as separate functions, and the prompt counts them as one."
+          "feedback": "Two more functions on the way to the loss would do that. The new dense layer and ReLU come before the weight, and change only the values that reach it."
         },
         {
           "key": "d",
-          "text": "4",
+          "text": "It doubles.",
           "correct": false,
-          "feedback": "Four is the count for $\\mathbf{W}_1$. ReLU and the first dense layer come before $\\mathbf{W}_2$ enters and add no factor for it."
+          "feedback": "The count depends on how far the weight is from the loss, and that distance has not changed."
         }
       ],
-      "explanation": "Section 6.1 gives the counting rule: one factor for the function the parameter sits in and one for every function after it, up to and including the loss. After $\\mathbf{W}_2$ enters there are two functions, so $\\partial L / \\partial \\mathbf{W}_2 = \\partial L / \\partial \\mathbf{z}_2 \\cdot \\partial \\mathbf{z}_2 / \\partial \\mathbf{W}_2$.",
+      "explanation": "Section 6.1 counts one factor for the function that the parameter sits in, and one for every function after it. The new functions come before the layer, so they set the values at which its factors are taken and add no factor. The weights of the *new* first layer get two factors more than the old ones.",
       "hints": [
-        "Count the functions the value passes through from the point where $\\mathbf{W}_2$ is used until the loss."
+        "List the functions that a change of this weight passes on its way to the loss."
       ]
     },
     {
@@ -472,14 +473,14 @@
       "outcomes": [
         "o1"
       ],
-      "section": "9",
+      "section": "8.1",
       "est_minutes": 5,
       "tags": [
         "relu",
         "evaluation-point"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "Let $f(x) = \\text{ReLU}(2x - 1)$. Using the chain rule, give the slope $df/dx$ at $x = 0.2$ and at $x = 2$.",
       "answer": {
         "parts": [
@@ -498,7 +499,7 @@
         ]
       },
       "precision_note": "Chain rule with the ReLU slope taken at the inner value 2x - 1 (-0.6 and 3); snippets/chain_rule_checks.py prints the same pattern at x = 0, 1 and 2 (0, 2, 2), with matching central differences.",
-      "explanation": "The inner function $2x - 1$ has slope 2 everywhere. The ReLU slope is taken at the inner value, not at $x$: at $x = 0.2$ the inner value is $-0.6$, the ReLU slope is 0, and the product is 0, even though $x$ itself is positive. At $x = 2$ the inner value is 3, the ReLU slope is 1, and the product is 2. Section 9 treats the same function.",
+      "explanation": "The inner function $2x - 1$ has slope 2 everywhere. The ReLU slope is taken at the inner value, not at $x$: at $x = 0.2$ the inner value is $-0.6$, the ReLU slope is 0, and the product is 0, even though $x$ itself is positive. At $x = 2$ the inner value is 3, the ReLU slope is 1, and the product is 2. Section 8.1 looks at the same function at its corner.",
       "hints": [
         "The sign that matters is the sign of what ReLU receives.",
         "Compute $2x - 1$ at each point before choosing the ReLU slope."
@@ -562,17 +563,17 @@
         "o5",
         "o1"
       ],
-      "section": "9",
+      "section": "8.2",
       "est_minutes": 12,
       "tags": [
         "gradient-check",
         "dropped-factor"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A function is meant to return the derivative of $y = (3x + 2)^4$. At $x = 1$ it returns 500, while a central difference of $y$ with $h = 10^{-5}$ gives 1500.0000. At $x = 0$ it returns 32 and the central difference gives 96.0000. Diagnose the error from these numbers, give the corrected derivative, say which of the two results is to be trusted and why, and explain why a check of this kind on a network gradient has to compare every entry and not a sample of entries.",
+      "updated": "2026-12-23",
+      "prompt": "A function is meant to return the derivative of $y = (3x + 2)^4$. At $x = 1$ it returns 500, while a central difference of $y$ with $h = 10^{-5}$ gives 1500.0000. At $x = 0$ it returns 32 and the central difference gives 96.0000. Find the error from these numbers, and give the corrected derivative. Which of the two results do you trust, and why? Then explain why such a check on the gradient of a network has to compare every entry, and not only a few of them.",
       "kind": "critique",
-      "solution": "1. The ratio of the measured slope to the returned value is $1500 / 500 = 3$ at $x = 1$ and $96 / 32 = 3$ at $x = 0$: the same constant at both points.\n2. The correct derivative is $f'(g(x)) \\cdot g'(x) = 4(3x + 2)^3 \\cdot 3$. The returned values, 500 and 32, equal $4(3x + 2)^3$ alone ($4 \\cdot 125$ and $4 \\cdot 8$), so the code computes the outer factor at the right point and has dropped the inner factor $g'(x) = 3$.\n3. The central difference is the one to trust. It never uses the split into inner and outer functions; it evaluates the whole expression at two nearby points, so it cannot share the mistake. Its own error at $h = 10^{-5}$ is far below the gap of a factor of 3.\n4. The fix is to multiply by the missing local derivative, giving $12(3x + 2)^3$: 1,500 at $x = 1$ and 96 at $x = 0$.\n5. In a network a dropped factor need not rescale every entry. If the ReLU factor is left out, the entries that belong to active neurons, whose ReLU slope is 1, are still right, and only the entries of switched-off neurons are wrong. A check on a few entries can therefore pass by luck; comparing every entry, or the largest gap over all of them, cannot.",
+      "solution": "1. The ratio of the measured slope to the returned value is $1500 / 500 = 3$ at $x = 1$ and $96 / 32 = 3$ at $x = 0$: the same constant at both points.\n2. The correct derivative is $f'(g(x)) \\cdot g'(x) = 4(3x + 2)^3 \\cdot 3$. The returned values, 500 and 32, equal $4(3x + 2)^3$ alone ($4 \\cdot 125$ and $4 \\cdot 8$), so the code computes the outer factor at the right point and has dropped the inner factor $g'(x) = 3$.\n3. The central difference is the one to trust. It uses no local derivative; it evaluates the whole expression at two nearby points, so it cannot share the mistake. Its own error at $h = 10^{-5}$ is far below the gap of a factor of 3.\n4. The fix is to multiply by the missing local derivative, giving $12(3x + 2)^3$: 1,500 at $x = 1$ and 96 at $x = 0$.\n5. In a network a dropped factor need not rescale every entry. If the ReLU factor is left out, the entries that belong to active neurons, whose ReLU slope is 1, are still right, and only the entries of switched-off neurons are wrong. A check on a few entries can therefore pass by luck. Comparing every entry finds the fault as soon as one neuron is off for the sample.",
       "rubric": [
         {
           "criterion": "Observes that the two results differ by the same factor of 3 at both points",
@@ -596,41 +597,11 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "A constant ratio between a measured and a computed slope is the signature of a dropped constant factor (section 9): here the inner derivative 3, since $4(3x + 2)^3$ gives 500 and 32. The central difference is independent of the decomposition, which is what makes it a check (section 8.1). In the network of section 8.2, dropping the ReLU factor leaves four of the six entries of the gradient correct, so only a comparison of all entries exposes it.",
+      "explanation": "A constant ratio between a measured and a computed slope is the sign of a dropped constant factor (section 8.2). Here it is the inner derivative 3, since $4(3x + 2)^3$ gives 500 and 32. The central difference is independent of the decomposition, which is what makes it a check (section 8.1). In the network of section 8.2, dropping the ReLU factor leaves four of the six entries of the gradient correct, so only a comparison of all entries exposes it.",
       "hints": [
         "Divide the measured slope by the returned value at both points.",
         "Write the chain as an explicit product of two factors and see which one reproduces 500 and 32 on its own.",
         "For the network part, think about what a factor equal to 1 does to a product when it is left out."
-      ]
-    },
-    {
-      "id": "nn-011-q14",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o5",
-        "o1"
-      ],
-      "section": "8.1",
-      "est_minutes": 15,
-      "tags": [
-        "chain-rule",
-        "central-difference"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "`chain_derivative(functions, derivatives, x)` should return the derivative at `x` of the composition that applies `functions[0]` first, given the matching list of derivative functions. The version below multiplies the right number of factors but gives 60 in place of 960 for $3(2x^2)^5$ at $x = 1$. Fix it so that it agrees with a central difference of the whole composition.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def chain_derivative(functions, derivatives, x):\n    \"\"\"Derivative at x of the composition that applies functions[0] first.\n\n    functions[i] and derivatives[i] are a function of one number and its derivative.\n    \"\"\"\n    product = 1.0\n    for derivative in derivatives:\n        product *= derivative(x)\n    return product\n",
-      "solution": "def chain_derivative(functions, derivatives, x):\n    \"\"\"Derivative at x of the composition that applies functions[0] first.\n\n    functions[i] and derivatives[i] are a function of one number and its derivative.\n    \"\"\"\n    value = x\n    product = 1.0\n    for function, derivative in zip(functions, derivatives):\n        product *= derivative(value)  # local slope, at the value this function receives\n        value = function(value)       # then move one function along the chain\n    return product\n",
-      "tests": "def central_difference(f, x, h=1e-5):\n    return (f(x + h) - f(x - h)) / (2 * h)\n\n\ndef compose(functions):\n    def composed(x):\n        for function in functions:\n            x = function(x)\n        return x\n    return composed\n\n\n# (2x + 1)^2 at x = 1.5: slope 16\nfs = [lambda x: 2 * x + 1, lambda z: z * z]\nds = [lambda x: 2.0, lambda z: 2 * z]\nassert abs(chain_derivative(fs, ds, 1.5) - 16.0) < 1e-9, chain_derivative(fs, ds, 1.5)\n\n# 3(2x^2)^5 at x = 1: slope 960, and 60 if the outer derivative is taken at x\nfs = [lambda x: 2 * x * x, lambda z: 3 * z ** 5]\nds = [lambda x: 4 * x, lambda z: 15 * z ** 4]\nassert abs(chain_derivative(fs, ds, 1.0) - 960.0) < 1e-9, \"take each local derivative at the value its function receives\"\n\n# three functions, 2((3x + 1)^2)^3 at x = 1: slope 36864\nfs = [lambda x: 3 * x + 1, lambda u: u * u, lambda v: 2 * v ** 3]\nds = [lambda x: 3.0, lambda u: 2 * u, lambda v: 6 * v * v]\nassert abs(chain_derivative(fs, ds, 1.0) - 36864.0) < 1e-6\n\n# the product must agree with a central difference of the whole composition at several points\nfor x in (-0.7, 0.3, 1.2):\n    measured = central_difference(compose(fs), x)\n    computed = chain_derivative(fs, ds, x)\n    assert abs(measured - computed) <= 1e-6 * max(1.0, abs(measured)), (x, measured, computed)\n\n# a single function is a chain of length one\nassert abs(chain_derivative([lambda x: x ** 3], [lambda x: 3 * x * x], 2.0) - 12.0) < 1e-9\nprint(\"all chain-rule checks passed\")\n",
-      "expected_output": "all chain-rule checks passed\n",
-      "explanation": "The starter evaluates every local derivative at $x$. Section 2 requires each one at the value its own function receives, so the fix carries a running value forward through the chain: record the local slope at the current value, then apply the function to move on (section 8.1). The tests compare the product with the closed forms 16, 960, and 36,864 and with a central difference of the whole composition at three points.",
-      "hints": [
-        "Only the first function of the chain receives $x$ itself.",
-        "Keep a running value: use it to evaluate the current derivative, then update it with the current function before the next turn of the loop."
       ]
     },
     {
@@ -641,7 +612,7 @@
       "outcomes": [
         "o5"
       ],
-      "section": "9",
+      "section": "8.1",
       "est_minutes": 5,
       "tags": [
         "relu",
@@ -649,8 +620,8 @@
         "central-difference"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A backward pass built on the chain rule returns 0 for the derivative of $\\text{ReLU}(2x - 1)$ at $x = 0.5$. A central difference with $h = 10^{-5}$ at the same point returns 1.0. At $x = 1$ both return 2. What is the right reading of the disagreement at $x = 0.5$?",
+      "updated": "2026-12-23",
+      "prompt": "A backward pass built on the chain rule returns 0 for the derivative of $\\text{ReLU}(3x - 6)$ at $x = 2$. A central difference with $h = 10^{-5}$ at the same point returns 1.5. At $x = 3$ both return 3. What is the right reading of the disagreement at $x = 2$?",
       "select": "single",
       "connects": [
         "nn-010"
@@ -658,32 +629,32 @@
       "options": [
         {
           "key": "a",
-          "text": "The backward pass has dropped the inner factor of 2 from its product.",
+          "text": "The backward pass has dropped the inner factor of 3 from its product.",
           "correct": false,
-          "feedback": "A dropped factor of 2 would also show at $x = 1$, where the backward pass would return 1 and not 2. The two agree there."
+          "feedback": "A dropped factor of 3 would also show at $x = 3$, where the backward pass would return 1 and not 3. The two agree there."
         },
         {
           "key": "b",
           "text": "The step is too small, and rounding error has spoiled the central difference.",
           "correct": false,
-          "feedback": "At $h = 10^{-5}$ in float64 the rounding error of a central difference is near $10^{-10}$ (post 10). It cannot produce a gap of 1."
+          "feedback": "At $h = 10^{-5}$ in float64 the rounding error of a central difference is near $10^{-10}$ (post 10). It cannot produce a gap of 1.5."
         },
         {
           "key": "c",
           "text": "The point is ReLU's corner, where no derivative exists; 0 is the convention of the code.",
           "correct": true,
-          "feedback": "Right: the inner value is exactly 0 there, the one-sided slopes are 0 and 2, and the central difference returns their average."
+          "feedback": "Right: the inner value is exactly 0 there, the one-sided slopes are 0 and 3, and the central difference returns their average."
         },
         {
           "key": "d",
-          "text": "The central difference is exact, so the true derivative is 1 and the backward pass is wrong.",
+          "text": "The central difference is exact, so the true derivative is 1.5 and the backward pass is wrong.",
           "correct": false,
-          "feedback": "The value 1 is the slope of a straight line through one point on each side of the corner. Neither side of the function has that slope."
+          "feedback": "The value 1.5 is the slope of a straight line through one point on each side of the corner. Neither side of the function has that slope."
         }
       ],
-      "explanation": "At $x = 0.5$ the inner function $2x - 1$ is exactly 0, which is ReLU's corner. Section 9 describes this case: the convention of post 10 gives $0 \\cdot 2 = 0$, and a central difference that straddles the corner returns 1, the average of the one-sided slopes 0 and 2. The agreement at $x = 1$ rules out a dropped factor. A check that lands on a corner disagrees with a correct backward pass.",
+      "explanation": "At $x = 2$ the inner function $3x - 6$ is exactly 0, which is ReLU's corner. Section 8.1 describes such a case: the convention of post 10 gives $0 \\cdot 3 = 0$, and a central difference that straddles the corner returns 1.5, the average of the one-sided slopes 0 and 3. The agreement at $x = 3$ rules out a dropped factor. A check that lands on a corner disagrees with a correct backward pass.",
       "hints": [
-        "Work out what value ReLU receives at $x = 0.5$.",
+        "Work out what value ReLU receives at $x = 2$.",
         "Compare the slope just to the left of that point with the slope just to the right."
       ]
     },
@@ -704,8 +675,8 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The 21-parameter classifier of post 09 has parameter arrays $\\mathbf{W}_1$, $\\mathbf{b}_1$, $\\mathbf{W}_2$, and $\\mathbf{b}_2$, and post 10 found that a numerical gradient of it costs 42 evaluations of the network. For one sample, write the chain-rule product for the gradient of the loss with respect to each of the four arrays, mark the factors that the products have in common, use them to explain why a pass that starts at the loss needs each shared factor only once, and contrast that with the way the numerical gradient spends its 42 evaluations. Count softmax with cross-entropy as one function.",
+      "updated": "2026-12-23",
+      "prompt": "The 21-parameter classifier of post 09 has parameter arrays $\\mathbf{W}_1$, $\\mathbf{b}_1$, $\\mathbf{W}_2$, and $\\mathbf{b}_2$, and post 10 found that a numerical gradient of it costs 42 evaluations of the network. Count softmax with cross-entropy as one function. For one sample, write the chain-rule product for the gradient of the loss with respect to each of the four arrays, and mark the factors that the products have in common. Use them to explain why a pass that starts at the loss needs each shared factor only once. Then compare that with the way in which the numerical gradient spends its 42 evaluations.",
       "kind": "connect",
       "connects": [
         "nn-009",
@@ -797,35 +768,32 @@
       ]
     },
     {
-      "id": "nn-011-q18",
+      "id": "nn-011-q22",
       "type": "short",
       "track": "intuition",
       "difficulty": 2,
       "outcomes": [
-        "o3",
-        "o4"
+        "o3"
       ],
-      "section": "6.2",
+      "section": "6",
       "est_minutes": 3,
       "tags": [
-        "shared-factor",
-        "backpropagation"
+        "network",
+        "local-derivative"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In the two-layer classifier, the chain-rule products for $\\partial L / \\partial \\mathbf{W}_1$ and $\\partial L / \\partial \\mathbf{W}_2$ have one local derivative in common. Which one?",
-      "answer": {
-        "model": "$\\partial L / \\partial \\mathbf{z}_2$, the derivative of the loss with respect to the logits, supplied by the combined softmax and cross-entropy.",
-        "accept": [
-          "^(?![\\s\\S]*\\b(?:nor|neither|none|or|isn't|never)\\b)(?=(?:\\bnot\\s+(?:the\\s+)?(?:relu|weights?|bias(?:es)?|hidden|activations?|probabilit\\w+|first\\s+(?:dense\\s+)?layer)\\b|(?!\\b(?:relu|weights?|bias(?:es)?|hidden|activations?|probabilit\\w+|first\\s+(?:dense\\s+)?layer)\\b|\\bnot\\b)[\\s\\S])*$)(?![\\s\\S]*z\\}?_?\\{?2\\}?\\s*\\$?\\s*/)(?![\\s\\S]*(?:a|z)\\}?_?\\{?1)(?![\\s\\S]*W\\}?_?\\{?[12])(?![\\s\\S]*\\bsoftmax\\s+outputs?\\b)(?![\\s\\S]*\\b(?:with\\s+respect\\s+to|w\\.?r\\.?t\\.?)\\s+(?!(?:(?:the\\s+)?(?:logits?\\b|\\$?(?:\\\\mathbf\\{)?z\\}?_?\\{?2|(?:outputs?|weighted\\s+sums?)\\s+of\\s+the\\s+(?:second|last|output)\\s+(?:dense\\s+)?layer\\b|second\\s+(?:dense\\s+)?layer's\\s+outputs?\\b|output\\s+layer's\\s+(?:weighted\\s+)?sums?\\b))))(?=[\\s\\S]*(?:d|∂|\\\\partial)\\s*L\\s*/\\s*(?:d|∂|\\\\partial)\\s*(?:\\\\mathbf\\{)?z\\}?_?\\{?2)",
-          "^(?![\\s\\S]*\\b(?:nor|neither|none|or|isn't|never)\\b)(?=(?:\\bnot\\s+(?:the\\s+)?(?:relu|weights?|bias(?:es)?|hidden|activations?|probabilit\\w+|first\\s+(?:dense\\s+)?layer)\\b|(?!\\b(?:relu|weights?|bias(?:es)?|hidden|activations?|probabilit\\w+|first\\s+(?:dense\\s+)?layer)\\b|\\bnot\\b)[\\s\\S])*$)(?![\\s\\S]*z\\}?_?\\{?2\\}?\\s*\\$?\\s*/)(?![\\s\\S]*(?:a|z)\\}?_?\\{?1)(?![\\s\\S]*W\\}?_?\\{?[12])(?![\\s\\S]*\\bsoftmax\\s+outputs?\\b)(?![\\s\\S]*\\b(?:with\\s+respect\\s+to|w\\.?r\\.?t\\.?)\\s+(?!(?:(?:the\\s+)?(?:logits?\\b|\\$?(?:\\\\mathbf\\{)?z\\}?_?\\{?2|(?:outputs?|weighted\\s+sums?)\\s+of\\s+the\\s+(?:second|last|output)\\s+(?:dense\\s+)?layer\\b|second\\s+(?:dense\\s+)?layer's\\s+outputs?\\b|output\\s+layer's\\s+(?:weighted\\s+)?sums?\\b))))(?=[\\s\\S]*\\b(?:loss|L)\\b[\\s\\S]*\\b(?:(?:with\\s+respect\\s+to|w\\.?r\\.?t\\.?)|in|by)\\s+(?:(?:the\\s+)?(?:logits?\\b|\\$?(?:\\\\mathbf\\{)?z\\}?_?\\{?2|(?:outputs?|weighted\\s+sums?)\\s+of\\s+the\\s+(?:second|last|output)\\s+(?:dense\\s+)?layer\\b|second\\s+(?:dense\\s+)?layer's\\s+outputs?\\b|output\\s+layer's\\s+(?:weighted\\s+)?sums?\\b)))",
-          "^(?![\\s\\S]*\\b(?:nor|neither|none|or|isn't|never)\\b)(?=(?:\\bnot\\s+(?:the\\s+)?(?:relu|weights?|bias(?:es)?|hidden|activations?|probabilit\\w+|first\\s+(?:dense\\s+)?layer)\\b|(?!\\b(?:relu|weights?|bias(?:es)?|hidden|activations?|probabilit\\w+|first\\s+(?:dense\\s+)?layer)\\b|\\bnot\\b)[\\s\\S])*$)(?![\\s\\S]*z\\}?_?\\{?2\\}?\\s*\\$?\\s*/)(?![\\s\\S]*(?:a|z)\\}?_?\\{?1)(?![\\s\\S]*W\\}?_?\\{?[12])(?![\\s\\S]*\\bsoftmax\\s+outputs?\\b)(?![\\s\\S]*\\b(?:with\\s+respect\\s+to|w\\.?r\\.?t\\.?)\\s+(?!(?:(?:the\\s+)?(?:logits?\\b|\\$?(?:\\\\mathbf\\{)?z\\}?_?\\{?2|(?:outputs?|weighted\\s+sums?)\\s+of\\s+the\\s+(?:second|last|output)\\s+(?:dense\\s+)?layer\\b|second\\s+(?:dense\\s+)?layer's\\s+outputs?\\b|output\\s+layer's\\s+(?:weighted\\s+)?sums?\\b))))(?=[\\s\\S]*(?:\\b(?:derivative|gradient|factor|term|slope|one)\\s+(?:of|from|for)\\s+(?:the\\s+)?(?:combined\\s+)?(?:loss|softmax|cross[- ]entropy)\\b|\\b(?:loss|softmax|cross[- ]entropy)(?:\\s+function)?(?:'s)?\\s+(?:own\\s+)?(?:local\\s+)?(?:factor|term|derivative|gradient)\\b|\\bloss\\s+(?:responds|reacts)\\s+to\\s+(?:each\\s+|the\\s+|a\\s+)?logits?\\b|\\b(?:sensitivity|response)\\s+of\\s+the\\s+loss\\s+to\\s+(?:each\\s+|the\\s+)?logits?\\b))"
-        ]
-      },
-      "explanation": "Section 6.1 writes $\\partial L / \\partial \\mathbf{W}_2$ with two factors and $\\partial L / \\partial \\mathbf{W}_1$ with four, and both begin with $\\partial L / \\partial \\mathbf{z}_2$, the factor of the combined softmax and cross-entropy. Section 6.2 uses this: a pass that starts at the loss computes the shared factor once.",
+      "updated": "2026-12-23",
+      "prompt": "In the two-layer classifier, you replace ReLU by another activation function and keep everything else. Only one of the four factors of $\\partial L / \\partial \\mathbf{W}_1$ then needs a new formula. Which one?",
+      "explanation": "Each factor in section 6 is the local derivative of one function alone. A new activation changes the formula of $\\partial \\mathbf{a}_1 / \\partial \\mathbf{z}_1$ and of nothing else. The table $\\partial \\mathbf{z}_2 / \\partial \\mathbf{a}_1$ still holds the entries of $\\mathbf{W}_2$, whichever activation made $\\mathbf{a}_1$. The other factors keep their formulas and are taken at the new values.",
       "hints": [
-        "Write both products with the factor nearest the loss first."
-      ]
+        "Ask of each factor which function it belongs to."
+      ],
+      "answer": {
+        "model": "$\\partial \\mathbf{a}_1 / \\partial \\mathbf{z}_1$, the local derivative of the activation function.",
+        "accept": [
+          "^(?![\\s\\S]*\\b(?:all|none|or|and|not|every|loss|softmax|dense|weights?)\\b)(?![\\s\\S]*W\\}?_?\\{?[12])(?![\\s\\S]*z\\}?_?\\{?2)(?![\\s\\S]*\\bL\\s*/)(?=[\\s\\S]*(?:(?:d|∂|\\\\partial)\\s*(?:\\\\mathbf\\{)?a\\}?_?\\{?1\\}?\\s*/\\s*(?:d|∂|\\\\partial)\\s*(?:\\\\mathbf\\{)?z\\}?_?\\{?1|\\b(?:of|for|to|in)\\s+(?:the\\s+)?(?:relu|(?:new\\s+)?activation|a_?1\\s+with\\s+respect\\s+to\\s+z_?1)\\b|\\b(?:relu|activation)(?:\\s+function)?(?:'s)?\\s+(?:own\\s+)?(?:local\\s+)?(?:factor|slope|derivative)\\b|^\\s*(?:the\\s+)?(?:relu|activation)))"
+        ]
+      }
     },
     {
       "id": "nn-011-q19",

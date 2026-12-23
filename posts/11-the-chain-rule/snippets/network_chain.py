@@ -1,13 +1,13 @@
-"""Post 11: the four chain-rule factors of a two-layer network, each one measured.
+"""The four chain-rule factors of a two-layer network, each one measured.
 
-Contents: one sample through the 21-parameter network of post 09 (2 inputs, 3 hidden neurons,
-3 classes) with fixed weights. Every local derivative of section 6 is measured on its own with
-central differences, the four tables are multiplied, and the product is compared with a central
-difference taken through the whole network (section 8.2). The script then repeats the check for
-W2 and b1, with their factor counts (section 6.1), and drops one factor (section 9).
+One sample goes through a network with 2 inputs, 3 hidden neurons, 3 classes and fixed weights. The script
+measures the table of local derivatives of each function on its own, multiplies the four tables, and
+compares the product with a slope measured through the whole network. Look at the largest gap between the
+two, and at the middle column of the gradient, which belongs to a neuron that ReLU has switched off.
+Then it repeats the check for W2 and b1, and at last leaves out one factor on purpose.
 
-No formula for a local derivative is used anywhere: posts 12 to 19 derive those. Needs only
-NumPy, in float64. Nothing here is random, so the output is the same on every run.
+No formula for a local derivative is used anywhere. The script needs only NumPy and works in float64.
+Nothing here is random, so the output is the same on every run.
 """
 import numpy as np
 
@@ -45,7 +45,7 @@ def softmax_cross_entropy(z2):
 
 
 def local_derivatives(function, point, h=1e-5):
-    """Table of d output_i / d input_j at point, one central difference per input (post 10)."""
+    """Table of d output_i / d input_j at point, one central difference per input."""
     point = np.asarray(point, dtype=np.float64)
     columns = []
     for j in range(point.size):
@@ -107,7 +107,7 @@ def main():
     print(f"dL/db1 = {chain_b1[0] + 0.0}   (the middle hidden neuron is switched off)")
 
     print()
-    print("== Section 9: one factor dropped (the ReLU factor)")
+    print("== Section 8.2: one factor dropped (the ReLU factor)")
     dropped = dL_dz2 @ dz2_da1 @ dz1_dW1
     print("product without da1/dz1, reshaped to the shape of W1:")
     print(dropped.reshape(2, 3) + 0.0)

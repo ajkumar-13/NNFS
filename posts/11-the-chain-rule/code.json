@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-011",
+  "questions": [
+    {
+      "id": "nn-011-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5",
+        "o1"
+      ],
+      "section": "8.1",
+      "est_minutes": 15,
+      "tags": [
+        "chain-rule",
+        "central-difference"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`chain_derivative(functions, derivatives, x)` should return the derivative at `x` of the composition that applies `functions[0]` first, given the matching list of derivative functions. The version below multiplies the right number of factors, and still gives 60 instead of 960 for $3(2x^2)^5$ at $x = 1$. Fix it, so that it agrees with a central difference of the whole composition.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def chain_derivative(functions, derivatives, x):\n    \"\"\"Derivative at x of the composition that applies functions[0] first.\n\n    functions[i] and derivatives[i] are a function of one number and its derivative.\n    \"\"\"\n    product = 1.0\n    for derivative in derivatives:\n        product *= derivative(x)\n    return product\n",
+      "solution": "def chain_derivative(functions, derivatives, x):\n    \"\"\"Derivative at x of the composition that applies functions[0] first.\n\n    functions[i] and derivatives[i] are a function of one number and its derivative.\n    \"\"\"\n    value = x\n    product = 1.0\n    for function, derivative in zip(functions, derivatives):\n        product *= derivative(value)  # local slope, at the value this function receives\n        value = function(value)       # then move one function along the chain\n    return product\n",
+      "tests": "def central_difference(f, x, h=1e-5):\n    return (f(x + h) - f(x - h)) / (2 * h)\n\n\ndef compose(functions):\n    def composed(x):\n        for function in functions:\n            x = function(x)\n        return x\n    return composed\n\n\n# (2x + 1)^2 at x = 1.5: slope 16\nfs = [lambda x: 2 * x + 1, lambda z: z * z]\nds = [lambda x: 2.0, lambda z: 2 * z]\nassert abs(chain_derivative(fs, ds, 1.5) - 16.0) < 1e-9, chain_derivative(fs, ds, 1.5)\n\n# 3(2x^2)^5 at x = 1: slope 960, and 60 if the outer derivative is taken at x\nfs = [lambda x: 2 * x * x, lambda z: 3 * z ** 5]\nds = [lambda x: 4 * x, lambda z: 15 * z ** 4]\nassert abs(chain_derivative(fs, ds, 1.0) - 960.0) < 1e-9, \"take each local derivative at the value its function receives\"\n\n# three functions, 2((3x + 1)^2)^3 at x = 1: slope 36864\nfs = [lambda x: 3 * x + 1, lambda u: u * u, lambda v: 2 * v ** 3]\nds = [lambda x: 3.0, lambda u: 2 * u, lambda v: 6 * v * v]\nassert abs(chain_derivative(fs, ds, 1.0) - 36864.0) < 1e-6\n\n# the product must agree with a central difference of the whole composition at several points\nfor x in (-0.7, 0.3, 1.2):\n    measured = central_difference(compose(fs), x)\n    computed = chain_derivative(fs, ds, x)\n    assert abs(measured - computed) <= 1e-6 * max(1.0, abs(measured)), (x, measured, computed)\n\n# a single function is a chain of length one\nassert abs(chain_derivative([lambda x: x ** 3], [lambda x: 3 * x * x], 2.0) - 12.0) < 1e-9\nprint(\"all chain-rule checks passed\")\n",
+      "expected_output": "all chain-rule checks passed\n",
+      "explanation": "The starter evaluates every local derivative at $x$. Section 2 requires each one at the value that its own function receives. So the fix carries a running value forward through the chain. It takes the local slope at the current value, and then applies the function to move on (section 8.1). The tests compare the product with the closed forms 16, 960, and 36,864 and with a central difference of the whole composition at three points.",
+      "hints": [
+        "Only the first function of the chain receives $x$ itself.",
+        "Keep a running value: use it to evaluate the current derivative, then update it with the current function before the next turn of the loop."
+      ]
+    }
+  ]
+}
