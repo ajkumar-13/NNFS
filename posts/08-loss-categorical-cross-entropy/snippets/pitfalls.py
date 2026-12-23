@@ -1,6 +1,9 @@
-"""Post 08, section 9 and the pitfalls: each failure, run once so the symptom is on the page.
+"""Seven mistakes and surprises with the loss, run on purpose.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Look for the blocks without an error message. In block 2, integer labels in a column give wrong losses.
+In block 7, the loss gets logits instead of probabilities, and returns a number that means nothing.
+Block 6 is not a mistake: one confident miss lifts the loss above that of a uniform guess, although nine
+of ten predictions are right.
 """
 import warnings
 

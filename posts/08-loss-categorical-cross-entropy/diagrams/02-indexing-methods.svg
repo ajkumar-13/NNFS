@@ -292,7 +292,7 @@
 <text x="856" y="422" text-anchor="middle" class="t-cell18">0.693</text>
 <text x="856" y="470" text-anchor="middle" class="t-cell18">0.105</text>
 </g>
-<text x="856" y="328" text-anchor="middle" class="t-code"><tspan class="mono">sample_losses</tspan></text>
+<text x="868" y="328" text-anchor="middle" class="t-code"><tspan class="mono">sample_losses</tspan></text>
 <text x="856" y="516" text-anchor="middle" class="t-label">mean <tspan class="b">0.385</tspan></text>
 <path d="M400,280 L624,280 L624,368 L677,368" class="flow" marker-end="url(#nn-02-indexing-methods-arrow)"/>
 <text x="408" y="268" class="t-note">pick</text>

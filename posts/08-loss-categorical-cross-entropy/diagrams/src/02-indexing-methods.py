@@ -106,7 +106,7 @@ gr = fig.strip(XR, YR, 3, C, vertical=True, width=SW, values=[two(v) for v in su
                fill=lambda i: "output-soft")
 fig.text(gr.box.cx, YR - 16, mono("correct_confidences"), "code", anchor="middle")
 gl = fig.strip(XL, YR, 3, C, vertical=True, width=SW, values=LOSS3, font=18, fill=lambda i: "error-soft")
-fig.text(gl.box.cx, YR - 16, mono("sample_losses"), "code", anchor="middle")
+fig.text(gl.box.cx + 12, YR - 16, mono("sample_losses"), "code", anchor="middle")
 fig.text(gl.box.cx, gl.box.bottom + 28, rich("mean ", span(f"{mean:.3f}", bold=True)), "label", anchor="middle")
 
 # the top arrow turns at 624, left of the correct_confidences label it would otherwise cross; the bottom

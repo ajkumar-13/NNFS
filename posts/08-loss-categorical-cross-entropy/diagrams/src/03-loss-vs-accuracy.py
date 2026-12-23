@@ -29,8 +29,8 @@ OUT = buf.getvalue()
 Y = np.asarray(s["y_true"])
 assert Y.tolist() == [0, 1, 1]
 BATCHES = []
-for name, key, head in [("barely right", "barely_right", "Barely right: the worked batch of section 4"),
-                        ("confidently right", "confidently_right", "Confidently right")]:
+for name, key, head in [("barely right", "barely_right", "The worked batch of section 4"),
+                        ("confidently right", "confidently_right", "A more confident batch")]:
     P = np.asarray(s[key])
     pred = np.argmax(P, axis=1)
     acc = np.mean(pred == Y)

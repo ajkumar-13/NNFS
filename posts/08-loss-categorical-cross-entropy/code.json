@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-008",
+  "questions": [
+    {
+      "id": "nn-008-q10",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o3"
+      ],
+      "section": "7",
+      "est_minutes": 20,
+      "tags": [
+        "implementation",
+        "numpy",
+        "clipping"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `categorical_cross_entropy(y_pred, y_true)` as one function. It receives an $(N, K)$ array of probabilities and labels that are either $(N,)$ integer class indices or $(N, K)$ one-hot rows, clips the predictions to $[10^{-7}, 1 - 10^{-7}]$, and returns the mean of the per-sample losses as a single float.",
+      "starter": "import numpy as np\n\n\ndef categorical_cross_entropy(y_pred, y_true):\n    \"\"\"Mean categorical cross-entropy of a batch.\n\n    y_pred: (N, K) array of probabilities, one row per sample.\n    y_true: (N,) integer class indices, or (N, K) one-hot rows.\n    Predictions are clipped to [1e-7, 1 - 1e-7] before the logarithm.\n    Returns one float, the mean of the N per-sample losses.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\ndef categorical_cross_entropy(y_pred, y_true):\n    \"\"\"Mean categorical cross-entropy of a batch.\n\n    y_pred: (N, K) array of probabilities, one row per sample.\n    y_true: (N,) integer class indices, or (N, K) one-hot rows.\n    Predictions are clipped to [1e-7, 1 - 1e-7] before the logarithm.\n    Returns one float, the mean of the N per-sample losses.\n    \"\"\"\n    y_pred = np.asarray(y_pred, dtype=float)\n    y_true = np.asarray(y_true)\n    clipped = np.clip(y_pred, 1e-7, 1 - 1e-7)\n    if y_true.ndim == 1:\n        confidences = clipped[np.arange(len(clipped)), y_true]\n    else:\n        confidences = np.sum(clipped * y_true, axis=1)\n    return float(np.mean(-np.log(confidences)))\n",
+      "tests": "import warnings\n\nimport numpy as np\n\nprobs = np.array([[0.7, 0.1, 0.2], [0.1, 0.5, 0.4], [0.02, 0.9, 0.08]])\nlabels = np.array([0, 1, 1])\nonehot = np.array([[1, 0, 0], [0, 1, 0], [0, 1, 0]])\n\n# 1. The worked batch of section 4, both label formats.\na = categorical_cross_entropy(probs, labels)\nb = categorical_cross_entropy(probs, onehot)\nassert np.ndim(a) == 0, \"the result must be one number, not an array\"\nassert abs(a - 0.3850608800521680) < 1e-9, a\nassert abs(b - 0.3850608800521680) < 1e-9, b\n\n# 2. The mean, not the sum: repeating the batch must not change the loss.\nassert abs(categorical_cross_entropy(np.tile(probs, (10, 1)), np.tile(labels, 10)) - a) < 1e-9\n\n# 3. A zero on the true class is capped by the clip, with no warning.\nwith warnings.catch_warnings():\n    warnings.simplefilter(\"error\")\n    c = categorical_cross_entropy(np.array([[0.0, 1.0, 0.0]]), np.array([0]))\n    d = categorical_cross_entropy(np.array([[1.0, 0.0, 0.0]]), np.array([0]))\nassert np.isfinite(c) and abs(c - 16.11809565095832) < 1e-6, c\nassert 0 < d < 2e-7, d\n\n# 4. Random batches against a plain loop, integer and one-hot labels.\nrng = np.random.default_rng(8)\nfor n, k in [(5, 3), (7, 4), (3, 3), (1, 6)]:\n    raw = rng.random((n, k)) + 0.05\n    p = raw / raw.sum(axis=1, keepdims=True)\n    y = rng.integers(0, k, size=n)\n    want = sum(-np.log(p[i, y[i]]) for i in range(n)) / n\n    assert abs(categorical_cross_entropy(p, y) - want) < 1e-9, (n, k)\n    assert abs(categorical_cross_entropy(p, np.eye(k, dtype=int)[y]) - want) < 1e-9, (n, k)\nprint(\"all tests passed\")\n",
+      "explanation": "The solution puts the two classes of Section 7 into one function. It clips, finds the probability on the true class, takes the negative logarithm, and averages. Labels with one dimension use advanced indexing, and one-hot rows use multiply and sum. The tests check the worked batch of Section 4 in both formats (0.385061) and compare random batches with a loop. They also check that repeating a batch does not change its loss, and that a zero on the true class gives 16.118 without a warning.",
+      "hints": [
+        "Decide the label format from the number of dimensions of `y_true`.",
+        "Both formats should end in the same 1-D array: one probability per sample.",
+        "Clip before the logarithm, and reduce with a mean so the result does not grow with the batch."
+      ]
+    }
+  ]
+}

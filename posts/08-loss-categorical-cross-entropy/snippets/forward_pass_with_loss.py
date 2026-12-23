@@ -1,7 +1,8 @@
-"""Post 08, sections 7 and 8: the two loss classes, then post 07's forward pass with a loss and an accuracy.
+"""The two loss classes, and the untrained network of post 07 with a loss and an accuracy.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
 Layer_Dense, Activation_ReLU and Activation_Softmax are the classes of posts 04 and 06, unchanged.
+Compare the loss with log(3), which is printed below it: an untrained network scores like a uniform
+guess over three classes.
 """
 import numpy as np
 import nnfs
@@ -81,7 +82,7 @@ predictions = np.argmax(activation2.output, axis=1)
 accuracy    = np.mean(predictions == y)
 print(f"Accuracy: {accuracy:.3f}")
 
-# What stands behind the two numbers.
+# What is behind the two numbers: one loss per sample, and one prediction per sample.
 sample_losses = loss_fn.forward(activation2.output, y)
 print("per-sample losses:", sample_losses.shape, "from", sample_losses.min(), "to", sample_losses.max())
 print("log(3):", np.log(3))

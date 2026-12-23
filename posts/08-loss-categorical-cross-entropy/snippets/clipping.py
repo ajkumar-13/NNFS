@@ -1,6 +1,8 @@
-"""Post 08, section 6: what log(0) does to the loss, and what the clip changes.
+"""What a probability of exactly 0 does to the loss, and what the clip changes.
 
-Needs only NumPy.
+Look at the first block: without the clip, one zero makes the mean of the whole batch infinite. The
+second block finds out how far apart two logits must be for softmax to print a 0. The last one shows
+why the limit is 1e-7: with 1e-8, the upper limit would be rounded to 1 in float32.
 """
 import warnings
 

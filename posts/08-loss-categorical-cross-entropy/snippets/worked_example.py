@@ -1,6 +1,7 @@
-"""Post 08, sections 4 and 5: the worked batch, read with integer labels and with one-hot labels.
+"""The loss of three samples, with integer labels and with one-hot labels.
 
-Needs only NumPy.
+The first two lines of the output are the same: both ways find the probability on the true class of
+each sample. Then come the three losses and their mean.
 """
 import numpy as np
 
@@ -30,7 +31,7 @@ sample_losses = -np.log(correct_confidences)
 print(sample_losses)
 print(np.mean(sample_losses))
 
-# The table of section 4, to three decimals, and two facts section 5 and section 8.1 quote.
+# The same losses to three decimals. exp(-loss) turns the mean loss back into a typical probability.
 print()
 for i, (target, p, loss) in enumerate(zip(class_targets, correct_confidences, sample_losses), start=1):
     print(f"sample {i}: true class {target}, probability on it {p:.2f}, loss {loss:.3f}")

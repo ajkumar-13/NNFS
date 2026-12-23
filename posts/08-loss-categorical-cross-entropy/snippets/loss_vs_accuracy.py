@@ -1,6 +1,7 @@
-"""Post 08, section 8.2: two batches with the same accuracy and different losses.
+"""Two batches with the same accuracy and different losses.
 
-Needs only NumPy.
+Both batches have all three samples right. Compare the two mean losses: the second batch puts more
+probability on the same answers. At the end, one sample with two classes is predicted in two ways.
 """
 import numpy as np
 

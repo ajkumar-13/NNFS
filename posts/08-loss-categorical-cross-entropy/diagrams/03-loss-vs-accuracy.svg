@@ -145,7 +145,7 @@
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title">Same accuracy, different loss</text>
 <text x="40" y="76" class="t-subtitle">True classes 0, 1, 1, outlined; in both batches every row's largest probability is on its true class.</text>
-<text x="40" y="120" class="t-head">Barely right: the worked batch of section 4</text>
+<text x="40" y="120" class="t-head">The worked batch of section 4</text>
 <rect x="40" y="168" width="48" height="48" class="cell f-green-soft"/>
 <rect x="88" y="168" width="48" height="48" class="cell"/>
 <rect x="136" y="168" width="48" height="48" class="cell"/>
@@ -196,7 +196,7 @@
 <text x="200" y="425" text-anchor="end" class="t-label">right</text>
 <text x="284" y="425" class="t-label f-green-ink">3 of 3, accuracy 1.000</text>
 </g>
-<text x="496" y="120" class="t-head">Confidently right</text>
+<text x="496" y="120" class="t-head">A more confident batch</text>
 <rect x="496" y="168" width="48" height="48" class="cell f-green-soft"/>
 <rect x="544" y="168" width="48" height="48" class="cell"/>
 <rect x="592" y="168" width="48" height="48" class="cell"/>

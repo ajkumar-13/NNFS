@@ -1,6 +1,8 @@
-"""Post 08, sections 2.1, 3 and 8.1: the -log(p) curve as numbers.
+"""The curve -log(p) as numbers.
 
-Needs only NumPy.
+Look at two steps of the same width: from 0.01 to 0.10 the loss falls far more than from 0.90 to 0.99.
+After that, 300 probabilities are multiplied, which float32 cannot store, and their logarithms are added,
+which it can. The last block prints the loss of a uniform guess for several numbers of classes.
 """
 import numpy as np
 
