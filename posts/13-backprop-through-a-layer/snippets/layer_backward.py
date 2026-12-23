@@ -1,12 +1,15 @@
-"""Post 13: the backward pass through a layer of three ReLU neurons, by hand and checked.
+"""The backward pass through a layer of three ReLU neurons, by hand and checked.
 
-Contents: the forward pass of section 4; the fifteen gradients of section 5 from a plain Python
-loop over neurons and inputs (section 5.1), compared with a central difference on each of the
-fifteen parameters (section 5.2); the same layer with one neuron switched off (section 5.3);
-one gradient-descent step (section 6); and the loop against its one-line NumPy forms
-(section 8.2).
+The script first runs the layer forward and calculates its fifteen gradients with a plain Python
+loop: one gate per neuron, one input per weight. It then measures each gradient with a central
+difference, moving one parameter at a time. Look for the "largest gap" lines: below 1e-8, on
+gradients of up to 172.8, which is rounding error.
 
-Needs only NumPy. Nothing is random, so every run prints the same numbers.
+After that it switches neuron 2 off. Its five gradients become 0, and those of the other two
+neurons shrink, because all of them contain the layer sum. Then comes one step of gradient
+descent, and finally the loop is compared with three one-line NumPy forms of the same table.
+
+It needs only NumPy. Nothing is random, so every run prints the same numbers.
 """
 import numpy as np
 

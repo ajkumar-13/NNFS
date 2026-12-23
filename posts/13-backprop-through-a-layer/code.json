@@ -1,0 +1,70 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-013",
+  "questions": [
+    {
+      "id": "nn-013-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o1"
+      ],
+      "section": "5.1",
+      "est_minutes": 15,
+      "tags": [
+        "backward-pass",
+        "loop",
+        "implementation"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Complete `layer_backward(weights, biases, inputs)` in plain Python, without NumPy. The layer has one list of weights per neuron, applies ReLU to each weighted sum, and adds the outputs to $\\hat{y}$. The loss is $L = \\hat{y}^2$. Return the gradient of $L$ with respect to every weight, laid out like `weights`, and with respect to every bias.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "def layer_backward(weights, biases, inputs):\n    \"\"\"Gradients of L = (sum of the ReLU outputs) ** 2 for one layer and one input vector.\n\n    weights holds one list per neuron, biases one number per neuron, inputs is a list of numbers.\n    Returns (dL_dW, dL_db): dL_dW is laid out like weights and dL_db like biases.\n    \"\"\"\n    dL_dW = [[0.0 for _ in inputs] for _ in weights]\n    dL_db = [0.0 for _ in biases]\n    # TODO: forward pass, upstream value, one gate per neuron, one input per weight\n    return dL_dW, dL_db\n",
+      "solution": "def layer_backward(weights, biases, inputs):\n    \"\"\"Gradients of L = (sum of the ReLU outputs) ** 2 for one layer and one input vector.\n\n    weights holds one list per neuron, biases one number per neuron, inputs is a list of numbers.\n    Returns (dL_dW, dL_db): dL_dW is laid out like weights and dL_db like biases.\n    \"\"\"\n    Z = []\n    for k in range(len(weights)):\n        z = biases[k]\n        for j in range(len(inputs)):\n            z += weights[k][j] * inputs[j]\n        Z.append(z)\n    Y = sum(max(0.0, z) for z in Z)\n    dL_dY = 2 * Y                                 # computed once, at the loss\n    dL_dW = []\n    dL_db = []\n    for k in range(len(weights)):\n        gate = 1.0 if Z[k] > 0 else 0.0           # one gate per neuron\n        dL_dZ_k = dL_dY * gate\n        dL_dW.append([dL_dZ_k * x for x in inputs])   # one input per weight\n        dL_db.append(dL_dZ_k)\n    return dL_dW, dL_db\n",
+      "tests": "def close(a, b):\n    return abs(a - b) < 1e-9\n\n\nW = [[0.1, 0.2, 0.3, 0.4], [0.5, 0.6, 0.7, 0.8], [0.9, 1.0, 1.1, 1.2]]\nb = [0.1, 0.2, 0.3]\nx = [1.0, 2.0, 3.0, 4.0]\ndW, db = layer_backward(W, b, x)\nassert x == [1.0, 2.0, 3.0, 4.0], \"the inputs must not be modified\"\nassert len(dW) == 3 and all(len(row) == 4 for row in dW), \"dL_dW must be laid out like weights\"\nfor row in dW:\n    assert all(close(g, e) for g, e in zip(row, [43.2, 86.4, 129.6, 172.8])), row\nassert all(close(g, 43.2) for g in db), db\n\nW_off = [W[0], [-w for w in W[1]], W[2]]\ndW, db = layer_backward(W_off, b, x)\nassert all(close(g, e) for g, e in zip(dW[0], [28.8, 57.6, 86.4, 115.2])), dW[0]\nassert all(close(g, 0.0) for g in dW[1]), \"a neuron with a negative weighted sum has zero gradients\"\nassert all(close(g, e) for g, e in zip(db, [28.8, 0.0, 28.8])), db\n\ndW, db = layer_backward([[0.5, 1.0], [1.0, 3.0], [1.5, -0.5]], [0.5, 0.0, 1.0], [2.0, -1.0])\nassert [[round(g, 9) + 0.0 for g in row] for row in dW] == [[20.0, -10.0], [0.0, 0.0], [20.0, -10.0]], dW\nassert [round(g, 9) for g in db] == [10.0, 0.0, 10.0], db\nprint(\"all layer gradients correct\")\n",
+      "expected_output": "all layer gradients correct\n",
+      "explanation": "Section 5.1 writes the backward pass as a loop over neurons. The upstream gradient $2\\hat{y}$ is worked out once, outside the loop. Each neuron has its own gate, and an inner loop multiplies by each input. The tests use the worked layer, the same layer with neuron 2 switched off, and a layer with two inputs, one closed gate and a negative input.",
+      "hints": [
+        "The backward pass needs the pre-activations, so run the forward pass first.",
+        "Work out the upstream gradient once, outside the loop over neurons.",
+        "Inside the loop, the gate of the neuron multiplies everything that belongs to it."
+      ]
+    },
+    {
+      "id": "nn-013-q17",
+      "type": "code",
+      "track": "run",
+      "difficulty": 4,
+      "outcomes": [
+        "o2",
+        "o3"
+      ],
+      "section": "8.2",
+      "est_minutes": 20,
+      "tags": [
+        "gradient-check",
+        "debugging",
+        "outer-product"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The function below calculates the gradients of $L = \\hat{y}^2$ for a layer with one row of weights per neuron. It runs without an error on a layer with three inputs and three neurons, but its results do not agree with a central difference. It contains two mistakes. Find and fix both, and keep the function's signature.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef layer_backward(weights, biases, inputs):\n    \"\"\"weights (n_neurons, n_inputs), biases (n_neurons,), inputs (n_inputs,).\n\n    Loss L = np.sum(relu(Z)) ** 2. Returns (dL_dW, dL_db) with the shapes of weights and biases.\n    \"\"\"\n    Z = weights @ inputs + biases\n    Y = np.sum(np.maximum(0, Z))\n    gate = 1.0 if Y > 0 else 0.0\n    dL_dZ = 2 * Y * gate * np.ones_like(Z)\n    dL_dW = inputs.reshape(-1, 1) * dL_dZ\n    dL_db = dL_dZ\n    return dL_dW, dL_db\n",
+      "solution": "import numpy as np\n\n\ndef layer_backward(weights, biases, inputs):\n    \"\"\"weights (n_neurons, n_inputs), biases (n_neurons,), inputs (n_inputs,).\n\n    Loss L = np.sum(relu(Z)) ** 2. Returns (dL_dW, dL_db) with the shapes of weights and biases.\n    \"\"\"\n    Z = weights @ inputs + biases\n    Y = np.sum(np.maximum(0, Z))\n    gates = np.where(Z > 0, 1.0, 0.0)            # one gate per neuron, from its own Z\n    dL_dZ = 2 * Y * gates\n    dL_dW = dL_dZ.reshape(-1, 1) * inputs        # neuron axis first: shape (n_neurons, n_inputs)\n    dL_db = dL_dZ\n    return dL_dW, dL_db\n",
+      "tests": "def loss(weights, biases, inputs):\n    return np.sum(np.maximum(0, weights @ inputs + biases)) ** 2\n\n\ndef numerical(weights, biases, inputs, h=1e-5):\n    num_dW = np.zeros_like(weights)\n    num_db = np.zeros_like(biases)\n    for k in range(weights.shape[0]):\n        for j in range(weights.shape[1]):\n            up, down = weights.copy(), weights.copy()\n            up[k, j] += h\n            down[k, j] -= h\n            num_dW[k, j] = (loss(up, biases, inputs) - loss(down, biases, inputs)) / (2 * h)\n        up, down = biases.copy(), biases.copy()\n        up[k] += h\n        down[k] -= h\n        num_db[k] = (loss(weights, up, inputs) - loss(weights, down, inputs)) / (2 * h)\n    return num_dW, num_db\n\n\n# A square layer: 3 inputs, 3 neurons, neuron 2 switched off (Z = [7, -6, 2.5]).\nW = np.array([[1.0, 0.0, 2.0], [-1.0, -1.0, -1.0], [0.5, 0.5, 0.0]])\nb = np.array([0.0, 0.0, 1.0])\nx = np.array([1.0, 2.0, 3.0])\ndW, db = layer_backward(W, b, x)\nnum_dW, num_db = numerical(W, b, x)\nassert dW.shape == W.shape and db.shape == b.shape\nassert np.allclose(dW[1], 0.0), \"neuron 2 has a negative weighted sum, so its row must be zero\"\nassert np.allclose(dW, num_dW, atol=1e-6), \"dL_dW disagrees with the central difference\"\nassert np.allclose(db, num_db, atol=1e-6), \"dL_db disagrees with the central difference\"\nassert np.allclose(dW, [[19.0, 38.0, 57.0], [0.0, 0.0, 0.0], [19.0, 38.0, 57.0]])\n\n# The layer of the post: 4 inputs, 3 neurons.\nW = np.array([[0.1, 0.2, 0.3, 0.4], [0.5, 0.6, 0.7, 0.8], [0.9, 1.0, 1.1, 1.2]])\nb = np.array([0.1, 0.2, 0.3])\nx = np.array([1.0, 2.0, 3.0, 4.0])\ndW, db = layer_backward(W, b, x)\nassert dW.shape == (3, 4), dW.shape\nassert np.allclose(dW, np.outer([43.2, 43.2, 43.2], x))\nassert np.allclose(db, 43.2)\nprint(\"gradient check passed\")\n",
+      "expected_output": "gradient check passed\n",
+      "explanation": "The first mistake is the single gate, taken from the layer sum. It gives a neuron that is off the gradients of one that is on, so each neuron needs a gate from its own $z_k$ (Section 5.1). The second is the reshape of `inputs` instead of `dL_dZ`. It builds the transpose of the outer product, and a square layer accepts that without an error (Section 8.2). The tests compare with central differences on a square layer with one closed gate, where both mistakes show.",
+      "hints": [
+        "A square layer hides a mistake that would otherwise raise a shape error.",
+        "Which array is turned into a column? Compare the result with the layout of the weights.",
+        "How many gates does the function work out, and how many neurons are there?"
+      ]
+    }
+  ]
+}

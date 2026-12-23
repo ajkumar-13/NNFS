@@ -325,5 +325,5 @@
 <rect x="376" y="472" width="256" height="48" class="emph s-red" data-fit="skip"/>
 <text x="376" y="596" class="t-note">Row 2: gate 0, so all five gradients are 0.</text>
 <text x="376" y="616" class="t-note">Rows 1 and 3: 28.8 per unit of input, because <tspan class="i">ŷ</tspan> fell.</text>
-<text x="40" y="684" class="t-note">No neuron's gradient contains another's weights, but every one contains 2<tspan class="i">ŷ</tspan>.</text>
+<text x="40" y="684" class="t-note">Each neuron has its own gate, and all three share the factor 2<tspan class="i">ŷ</tspan>.</text>
 </svg>

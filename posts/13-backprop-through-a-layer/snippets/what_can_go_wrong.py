@@ -1,10 +1,14 @@
-"""Post 13: three ways the layer backward pass goes wrong (section 9).
+"""Three mistakes in the backward pass of a layer, made on purpose.
 
-Contents: a learning rate ten times larger, which switches every neuron off in one step; the
-two shape mistakes around the reshape, and the square layer that hides one of them; and one
-ReLU gate used for the whole layer, caught by a central difference.
+1. A learning rate ten times larger switches every neuron off in one step. The loss is then 0,
+   but only because the target is 0.
+2. The reshape is left out, or applied to the inputs instead of dL_dZ. NumPy complains when the
+   layer has 4 inputs and 3 neurons. With 3 of each it says nothing, and rows and columns of the
+   gradient are swapped.
+3. One ReLU gate is used for the whole layer. A neuron that is off then gets the gradients of
+   one that is on, and a central difference shows it.
 
-Needs only NumPy. Nothing is random, so every run prints the same numbers.
+It needs only NumPy. Nothing is random, so every run prints the same numbers.
 """
 import numpy as np
 

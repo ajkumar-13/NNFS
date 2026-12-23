@@ -63,7 +63,7 @@ fig = Figure(
     "a2 = 7.2, gate 1, dL/dz2 = 43.2; neuron 3 reads z3 = 11.3, a3 = 11.3, gate 1, dL/dz3 = 43.2. The three "
     "activations meet in the layer sum, y-hat = 21.6, whose derivative with respect to each activation is 1, "
     "and the sum feeds the loss L = y-hat squared = 466.56, whose derivative is 2 y-hat = 43.2. An arrow under "
-    "the network runs right to left, labelled: backward, one value, 43.2, reaches all three neurons.Below, a 3 by 4 table of weight gradients, "
+    "the network runs right to left, labelled: backward, one value, 43.2, reaches all three neurons. Below, a 3 by 4 table of weight gradients, "
     "dL/dw_kj = dL/dz_k times x_j, with one row per neuron and one column per input, reads 43.2, 86.4, 129.6 "
     "and 172.8 in every row, and a column of bias gradients, dL/db_k, reads 43.2 three times. A key gives the colours: "
     "input, forward value, gradient, loss.",
@@ -132,5 +132,5 @@ KX = BX + CW + 40
 fig.legend(KX, GY + 4, [dict(color="input", label="input"), dict(color="output", label="forward value"),
                         dict(color="gradient", label="gradient"), dict(color="error", label="loss")])
 
-fig.caption("Every column of the table is 43.2 times one input; each bias is 43.2 times 1.")
+fig.caption("Every column of the table is 43.2 times one input; each bias gradient is 43.2 times 1.")
 fig.write()

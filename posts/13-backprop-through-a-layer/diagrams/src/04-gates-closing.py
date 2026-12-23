@@ -107,5 +107,5 @@ for k, it in ((0, CLOSE1), (1, CLOSE2)):
     ax.point(it, ZS[it, k], "diamond", "negative", size=10)
     ax.text(it, ZS[it, k], f"gate {k + 1} closes, iteration {it}", "note", dx=-4, dy=28)
 
-fig.caption("Open neurons fall by the same amount per step, so their gates close in order of size.")
+fig.caption("Open neurons fall by the same amount per step, so the smallest reaches zero first.")
 fig.write()

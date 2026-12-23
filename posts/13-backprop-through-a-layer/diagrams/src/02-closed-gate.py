@@ -111,5 +111,5 @@ gw.window(1, 0, 1, 4, "negative")
 fig.note(gw.box, ["Row 2: gate 0, so all five gradients are 0.",
                   rich("Rows 1 and 3: 28.8 per unit of input, because ", YH, " fell.")])
 
-fig.caption(rich("No neuron's gradient contains another's weights, but every one contains 2", YH, "."))
+fig.caption(rich("Each neuron has its own gate, and all three share the factor 2", YH, "."))
 fig.write()

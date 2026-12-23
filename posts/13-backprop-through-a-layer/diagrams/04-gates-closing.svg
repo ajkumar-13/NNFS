@@ -196,5 +196,5 @@
 <g data-grid="skip">
 <text x="416" y="385.64" class="t-note">gate 2 closes, iteration 12</text>
 </g>
-<text x="40" y="504" class="t-note">Open neurons fall by the same amount per step, so their gates close in order of size.</text>
+<text x="40" y="504" class="t-note">Open neurons fall by the same amount per step, so the smallest reaches zero first.</text>
 </svg>

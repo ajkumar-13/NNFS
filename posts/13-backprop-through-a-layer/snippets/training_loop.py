@@ -1,9 +1,11 @@
-"""Post 13: 200 iterations of gradient descent on the three-neuron layer (section 8.1).
+"""200 steps of gradient descent on the layer of three ReLU neurons.
 
-Prints the loss every 40 iterations and at every iteration where a ReLU gate changes, then the
-loss and the pre-activations the loop ends with.
+The script prints the loss every 40 iterations, and whenever a ReLU gate changes. Read the gates
+column before the loss column: neuron 1 switches off at iteration 3 and neuron 2 at iteration 12,
+and the third neuron does the rest alone. The last lines show the final loss in full, and the
+pre-activations at the end.
 
-Needs only NumPy. Nothing is random, so every run prints the same numbers.
+It needs only NumPy. Nothing is random, so every run prints the same numbers.
 """
 import numpy as np
 

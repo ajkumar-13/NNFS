@@ -52,7 +52,7 @@ fig = Figure(
     "shape (4,), holds 1, 2, 3 and 4 and sits above it, so row k of the column and column j of the row meet at "
     "entry (k, j) of dL_dW, shape (3, 4), whose rows each read 43.2, 86.4, 129.6 and 172.8. The first entry of "
     "the column, the fourth entry of the row and the cell where they meet, 172.8, are outlined, and two short "
-    "arrows lead from the column's entry into row 1 and from the row's entry into column 4.Text on the left gives the line dL_dW = dL_dZ.reshape(-1, 1) * inputs, "
+    "arrows lead from the column's entry into row 1 and from the row's entry into column 4. Text on the left gives the line dL_dW = dL_dZ.reshape(-1, 1) * inputs, "
     "the shapes (3, 1) times (4,) giving (3, 4), and the two other forms that give the same array, "
     "np.outer(dL_dZ, inputs) and the matrix product of a (3, 1) column and a (1, 4) row. "
     "The caption works the cell out: 43.2 times 4 = 172.8.",
