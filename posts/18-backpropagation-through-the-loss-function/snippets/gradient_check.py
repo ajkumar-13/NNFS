@@ -1,6 +1,10 @@
-"""Post 18, sections 6 and 7: the backward method against a central difference, and the 1/N.
+"""The backward method of the loss, compared with a measurement.
 
-Needs only NumPy. Everything is float64; the seed is fixed.
+The central difference moves one prediction up and down by h = 1e-5 and measures how the mean
+loss changes. It uses only the forward pass, so it knows nothing about the formula in backward.
+
+The last three lines repeat the same three samples 1, 10 and 100 times. With the 1/N, the sum
+over the rows does not move. Without it, the sum grows with the batch.
 """
 import numpy as np
 

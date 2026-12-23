@@ -1,9 +1,32 @@
 # 18 - Backpropagation through the loss function
 
-> **TL;DR.** The backward pass starts at the loss: the gradient of the batch loss $L$ with respect to the predictions $\hat{\mathbf{y}}$ is the first upstream gradient, and every other `backward` consumes something derived from it. For categorical cross-entropy it is the element-wise division $-\mathbf{y} / \hat{\mathbf{y}}$, divided once by the batch size $N$ because $L$ is a mean, so with one-hot labels each row holds a single non-zero entry, $-1/(N \hat{y}_{i,c_i})$. `Loss_CategoricalCrossentropy.backward` computes it in two lines for integer or one-hot labels and agrees with a central difference to better than $10^{-9}$. The division returns `nan` or `-inf` on an exact zero in the predictions, and the clip inside `forward` does not prevent that.
+> **TL;DR.** Every `backward` that we have written so far waits for a gradient from the component after it. After the loss comes nothing, so the loss has to make the first gradient itself. In this post we derive it from the definition of cross-entropy, and code it in a short method that takes both label formats. Then we meet a sample whose loss is almost perfect, and whose gradient is not even a number.
+
+![Four 3 by 3 grids for the batch of section 3.1. The one-hot labels divided element by element by the predictions 0.7, 0.2, 0.1; 0.1, 0.6, 0.3; 0.2, 0.3, 0.5, and negated, give each sample's gradient: -1.429, -1.667 and -2.000 on the true classes and 0 elsewhere. Divided by N = 3 they give -0.476, -0.556 and -0.667. Below, the two lines of backward that do the two steps, and the third sample worked out: -1 / (3 times 0.5) = -0.667.](diagrams/01-cross-entropy-backward.svg)
+
+*The first gradient of the backward pass, for three samples and three classes. A **one-hot** label has a 1 at the true class and a 0 everywhere else.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The backward pass starts at the loss.** Its gradient with respect to the predictions is the first one, and all others are made from it.
+- **The gradient is a division,** $-\mathbf{y} / \hat{\mathbf{y}}$, because the slope of $-\log x$ is $-1/x$.
+- **With one-hot labels, each row has one non-zero entry.** It sits at the true class, and grows in size as the probability there falls.
+- **Divide by the batch size once, in the loss.** The reported loss is a mean, and the dense layers sum over the rows without averaging.
+- **Here, `dvalues` holds the predictions,** and not a gradient.
+- **The clip in `forward` does not protect `backward`.** A prediction of exactly 0 gives `nan` or `-inf`, even when the loss looks excellent.
+
+**Have ten minutes?** Read [Section 2](#2-the-gradient-from-the-definition) for the derivation, and [Section 5](#5-the-complete-backward-method) for the method and its traps.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 08 - Loss: categorical cross-entropy](nn-008), [Post 16 - Coding backpropagation](nn-016).
-> **Safe to skip?** Skip it if the reader can already derive $\partial L / \partial \hat{y}_{i,k} = -y_{i,k} / (N \hat{y}_{i,k})$ from the definition of the loss, code it for both label formats, and say where the $1/N$ comes from.
+>
+> **Safe to skip?** Yes, if you can derive $\partial L / \partial \hat{y}_{i,k} = -y_{i,k} / (N \hat{y}_{i,k})$ from the definition of the loss, code it for both label formats, and say where the $1/N$ comes from.
 >
 > **After reading, you will be able to:**
 >
@@ -11,75 +34,103 @@
 > - Implement Loss_CategoricalCrossentropy.backward for integer and one-hot labels.
 > - Explain why the gradient is divided by the batch size.
 
-![Four 3 by 3 grids for the batch of section 3.1. The one-hot labels divided element by element by the predictions 0.7, 0.2, 0.1; 0.1, 0.6, 0.3; 0.2, 0.3, 0.5, and negated, give each sample's gradient: -1.429, -1.667 and -2.000 on the true classes and 0 elsewhere. Divided by N = 3 they give -0.476, -0.556 and -0.667. Below, the two lines of backward that do the two steps, and the third sample worked out: -1 / (3 times 0.5) = -0.667.](diagrams/01-cross-entropy-backward.svg)
-
-*The backward pass starts at the loss. With one-hot labels a single entry per row survives the division; the rest are zero.*
-
 ---
 
 ## 1. The question: where does the first gradient come from?
 
-The classification pipeline of [post 07](nn-007), with the loss of [post 08](nn-008) on the end, is
+A tortoise has escaped, and the village is out looking for it. Of 100 helpers, 70 comb the meadow, 20 the wood and 10 the stream. The tortoise turns up at the stream.
 
-$$\text{inputs} \to \text{Dense} \to \text{ReLU} \to \text{Dense} \to \text{Softmax} \to \hat{\mathbf{y}} \to \text{cross-entropy} \to L.$$
+In the evening, the organiser writes one line for next time: "More people at the stream." The meadow and the wood get no line. And how urgent is this one? One more helper would have raised the number at the stream by a tenth. If only one person had stood there, one more would have doubled it.
 
-Backpropagation walks this pipeline from right to left. [Post 16](nn-016) gave `Layer_Dense` and `Activation_ReLU` a `backward(dvalues)` method, and each of them needs to be handed `dvalues`, the gradient of the loss with respect to its own output. Something has to produce the first such gradient without being handed one. That is the loss: its local derivative, $\partial L / \partial \hat{\mathbf{y}}$, is the upstream gradient of the softmax, and everything further left receives something derived from it. If it is wrong, every weight update in the network is wrong.
+Cross-entropy writes the same kind of note. The shares of helpers are the predicted probabilities, and the place of the tortoise is the true class. The note goes to our classifier, the pipeline of [post 07](nn-007) with the loss of [post 08](nn-008) at its end:
 
-This post derives $\partial L / \partial \hat{\mathbf{y}}$ for categorical cross-entropy and adds it to the loss class of [post 08](nn-008) as a `backward` method.
+$$\text{inputs} \to \text{Dense} \to \text{ReLU} \to \text{Dense} \to \text{Softmax} \to \hat{\mathbf{y}} \to \text{cross-entropy} \to L$$
 
----
+Backpropagation walks it from right to left. In [post 16](nn-016), each `backward(dvalues)` was handed the gradient of the loss with respect to its own output. The softmax will need one too, $\partial L / \partial \hat{\mathbf{y}}$, and if it is wrong, so is every weight update. So: **what is the first gradient, and how does the loss make it?**
 
 ## 2. The gradient, from the definition
 
-[Post 08](nn-008) defined the loss of one sample $i$, with one-hot label row $\mathbf{y}_i$ and predicted probabilities $\hat{\mathbf{y}}_i$ over $K$ classes, as
+For one sample $i$ with the one-hot label row $\mathbf{y}_i$ and the predicted probabilities $\hat{\mathbf{y}}_i$ over $K$ classes, post 08 defined the loss as
 
-$$L_i = -\sum_{k} y_{i,k} \log \hat{y}_{i,k}.$$
+$$L_i = -\sum_{k} y_{i,k} \log \hat{y}_{i,k}$$
 
-The partial derivative with respect to one prediction $\hat{y}_{i,k}$ holds the other predictions fixed ([post 10](nn-010)). Only one term of the sum contains $\hat{y}_{i,k}$, and its label $y_{i,k}$ is a constant factor, so the whole calculation is the derivative of a logarithm.
+The partial derivative with respect to $\hat{y}_{i,k}$ holds all other predictions fixed ([post 10](nn-010)). Only one term of the sum contains $\hat{y}_{i,k}$, and its label $y_{i,k}$ is a constant factor. What remains is the slope of a logarithm.
 
 ### 2.1. The derivative of the logarithm
 
-For $f(x) = \log x$, the difference quotient of [post 10](nn-010) is
+For $f(x) = \log x$, the difference quotient of post 10 is
 
-$$\frac{\log(x + h) - \log x}{h} = \frac{\log(1 + h/x)}{h} = \frac{1}{x} \cdot \frac{\log(1 + u)}{u}, \qquad u = \frac{h}{x}.$$
+$$\frac{\log(x + h) - \log x}{h} = \frac{\log(1 + h/x)}{h} = \frac{1}{x} \cdot \frac{\log(1 + u)}{u}, \qquad u = \frac{h}{x}$$
 
-The first step is the rule of [post 08](nn-008), that the logarithm of a product is the sum of the logarithms, read backwards: a difference of two logarithms is the logarithm of the quotient, here $(x + h)/x = 1 + h/x$. The second writes $h$ as $u x$. As $h$ shrinks, so does $u$, and $\log(1 + u) / u$ tends to 1: near 1 the natural logarithm rises at exactly the rate of its argument, which is the property that singles out the base $e$. The limit is therefore
+The first step uses that a difference of two logarithms is the logarithm of the quotient, here $(x + h)/x = 1 + h/x$. The second writes $h$ as $u x$. As $h$ shrinks, so does $u$, and $\log(1 + u) / u$ tends to 1. This is the property that singles out the base $e$: at 1, the natural logarithm has the slope 1. So the limit is
 
-$$\frac{d}{dx} \log x = \frac{1}{x}, \qquad \frac{d}{dx} \bigl[-\log x\bigr] = -\frac{1}{x}.$$
+$$\frac{d}{dx} \log x = \frac{1}{x}, \qquad \frac{d}{dx} \bigl[-\log x\bigr] = -\frac{1}{x}$$
 
-A central difference agrees: at $x = 0.3$ the measured slope of $-\log x$ is $-3.33333$, which is $-1/0.3$ ([`what_can_go_wrong.py`](codebox), part 2). This is the slope of the curve in [post 08](nn-008)'s hero figure: nearly flat close to 1 and steep close to 0.
+> **Good to know.** In this series, and in `np.log`, $\log$ is always the natural logarithm. With base 10, a constant factor of about 0.434 would stand in front of every slope.
+
+Now use the rule on two predictions.
+
+> **Predict first.** A network gave the true class of one sample a probability of 0.5, and that of another 0.05. The second loss is about 4 times the first, 2.996 against 0.693. How do the slopes of the two losses compare?
+>
+> - **A.** They are equal
+> - **B.** The second is about 4 times as steep
+> - **C.** The second is 10 times as steep
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** The slopes are $-1/0.5 = -2$ and $-1/0.05 = -20$. The loss is the logarithm of $1/x$, and the slope grows with $1/x$ itself. The organiser knew it: where few stood, one more would have counted for much.
+
+</details>
 
 ### 2.2. The gradient of one sample
 
-Applying the rule to the one term that contains $\hat{y}_{i,k}$:
+With this rule, the one term that is left gives
 
-$$\frac{\partial L_i}{\partial \hat{y}_{i,k}} = -\frac{y_{i,k}}{\hat{y}_{i,k}}.$$
+$$\frac{\partial L_i}{\partial \hat{y}_{i,k}} = -\frac{y_{i,k}}{\hat{y}_{i,k}}$$
 
-In array form the row of partial derivatives is the element-wise division $-\mathbf{y}_i / \hat{\mathbf{y}}_i$. Two facts follow from the label being one-hot.
+For the whole row, this is the element-wise division $-\mathbf{y}_i / \hat{\mathbf{y}}_i$. The label $[1, 0, 0]$ and the prediction $[0.7, 0.2, 0.1]$ give $[-1.429, 0, 0]$.
 
-**Only the true-class entry is non-zero.** $y_{i,k}$ is 1 at the true class $c_i$ and 0 everywhere else, so every other entry of the row is $-0 / \hat{y}_{i,k} = 0$.
+Two things follow from the one-hot label:
 
-**The non-zero entry is $-1/\hat{y}_{i,c_i}$.** It is negative, because raising the probability on the true class lowers the loss, and its size grows without bound as that probability falls: $-1.43$ at 0.7, $-10$ at 0.1, $-100$ at 0.01. A confident wrong prediction is a small $\hat{y}_{i,c_i}$, so it sends the largest signal.
+- **Only the entry of the true class $c_i$ is non-zero.** Everywhere else the label is 0, and so is the quotient, as long as no prediction is exactly 0.
+- **That entry is $-1/\hat{y}_{i,c_i}$.** It is negative, because more probability on the true class means less loss. Its size has no upper limit: it is 1.43 at a probability of 0.7, 10 at 0.1, and 100 at 0.01.
 
-For the label $[1, 0, 0]$ and the prediction $[0.7, 0.2, 0.1]$:
+> **Find the mistake.** "The gradient is 0 for the wrong classes," says a colleague. "So training will raise the probability of the true class, and leave the others as they are." What is wrong with that?
 
-$$\frac{\partial L_i}{\partial \hat{\mathbf{y}}_i} = -\frac{[1, 0, 0]}{[0.7, 0.2, 0.1]} = [-1.429,\ 0,\ 0].$$
+<details>
+<summary>Show the mistake</summary>
 
-The row has the shape of the prediction and one meaningful number. The zeros do not say that the wrong-class probabilities are free to take any value. The derivation treated the $K$ predictions as independent variables, and they are not: a softmax row sums to 1. That coupling belongs to the softmax, and its backward pass ([post 19](nn-019)) is where the single entry is spread over all $K$ logits.
+**The others cannot stay as they are.** Our derivative treated the $K$ predictions as independent, and a softmax row is not: it sums to 1. If the true class gets more, the others together get less, like the lamps in the dining room of [post 17](nn-017). The zeros say that a wrong class has no *direct* effect on the loss. The coupling enters with the softmax, in [post 19](nn-019).
 
----
+</details>
+
+> **Good to know.** The formula also holds for a **soft label**, which spreads the 1 over several classes. But the shortcut in our `forward` computes something else for such labels ([post 08](nn-008), section 5.2), so this series uses hard labels only.
 
 ## 3. Batch behaviour
 
-[Post 08](nn-008) defined the loss of a batch of $N$ samples as the mean of the per-sample losses,
+The loss of a batch of $N$ samples is the mean of their losses:
 
-$$L = \frac{1}{N} \sum_{i} L_i.$$
+$$L = \frac{1}{N} \sum_{i} L_i$$
 
-The prediction $\hat{y}_{i,k}$ appears in $L_i$ and in no other sample's loss, so differentiating the mean leaves one term and its factor $1/N$:
+The prediction $\hat{y}_{i,k}$ appears in $L_i$, and in the loss of no other sample. So one term of the sum is left, with its factor $1/N$:
 
-$$\frac{\partial L}{\partial \hat{y}_{i,k}} = \frac{1}{N} \frac{\partial L_i}{\partial \hat{y}_{i,k}} = -\frac{y_{i,k}}{N \, \hat{y}_{i,k}}.$$
+$$\frac{\partial L}{\partial \hat{y}_{i,k}} = \frac{1}{N} \frac{\partial L_i}{\partial \hat{y}_{i,k}} = -\frac{y_{i,k}}{N \, \hat{y}_{i,k}}$$
 
-The gradient is an $(N, K)$ array, the shape of $\hat{\mathbf{y}}$. Each row depends on its own label and its own prediction only, and every row carries the same factor $1/N$.
+> **Predict first.** In a batch of five samples, the prediction for sample 2 improves: its true class now gets 0.8 instead of 0.2. The other four predictions stay the same. What happens to the other four rows of the gradient?
+>
+> - **A.** They stay the same
+> - **B.** They shrink
+> - **C.** They grow
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The formula contains the sample's own label, its own prediction, and $N$, which is still 5. It does not contain the loss. Only row 2 changes, from $-1/(5 \times 0.2) = -1$ to $-1/(5 \times 0.8) = -0.25$ at its true class.
+
+</details>
+
+The gradient has the shape of $\hat{\mathbf{y}}$, which is $(N, K)$: one row per sample, and one column per class.
 
 ### 3.1. Worked batch example
 
@@ -97,21 +148,15 @@ dinputs = (-y_true / y_pred) / N
 print(dinputs)
 ```
 
-**Output:**
-
 ```text
 [[-0.47619048  0.          0.        ]
  [ 0.         -0.55555556  0.        ]
  [ 0.          0.         -0.66666667]]
 ```
 
-Each row has one non-zero entry, $-1/(N \hat{y}_{i,c_i})$: $-1/(3 \times 0.7)$, $-1/(3 \times 0.6)$, and $-1/(3 \times 0.5)$. The third sample has the smallest probability on its true class and the largest gradient. These are the numbers of the figure at the top of the post.
-
----
-
 ## 4. Integer labels
 
-The formula is written for one-hot labels, and `spiral_data` returns integer class indices ([post 08](nn-008), section 5). The conversion is one line:
+`spiral_data` returns integers ([post 08](nn-008), section 5). One line makes them one-hot:
 
 ```python
 y_true_indices = np.array([0, 1, 2])
@@ -120,13 +165,11 @@ n_labels = y_pred.shape[1]                  # number of classes
 y_true_onehot = np.eye(n_labels)[y_true_indices]
 ```
 
-`np.eye(n)` is the $n \times n$ identity matrix. Indexing it with an array of integers picks one row per label, and row $c$ of the identity is the one-hot vector of class $c$, so the result is the $(N, K)$ one-hot matrix; here it is the `y_true` of [section 3.1](#31-worked-batch-example). The method below checks the number of dimensions of `y_true`, as `forward` does: one dimension is converted, two are taken as one-hot.
-
----
+`np.eye(n)` is the identity matrix, and its row $c$ is the one-hot vector of class $c$. The integers pick one row per label. Here the result is the `y_true` of [Section 3.1](#31-worked-batch-example).
 
 ## 5. The complete `backward` method
 
-The class of [post 08](nn-008) keeps its `forward` and gains a `backward`:
+The class of post 08 keeps its `forward`, and gets this method:
 
 ```python
     def backward(self, dvalues, y_true):
@@ -142,72 +185,45 @@ The class of [post 08](nn-008) keeps its `forward` and gains a `backward`:
         self.dinputs = self.dinputs / samples
 ```
 
-The two assignments are sections [2](#2-the-gradient-from-the-definition) and [3](#3-batch-behaviour): the division $-\mathbf{y} / \hat{\mathbf{y}}$, then the factor $1/N$. The result is stored as `self.dinputs`, the gradient with respect to the input of the loss, which is the softmax output; the softmax's `backward` receives it as its `dvalues`. Nothing is cached in `forward`, because both things the derivative needs arrive as arguments. The figure below puts the class into the pipeline of [section 1](#1-the-question-where-does-the-first-gradient-come-from), with what reaches it from each side.
+As in `forward`, one dimension means integers, and two mean one-hot rows. The last two lines are Sections 2 and 3.
 
 ![Top, the classifier of section 1 as a row of cards, Dense, ReLU, Dense, Softmax and Loss, with forward arrows left to right and backward arrows right to left; the loss sends dinputs to the softmax, and to its right a dashed box holds nothing. Below, the loss class enlarged: the predictions y-hat of shape (N, K) and y_true arrive from the left at forward and at backward, where y-hat fills the dvalues slot, self.dinputs of shape (N, K) goes back to the left as the softmax's dvalues, the per-sample losses leave to the right, and where an upstream gradient would arrive there is nothing, because dL/dL = 1.](diagrams/02-where-backprop-starts.svg)
 
-*The loss is the one class with nothing after it, which is why its `dvalues` is not a gradient.*
+*What reaches the loss class from each side. From the right, where other classes get their gradient, nothing comes.*
 
-**`dvalues` here is the prediction array.** Everywhere else in the series `dvalues` is the gradient arriving from the next component. The loss has no next component. Its upstream gradient is $\partial L / \partial L = 1$, so the chain-rule multiplication by the upstream is a multiplication by 1 and is left out, and the argument slot carries the predictions that the local derivative needs. The name is kept so that every `backward` in the series has the same first argument.
+> **Watch out.** Here, `dvalues` holds the predictions. Everywhere else in the series so far, it is the gradient from the next component.
 
-**`backward` does not clip.** The `forward` of [post 08](nn-008) clips a copy of the predictions and leaves the caller's array as it was, so the array handed to `backward` is the unclipped softmax output and the division sees whatever zeros it contains. [Section 8](#8-what-can-go-wrong) measures what happens then.
+The loss has no next component. Its upstream gradient is $\partial L / \partial L = 1$, and a multiplication by 1 can be left out. So the argument carries what the division needs, and only keeps the common name.
 
----
+> **Predict first.** The labels of our batch, 0, 1 and 2, arrive as a column of shape `(3, 1)`. The first sample belongs to class 0. What does `backward` store in its row?
+>
+> - **A.** The right row
+> - **B.** Three zeros
+> - **C.** Nothing: an error is raised
 
-## 6. Why divide by the batch size
+<details>
+<summary>Check your prediction</summary>
 
-The division by `samples` is the derivative of the `np.mean` in `Loss.calculate`. `forward` returns $N$ per-sample losses, `calculate` averages them into the one number that is reported and minimised, and the backward pass has to differentiate that number, so the $1/N$ of the mean appears in the gradient.
+**B.** Two dimensions count as one-hot, so nothing is converted, and the column broadcasts over the classes. The first row becomes 0 divided by each prediction, and this sample teaches nothing. The label 2 of the third sample gives $-2/(3 \hat{y})$ at *every* class: $-3.333$, $-2.222$ and $-1.333$. `y.ravel()` makes the labels flat again, and the right array comes back.
 
-The division happens in this method and nowhere else. The dense layer of [post 16](nn-016) turns its `dvalues` into parameter gradients by summing over the rows (`np.dot(self.inputs.T, dvalues)` and `np.sum(dvalues, axis=0, keepdims=True)`), and a sum over $N$ rows that each carry $1/N$ is an average over the batch. [`gradient_check.py`](codebox) repeats the batch of [section 3.1](#31-worked-batch-example) ten and a hundred times, which changes $N$ and nothing else:
+</details>
 
-```text
-N =   3  loss 0.5202  entry [0, 0]: -0.476190  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-1.43 -1.67 -2.  ]
-N =  30  loss 0.5202  entry [0, 0]: -0.047619  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-14.29 -16.67 -20.  ]
-N = 300  loss 0.5202  entry [0, 0]: -0.004762  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-142.86 -166.67 -200.  ]
-```
+### When a prediction is exactly zero
 
-The loss is 0.5202 at every size, as a mean should be. A single entry of the gradient shrinks in proportion to $1/N$, and the sum over the rows, which is what reaches the parameters, does not move. Without the division that sum grows in proportion to $N$: 100 times larger at 300 samples than at 3. The figure below draws the class-0 column of the three lines on log axes.
+On paper, softmax never returns 0. In the computer it can ([post 08](nn-008), section 6), and `forward` therefore clips the predictions to the range from $10^{-7}$ to $1 - 10^{-7}$. But it clips a copy, and `backward` divides by the original. [`what_can_go_wrong.py`](codebox) tries three samples:
 
-![A chart on log axes of the class-0 column of the gradient against the batch size N = 3, 30 and 300, sizes drawn since every value is negative. Summed over the rows with the 1/N it is 0.476 at every N, a flat line; a single entry falls as 0.476, 0.0476, 0.00476; summed without the 1/N it rises as 1.43, 14.29, 142.86.](diagrams/03-batch-size.svg)
+| Prediction | True class | Loss | Row of `dinputs` |
+|:---:|:---:|:---:|:---:|
+| $[0.7, 0.2, 0.1]$ | 0 | 0.357 | $-0.476$, 0, 0 |
+| $[0, 0, 1]$ | 2 | 0.0000001 | `nan`, `nan`, $-0.333$ |
+| $[0, 0.6, 0.4]$ | 0 | 16.118 | `-inf`, 0, 0 |
 
-*With the 1/N the sum that reaches the parameters is flat; without it the sum grows in step with the batch.*
+The second prediction is perfect. But at its wrong classes, the method computes $-0/0$, which has no value. NumPy prints a warning and goes on, and every sum that meets a `nan` becomes `nan` too. In the third sample, the zero is on the true class, and $-1/0$ gives `-inf`.
 
-The summed version is the gradient of the summed loss, so it points in the same direction, and a learning rate $N$ times smaller would produce the same step. The cost is that the learning rate then means something different at every batch size. This is the dependence that [post 08](nn-008) said a summed loss would bring.
+> **Good to know.** You can divide by `np.clip(dvalues, 1e-7, 1 - 1e-7)` instead. Then no entry exceeds $10^7/N$ in size. This is a guard, and not the slope of the clipped loss, which is flat below $10^{-7}$. We do not add it, because [post 19](nn-019) gets rid of the division.
 
----
-
-## 7. Make it run: the backward method against a central difference
-
-[`loss_backward.py`](codebox) holds the code blocks of sections 3 to 5 in order, with the two classes of [post 08](nn-008) around the new method. It needs NumPy only and runs in under a second. Its last lines call the class on the batch of [section 3.1](#31-worked-batch-example) with integer labels and then with one-hot labels:
-
-```text
-loss: 0.5202159160882228
-[[-0.47619048 -0.         -0.        ]
- [-0.         -0.55555556 -0.        ]
- [-0.         -0.         -0.66666667]]
-same array from one-hot labels: True
-shape: (3, 3)  non-zero entries per row: [1 1 1]
-```
-
-The array is that of [section 3.1](#31-worked-batch-example) for both label formats. The `-0.` entries are the floating-point negative zero, the result of negating the float zeros that `np.eye` produces; it compares equal to 0.
-
-A `backward` method is a claim about a derivative, and [post 10](nn-010) gave the test: a central difference with $h = 10^{-5}$ in float64. [`gradient_check.py`](codebox) draws five rows of four probabilities from a seeded generator, nudges each of the 20 predictions up and down by $h$ in turn, with the other 19 held fixed, and divides the change in `loss_fn.calculate` by $2h$:
-
-```text
-labels: [2 0 2 2 3]  loss: 1.362287
-integer labels: largest |backward - central difference| = 8.07e-10
-one-hot labels: largest |backward - central difference| = 8.07e-10
-sample 0, true class 2: prediction 0.202537, backward -0.987476, central difference -0.987476
-1/N left out: backward / central difference = [5. 5. 5. 5. 5.]
-```
-
-The largest disagreement over the 20 entries is $8 \times 10^{-10}$ for either label format. For sample 0 the value is $-1/(5 \times 0.202537) = -0.987476$. The check differentiates `calculate`, the mean, so it also tests the $1/N$: with the division left out, every true-class entry is $N = 5$ times the measured slope, to the four decimals printed. The script runs in under a second, as does [`what_can_go_wrong.py`](codebox), which prints the numbers of the next section.
-
----
-
-## 8. What can go wrong?
-
-[`what_can_go_wrong.py`](codebox) calls the method on four inputs it was not written for. Its first three parts print:
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 1. exact zeros in the predictions
@@ -227,40 +243,134 @@ The largest disagreement over the 20 entries is $8 \times 10^{-10}$ for either l
    backward:                       [[-1.2857 -0.5    -0.25  ]]
    slopes of the cross-entropy:    [[-1.2857 -0.5    -0.25  ]]  value 0.5166
    slopes of what forward returns: [[-1.3953 -0.0775 -0.0775]]  value 0.4385
+4. integer labels as a column of shape (N, 1)
+   column: [[ 0.     0.     0.   ]
+   column:  [-3.333 -0.556 -1.111]
+   column:  [-3.333 -2.222 -1.333]]
+   ravel:  [[-0.476  0.     0.   ]
+   ravel:   [ 0.    -0.556  0.   ]
+   ravel:   [ 0.     0.    -0.667]]
 ```
 
-- **A prediction is exactly zero.** [Post 08](nn-008) showed that a softmax output can underflow to exactly 0. In part 1 the second row has zeros on its two wrong classes and the third has a zero on its true class. `forward` returns three finite losses, because it clips. `backward` divides by the raw array: a zero on a wrong class is $-0/0$, which is `nan`, and a zero on the true class is $-1/0$, which is `-inf`. NumPy raises warnings, not errors, and a `nan` contaminates every sum it enters, so it spreads into the parameter gradients. Clipping in `forward` does not protect `backward`.
-- **The clip is added to `backward`.** Dividing by `np.clip(dvalues, 1e-7, 1 - 1e-7)`, the bounds of [post 08](nn-008), turns the same two rows into finite numbers, the `clipped` lines of part 1. Part 2 puts three quantities side by side for one sample. An ordinary prediction is untouched. Below the lower bound the three quantities part. The clipped loss is flat at 16.118 there, so its slope is 0; the unclipped formula returns $-10^{9}$; the clipped division returns $-10^{7}$, which is $-1/10^{-7}$. The clip therefore caps the size of the gradient at $10^{7}/N$ per entry and keeps its sign. It is a guard, not the derivative of the clipped loss. The series does not rely on it: the combined class of [post 19](nn-019) removes the division altogether.
-- **A soft label is passed.** Part 3 takes the label $[0.9, 0.05, 0.05]$ and the prediction $[0.7, 0.1, 0.2]$ of [post 08](nn-008). `backward` uses the general form $-\mathbf{y} / \hat{\mathbf{y}}$, so all three entries are non-zero and they are the measured slopes of the cross-entropy $-\sum_k y_k \log \hat{y}_k$. They are not the slopes of the number `forward` reports, because [post 08](nn-008)'s multiply-and-sum path computes $-\log \sum_k y_k \hat{y}_k$, which is guaranteed to equal the cross-entropy only for one-hot rows. With soft labels this class would report one function and descend another. The series uses hard labels only.
-- **Integer labels arrive as a column.** Labels of shape $(N, 1)$ have two dimensions, are taken as one-hot, and broadcast. For the labels 0, 1, 2 on the batch of [section 3.1](#31-worked-batch-example) the method returns a first row of zeros, a second row of $-3.333, -0.556, -1.111$ and a third of $-3.333, -2.222, -1.333$, with no error (part 4 of the script); `y.ravel()` restores the array of [section 3.1](#31-worked-batch-example).
-- **The division by $N$ is missing, or done twice.** Leaving it out makes every entry $N$ times too large ([section 7](#7-make-it-run-the-backward-method-against-a-central-difference)). Adding a second division in a layer or an optimiser, on the grounds that the gradient should be averaged, makes every parameter gradient $N$ times too small: the first entry of [section 3.1](#31-worked-batch-example) would be $-0.1587$ in place of $-0.4762$. Neither mistake raises an error or changes the direction of the step, so each shows up only as a learning rate that seems to need retuning whenever the batch size changes.
+</details>
 
----
+## 6. Why divide by the batch size
 
-## 9. Summary
+The division by `samples` is the derivative of the `np.mean` in `Loss.calculate`. The mean is the number that we report and minimise, so it is the one to differentiate.
 
-| Concept | Takeaway |
-|---|---|
-| Where the backward pass starts | $\partial L / \partial \hat{\mathbf{y}}$ is the first gradient; the loss computes it without receiving one |
-| Derivative of the logarithm | $\frac{d}{dx}[-\log x] = -1/x$ |
-| Cross-entropy gradient | $\partial L_i / \partial \hat{y}_{i,k} = -y_{i,k} / \hat{y}_{i,k}$, an element-wise division |
-| One-hot labels | One non-zero entry per row, $-1/\hat{y}_{i,c_i}$ at the true class |
-| Batch mean | $L$ is a mean, so the gradient is divided by $N$ once, in the loss |
-| Two label formats | Integer labels become one-hot rows with `np.eye(labels)[y_true]` |
-| Exact zeros | `forward` clips a copy; `backward` divides by the raw predictions and returns `nan` or `-inf` |
+It happens once. The dense layer of [post 16](nn-016) adds over the rows. A sum of $N$ rows that each carry $1/N$ is already an average. To see the effect, [`gradient_check.py`](codebox) repeats our batch ten and a hundred times, which changes $N$ and nothing else:
 
----
+![A chart on log axes of the class-0 column of the gradient against the batch size N = 3, 30 and 300, sizes drawn since every value is negative. Summed over the rows with the 1/N it is 0.476 at every N, a flat line; a single entry falls as 0.476, 0.0476, 0.00476; summed without the 1/N it rises as 1.43, 14.29, 142.86.](diagrams/03-batch-size.svg)
+
+*The dense layers work with sums over the rows. With the 1/N, that sum stays the same when the batch is repeated.*
+
+Without the division, the gradient is $N$ times as long, and the right learning rate depends on the batch size ([post 08](nn-008)).
+
+> **Watch out.** Do not average again in the dense layers or in the optimiser. If all of them do it, every parameter gradient is $N$ times too small. No error appears, and the direction is right. Only the learning rate seems to need a new value for each batch size.
+
+<details>
+<summary>Show the script's output for the three batch sizes</summary>
+
+```text
+N =   3  loss 0.5202  entry [0, 0]: -0.476190  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-1.43 -1.67 -2.  ]
+N =  30  loss 0.5202  entry [0, 0]: -0.047619  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-14.29 -16.67 -20.  ]
+N = 300  loss 0.5202  entry [0, 0]: -0.004762  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-142.86 -166.67 -200.  ]
+```
+
+</details>
+
+## 7. Make it run: the backward method against a central difference
+
+[`loss_backward.py`](codebox) calls the class on our batch, with integer labels and then with one-hot labels. Both give the array of Section 3.1.
+
+<details>
+<summary>Show the script's output</summary>
+
+```text
+loss: 0.5202159160882228
+[[-0.47619048 -0.         -0.        ]
+ [-0.         -0.55555556 -0.        ]
+ [-0.         -0.         -0.66666667]]
+same array from one-hot labels: True
+shape: (3, 3)  non-zero entries per row: [1 1 1]
+```
+
+</details>
+
+But that array came from the same formula. For an independent test, `gradient_check.py` uses the central difference of post 10, with $h = 10^{-5}$ in float64. It draws five random rows of four probabilities, moves each of the 20 predictions up and down with the other 19 held fixed, and measures the change of `calculate`. For both label formats, the largest gap is $8 \times 10^{-10}$.
+
+<details>
+<summary>Show the script's output for the check</summary>
+
+```text
+labels: [2 0 2 2 3]  loss: 1.362287
+integer labels: largest |backward - central difference| = 8.07e-10
+one-hot labels: largest |backward - central difference| = 8.07e-10
+sample 0, true class 2: prediction 0.202537, backward -0.987476, central difference -0.987476
+1/N left out: backward / central difference = [5. 5. 5. 5. 5.]
+```
+
+</details>
+
+> **Tip.** Measure the number that you minimise. This check moves the mean, so it tests the $1/N$ too: without it, each true-class entry is 5 times the measured slope.
+
+## Case file: the night drop at the library
+
+The library below is invented, and so are its numbers.
+
+Books that come back at night fall into a box. A small network looks at size and weight, and suggests a trolley: children's books, novels or non-fiction. In the morning, a librarian notes the right one, and the books of the night form one batch for training.
+
+Tired people note wrong trolleys. So the program prints, for each book, the one non-zero entry of its row in `dinputs`. These were the largest in size on two nights:
+
+| Night | Books | Noted trolley | Entry |
+|---|:---:|---|:---:|
+| Monday | 50 | novels | $-0.4$ |
+| Tuesday | 8 | children's books | $-0.5$ |
+
+> **Case question 1.** For which of the two books had the network given the noted trolley less probability?
+>
+> - **A.** Tuesday's
+> - **B.** That cannot be told without the predictions
+> - **C.** Monday's
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** The entry is $-1/(N \hat{y})$, so $\hat{y} = 1/(N \times \text{size})$. For Monday's book, that is $1/(50 \times 0.4) = 0.05$, and for Tuesday's $1/(8 \times 0.5) = 0.25$. Answer A forgets that each entry carries the $1/N$ of its own night.
+
+</details>
+
+The librarians want to check by hand each book whose noted trolley got a probability below 0.1, after quiet nights and busy ones.
+
+> **Case question 2.** Which rule do you sign?
+>
+> - **A.** List each book whose entry, times the number of books, is below $-10$
+> - **B.** List each book whose entry is below $-0.3$
+> - **C.** List the five entries of each night that are largest in size
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The entry times $N$ is $-1/\hat{y}$, which is below $-10$ exactly when $\hat{y}$ is below 0.1. On a night of three books, B lists even one that got 0.9, because $-1/(3 \times 0.9) = -0.37$. On a night of 50, it misses those between 0.067 and 0.1. Answer C lists five on any night with at least five books, whether none or twenty need a look.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+You sign rule A. Monday's book turns out to be a thick picture book, and the network had given children's books 0.9. With the right label, its entry would have been $-1/(50 \times 0.9) = -0.022$, in another column and 18 times smaller. But a large entry does not prove a wrong label. The network may be the one that is mistaken, and so a person looks at the book.
+
+</details>
 
 ## Common pitfalls
 
-1. **Forgetting the division by $N$.** The gradient is then $N$ times too large and the usable learning rate depends on the batch size.
-2. **Dividing by $N$ a second time.** The loss already averages; the layers that receive its gradient only sum over the rows.
-3. **Assuming the clip in `forward` protects `backward`.** It clips a local copy. An exact zero in the predictions still gives `nan` or `-inf` in the gradient.
-4. **Reading `dvalues` as a gradient in the loss class.** It holds the predictions; the upstream gradient of the loss is 1.
-5. **Passing integer labels as an $(N, 1)$ column.** The method treats them as one-hot and returns a wrong array without an error. Integer labels must have shape $(N,)$.
-6. **Treating the zeros in each row as a bug.** One non-zero entry per row is correct for one-hot labels; the softmax backward of [post 19](nn-019) spreads it over all the logits.
+A last look at the traps, each of which you have now met:
 
----
+1. Reading the zeros in a row as "the wrong classes stay as they are".
+2. Taking `dvalues` for a gradient in the loss class.
+3. Passing integer labels as a column of shape $(N, 1)$.
+4. Trusting the clip in `forward` to protect `backward`.
+5. Leaving out the division by $N$, or doing it twice.
 
 ## Further reading
 
@@ -269,9 +379,7 @@ The largest disagreement over the 20 entries is $8 \times 10^{-10}$ for either l
 - Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 9 (2020).
 - Murphy, K. P., *[Probabilistic Machine Learning: An Introduction](https://probml.github.io/pml-book/book1.html)*, chapter 10 (MIT Press, 2022).
 
----
-
 ## What to read next
 
-- **[Post 19 - Softmax derivatives and the combined backward pass](nn-019):** the softmax Jacobian, and the cancellation that turns this division into $(\hat{\mathbf{y}} - \mathbf{y})/N$.
+- **[Post 19 - Softmax derivatives and the combined backward pass](nn-019):** what the softmax does with this gradient, and how the division disappears.
 - **[Post 34 - Sigmoid and binary cross-entropy](nn-034):** the same derivation for the two-term loss of a yes-or-no output.

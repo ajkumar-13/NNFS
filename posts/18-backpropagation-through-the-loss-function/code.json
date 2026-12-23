@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-018",
+  "questions": [
+    {
+      "id": "nn-018-q19",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o3"
+      ],
+      "section": "5",
+      "est_minutes": 15,
+      "tags": [
+        "implementation",
+        "numpy",
+        "indexing"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `cross_entropy_backward(y_pred, y_true)` for integer labels, without building one-hot rows. It receives an $(N, K)$ array of probabilities and $N$ class indices, and returns the $(N, K)$ gradient of the batch-mean cross-entropy with respect to the predictions. At the wrong classes the result must be 0, even where a prediction is exactly 0. You may assume that no true class has the prediction 0.",
+      "starter": "import numpy as np\n\n\ndef cross_entropy_backward(y_pred, y_true):\n    \"\"\"Gradient of the mean categorical cross-entropy with respect to y_pred.\n\n    y_pred: (N, K) array of probabilities, one row per sample.\n    y_true: (N,) integer class indices.\n    Returns an (N, K) array.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\ndef cross_entropy_backward(y_pred, y_true):\n    \"\"\"Gradient of the mean categorical cross-entropy with respect to y_pred.\n\n    y_pred: (N, K) array of probabilities, one row per sample.\n    y_true: (N,) integer class indices.\n    Returns an (N, K) array.\n    \"\"\"\n    samples = len(y_pred)\n    rows = np.arange(samples)\n    dinputs = np.zeros_like(y_pred, dtype=float)\n    dinputs[rows, y_true] = -1 / (samples * y_pred[rows, y_true])\n    return dinputs\n",
+      "tests": "import numpy as np\n\n# 1. A batch that is not square, so rows and columns cannot be confused.\np = np.array([[0.25, 0.25, 0.4, 0.1], [0.05, 0.05, 0.1, 0.8]])\ng = cross_entropy_backward(p, np.array([3, 0]))\nassert g.shape == (2, 4), g.shape\nassert np.allclose(g, [[0, 0, 0, -5.0], [-10.0, 0, 0, 0]], atol=1e-12), g\n\n# 2. Exact zeros at wrong classes: no nan, and no warning.\nz = np.array([[0.0, 0.0, 1.0], [0.5, 0.5, 0.0]])\nwith np.errstate(all=\"raise\"):\n    g = cross_entropy_backward(z, np.array([2, 1]))\nassert np.array_equal(g, [[0, 0, -0.5], [0, -1.0, 0]]), g\n\n# 3. The predictions are left alone.\nassert np.array_equal(z, [[0.0, 0.0, 1.0], [0.5, 0.5, 0.0]]), \"y_pred was changed\"\n\n# 4. Against a central difference of the mean loss on random batches.\ndef mean_loss(q, y):\n    return float(np.mean(-np.log(q[np.arange(len(q)), y])))\n\nrng = np.random.default_rng(18)\nfor n, k in [(5, 4), (2, 6), (7, 3)]:\n    raw = rng.random((n, k)) + 0.1\n    q = raw / raw.sum(axis=1, keepdims=True)\n    y = rng.integers(0, k, size=n)\n    num = np.zeros_like(q)\n    for i in range(n):\n        for j in range(k):\n            up, down = q.copy(), q.copy()\n            up[i, j] += 1e-5\n            down[i, j] -= 1e-5\n            num[i, j] = (mean_loss(up, y) - mean_loss(down, y)) / 2e-5\n    assert np.max(np.abs(cross_entropy_backward(q, y) - num)) < 1e-6, (n, k)\nprint(\"all tests passed\")\n",
+      "explanation": "Only one entry of each row is not zero, so only $N$ divisions are needed. The function starts from zeros and writes $-1/(N \\hat{y})$ at the true class of each row, with a pair of index arrays, as `forward` reads its probabilities. A wrong class is never divided, so a prediction of 0 there cannot give `nan`, as it does in Section 5. A 0 at the true class would still give `-inf`. The last test compares with a central difference of the mean loss.",
+      "hints": [
+        "Start from an array of zeros with the shape of the predictions. How many of its entries have to change?",
+        "`y_pred[np.arange(N), y_true]` reads one entry per row. The same pair of indices can also be written to."
+      ]
+    }
+  ]
+}

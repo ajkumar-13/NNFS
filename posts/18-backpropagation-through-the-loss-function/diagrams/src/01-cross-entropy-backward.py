@@ -74,7 +74,7 @@ fig = Figure(
     "0.2, 0.3, 0.5, and negated, give each sample's gradient: minus 1.429, minus 1.667 and minus 2.000 on the "
     "true classes and 0 everywhere else. Divided by N = 3 they give dL/dy-hat, minus 0.476, minus 0.556 and "
     "minus 0.667, with zeros elsewhere. Below, the two lines of backward that do the two steps, and the third "
-    "sample worked out: minus 1 over 3 times 0.5 is minus 0.667, the largest entry, because 0.5 is the smallest "
+    "sample worked out: minus 1 over 3 times 0.5 is minus 0.667, the largest entry in size, because 0.5 is the smallest "
     "probability on a true class.",
     subtitle=rich("The batch of section 3.1, ", var("N"), " = 3. The labels are one-hot, so only the true-class "
                   "entry of each row is non-zero."),
@@ -122,7 +122,7 @@ card = fig.card(40, YC, 352, None, heading=rich("The two steps in ", span("backw
 XW = 472
 fig.text(XW, YC + 32, "The third sample, true class 2", "head")
 fig.text(XW, YC + 68, rich(MINUS, "1 ÷ (3 ", TIMES, " 0.5) = ", span(f3(D[I, I]), bold=True)), "math")
-fig.text(XW, YC + 96, "the smallest true-class probability gives the largest gradient", "note")
+fig.text(XW, YC + 96, "the smallest true-class probability, the largest entry in size", "note")
 
-fig.caption("Every other entry is 0; the softmax backward of post 19 spreads the one entry over all logits.")
+fig.caption("The label picks the entry, and the prediction there sets its size.")
 fig.write()

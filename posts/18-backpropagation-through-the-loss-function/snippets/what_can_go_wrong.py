@@ -1,6 +1,13 @@
-"""Post 18, section 8: the failures of the cross-entropy backward method, measured.
+"""Four inputs for which the backward method of the loss was not written.
 
-Needs only NumPy. Everything is float64.
+1. Predictions that are exactly zero. Look at the second sample: its loss is almost 0, and its
+   gradient contains nan.
+2. A clip in backward. It limits the size of the gradient, but the result is not the slope of
+   the clipped loss.
+3. A soft label. The gradient fits the full cross-entropy, and not the number that forward returns.
+4. Integer labels as a column. The array has the right shape and wrong numbers.
+
+NumPy warns about the zeros. The last two run without any message.
 """
 import warnings
 

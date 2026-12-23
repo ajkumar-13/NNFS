@@ -1,15 +1,17 @@
-"""Post 18, sections 2 to 5: the cross-entropy gradient by hand, then as a backward method.
+"""The gradient of the cross-entropy loss, first by hand and then as a backward method.
 
-Needs only NumPy.
+With one-hot labels, each row of the gradient has a single non-zero entry, at the true class.
+Compare the array that is worked out by hand with the one that the class returns at the end:
+the numbers are the same, for integer labels and for one-hot labels.
 """
 import numpy as np
 
-# Section 2.2: one sample.
+# One sample of class 0: minus the label, divided by the prediction.
 y_true = np.array([[1, 0, 0]])
 y_pred = np.array([[0.7, 0.2, 0.1]])
 print(-y_true / y_pred)
 
-# Section 3.1: a batch of three.
+# A batch of three. The loss is a mean, so its gradient is divided by N.
 y_true = np.array([[1, 0, 0],
                    [0, 1, 0],
                    [0, 0, 1]])
@@ -22,7 +24,7 @@ N = len(y_pred)
 dinputs = (-y_true / y_pred) / N
 print(dinputs)
 
-# Section 4: integer labels become one-hot rows.
+# Integer labels become one-hot rows: row c of the identity matrix is the label of class c.
 y_true_indices = np.array([0, 1, 2])
 
 n_labels = y_pred.shape[1]                  # number of classes
@@ -30,7 +32,7 @@ y_true_onehot = np.eye(n_labels)[y_true_indices]
 print(y_true_onehot)
 
 
-# Section 5: the classes of post 08, with the backward method added.
+# The two loss classes of post 08, with the backward method added.
 class Loss:
     def calculate(self, output, y):
         sample_losses = self.forward(output, y)
