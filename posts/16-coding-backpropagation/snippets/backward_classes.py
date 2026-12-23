@@ -1,10 +1,10 @@
-"""Post 16, sections 2 to 6: Layer_Dense and Activation_ReLU with a backward method.
+"""Layer_Dense and Activation_ReLU, each with a backward method.
 
-Contents: the two classes; the batch of post 14 pushed through Layer_Dense.backward and compared
-with the numbers of posts 14 and 15; the three-element ReLU example; and a Dense, ReLU, Dense
-chain walked forward and then backward with a stand-in loss.
+The script runs the dense layer on the batch of post 14 and compares the result with the numbers
+of posts 14 and 15. Then it runs the ReLU on three numbers. At the end, it walks through a network
+of a dense layer, a ReLU and another dense layer, forward and then backward.
 
-Needs only NumPy. The only random numbers are the initial weights, seeded with np.random.seed(0).
+In the output, compare the shape of each gradient with the shape of the array it belongs to.
 """
 import numpy as np
 
@@ -64,8 +64,8 @@ print(layer.dbiases)
 print("dinputs", layer.dinputs.shape)
 print(layer.dinputs)
 
-post14_rows = np.array([[0.5, 20.1, 10.9, 4.1]] * 3)     # post 14, section 6.1: one row per neuron
-column_sums = np.array([1.5, 1.8, 2.1, 2.4])             # post 15, section 4
+post14_rows = np.array([[0.5, 20.1, 10.9, 4.1]] * 3)     # the result of post 14: one row per neuron
+column_sums = np.array([1.5, 1.8, 2.1, 2.4])             # the sum of the weights that leave each input
 print("dweights is the transpose of post 14's batch result:", np.allclose(layer.dweights, post14_rows.T))
 print("dinputs rows are 1, 2 and 3 times post 15's [1.5 1.8 2.1 2.4]:",
       np.allclose(layer.dinputs, np.outer([1.0, 2.0, 3.0], column_sums)))

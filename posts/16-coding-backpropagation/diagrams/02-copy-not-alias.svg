@@ -212,5 +212,5 @@
 <text x="656" y="424" text-anchor="end" class="t-code" data-w="103"><tspan class="mono f-purple-ink">self.dinputs</tspan></text>
 <text x="808" y="360" class="t-note" data-w="75">unchanged</text>
 <text x="808" y="424" class="t-note" data-w="53">masked</text>
-<text x="40" y="504" class="t-note" data-w="587">Both versions return the same gradient; only the copy leaves the caller's array as it was.</text>
+<text x="40" y="504" class="t-note" data-w="513">Without the copy, the caller is left with 5, 0, 7. With it, the 5, 6, 7 is still there.</text>
 </svg>

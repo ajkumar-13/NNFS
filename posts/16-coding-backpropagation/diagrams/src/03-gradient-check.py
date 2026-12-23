@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/16-coding-backpropagation/diagrams/src/03-gradient-check.py
 Writes posts/16-coding-backpropagation/diagrams/03-gradient-check.svg.
 gradient_check.py is run here (runpy; it takes about a second): every point is a row of the seed table it
-prints, read back from that printout, and each row is asserted to be the line the post shows in section 7. The
+prints, read back from that printout, and each row is asserted to be a line of the post's table in section 7. The
 values are plotted as printed (two significant digits), which is the precision the post states them in.
 """
 import contextlib
@@ -39,7 +39,7 @@ FAILS = [r for r in ROWS if r[2] >= 1e-7]
 assert [r[0] for r in FAILS] == [2] and FAILS[0][2] == 4.8e-6                         # nine pass, seed 2 does not
 S2 = FAILS[0]
 assert (S2[3], S2[4], S2[5]) == ("dense1.dinputs", -2.58e-6, 1.2e-11)
-assert ROWS[0][2] == 1.2e-10                                                          # the TL;DR's seed 0 value
+assert ROWS[0][2] == 1.2e-10                                                          # the seed 0 value in the text
 
 
 def p10(e):
@@ -85,5 +85,5 @@ with fig.data():
     ax.text(2, S2[2], rich("seed 2: an entry of ", sci(S2[4], 2), ","), "note", dx=16, dy=-20)
     ax.text(2, S2[2], rich("off by only ", sci(S2[5])), "note", dx=16, dy=4)
 
-fig.caption(rich("A relative error near 1 is a bug; ", sci(S2[2]), " on a near-zero gradient is rounding."))
+fig.caption(rich("Here, an error near 1 means the missing mask, and ", sci(S2[2]), " is rounding on a gradient near zero."))
 fig.write()

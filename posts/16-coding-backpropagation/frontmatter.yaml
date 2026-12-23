@@ -3,11 +3,11 @@ slug: 16-coding-backpropagation
 title: "16 - Coding backpropagation"
 summary: "The gradient formulas of posts 13 to 15 become a backward method on the dense layer and on ReLU: three NumPy lines and a masked copy, each fed by an array cached in the forward pass and checked against central differences."
 date: 2026-05-28
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate
-reading_time: 21
+reading_time: 13
 tags: [neural-networks, from-scratch, backpropagation, code, gradient-check]
 hero: diagrams/01-dense-backward-class.svg
 prerequisites: [nn-014, nn-015]

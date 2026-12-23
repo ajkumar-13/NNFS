@@ -1,9 +1,32 @@
 # 16 - Coding backpropagation
 
-> **TL;DR.** The three gradient formulas of posts 13 to 15 become a `backward` method on `Layer_Dense`: one NumPy line each for `dweights`, `dbiases`, and `dinputs`, fed by the inputs that `forward` now caches. `Activation_ReLU` gets a `backward` that is a **masked copy**: the upstream gradient, with a zero wherever the cached input was not positive. On the three-sample batch of [post 14](nn-014) the class returns that post's weight gradient with rows and columns exchanged, and a central-difference check of a Dense, ReLU, Dense chain built from the two classes agrees with all five of its gradients to a relative error of $1.2 \times 10^{-10}$ or less on the seed shown, while a ReLU without its mask fails the same check by more than 1 on each of ten seeds.
+> **TL;DR.** The gradient formulas of posts 13 to 15 are finished, and now they move into our classes. The dense layer needs three lines, ReLU needs two, and each `forward` needs one more that is easy to overlook. We then build a small network from the two classes and compare its gradients with a measurement. Most of the mistakes on the way raise no error, and the verdict of the test has to be read with care.
+
+![A card with the forward and backward methods of Layer_Dense, for a batch of N samples, n inputs and m neurons. forward stores self.inputs, tagged as cached, and computes self.output; backward takes dvalues and computes self.dweights, self.dbiases and self.dinputs. Grey arrows run left to right: inputs of shape (N, n) in, output of shape (N, m) out. Purple arrows run right to left: dvalues of shape (N, m) in from the next layer, dinputs of shape (N, n) out to the previous layer as its dvalues. dweights, shape (n, m), and dbiases, shape (1, m), stay on the layer for the optimiser.](diagrams/01-dense-backward-class.svg)
+
+*The whole class, apart from its constructor. Something was **cached** if `forward` kept it for `backward`.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **`Layer_Dense.backward` is three NumPy lines,** one each for `dweights`, `dbiases` and `dinputs`. Each result has the shape of the array it belongs to.
+- **`forward` keeps the inputs,** because the weight gradient needs them. The layer holds only the latest ones.
+- **The backward step of ReLU is a masked copy** of the upstream gradient, with 0 wherever the *input* was not positive.
+- **Without `.copy()`, the caller's array is overwritten.** In a plain chain, all weight and bias gradients still come out right, and our gradient check does not notice.
+- **The check passes** on seed 0, with relative errors of at most $1.2 \times 10^{-10}$. Without the mask, it fails on all ten seeds, with errors above 1.
+- **A failed check is not always a bug.** On seed 2, correct code misses the pass mark, because one gradient is tiny.
+
+**Have ten minutes?** Read [Section 2](#2-layer_dense-with-a-backward-method) for the class, and [Section 7](#7-make-it-run-a-gradient-check-on-the-classes) for the test.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 14 - Matrices in backpropagation](nn-014), [Post 15 - Gradients with respect to inputs](nn-015).
-> **Safe to skip?** Skip it if the reader can already write both `backward` methods from memory, say which array each `forward` must keep for them, and explain why the ReLU version starts from `dvalues.copy()`.
+>
+> **Safe to skip?** Yes, if you can write both `backward` methods from memory, say which array each `forward` must keep for them, and explain why the ReLU version starts from `dvalues.copy()`.
 >
 > **After reading, you will be able to:**
 >
@@ -11,35 +34,27 @@
 > - Implement Activation_ReLU.backward(dvalues) as a masked copy of the upstream gradient.
 > - Name what each layer caches in forward and say why its backward method needs it.
 
-![A card with the forward and backward methods of Layer_Dense, for a batch of N samples, n inputs and m neurons. forward stores self.inputs, tagged as cached, and computes self.output; backward takes dvalues and computes self.dweights, self.dbiases and self.dinputs. Grey arrows run left to right: inputs of shape (N, n) in, output of shape (N, m) out. Purple arrows run right to left: dvalues of shape (N, m) in from the next layer, dinputs of shape (N, n) out to the previous layer as its dvalues. dweights, shape (n, m), and dbiases, shape (1, m), stay on the layer for the optimiser.](diagrams/01-dense-backward-class.svg)
-
-*One forward call, one backward call, three gradients out: `dweights` and `dbiases` stay on the layer, and `dinputs` goes back to the layer before.*
-
 ---
 
 ## 1. The question: what must a layer offer so that gradients can flow through it?
 
-[Post 04](nn-004) introduced `Layer_Dense` with only a `forward` method. Posts 13 to 15 then derived, on loose arrays, the three gradients a dense layer needs. This post puts them where the forward pass already lives: in the class, as a mirror method named `backward`. It accepts the gradient of the loss with respect to the layer's output, named `dvalues` throughout the series, and it leaves three arrays on the layer.
+A workshop sews curtains. Each order comes on a slip with the width and the height of a window. The workshop has rules of its own: so much cloth per metre of width, so much per metre of height, and a bit extra for the hem. The curtain goes out, and the slip goes into the bin.
 
-| Gradient stored on the layer | Meaning | Read by |
-|---|---|---|
-| `self.dweights` | $\partial L / \partial \mathbf{W}$ | the optimiser, to update the weights |
-| `self.dbiases` | $\partial L / \partial \mathbf{b}$ | the optimiser, to update the biases |
-| `self.dinputs` | $\partial L / \partial \mathbf{X}$ | the previous component, as *its* `dvalues` |
+A week later, a message comes back: "Too much cloth." Which rule should change, and by how much? For a wide, low window, mostly the one for the width. For a narrow, tall one, mostly the other. But nobody remembers the window. So the workshop puts a nail in the wall, and from now on the latest slip hangs there until the answer has come.
 
-This is the whole contract: a component that offers `forward`, `backward`, and `dinputs` can sit anywhere in a stack, and a component with parameters adds one gradient per parameter array. `dvalues` always has the shape of the component's `output`, because it is the gradient with respect to that output; an array of any other shape is a bug in whatever produced it. The figure at the top of the post draws this contract for `Layer_Dense`, with the shape of every array that enters or leaves it.
+The slip is the input of a layer, the rules are its weights, and the message is the upstream gradient. Our `Layer_Dense` of [post 04](nn-004) has no nail yet. So **what must a layer keep, and what must it hand on, so that gradients can flow through it?**
 
-The three matrix expressions were derived in posts [14](nn-014) and [15](nn-015), and the notation guide lists them in this layout:
+In code, the message is called `dvalues`. It is the gradient of the loss with respect to the layer's `output`, and has the same shape. From it, and from what the layer has kept, a new method named `backward` computes three arrays with the formulas of posts [14](nn-014) and [15](nn-015):
 
-| Gradient | Formula | NumPy |
-|---|:---:|---|
-| `dweights` | $\mathbf{X}^{\top} \, (\partial L / \partial \mathbf{Z})$ | `np.dot(self.inputs.T, dvalues)` |
-| `dbiases` | $\sum_{\text{rows}} \partial L / \partial \mathbf{Z}$ | `np.sum(dvalues, axis=0, keepdims=True)` |
-| `dinputs` | $(\partial L / \partial \mathbf{Z}) \, \mathbf{W}^{\top}$ | `np.dot(dvalues, self.weights.T)` |
+| Result | Formula | NumPy | Read by |
+|---|:---:|---|---|
+| `dweights` | $\mathbf{X}^{\top} \, (\partial L / \partial \mathbf{Z})$ | `np.dot(self.inputs.T, dvalues)` | the optimiser |
+| `dbiases` | $\sum_{\text{rows}} \partial L / \partial \mathbf{Z}$ | `np.sum(dvalues, axis=0, keepdims=True)` | the optimiser |
+| `dinputs` | $(\partial L / \partial \mathbf{Z}) \, \mathbf{W}^{\top}$ | `np.dot(dvalues, self.weights.T)` | the component before, as *its* `dvalues` |
 
-In words: `dweights` pairs each input with each neuron's upstream gradient and sums over the batch; `dbiases` sums the upstream gradient over the batch, because a bias enters every sample's pre-activation with the constant factor 1; `dinputs` sends each sample's upstream row back through the weights. The method needs these three lines and one more in `forward`, which keeps the inputs.
+The weight gradient pairs each input with the upstream value of each neuron, and adds over the batch. The bias gradient only adds, because a bias enters every sample with the factor 1. The input gradient sends each sample's upstream row back through the weights. None of these is a new value for a parameter: the optimiser of [post 22](nn-022) subtracts the first two, scaled by the learning rate.
 
----
+This is a contract. A component with `forward`, `backward` and `dinputs` fits anywhere in a stack, and one with parameters also stores a gradient for each parameter array.
 
 ## 2. `Layer_Dense` with a backward method
 
@@ -60,48 +75,40 @@ class Layer_Dense:
         self.dinputs = np.dot(dvalues, self.weights.T)          # shape of inputs
 ```
 
-The constructor and the computation in `forward` are those of [post 04](nn-004). Three things are new.
+**The nail is the first line of `forward`.** Without it, the first line of `backward` has nothing to multiply, and Python stops with `AttributeError: 'Layer_Dense' object has no attribute 'inputs'`. You get the same message if you call `backward` before any `forward`.
 
-**`forward` caches `self.inputs`.** The weight gradient multiplies the upstream gradient by the inputs the layer saw, and by the time `backward` runs, `forward` has long returned. Without the cached array the first line of `backward` has nothing to multiply. The assignment stores a reference to an array that already exists, so it copies nothing.
+> **Watch out.** `self.inputs = inputs` copies nothing. It gives a second name to an array that already exists, which costs next to nothing. But if somebody changes that array in place before `backward` runs, the slip on the nail changes too.
 
-**The bias gradient uses `keepdims=True`.** The sum over axis 0 then keeps the shape `(1, n_neurons)` of `self.biases` instead of `(n_neurons,)` ([post 05](nn-005)). The updated biases are the same either way ([section 8](#8-what-can-go-wrong)); the flag is kept for the rule that **a gradient has the shape of the array it updates**.
+**Nothing accumulates.** Each of the three lines assigns a fresh array. The gradients of one batch never mix with those of the next, and there is nothing to reset.
 
-**`self.dinputs` is the gradient with respect to the layer's inputs, not its weights.** The layer itself never uses it. The component before it reads it as its own `dvalues`, and that hand-off is what carries the gradient through a stack of layers.
+> **Predict first.** A layer has run `forward`. Before its `backward`, a careless loop already updates `layer.weights`. The `dvalues` that arrive are correct. Which results no longer fit that forward pass?
+>
+> - **A.** `dweights`, because it is the gradient of the weights
+> - **B.** `dinputs`, because it is made with the weights
+> - **C.** All three, because the layer is a different one now
 
-None of the three lines accumulates. Each call to `backward` assigns fresh arrays, so the gradients of one batch never mix with those of the next and there is nothing to reset between iterations.
+<details>
+<summary>Check your prediction</summary>
+
+**B.** Look at what each line reads. `dweights` needs the cached inputs and `dvalues`, and `dbiases` only `dvalues`. The third line alone reads `self.weights`, and finds the new ones. It then hands a wrong gradient to the layer before. So update only after the whole backward pass is done.
+
+</details>
+
+**The bias line keeps its row.** `keepdims=True` gives the sum the shape `(1, n_neurons)` of the biases ([post 05](nn-005)). Without it, the updated biases would be the same. But a gradient should have the shape of the array it updates, because then other slips are easy to see.
+
+> **Tip.** After the first backward pass, compare `dbiases.shape` with `biases.shape`. If you forget the axis, one number moves every bias by the same amount. If you keep `keepdims=True` and sum over `axis=1`, you get one number per sample, and `biases - lr * dbiases` quietly turns one row of biases into one row per sample. The forward pass complains only later, and not for every batch size. [`what_can_go_wrong.py`](codebox) tries these variants.
 
 ### 2.1. The weight layout and where the transposes come from
 
-The class stores one column of weights per neuron, shape `(n_inputs, n_neurons)`, the layout of [post 04](nn-004), and the transposes in `backward` belong to that layout: $(n, N) \cdot (N, m) \rightarrow (n, m)$ for the weight gradient and $(N, m) \cdot (m, n) \rightarrow (N, n)$ for the input gradient. Posts [13](nn-013) and [14](nn-014) derived the weight gradient with one *row* per neuron, where it reads `dL_dZ.T @ X` and has shape $(m, n)$. The two results are transposes of each other, as the two stored weight arrays are ([post 14](nn-014), section 8).
+The class stores one *column* of weights per neuron, shape $(n, m)$ for $n$ inputs and $m$ neurons. The transposes belong to this layout. For a batch of $N$ samples, the weight gradient has the shapes $(n, N) \cdot (N, m) \rightarrow (n, m)$, and the input gradient $(N, m) \cdot (m, n) \rightarrow (N, n)$. The first product adds over the samples, and the second over the neurons.
 
----
+Posts [13](nn-013) and [14](nn-014) stored the transpose, one *row* per neuron ([post 14](nn-014), section 8).
 
 ## 3. A numerical check against posts 13 to 15
 
-[`backward_classes.py`](codebox) holds the two classes of this post and runs them on numbers the reader has already seen. The first part takes the three-sample batch of [post 14](nn-014), section 6.1, and that post's made-up upstream gradient, in which every neuron receives 1 from the first sample, 2 from the second, and 3 from the third. The weights are those of the layer of [post 13](nn-013), stored one column per neuron.
-
-```python
-X = np.array([[ 1.0,  2.0,  3.0,  2.5],
-              [ 2.0,  5.0, -1.0,  2.0],
-              [-1.5,  2.7,  3.3, -0.8]])        # (3, 4): three samples, four inputs
-
-dvalues = np.array([[1.0, 1.0, 1.0],
-                    [2.0, 2.0, 2.0],
-                    [3.0, 3.0, 3.0]])           # (3, 3): one row per sample, one column per neuron
-
-layer = Layer_Dense(4, 3)
-layer.weights = np.array([[0.1, 0.5, 0.9],
-                          [0.2, 0.6, 1.0],
-                          [0.3, 0.7, 1.1],
-                          [0.4, 0.8, 1.2]])     # (4, 3): the layer of post 13, one column per neuron
-layer.biases = np.array([[0.1, 0.2, 0.3]])
-
-layer.forward(X)
-layer.backward(dvalues)
-```
+[`backward_classes.py`](codebox) runs the class on familiar numbers: the weights of post 13, now one column per neuron, and the batch of [post 14](nn-014), section 6.1. As there, every neuron gets an upstream value of 1 from the first sample, 2 from the second and 3 from the third. After both passes, the layer holds:
 
 ```text
-== Section 3: the batch of post 14 through Layer_Dense.backward
 dweights (4, 3)
 [[ 0.5  0.5  0.5]
  [20.1 20.1 20.1]
@@ -113,26 +120,23 @@ dinputs (3, 4)
 [[1.5 1.8 2.1 2.4]
  [3.  3.6 4.2 4.8]
  [4.5 5.4 6.3 7.2]]
-dweights is the transpose of post 14's batch result: True
-dinputs rows are 1, 2 and 3 times post 15's [1.5 1.8 2.1 2.4]: True
-dweights has the shape of weights: True
-dbiases has the shape of biases: True
-dinputs has the shape of inputs: True
 ```
 
-Every number can be followed by hand. The first entry of `dweights` pairs the first input of each sample with its upstream value: $1.0 \cdot 1 + 2.0 \cdot 2 + (-1.5) \cdot 3 = 0.5$. [Post 14](nn-014) printed the same twelve numbers as three rows of $[0.5, 20.1, 10.9, 4.1]$, one row per neuron; here they stand in columns, one column per neuron. Each bias gradient is $1 + 2 + 3 = 6$. The first row of `dinputs` is the sum of each weight row, $0.1 + 0.5 + 0.9 = 1.5$ and so on, which is the vector $[1.5, 1.8, 2.1, 2.4]$ of [post 15](nn-015), and the second and third rows are 2 and 3 times it, because their upstream rows are.
+You can follow each by hand:
 
-Agreement with earlier posts shows the class is a faithful copy of the formulas. It does not test the formulas a second time, since both sides rest on the same derivation. [Section 7](#7-make-it-run-a-gradient-check-on-the-classes) makes the independent test.
+- **`dweights`:** the first inputs of the samples are 1, 2 and $-1.5$, so the first entry is $1 \cdot 1 + 2 \cdot 2 + (-1.5) \cdot 3 = 0.5$. Post 14 printed the same twelve numbers as rows, and here they stand in columns.
+- **`dbiases`:** each entry is $1 + 2 + 3 = 6$.
+- **`dinputs`:** the first entry adds the weights that leave input 1, $0.1 + 0.5 + 0.9 = 1.5$. The first row is the $[1.5, 1.8, 2.1, 2.4]$ of [post 15](nn-015), and the other rows are 2 and 3 times it, as their upstream rows are.
 
----
+So the class is a faithful copy of the formulas, which posts 14 and 15 have measured. Still untested is how classes work together: the caches and the hand-off. For that we need a second class.
 
 ## 4. ReLU with a backward method
 
-ReLU's local derivative is 1 where its input was positive and 0 elsewhere, including the corner $z = 0$, where the series takes 0 ([post 10](nn-010)). For one element, with $a = \max(0, z)$:
+The slope of ReLU is 1 where its input was positive, and 0 elsewhere. At exactly 0 there is no slope, and this series takes 0 ([post 10](nn-010)). For one element with $a = \max(0, z)$:
 
-$$\frac{\partial L}{\partial z} = \frac{\partial L}{\partial a} \cdot \mathbb{1}[z > 0].$$
+$$\frac{\partial L}{\partial z} = \frac{\partial L}{\partial a} \cdot \mathbb{1}[z > 0]$$
 
-The indicator $\mathbb{1}[\cdot]$ is 1 when the condition holds and 0 otherwise. The gradient either passes unchanged or is replaced by zero; nothing is scaled. In code:
+The **indicator** $\mathbb{1}[\cdot]$ is 1 if the condition holds and 0 otherwise. So the gradient passes unchanged, or it is replaced by 0.
 
 ```python
 class Activation_ReLU:
@@ -146,59 +150,58 @@ class Activation_ReLU:
         self.dinputs[self.inputs <= 0] = 0                      # closed gates pass nothing back
 ```
 
-**`forward` caches `self.inputs`** for the same reason `Layer_Dense` does: `backward` must know which entries were positive, and the upstream gradient does not say. For ReLU the cached output would serve as well, since the output is positive exactly where the input is. [Post 17](nn-017) meets activations whose derivative is most easily written from the output.
+ReLU has no weights and no biases, so `dinputs` is its only gradient. For the inputs $[1, -2, 3]$ and the upstream gradient $[5, 6, 7]$, it is $[5, 0, 7]$. The gate at $-2$ is closed, and the 6 that arrived there is dropped.
 
-**`backward` is a masked copy.** It starts from a copy of `dvalues` and writes 0 at every position where the cached input was not positive. The class has no weights and no biases, so it stores no `dweights` or `dbiases`: its only gradient is `dinputs`.
+> **Find the mistake.** "ReLU cuts off everything below zero," says a colleague, "so its backward pass does the same to the gradient. I write `self.dinputs = np.maximum(0, dvalues)`, and then I need no cache." What is wrong with that?
 
-The script runs the method on three elements:
+<details>
+<summary>Show the mistake</summary>
 
-```python
-relu = Activation_ReLU()
-relu.forward(np.array([[1.0, -2.0, 3.0]]))
-upstream = np.array([[5.0, 6.0, 7.0]])
-relu.backward(upstream)
-```
+**The gate depends on the input, and not on the gradient.** In our example, all three upstream values are positive, so the colleague's line returns $[5, 6, 7]$ and lets the 6 through a closed gate. It also stops gradients that should pass. A negative one is ordinary: it says that the loss falls when this output grows. With $[-5, 6, 7]$, the right answer is $[-5, 0, 7]$, and the line gives $[0, 6, 7]$.
 
-```text
-== Section 4: the masked copy
-inputs   [[ 1. -2.  3.]]
-dvalues  [[5. 6. 7.]]
-dinputs  [[5. 0. 7.]]
-dinputs is a separate array: True
-```
+</details>
 
-The middle input was $-2$, so its gate is closed and the 6 that arrived there is dropped. The other two inputs were positive and their gradients pass through unchanged.
+`dvalues` does not tell which inputs were positive, so ReLU needs a nail too. Its cached *output* would serve as well, because it is positive exactly where the input is. [Post 17](nn-017) meets activations whose slope is easiest to write from the output.
 
 ### 4.1. Why a copy and not an assignment
 
+Why does `backward` begin with `.copy()`? Because the next line writes into the array:
+
 ![At the top, self.inputs reads 1, minus 2, 3, with the gate at minus 2 closed, and the caller hands in dvalues 5, 6, 7. Two panels run the two lines of backward. In the left panel, headed Without .copy(), dvalues and self.dinputs are two names for one array, which reads 5, 0, 7 after the masking line; its 0 is outlined in red, because the caller's 6 is now 0. In the right panel, headed With .copy(), they are two arrays: dvalues still reads 5, 6, 7, labelled unchanged, and self.dinputs reads 5, 0, 7, labelled masked.](diagrams/02-copy-not-alias.svg)
 
-*Both versions leave the same numbers in `dinputs`. Only the right-hand one leaves the array it was handed as it found it.*
+*Look at the array that the caller still holds after each version.*
 
-`self.dinputs = dvalues`, without `.copy()`, does not create an array. It gives a second name to the caller's array, and the masking line then writes zeros into the array the caller still holds, as the left panel of the figure shows. In the chain of [section 6](#6-the-backward-chain-previewed) that array is `dense2.dinputs`, and anything that reads it later would read a gradient the layer never computed. The copy costs one allocation and buys a simple guarantee: `backward` reads its argument and never writes to it. [Section 8](#8-what-can-go-wrong) runs both versions.
+`self.dinputs = dvalues` would only give the caller's array a second name, an **alias**. The mask would then write its zeros into it. The copy costs a little memory and keeps a promise: `backward` reads its argument and does not change it.
 
----
+> **Predict first.** We leave out `.copy()` in a network of a dense layer, a ReLU and another dense layer. The ReLU then writes into the `dinputs` of the second layer. Which weight and bias gradients of the network come out wrong?
+>
+> - **A.** None, because the damage comes too late for them
+> - **B.** Those of the first dense layer, because the damaged array flows back to it
+> - **C.** Those of the second dense layer, because the damaged array is its own
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The first layer receives the masked array, which is what it should get. The second layer has already computed its weight and bias gradients when the ReLU runs, and they live in other arrays. Only `dense2.dinputs` is wrong, and nobody in this chain reads it again. The bug waits until somebody does. For example, when the outputs of two components are added, both receive the same `dvalues`, and one could mask the gradient of the other.
+
+</details>
 
 ## 5. Caching: what each class stores
 
-Every `backward` in the series follows the same rule: `forward` keeps what `backward` will need, and nothing else.
+So each `forward` keeps what its `backward` will need:
 
 | Class | Cached in `forward` | Why `backward` needs it |
 |---|---|---|
 | `Layer_Dense` | `self.inputs` | the weight gradient is $\mathbf{X}^{\top}$ times the upstream gradient |
-| `Activation_ReLU` | `self.inputs` | the mask is zero where the input was not positive |
+| `Activation_ReLU` | `self.inputs` | the mask is 0 where the input was not positive |
 
-`Layer_Dense` needs one more array in `backward`, its own weights, for the input gradient. Those are already stored on the layer, so only the inputs have to be added. The bias gradient needs neither: it is a sum of the upstream gradient alone.
+The dense layer also needs its weights, but they are on the layer anyway.
 
-The later components keep to the rule. The softmax of [post 19](nn-019) builds its derivative from its own output, which `forward` has already stored, and the loss of [post 18](nn-018) is handed the predictions and the labels as arguments of its `backward`, so it caches nothing.
-
-A layer holds only the inputs of its most recent `forward` call, so every `backward` belongs to the `forward` immediately before it; [section 8](#8-what-can-go-wrong) shows what happens when another batch slips in between.
-
----
+> **Watch out.** The nail holds one slip. Suppose you score a validation batch of the same size between `forward` and `backward`. Every layer then caches the new batch, and the gradient pairs inputs with an upstream gradient that never belonged to them. The shape of `dweights` is right, and no error is raised.
 
 ## 6. The backward chain, previewed
 
-With a `backward` on both classes, a stack can be walked in both directions. The softmax and the cross-entropy loss do not have their backward methods yet (posts [18](nn-018) and [19](nn-019)), so the script stands in for them with the loss of posts [14](nn-014) and [15](nn-015): each sample's outputs are summed to $\hat{y}_i$ (the column `Y` in the code), and $L$ is the mean of $\hat{y}_i^2$ over the batch. Its gradient with respect to the last layer's output is $2 \hat{y}_i / N$ in every column of row $i$.
+Softmax and the loss have no `backward` yet, so we borrow a stand-in from posts 14 and 15. The outputs of each sample are added to $\hat{y}_i$ (the column `Y`), and $L$ is the mean of $\hat{y}_i^2$ over the $N$ samples. Its gradient with respect to the last output is $2 \hat{y}_i / N$ in every column of row $i$.
 
 ```python
 dense1 = Layer_Dense(4, 3)
@@ -222,7 +225,10 @@ activation1.backward(dense2.dinputs)
 dense1.backward(activation1.dinputs)
 ```
 
-The backward pass calls the same three objects in the opposite order, and every call is handed the `dinputs` of the call before it. The script prints what each object holds afterwards:
+The same three objects are called in the opposite order, and each gets the `dinputs` of the one called before it. The array changes its width on the way: `dense2` receives `(3, 2)`, one column for each of its neurons, and returns `(3, 3)`, one column for each neuron of `dense1`. Two of the nine ReLU gates were closed, and `activation1.dinputs` has zeros in two places.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 == Section 6: a Dense, ReLU, Dense chain, forward and then backward
@@ -239,23 +245,13 @@ dense1.dinputs        (3, 4)    the gradient at the data; nothing reads it
 closed ReLU gates: 2 of 9; zeros in activation1.dinputs: 2
 ```
 
-All four parameter gradients have the shapes of their parameters. The array that travels changes width as it goes: `dense2` receives one column per neuron of its own and returns one column per input of its own, which is one column per neuron of `dense1`. Two of the nine ReLU gates were closed on this batch, and `activation1.dinputs` has zeros in exactly those two places. The loss is tiny because the weights start at a scale of 0.01 ([post 04](nn-004)); the shapes do not depend on that.
+The loss is tiny because the weights start at a scale of 0.01 ([post 04](nn-004)).
 
-[Post 20](nn-020) assembles the same chain with the real softmax and loss at its right-hand end, and [post 21](nn-021) runs it on the spiral data.
-
-The arrangement is a choice. A `backward` could return its gradients instead of storing them, or take the cached arrays as arguments. The series stores them on `self`, as `forward` stores `self.output`, so that the optimiser and the next component find them under fixed names.
-
----
+</details>
 
 ## 7. Make it run: a gradient check on the classes
 
-Three scripts in the [code panel](codebox) produce every number in this post. Each needs only NumPy, sets `np.random.seed(0)`, and runs in under a second:
-
-- [`backward_classes.py`](codebox) runs sections [3](#3-a-numerical-check-against-posts-13-to-15), [4](#4-relu-with-a-backward-method), and [6](#6-the-backward-chain-previewed).
-- [`gradient_check.py`](codebox) runs this section.
-- [`what_can_go_wrong.py`](codebox) runs [section 8](#8-what-can-go-wrong).
-
-[Section 3](#3-a-numerical-check-against-posts-13-to-15) compared the class with the formulas it was copied from. A **gradient check** is independent of them: it measures each gradient with the central difference of [post 10](nn-010), which uses only the forward pass. One entry of an array is moved by $+h$ and by $-h$, the loss is recomputed both times, and the slope between the two is the measured partial derivative.
+Now we test the two classes together. A **gradient check** compares each gradient with the central difference of [post 10](nn-010), which uses only the forward pass. [`gradient_check.py`](codebox) moves one number by $+h$ and by $-h$, measures the loss both times, and takes the slope:
 
 ```python
 def numerical_gradient(loss_fn, array, h=1e-5):
@@ -272,9 +268,22 @@ def numerical_gradient(loss_fn, array, h=1e-5):
     return grad
 ```
 
-`loss_fn` takes no arguments and reruns the whole forward pass, so the function can be pointed at any array the forward pass reads: `dense1.weights`, `dense2.biases`, or the data `X`. The step is $h = 10^{-5}$ and the arrays are float64, as [post 10](nn-010) recommends. The measured and the analytic gradient are compared entry by entry through the relative error $|a - n| / \max(|a|, |n|)$, with an entry where both are exactly 0 counted as agreeing, and the largest value over the array is reported. As in [post 14](nn-014), a largest relative error below $10^{-7}$ counts as a pass.
+`loss_fn` takes no arguments and runs the whole forward pass. So the function can check any array which that pass reads: weights, biases, or the data `X`.
 
-The script builds the chain of [section 6](#6-the-backward-chain-previewed) on five random samples. It replaces the 0.01-scale weights and the zero biases by standard-normal draws, so that the gradients are not all tiny, as they were in [section 6](#6-the-backward-chain-previewed), and the biases take part.
+For the comparison we take the **relative error** $|a - n| / \max(|a|, |n|)$ of each entry, with $a$ from `backward` and $n$ from the measurement. If both are exactly 0, it counts as 0. The check reports the largest value in each array, and as in post 14, the pass mark is $10^{-7}$.
+
+The script builds the chain of Section 6 on five random samples, in float64. It draws all weights and biases from a standard normal distribution, so that the gradients are not all tiny. On seed 0, all five gradients pass, with errors of at most $1.2 \times 10^{-10}$.
+
+No step crosses a corner of the ReLU, because the pre-activation closest to 0 is 0.091 in size.
+
+### A check that should fail
+
+Would the check notice a mistake? We break the ReLU on purpose, and return `dvalues.copy()` without the mask. All shapes are right, and no error is raised. But now `dense1.dweights`, `dense1.dbiases` and `dense1.dinputs` fail, with relative errors of 1.8, 1.0 and 1.3.
+
+The two parameter gradients of `dense2` still pass, because they are finished before the ReLU is called. This narrows the search to what runs after them: the `dinputs` line of `dense2`, the ReLU, and `dense1` itself.
+
+<details>
+<summary>Show both checks on seed 0</summary>
 
 ```text
 == Activation_ReLU as written, seed 0
@@ -285,16 +294,48 @@ dense1.dweights  (4, 3)  largest relative error 4.0e-11  pass
 dense1.dbiases   (1, 3)  largest relative error 2.4e-12  pass
 dense1.dinputs   (5, 4)  largest relative error 1.2e-10  pass
 loss evaluations for the numerical side: 86; backward calls: 3
+
+== ReLU backward without the mask, seed 0
+loss 0.6880; closed ReLU gates 13 of 15; smallest |Z1| 0.091
+dense2.dweights  (3, 2)  largest relative error 7.2e-12  pass
+dense2.dbiases   (1, 2)  largest relative error 6.5e-12  pass
+dense1.dweights  (4, 3)  largest relative error 1.8e+00  FAIL
+dense1.dbiases   (1, 3)  largest relative error 1.0e+00  FAIL
+dense1.dinputs   (5, 4)  largest relative error 1.3e+00  FAIL
+loss evaluations for the numerical side: 86; backward calls: 3
 ```
 
-All five gradients agree with the measurement to about ten significant digits. `dense1.dweights` is the demanding line: it is correct only if `dense2` returned the right `dinputs`, the ReLU masked it at the right places, and `dense1` multiplied it by the inputs it had cached. The smallest pre-activation of the first layer is 0.091 in size, far more than $h$, so no step crosses a ReLU corner, where a finite difference and the convention of [section 4](#4-relu-with-a-backward-method) would disagree ([post 10](nn-010)). The numerical side costs 86 forward passes, two for each of the 43 numbers checked, against three `backward` calls for the analytic side. Seed 0 is a lopsided test, though: 13 of its 15 gates are closed, so the mask is exercised at thirteen places and the open path at only two, and an entry that is exactly zero on both sides agrees without testing any arithmetic. That is one reason for the ten seeds below.
+</details>
 
-The check is also run on a ReLU whose `backward` returns `dvalues.copy()` and forgets the mask. Every shape is still right and no error is raised, but `dense1.dweights`, `dense1.dbiases`, and `dense1.dinputs` now fail with relative errors of 1.8, 1.0, and 1.3: they are wrong by as much as their own size. The two gradients of `dense2` still pass, because they are computed before the ReLU's `backward` is called. A failed check therefore also narrows the search: the bug lies after the last gradient that passes and before the first that fails, here in the `dinputs` line of `dense2` or in the ReLU.
+### More than one seed
 
-One seed is one network. The script repeats both checks for seeds 0 to 9:
+One seed is one network, and seed 0 is a lopsided one. Thirteen of its 15 gates are closed, and an entry that is 0 on both sides agrees without testing any arithmetic. So the script repeats both checks for seeds 0 to 9.
+
+> **Predict first.** On another network, `backward` is just as right, and the measurement is off by about $10^{-11}$ at every entry. The largest gradient is 2, and the smallest is 0.000005. What does the check report?
+>
+> - **A.** About $5 \times 10^{-12}$, a pass
+> - **B.** About $10^{-11}$, a pass
+> - **C.** About $2 \times 10^{-6}$, a fail
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** The relative error divides the gap by the size of the gradient, and the check reports the worst entry. At the smallest gradient, that is $10^{-11} / 0.000005 = 2 \times 10^{-6}$, twenty times the pass mark. Answer A is the relative error at the largest gradient, and B is the absolute gap. The code is right all the same.
+
+</details>
+
+![A chart of the largest relative error over the five gradients, on a log scale from 10 to the minus 12 up to 10, for seeds 0 to 9. Red triangles, the ReLU backward without the mask, lie between 1.1 and 1.9 on every seed. Blue circles, the classes as written, lie in the shaded region below the pass line at 10 to the minus 7 on nine seeds, from 1.2 times 10 to the minus 10 upwards; seed 2 sits above it at 4.8 times 10 to the minus 6, at an entry of minus 2.58 times 10 to the minus 6 that is off by only 1.2 times 10 to the minus 11.](diagrams/03-gradient-check.svg)
+
+*One network per seed, checked with the right ReLU and with the broken one.*
+
+The broken ReLU fails on every seed, with errors from 1.1 to 1.9. The correct classes pass on nine seeds, and on seed 2 they miss the mark, at $4.8 \times 10^{-6}$. The measurement there is off by only $1.2 \times 10^{-11}$, as on other seeds that pass. But the gradient itself is tiny.
+
+> **Tip.** When a check fails, look at the absolute gap and at the size of the gradient. An ordinary gap on an entry near zero points to rounding. An error near 1 on gradients of ordinary size points to a bug. [Post 21](nn-021) comes back to this for a whole network.
+
+<details>
+<summary>Show the table for all ten seeds</summary>
 
 ```text
-== Seeds 0 to 9: largest relative error over the five gradients, and the entry it occurs at
 seed   without the mask   as written   at an entry of     analytic value   absolute gap
    0            1.8e+00      1.2e-10   dense1.dinputs           1.67e-02        2.0e-12
    1            1.8e+00      5.3e-09   dense1.dinputs           7.26e-04        3.9e-12
@@ -308,106 +349,76 @@ seed   without the mask   as written   at an entry of     analytic value   absol
    9            1.9e+00      1.7e-09   dense1.dweights          4.36e-03        7.3e-12
 ```
 
-![A chart of the largest relative error over the five gradients, on a log scale from 10 to the minus 12 up to 10, for seeds 0 to 9. Red triangles, the ReLU backward without the mask, lie between 1.1 and 1.9 on every seed. Blue circles, the classes as written, lie in the shaded region below the pass line at 10 to the minus 7 on nine seeds, from 1.2 times 10 to the minus 10 upwards; seed 2 sits above it at 4.8 times 10 to the minus 6, at an entry of minus 2.58 times 10 to the minus 6 that is off by only 1.2 times 10 to the minus 11.](diagrams/03-gradient-check.svg)
+The last three columns belong to the classes as written.
 
-*The two error columns of the table on one log scale: the broken ReLU sits near 1 on every seed, the classes as written below the pass line on nine of ten.*
+</details>
 
-The figure plots the two error columns of the table. The broken ReLU fails on all ten seeds, with errors between 1.1 and 1.9. The correct classes stay below $10^{-7}$ on nine seeds and reach $4.8 \times 10^{-6}$ on seed 2, where the code is no different. The last three columns explain it. The entry concerned is a gradient of $-2.58 \times 10^{-6}$, and the measurement differs from it by $1.2 \times 10^{-11}$, an absolute gap of the same order as on the other seeds. Dividing an ordinary rounding error by a very small gradient gives a large relative error. This is the caveat the glossary attaches to the $10^{-7}$ threshold: it holds for gradients that are not themselves tiny. The absolute gap separates the two cases: a relative error of $10^{-6}$ on one entry near zero, with a gap no larger than on the seeds that pass, is a rounding effect, and relative errors near 1 are a bug. [Post 21](nn-021) returns to the point for a whole network.
+## Case file: the old maps in room three
 
----
+The museum below is invented, and so are its numbers. The rules that you need come from this post.
 
-## 8. What can go wrong?
+Old maps suffer when the air is too dry or too damp. In room three, eight showcases have four sensors each. Their readings, each the distance above or below the wanted value, stand in one NumPy array of shape `(8, 4)`. The sensor program refreshes this array every few minutes, always in place. A small network, `dense1`, a ReLU and `dense2`, reads it and suggests how much water to add. A guard decides, often hours later. Only then does the program compute the loss and run the backward pass.
 
-[`what_can_go_wrong.py`](codebox) runs five mistakes on the two classes and prints what Python and NumPy do with each. Four of the five raise no error.
+On a file of old recordings, the network learned. In room three, it does not. The team saved a copy of the readings at the start of one real training step, and compared the gradients of that step with central differences on the copy:
 
-**`backward` before `forward`.** The cache does not exist until `forward` has run once, and the first line of `backward` fails on it:
+| Gradient | Largest relative error |
+|---|:---:|
+| `dense2.dweights` | $1.4 \times 10^{-11}$ |
+| `dense2.dbiases` | $5.3 \times 10^{-11}$ |
+| `dense1.dweights` | 1.9 |
+| `dense1.dbiases` | $1.2 \times 10^{-9}$ |
+| `dense1.dinputs` | $3.1 \times 10^{-9}$ |
 
-```text
-== 1. backward before forward
-AttributeError: 'Layer_Dense' object has no attribute 'inputs'
-```
+> **Case question 1.** Which explanation fits the table?
+>
+> - **A.** What `dense1` had cached was changed after its `forward` call
+> - **B.** Another batch went through the whole network before the backward pass
+> - **C.** The mask of the ReLU is missing
 
-This is the one mistake of the five that announces itself. Leaving the line `self.inputs = inputs` out of `forward` gives the same message.
+<details>
+<summary>Check your answer</summary>
 
-**An alias instead of a copy.** The two ReLU versions of [section 4.1](#41-why-a-copy-and-not-an-assignment), on the three-element example:
+**A.** Only one gradient is wrong, and its line is the only one in `dense1.backward` that reads the cached inputs. The cache is a second name for the sensor array, and the sensors have refreshed it in the meantime. With B, `dense2` would have a new cache as well, and `dense2.dweights` would fail too. With C, `dense1.dbiases` and `dense1.dinputs` would also be wrong, because they are made from what the ReLU returns.
 
-```text
-== 2. alias or copy in the ReLU backward
-Activation_ReLU  dinputs [[5. 0. 7.]]   caller's array afterwards [[5. 6. 7.]]   same array: False
-ReLU_Alias       dinputs [[5. 0. 7.]]   caller's array afterwards [[5. 0. 7.]]   same array: True
-```
+</details>
 
-Both return the right `dinputs`, so a test of the ReLU alone passes either way. Only the caller's array shows the difference.
+> **Case question 2.** Which repair do you sign?
+>
+> - **A.** Call `dense1.forward` once more, just before the backward pass, so that its cache is fresh
+> - **B.** Copy the readings at the start of each step, and give the network the copy
+> - **C.** Write `self.dinputs = dvalues.copy()` in the ReLU
 
-**The wrong reduction for the biases.** Four ways to sum a $(2, 3)$ upstream gradient with rows $[1, 2, 3]$ and $[4, 5, 6]$, each followed by the update `biases - 0.1 * dbiases` on the biases $[0.1, 0.2, 0.3]$:
+<details>
+<summary>Check your answer</summary>
 
-```text
-== 3. four ways to write the bias sum
-np.sum(d, axis=0, keepdims=True)   shape (1, 3)  biases - 0.1 * dbiases has shape (1, 3)  [[-0.4, -0.5, -0.6]]
-np.sum(d, axis=0)                  shape (3,)    biases - 0.1 * dbiases has shape (1, 3)  [[-0.4, -0.5, -0.6]]
-np.sum(d)                          shape ()      biases - 0.1 * dbiases has shape (1, 3)  [[-2.0, -1.9, -1.8]]
-np.sum(d, axis=1, keepdims=True)   shape (2, 1)  biases - 0.1 * dbiases has shape (2, 3)  [[-0.5, -0.4, -0.3], [-1.4, -1.3, -1.2]]
-```
+**B.** Nobody else writes into the copy, so the cache still holds what the layer saw. Answer A caches the *new* readings, while the upstream gradient belongs to the old ones. Answer C is good practice, but it protects the array that comes in from behind, and not the one from the front.
 
-The first line is the class. The second, without `keepdims`, gives the same biases, because a `(3,)` array broadcasts as a row; only the shape of the gradient differs from the shape of its parameter. The third forgets the axis: the sum is the single number 21, broadcasting hands it to every bias, and the biases keep their shape while each is moved by the total over every neuron and every sample. The fourth sums over the neurons instead of the samples and turns the bias row into a $(2, 3)$ array, one row per sample, which raises an error only at a later forward pass on a batch of three or more samples. Comparing `dbiases.shape` with `biases.shape` after the first backward pass catches all three.
+</details>
 
-**A second `forward` before `backward`.** The layer of [section 3](#3-a-numerical-check-against-posts-13-to-15) is run forward on its batch, then forward on a second batch of the same shape, and then backward with the gradient meant for the first:
+<details>
+<summary>Close the case</summary>
 
-```text
-== 4. a second forward call overwrites the cache
-dweights, first column, from the cached training batch:         [ 0.5 20.1 10.9  4.1]
-dweights, first column, after another batch went through forward: [11.  37.4 20.6 21.4]
-same shape: True   same numbers: False
-```
+You sign the copy, one small array per step, taken when no refresh is under way. The file of recordings could not show the bug, because nobody overwrote it. So the comparison stays, and runs in room three. Whether the suggestions get better, the next weeks will show.
 
-The second result is a perfectly formed weight gradient for a pairing of inputs and upstream gradient that never occurred. It happens in practice when a validation batch is evaluated between the forward and the backward pass of a training step. Changing the input array in place between the two calls has the same effect, since the cache is a reference to that array and not a copy of it.
-
-**An input of exactly zero.** The mask is `self.inputs <= 0`, so an input of exactly 0 passes no gradient:
-
-```text
-== 5. an input of exactly zero
-inputs  [[-1.  0.  1.]]   dinputs [[0. 0. 7.]]
-```
-
-ReLU has no derivative at 0, and the series takes 0 there, so `<= 0` is the mask and `< 0` would be a different convention. A gradient check must stay away from such points, as [section 7](#7-make-it-run-a-gradient-check-on-the-classes) did.
-
----
-
-## 9. Summary
-
-| Concept | Takeaway |
-|---|---|
-| Layer interface | `forward`, `backward`, and `dinputs`; a layer with parameters also stores `dweights` and `dbiases` |
-| Three-line backward | `np.dot(self.inputs.T, dvalues)`, `np.sum(dvalues, axis=0, keepdims=True)`, `np.dot(dvalues, self.weights.T)` |
-| Shapes | every gradient has the shape of the array it differentiates |
-| ReLU backward | a masked copy: zero wherever the cached input was not positive, unchanged elsewhere |
-| Caching | `forward` keeps the inputs; `backward` belongs to the `forward` call just before it |
-| Chain | each component's `dinputs` is the `dvalues` of the component before it |
-| Gradient check | central differences at $h = 10^{-5}$ agree to $1.2 \times 10^{-10}$ on seed 0; a missing mask gives errors above 1 |
-| Still missing | the backward of softmax and of the loss (posts [18](nn-018) and [19](nn-019)) |
-
----
+</details>
 
 ## Common pitfalls
 
-1. **Leaving `self.inputs = inputs` out of `forward`.** The first backward call raises `AttributeError`, as does calling `backward` before any `forward` ([section 8](#8-what-can-go-wrong)).
-2. **Assigning `dvalues` instead of copying it.** The `dinputs` returned is right either way, so only the caller's array shows the bug ([section 4.1](#41-why-a-copy-and-not-an-assignment)).
-3. **Summing the bias gradient over the wrong axis, or over none.** `np.sum(dvalues)` returns one number that broadcasts to every bias without complaint; `dbiases.shape` must equal `biases.shape` ([section 8](#8-what-can-go-wrong)).
-4. **Mixing the two weight layouts.** The transposes in `backward` belong to the `(n_inputs, n_neurons)` layout of the class and are wrong for the row-per-neuron layout of posts [13](nn-013) and [14](nn-014) ([section 2.1](#21-the-weight-layout-and-where-the-transposes-come-from)).
-5. **Running another `forward` between a `forward` and its `backward`.** The cache holds the latest inputs only, and the gradient that comes out has the right shape and the wrong numbers ([section 8](#8-what-can-go-wrong)).
-6. **Reading `dweights` as the new weights.** It is a gradient; the optimiser subtracts it, scaled by the learning rate ([post 22](nn-022)).
+A last look at the traps, each of which you have now met:
 
----
+1. Leaving `self.inputs = inputs` out of `forward`, or calling `backward` first. This one does raise an error.
+2. Changing the cache before `backward` runs, with another `forward` or by writing into the input array.
+3. Updating the weights before the backward pass is done.
+4. Masking by the sign of the gradient instead of the sign of the input.
+5. Leaving out `.copy()`. The gradient check does not catch it in a plain chain.
+6. Reading a relative error without the size of the gradient beside it.
 
 ## Further reading
 
-- Goodfellow, I., Bengio, Y., and Courville, A., *[Deep Learning](https://www.deeplearningbook.org/contents/mlp.html)*, section 6.5 (Back-Propagation and Other Differentiation Algorithms) for the general algorithm, and section 11.5 (Debugging Strategies) for comparing a backward pass with finite differences (MIT Press, 2016).
-- Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 9 (Backpropagation), the source of the class design and the names `dvalues` and `dinputs` (2020).
-- Nielsen, M., *[Neural Networks and Deep Learning](https://neuralnetworksanddeeplearning.com/chap2.html)*, chapter 2 (How the backpropagation algorithm works) (online, 2015).
-
----
+- Goodfellow, I., Bengio, Y., and Courville, A., *[Deep Learning](https://www.deeplearningbook.org/contents/mlp.html)*, section 6.5 (MIT Press, 2016). The general algorithm. [Section 11.5](https://www.deeplearningbook.org/contents/guidelines.html) compares a backward pass with finite differences.
+- Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 9 (2020). The source of the class design and of the names `dvalues` and `dinputs`.
 
 ## What to read next
 
-- **[Post 17 - Backpropagation through activation functions](nn-017):** the ReLU backward in more detail, the same one-line pattern for sigmoid and tanh, and why softmax does not fit it.
-- **[Post 20 - Assembling full backpropagation](nn-020):** the chain of [section 6](#6-the-backward-chain-previewed) with the real softmax and loss at its end, and the `dinputs` to `dvalues` hand-off traced through every component.
+- **[Post 17 - Backpropagation through activation functions](nn-017):** the ReLU step in more detail, the same pattern for sigmoid and tanh, and why softmax does not fit it.
+- **[Post 20 - Assembling full backpropagation](nn-020):** the chain of Section 6 with the real softmax and loss at its end.

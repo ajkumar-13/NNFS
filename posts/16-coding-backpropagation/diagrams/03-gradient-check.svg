@@ -206,5 +206,5 @@
 <text x="312" y="258.38" class="t-note" data-w="154">off by only 1.2 × 10<tspan class="sub" dy="-6">−11</tspan><tspan dy="6">​</tspan></text>
 </g>
 </g>
-<text x="40" y="504" class="t-note" data-w="528">A relative error near 1 is a bug; 4.8 × 10<tspan class="sub" dy="-6">−6</tspan><tspan dy="6">​</tspan> on a near-zero gradient is rounding.</text>
+<text x="40" y="504" class="t-note" data-w="661">Here, an error near 1 means the missing mask, and 4.8 × 10<tspan class="sub" dy="-6">−6</tspan><tspan dy="6">​</tspan> is rounding on a gradient near zero.</text>
 </svg>

@@ -1,11 +1,11 @@
-"""Post 16, section 7: the two backward methods checked against central differences.
+"""The two backward methods, compared with a measurement.
 
-A Dense, ReLU, Dense chain built from the classes of the post, in float64, with the central
-difference of post 10 at h = 1e-5. Every parameter is moved by +h and -h, the forward pass is
-rerun, and the measured slope is compared with what backward stored. The check is then repeated
-with a ReLU whose backward forgets the mask, to show what a failure looks like.
+The central difference moves one number up and down by h = 1e-5 and measures how the loss
+changes. It needs only the forward pass, so it knows nothing about the lines in backward.
+The script checks a network of a dense layer, a ReLU and another dense layer. Then it repeats
+the check with a ReLU that forgets its mask, to show what a failure looks like.
 
-Needs only NumPy. Seeded with np.random.seed(0).
+In the last table, compare seed 2 with the others: a large relative error, but an ordinary gap.
 """
 import numpy as np
 
@@ -80,7 +80,7 @@ def check(activation1, seed=0, title=None):
     X = np.random.randn(5, 4)                       # five samples, four inputs
     dense1 = Layer_Dense(4, 3)
     dense2 = Layer_Dense(3, 2)
-    # Weights and biases of ordinary size, so that no gradient is tiny and no bias is zero.
+    # Weights and biases of ordinary size, so that the gradients are not all tiny.
     dense1.weights = np.random.randn(4, 3)
     dense1.biases = np.random.randn(1, 3)
     dense2.weights = np.random.randn(3, 2)

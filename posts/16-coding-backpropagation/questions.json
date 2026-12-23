@@ -1,7 +1,7 @@
 {
   "standard": "2.1.0",
   "post": "nn-016",
-  "next_ordinal": 19,
+  "next_ordinal": 23,
   "questions": [
     {
       "id": "nn-016-q01",
@@ -18,7 +18,7 @@
         "transpose"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "`Layer_Dense` stores its weights with shape `(n_inputs, n_neurons)` and has cached a batch `self.inputs` of shape `(N, n_inputs)`. Which line of `backward` computes the weight gradient from `dvalues`, of shape `(N, n_neurons)`?",
       "select": "single",
       "options": [
@@ -26,30 +26,30 @@
           "key": "a",
           "text": "`self.dweights = np.dot(self.inputs, dvalues)`",
           "correct": false,
-          "feedback": "The shapes are $(N, n_\\text{inputs})$ and $(N, n_\\text{neurons})$; the inner sizes do not match unless the batch happens to have $n_\\text{inputs}$ samples, and then the numbers are wrong."
+          "feedback": "The shapes are $(N, n_\\text{inputs})$ and $(N, n_\\text{neurons})$. The inner sizes match only if the batch happens to have $n_\\text{inputs}$ samples, and then the numbers are wrong."
         },
         {
           "key": "b",
           "text": "`self.dweights = np.dot(dvalues.T, self.inputs)`",
           "correct": false,
-          "feedback": "This is the line of the row-per-neuron layout of posts 13 and 14. Its result has shape $(n_\\text{neurons}, n_\\text{inputs})$, the transpose of the weights this class stores."
+          "feedback": "This line belongs to the layout of posts 13 and 14, with one row per neuron. Its result has the shape $(n_\\text{neurons}, n_\\text{inputs})$, the transpose of what this class stores."
         },
         {
           "key": "c",
           "text": "`self.dweights = np.dot(self.inputs.T, dvalues)`",
           "correct": true,
-          "feedback": "Right: $(n_\\text{inputs}, N) \\cdot (N, n_\\text{neurons})$ gives $(n_\\text{inputs}, n_\\text{neurons})$, the shape of the weights, with the batch axis summed inside the product."
+          "feedback": "Right: $(n_\\text{inputs}, N) \\cdot (N, n_\\text{neurons})$ gives $(n_\\text{inputs}, n_\\text{neurons})$, the shape of the weights. The batch axis is summed inside the product."
         },
         {
           "key": "d",
           "text": "`self.dweights = self.inputs * dvalues`",
           "correct": false,
-          "feedback": "`*` multiplies element by element. The weight gradient pairs every input with every neuron and sums over the batch, which is a matrix product."
+          "feedback": "`*` multiplies element by element. The weight gradient pairs every input with every neuron and adds over the batch, and that is a matrix product."
         }
       ],
-      "explanation": "Section 1 lists the three lines in the layout of `Layer_Dense`. The weight gradient is $\\mathbf{X}^{\\top}$ times the upstream gradient: the transpose puts the batch axis on the inside of the product, where it is summed, and leaves a result with the shape of the weights. Section 2.1 explains why the row-per-neuron form of posts 13 and 14 is the transpose of it.",
+      "explanation": "Section 1 lists the three lines for the layout of `Layer_Dense`. The weight gradient is $\\mathbf{X}^{\\top}$ times the upstream gradient. The transpose puts the batch axis on the inside of the product, where it is summed, and the result has the shape of the weights. Section 2.1 explains why posts 13 and 14, with one row of weights per neuron, have the transpose of it.",
       "hints": [
-        "A gradient has the shape of the array it updates; work out the shape each candidate produces."
+        "A gradient has the shape of the array it updates. Work out the shape that each candidate produces."
       ]
     },
     {
@@ -67,7 +67,7 @@
         "batch"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "`Layer_Dense.backward` computes `self.dbiases = np.sum(dvalues, axis=0, keepdims=True)`. Why is the upstream gradient added up over axis 0?",
       "select": "single",
       "options": [
@@ -75,28 +75,28 @@
           "key": "a",
           "text": "Because the loss is an average over the batch, and this sum, followed by a division by the batch size in the optimiser, produces that average.",
           "correct": false,
-          "feedback": "Neither a layer nor the optimiser divides by the batch size. Where the loss is a mean, the factor $1/N$ is already inside `dvalues` when it arrives."
+          "feedback": "Neither the layer nor the optimiser divides by the batch size. If the loss is a mean, the factor $1/N$ is already inside `dvalues` when it arrives."
         },
         {
           "key": "b",
           "text": "Because each bias is added to every sample's pre-activation with the factor 1, so each sample contributes its upstream value.",
           "correct": true,
-          "feedback": "Right: one bias reaches the loss through $N$ pre-activations, and the chain rule adds one term per path. Each term is the upstream value times 1."
+          "feedback": "Right: one bias reaches the loss through $N$ pre-activations, and the chain rule adds one term for each path. Each term is the upstream value times 1."
         },
         {
           "key": "c",
           "text": "Because the biases start at zero, so their gradient has to be built up from the whole batch.",
           "correct": false,
-          "feedback": "The initial value of a parameter plays no part in the formula for its gradient. The sum would be the same for any biases."
+          "feedback": "The starting value of a parameter plays no part in the formula for its gradient. The sum would be the same for any biases."
         },
         {
           "key": "d",
           "text": "Because `dvalues` has to be reduced to the shape `(N, 1)` before it can be subtracted from the biases.",
           "correct": false,
-          "feedback": "Axis 0 is the batch axis, so the sum removes $N$ and leaves `(1, n_neurons)`. A result of shape `(N, 1)` would come from `axis=1`, a sum over the neurons."
+          "feedback": "Axis 0 is the batch axis, so the sum removes $N$ and leaves `(1, n_neurons)`. A shape of `(N, 1)` would come from `axis=1`, a sum over the neurons."
         }
       ],
-      "explanation": "Section 1 reads the line as a sum over the batch because a bias enters every sample's pre-activation with the constant factor 1. Post 14 derives it: $\\partial L / \\partial b_k = \\sum_i \\partial L / \\partial z_{ik}$. Axis 0 is the batch axis, and `keepdims=True` keeps the result in the `(1, n_neurons)` shape of the biases (section 2).",
+      "explanation": "A bias enters the pre-activation of every sample with the constant factor 1, so its gradient is a plain sum over the batch (Section 1). Post 14 derives it: $\\partial L / \\partial b_k = \\sum_i \\partial L / \\partial z_{ik}$. Axis 0 is the batch axis, and `keepdims=True` keeps the shape `(1, n_neurons)` of the biases (Section 2).",
       "hints": [
         "Count the pre-activations in a batch of $N$ samples that one bias takes part in."
       ]
@@ -116,7 +116,7 @@
         "mask"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "An `Activation_ReLU` has run `forward` on the inputs `[[2.0, -1.0, 0.0]]`. Its `backward` is then called with `dvalues = [[4.0, 5.0, 6.0]]`. What does `self.dinputs` hold?",
       "select": "single",
       "options": [
@@ -130,74 +130,74 @@
           "key": "b",
           "text": "`[[8.0, 0.0, 0.0]]`",
           "correct": false,
-          "feedback": "This multiplies the gradient by the forward output. ReLU's local derivative is 1 where the gate is open, so an open gate passes the gradient unchanged."
+          "feedback": "This multiplies the gradient by the forward output. The slope of ReLU is 1 where the gate is open, so an open gate passes the gradient unchanged."
         },
         {
           "key": "c",
           "text": "`[[1.0, 0.0, 0.0]]`",
           "correct": false,
-          "feedback": "This is the local derivative of ReLU by itself. `backward` returns the upstream gradient multiplied by it, not the derivative alone."
+          "feedback": "This is the slope of ReLU by itself. `backward` stores the upstream gradient multiplied by the slope, and not the slope alone."
         },
         {
           "key": "d",
           "text": "`[[4.0, 0.0, 0.0]]`",
           "correct": true,
-          "feedback": "Right: the gradient passes unchanged where the cached input was positive and is replaced by 0 where it was negative or exactly 0."
+          "feedback": "Right: the gradient passes unchanged where the cached input was positive, and is replaced by 0 where it was negative or exactly 0."
         }
       ],
-      "explanation": "Section 4 defines the backward step as $\\partial L / \\partial z = \\partial L / \\partial a \\cdot \\mathbb{1}[z > 0]$ and implements it as a copy of `dvalues` with zeros written where `self.inputs <= 0`. Only the first input is positive, so only the 4 survives. Section 8 runs the case of an input that is exactly 0.",
+      "explanation": "Section 4 gives the backward step: a copy of `dvalues`, with zeros wherever `self.inputs <= 0`. Only the first input is positive, so only the 4 survives. At an input of exactly 0 ReLU has no slope, and this series takes 0 there.",
       "hints": [
         "Decide for each position whether the cached input was positive."
       ]
     },
     {
-      "id": "nn-016-q04",
+      "id": "nn-016-q19",
       "type": "mcq",
       "track": "edge",
       "difficulty": 3,
       "outcomes": [
         "o3"
       ],
-      "section": "8",
+      "section": "5",
       "est_minutes": 4,
       "tags": [
         "cache",
         "stale-inputs"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A training step calls `dense1.forward(X_train)` and computes the loss. Before the backward pass, the same layer is used to score a validation batch of the same shape with `dense1.forward(X_val)`. Then `dense1.backward(dvalues)` runs with the gradient that belongs to the training batch. What is the result?",
+      "updated": "2026-12-23",
+      "prompt": "A `Layer_Dense(1, 1)` runs `forward` on the training batch `[[2.0], [3.0]]`. Before the backward pass, it also runs `forward` on the validation batch `[[5.0], [1.0]]`. Then `backward` is called with `dvalues = [[1.0], [-1.0]]`, which belong to the training batch. What happens to `dweights`?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`dweights` has the right shape and the wrong numbers, and no error is raised.",
+          "text": "It is 4.",
           "correct": true,
-          "feedback": "Right: the layer holds one set of cached inputs, those of its latest `forward`, and `backward` multiplies whatever is there by the gradient it is given."
+          "feedback": "Right: the layer holds only the inputs of its latest `forward`, so it computes $5 \\cdot 1 + 1 \\cdot (-1) = 4$."
         },
         {
           "key": "b",
-          "text": "An `AttributeError`, because the cache was invalidated by the second `forward` call.",
+          "text": "It is $-1$.",
           "correct": false,
-          "feedback": "Nothing invalidates the cache. The second call simply rebinds `self.inputs` to the validation batch. An `AttributeError` appears only when `forward` has never run."
+          "feedback": "This is $2 \\cdot 1 + 3 \\cdot (-1)$, the gradient that the training step needs. But the training inputs are no longer on the layer."
         },
         {
           "key": "c",
-          "text": "The correct training gradient, because `dvalues` was computed from the training batch and carries the information needed.",
+          "text": "It is 3, the sum over both batches.",
           "correct": false,
-          "feedback": "`dvalues` is only one of the two factors. The weight gradient is the cached inputs, transposed, times `dvalues`, and the cached inputs are now the validation batch."
+          "feedback": "Nothing accumulates. The second `forward` replaces the stored inputs, and `backward` uses one batch only."
         },
         {
           "key": "d",
-          "text": "A `ValueError` from `np.dot`, because the cached inputs and `dvalues` come from different batches.",
+          "text": "It is not computed, because `np.dot` raises a `ValueError`.",
           "correct": false,
-          "feedback": "NumPy checks shapes, not origins. Both batches have the same shape, so the product is computed without complaint."
+          "feedback": "NumPy checks shapes, and not where an array comes from. Both batches have the same shape, so the product runs."
         }
       ],
-      "explanation": "Section 5 states the rule: a layer keeps the inputs of its most recent `forward` call only, so every `backward` belongs to the `forward` immediately before it. Section 8 runs this mistake and prints a weight gradient of the right shape whose numbers pair the second batch with the first batch's upstream gradient.",
+      "explanation": "A layer keeps only the inputs of its latest `forward` call (Section 5). Here these are 5 and 1, so `dweights` is 4 and not the $-1$ that belongs to the training batch. The shape is right, and no error is raised.",
       "hints": [
-        "Ask what `self.inputs` refers to when `backward` starts.",
-        "Then ask whether anything in `np.dot(self.inputs.T, dvalues)` can tell that the two factors come from different batches."
+        "What does `self.inputs` refer to when `backward` starts?",
+        "Then multiply those inputs by `dvalues`, sample by sample, and add."
       ]
     },
     {
@@ -215,7 +215,7 @@
         "alias"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A ReLU `backward` is written as `self.dinputs = dvalues` followed by `self.dinputs[self.inputs <= 0] = 0`. Which test exposes the mistake?",
       "select": "single",
       "options": [
@@ -223,7 +223,7 @@
           "key": "a",
           "text": "Comparing `self.dinputs` with the expected masked gradient.",
           "correct": false,
-          "feedback": "`self.dinputs` holds exactly the right numbers in both versions, so this comparison passes with or without the copy."
+          "feedback": "`self.dinputs` holds the right numbers in both versions, so this comparison passes with or without the copy."
         },
         {
           "key": "b",
@@ -235,18 +235,18 @@
           "key": "c",
           "text": "Running `backward` twice and checking that the second result equals the first.",
           "correct": false,
-          "feedback": "The second call masks an array that is already masked at the same places, so it returns the same numbers again."
+          "feedback": "The second call masks an array that is already masked at the same places, so it returns the same numbers."
         },
         {
           "key": "d",
           "text": "Comparing the array passed in with a copy of it made before the call.",
           "correct": true,
-          "feedback": "Right: without `.copy()` the method writes its zeros into the caller's array, so that array no longer equals what was passed in."
+          "feedback": "Right: without `.copy()`, the method writes its zeros into the caller's array, which then differs from what was passed in."
         }
       ],
-      "explanation": "Section 4.1 explains that `self.dinputs = dvalues` gives a second name to the caller's array instead of creating one, so the masking line changes the array the caller still holds. Section 8 runs both versions: `dinputs` is `[[5. 0. 7.]]` in each, and only the caller's array differs, `[[5. 6. 7.]]` with the copy and `[[5. 0. 7.]]` without.",
+      "explanation": "Section 4.1: `self.dinputs = dvalues` creates no array. It gives a second name to the caller's array, so the mask changes the array that the caller still holds. `dinputs` holds the same numbers with and without the copy. The array that was passed in shows the difference.",
       "hints": [
-        "Work out which arrays exist after the first line, and which names refer to each."
+        "Which arrays exist after the first line, and which names refer to each?"
       ]
     },
     {
@@ -264,7 +264,7 @@
         "hand-computation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A `Layer_Dense(2, 2)` has weights `[[1.0, 2.0], [3.0, 4.0]]`. It runs `forward` on `X = [[1.0, 2.0], [3.0, -1.0]]` and then `backward` with `dvalues = [[1.0, 0.0], [2.0, 1.0]]`. Counting rows and columns from 1, give the entry of `dweights` in row 1, column 2, the entry of `dweights` in row 2, column 1, the second entry of `dbiases`, and the entry of `dinputs` in row 2, column 2.",
       "answer": {
         "parts": [
@@ -295,10 +295,10 @@
         ]
       },
       "precision_note": "Closed form, the three lines of Layer_Dense.backward: dweights = X.T dvalues = [[7, 3], [0, -1]], dbiases = [[3, 1]], dinputs = dvalues W.T = [[1, 3], [4, 10]]. Recomputed with the class of snippets/backward_classes.py.",
-      "explanation": "With the three lines of section 2: `dweights` is $\\mathbf{X}^{\\top}$ times `dvalues`, so its row 1, column 2 entry pairs input 1 with neuron 2 over the batch, $1 \\cdot 0 + 3 \\cdot 1 = 3$, and its row 2, column 1 entry pairs input 2 with neuron 1, $2 \\cdot 1 + (-1) \\cdot 2 = 0$. `dbiases` sums each column of `dvalues`, giving $[3, 1]$. `dinputs` is `dvalues` times $\\mathbf{W}^{\\top}$, so its row 2, column 2 entry is $2 \\cdot 3 + 1 \\cdot 4 = 10$. Section 3 follows the same steps on the batch of post 14.",
+      "explanation": "Use the three lines of Section 2. `dweights` is $\\mathbf{X}^{\\top}$ times `dvalues`. Its entry in row 1, column 2 pairs input 1 with neuron 2 over the batch: $1 \\cdot 0 + 3 \\cdot 1 = 3$. The entry in row 2, column 1 pairs input 2 with neuron 1: $2 \\cdot 1 + (-1) \\cdot 2 = 0$. `dbiases` adds up each column of `dvalues`, which gives $[3, 1]$. `dinputs` is `dvalues` times $\\mathbf{W}^{\\top}$, so its entry in row 2, column 2 is $2 \\cdot 3 + 1 \\cdot 4 = 10$. Section 3 follows the same steps on the batch of post 14.",
       "hints": [
-        "Write down the shape of each of the three results before computing any entry.",
-        "Entry $(j, k)$ of `dweights` sums, over the samples, input $j$ times the upstream value of neuron $k$; entry $(i, j)$ of `dinputs` sums, over the neurons, the upstream value of sample $i$ times the weight from input $j$ to that neuron."
+        "Write down the shape of each of the three results before you compute an entry.",
+        "Entry $(j, k)$ of `dweights` adds, over the samples, input $j$ times the upstream value of neuron $k$. Entry $(i, j)$ of `dinputs` adds, over the neurons, the upstream value of sample $i$ times the weight from input $j$ to that neuron."
       ]
     },
     {
@@ -316,7 +316,7 @@
         "predict-output"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "The class is the `Layer_Dense` of the post. Predict the three numbers that the last line prints.",
       "stimulus": {
         "kind": "code",
@@ -346,9 +346,9 @@
         ]
       },
       "precision_note": "Run with the Layer_Dense class of snippets/backward_classes.py: prints 10.0 10.0 50. Neither of the first two values depends on the random weights.",
-      "explanation": "Every entry of `dweights` sums, over the 10 samples, an input of 1 times an upstream value of 1, which is 10. Every entry of `dbiases` sums a column of ten 1s, also 10. `dinputs` has the shape of the inputs, $(10, 5)$, so it has 50 entries; their values depend on the random weights, their number does not. Section 2 gives the three lines and the shape each one produces.",
+      "explanation": "Each entry of `dweights` adds, over the 10 samples, an input of 1 times an upstream value of 1, which gives 10. Each entry of `dbiases` adds a column of ten 1s, also 10. `dinputs` has the shape of the inputs, $(10, 5)$, so it has 50 entries. Their values depend on the random weights, and their number does not (Section 2).",
       "hints": [
-        "Two of the three results sum over the batch; the third keeps one row per sample."
+        "Two of the three results add over the batch. The third keeps one row per sample."
       ]
     },
     {
@@ -365,47 +365,49 @@
         "cache"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "Which array must `Layer_Dense.forward` keep on the layer so that `backward` can compute `dweights`?",
       "answer": {
         "model": "The inputs it received, stored as self.inputs.",
         "accept": [
           "^\\s*(?:(?:it|forward|the\\s+layer)\\s+)?(?:(?:must|has\\s+to|should|needs\\s+to)\\s+)?(?:(?:keep|cache|store|save)s?\\s+)?(?:(?:the|its|a|that)\\s+)?(?:(?:whole\\s+)?(?:batch|array|matrix)\\s+of\\s+)?(?:(?:cached|layer's|same|original|forward)\\s+)*(?:self\\.)?(?:inputs?(?:\\.T)?|x)\\b(?!\\s*(?:,|and|or|/|\\+|\\s)\\s*(?:(?:the|its)\\s+)?(?:self\\.)?(?:outputs?|weights|biases|dvalues|dinputs|dweights|dbiases|(?:upstream\\s+)?gradients?)\\b)(?!\\s+(?:is|are)\\s+not\\b)(?!\\s+(?:isn't|aren't)\\b)|^\\s*(?:(?:the|its)\\s+)?(?:batch|data|array)\\s+(?:(?:that\\s+)?(?:it|forward|the\\s+layer)\\s+(?:was\\s+given|received|saw|was\\s+passed|was\\s+handed)|(?:passed|given|fed|handed)\\s+(?:in)?to\\s+(?:it|forward|the\\s+layer))\\b",
           "^(?![\\s\\S]*\\b(?:not|never|neither|nor|isn't|weights|biases|dvalues|dinputs|dweights|dbiases)\\b)[\\s\\S]*\\b(?:outputs?|activations?)\\s+of\\s+the\\s+(?:previous|preceding|earlier)\\s+(?:layer|component)\\b",
-          "^(?![\\s\\S]*\\b(?:not|never|neither|nor|isn't|weights|biases|dvalues|dinputs|dweights|dbiases)\\b)[\\s\\S]*\\b(?:previous|preceding|earlier)\\s+(?:layer|component)(?:'s)?\\s+(?:outputs?|activations?)\\b"
+          "^(?![\\s\\S]*\\b(?:not|never|neither|nor|isn't|weights|biases|dvalues|dinputs|dweights|dbiases)\\b)[\\s\\S]*\\b(?:previous|preceding|earlier)\\s+(?:layer|component)(?:'s)?\\s+(?:outputs?|activations?)\\b",
+          "^\\s*(?:a\\s+)?(?:reference|pointer|second\\s+name|name)\\s+(?:to|for)\\s+(?:the|its)\\s+(?:self\\.)?inputs?\\b\\s*(?:array|batch)?\\W*$"
         ]
       },
-      "explanation": "Section 5 lists what each class caches. The weight gradient is the transposed inputs times the upstream gradient, and `forward` has returned long before `backward` runs, so `forward` stores the batch it was given as `self.inputs`. The weights are needed too, for `dinputs`, but they are already on the layer.",
+      "explanation": "Section 5 lists what each class caches. The weight gradient is the transposed inputs times the upstream gradient. `forward` has long returned when `backward` runs, so it stores the batch that it was given as `self.inputs`. `backward` needs the weights too, for `dinputs`, but they are on the layer anyway.",
       "hints": [
-        "Look at the two factors of the first line of `backward` and ask which of them arrives as an argument."
+        "Look at the two factors in the first line of `backward`. Which of them arrives as an argument?"
       ]
     },
     {
-      "id": "nn-016-q09",
+      "id": "nn-016-q20",
       "type": "short",
       "track": "edge",
-      "difficulty": 1,
+      "difficulty": 2,
       "outcomes": [
+        "o2",
         "o3"
       ],
-      "section": "8",
-      "est_minutes": 1,
+      "section": "4",
+      "est_minutes": 2,
       "tags": [
         "cache",
         "exception"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A new `Layer_Dense` is created and `backward` is called on it at once, before any `forward`. Which Python exception type is raised?",
+      "updated": "2026-12-23",
+      "prompt": "A new `Activation_ReLU` is created, and `backward(dvalues)` is called on it before any `forward`. Python stops with an `AttributeError`. One of the names `inputs`, `output` and `dinputs` exists on the object all the same. Which one?",
       "answer": {
-        "model": "AttributeError: the layer has no attribute inputs yet.",
+        "model": "`dinputs`. The first line of `backward` has already stored the copy when the second line fails.",
         "accept": [
-          "^(?![\\s\\S]*\\b(?:no|not|never|isn't|without|rather\\s+than|instead\\s+of)\\s+(?:an?\\s+|the\\s+|any\\s+)?attribute\\s*error)(?:(?!\\b(?:value|type|key|index|name|runtime|import|assertion|zerodivision|shape)\\s*error\\b)[\\s\\S])*?\\battribute\\s*error\\b(?![\\s\\S]*\\b(?:or|and)\\s+(?:an?\\s+|then\\s+an?\\s+)?(?:value|type|key|index|name|runtime|import|assertion|zerodivision|shape)\\s*error\\b)"
+          "^(?![\\s\\S]*\\b(?:not|or|and|never|isn't)\\b)(?![\\s\\S]*(?<!d)\\binputs\\b)(?![\\s\\S]*\\boutput\\b)[\\s\\S]*\\bdinputs\\b"
         ]
       },
-      "explanation": "Section 8 runs the call: `AttributeError: 'Layer_Dense' object has no attribute 'inputs'`. The cache is created by the assignment `self.inputs = inputs` inside `forward`, so until `forward` has run once the first line of `backward` looks up an attribute that does not exist. Leaving that assignment out of `forward` gives the same error.",
+      "explanation": "Section 4: the first line, `self.dinputs = dvalues.copy()`, needs no cache and runs. The second line reads `self.inputs`, which only `forward` creates, and there Python stops. So an unmasked `dinputs` stays behind on the object.",
       "hints": [
-        "The first line of `backward` reads `self.inputs`. Ask where that name is first assigned."
+        "Go through `backward` line by line. Which line is the first to read something from `forward`?"
       ]
     },
     {
@@ -423,7 +425,7 @@
         "shapes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A `Layer_Dense(2, 64)` receives a batch of 300 samples. For each of the three lines of its `backward`, give the shapes of the two operands and of the result, and say in one or two sentences what the line computes and who reads the result.",
       "kind": "explain",
       "solution": "The cached inputs have shape $(300, 2)$, the weights $(2, 64)$, and `dvalues` has the shape of the layer's output, $(300, 64)$.\n\n1. `self.dweights = np.dot(self.inputs.T, dvalues)`: $(2, 300) \\cdot (300, 64) \\rightarrow (2, 64)$. Entry $(j, k)$ adds, over the 300 samples, input $j$ times the upstream gradient of neuron $k$. The batch axis is the inner axis of the product, so the sum over samples needs no loop. The result has the shape of the weights and is read by the optimiser.\n2. `self.dbiases = np.sum(dvalues, axis=0, keepdims=True)`: $(300, 64) \\rightarrow (1, 64)$. Each bias is added to all 300 pre-activations of its neuron with factor 1, so its gradient is the column sum of the upstream gradient. `keepdims=True` keeps the shape of the biases. It is read by the optimiser.\n3. `self.dinputs = np.dot(dvalues, self.weights.T)`: $(300, 64) \\cdot (64, 2) \\rightarrow (300, 2)$. Row $i$ adds, over the 64 neurons, the upstream gradient of sample $i$ times the weight that connects each input to that neuron. The batch axis is on the outside and survives, so there is one row per sample. The result has the shape of the inputs and is read by the component before the layer as its `dvalues`; for a first layer nothing reads it.",
@@ -450,14 +452,14 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 1 gives the one-sentence reading of each line and section 2.1 the shape arithmetic: $(n, N) \\cdot (N, m) \\rightarrow (n, m)$ for the weights and $(N, m) \\cdot (m, n) \\rightarrow (N, n)$ for the inputs. The two parameter gradients sum over the batch and have the shapes of their parameters; the input gradient keeps the batch axis because each sample has its own inputs.",
+      "explanation": "Section 1 says in words what each line does, and Section 2.1 gives the shapes: $(n, N) \\cdot (N, m) \\rightarrow (n, m)$ for the weights and $(N, m) \\cdot (m, n) \\rightarrow (N, n)$ for the inputs. The two parameter gradients add over the batch and have the shapes of their parameters. The input gradient keeps the batch axis, because each sample has its own inputs.",
       "hints": [
-        "Start from the shape of `dvalues`: it is the shape of the layer's output.",
-        "For each product, write the two shapes side by side and see which axis is on the inside; that axis is the one summed away."
+        "Start from the shape of `dvalues`. It is the shape of the layer's output.",
+        "For each product, write the two shapes side by side. The axis on the inside is the one that is summed away."
       ]
     },
     {
-      "id": "nn-016-q11",
+      "id": "nn-016-q21",
       "type": "long",
       "track": "edge",
       "difficulty": 4,
@@ -466,39 +468,40 @@
         "o3"
       ],
       "section": "7",
-      "est_minutes": 15,
+      "est_minutes": 12,
       "tags": [
         "gradient-check",
-        "diagnosis"
+        "diagnosis",
+        "update-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A gradient check of a Dense, ReLU, Dense chain reports relative errors near $10^{-11}$ for `dense2.dweights` and `dense2.dbiases`, and near 1 for `dense1.dweights`, `dense1.dbiases` and `dense1.dinputs`. Every array has the right shape and no error was raised. Where can the bug be, where can it not be, and what should be inspected next? Then say how the diagnosis would change if instead a single entry of `dense1.dinputs` failed with a relative error of $10^{-6}$ and everything else passed.",
+      "updated": "2026-12-23",
+      "prompt": "A gradient check of a Dense, ReLU, Dense chain passes for `dense2.dweights`, `dense2.dbiases`, `dense1.dweights` and `dense1.dbiases`, with relative errors near $10^{-10}$. Only `dense1.dinputs` fails, with an error near 1 on gradients of ordinary size. Both dense layers are objects of the same class, `Layer_Dense`. Which parts of the backward pass are cleared by the four passes? Why can the mistake not be a wrong `dinputs` line in the class? Name a cause that fits, and say why training this network would show nothing unusual.",
       "kind": "critique",
-      "solution": "**Where it cannot be.** The forward pass is trusted by construction, since the numerical gradient uses nothing else. `dense2.dweights` and `dense2.dbiases` pass, so the first upstream gradient, `dense2`'s cached inputs and its first two lines are right.\n\n**Where it can be.** Everything computed after those two gradients in the backward order: the third line of `dense2.backward` (its `dinputs`), the ReLU's `backward`, or `dense1`. The failure of `dense1.dbiases` narrows it. That line is a column sum of the array `dense1` is handed and uses neither its cache nor its weights, so `activation1.dinputs` was already wrong when it arrived, unless all three lines of `dense1` are wrong independently. The bug is therefore in `dense2`'s `dinputs` line or in the ReLU. Typical causes with correct shapes are a ReLU `backward` that forgets the mask or masks from a stale or wrong array, and a `dinputs` line that uses the wrong weights (for a square layer, `self.weights` without the transpose). A stale cache in `dense1` is ruled out: it would spoil `dense1.dweights` alone.\n\n**What to inspect.** Compare `activation1.dinputs` with `dense2.dinputs`: they must be equal where `dense1.output` is positive and the former must be 0 elsewhere. If the ReLU is right, check `dense2.dinputs` against a central difference on `activation1.output`. Only if both pass is `dense1` read line by line.\n\n**The second case.** One entry failing at $10^{-6}$ while the rest agree to many digits is not this bug. A wrong backward step is wrong by a relative error of order 1 on most entries. The likely cause is an entry whose gradient is itself tiny, so that an ordinary rounding error of about $10^{-11}$ is divided by a very small number. Checking the absolute gap and the size of that entry confirms it. A step that crosses a ReLU corner is the other cause to rule out, by looking at the smallest pre-activation in size.",
+      "solution": "**What is cleared.** `dense2`'s two gradients are right, so the first upstream gradient and `dense2`'s cached inputs are right. `dense1.dbiases` is a column sum of what `dense1` receives, so the array that comes out of the ReLU is right. That clears the mask and also `dense2.dinputs`, from which it was made. `dense1.dweights` is right, so `dense1`'s cached inputs are right too.\n\n**Why not the class.** Both layers run the same three lines. A wrong `dinputs` line would also give a wrong `dense2.dinputs`, and then the gradients of `dense1` would fail. They pass.\n\n**A cause that fits.** The third line of `dense1` reads one more thing, `self.weights`. If the weights of `dense1` were changed after its forward pass and before its backward pass, for example by an update that came too early, then `dweights` and `dbiases` are still right, because they do not read the weights. `dinputs` is computed with the new weights and does not fit the forward pass that was measured. The repair is to update only after the whole backward pass.\n\n**Why training shows nothing.** `dense1` is the first layer, so its `dinputs` is the gradient at the data, and nothing reads it. All the gradients that the optimiser uses are right. With another dense layer in front of `dense1`, the wrong array would be its upstream gradient, and its weights would be updated in wrong directions.",
       "rubric": [
         {
-          "criterion": "Uses the backward order: the passing gradients of dense2 clear the upstream gradient and dense2's first two lines",
+          "criterion": "Clears the upstream gradient, dense2 and the ReLU mask, using the pass of dense1.dbiases, and dense1's cached inputs, using dense1.dweights",
           "points": 2
         },
         {
-          "criterion": "Places the bug in dense2's dinputs line or the ReLU backward, using the failure of dense1.dbiases to clear dense1 and its cache, and names at least one concrete cause with correct shapes",
+          "criterion": "Argues that both layers share the class, so a wrong dinputs line would also have spoiled dense1's own gradients",
           "points": 2
         },
         {
-          "criterion": "Proposes a concrete next inspection, such as comparing activation1.dinputs with dense2.dinputs under the mask",
+          "criterion": "Names a cause that affects only what dense1's third line reads: its weights changed between forward and backward",
           "points": 2
         },
         {
-          "criterion": "Second case: identifies a tiny gradient entry divided into a rounding-size gap, not a bug, and says how to confirm it",
+          "criterion": "Explains that the gradient at the data is read by nothing, and that a further layer in front would be harmed",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 7 runs this failure with a ReLU that forgets its mask: the two gradients of `dense2` still pass, because they are computed before the ReLU's `backward` is called, and the three gradients after it fail with errors of 1.0 to 1.8. The same section shows the other pattern on seed 2, where correct code reaches $4.8 \\times 10^{-6}$ on one entry of size $2.58 \\times 10^{-6}$ with an absolute gap of $1.2 \\times 10^{-11}$.",
+      "explanation": "Section 2 shows what each line reads: `dweights` the cached inputs, `dbiases` only `dvalues`, and `dinputs` the weights. A gradient that passes speaks for everything it was made from. What is left is the weights of `dense1`, changed at the wrong moment.",
       "hints": [
-        "List the five gradients in the order the backward pass computes them.",
-        "A gradient that passes clears everything it was computed from. For the second case, compare the size of the failing entry with the size of the gap."
+        "List what each of the five gradients is computed from, in the order of the backward pass.",
+        "What does the third line of `Layer_Dense.backward` read that the first two do not?"
       ]
     },
     {
@@ -509,20 +512,20 @@
       "outcomes": [
         "o1"
       ],
-      "section": "8",
+      "section": "2",
       "est_minutes": 12,
       "tags": [
         "broadcasting",
         "dbiases"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Use the broadcasting rules of post 05 to explain what happens to a layer's biases, of shape `(1, 3)`, under the update `biases = biases - 0.1 * dbiases` when the bias gradient of a `(2, 3)` upstream gradient is computed as (a) `np.sum(dvalues, axis=0)`, (b) `np.sum(dvalues)`, and (c) `np.sum(dvalues, axis=1, keepdims=True)`. For each, give the shape of `dbiases`, the shape of the updated biases, and whether the numbers are right.",
+      "updated": "2026-12-23",
+      "prompt": "Use the broadcasting rules of post 05 to explain what happens to a layer's biases, of shape `(1, 3)`, under the update `biases = biases - 0.1 * dbiases`. The upstream gradient has shape `(4, 3)`, and the bias gradient is computed as (a) `np.sum(dvalues, axis=0)`, (b) `np.sum(dvalues)`, and (c) `np.sum(dvalues, axis=1, keepdims=True)`. For each, give the shape of `dbiases`, the shape of the updated biases, and whether the numbers are right.",
       "kind": "connect",
       "connects": [
         "nn-005"
       ],
-      "solution": "Broadcasting compares shapes from the last axis backwards, pads the shorter shape with 1s on the left, and stretches every axis of size 1.\n\n**(a)** `dbiases` has shape `(3,)`. Against `(1, 3)` it is padded to `(1, 3)`, so it acts as a row and lines up with the three biases. The updated biases have shape `(1, 3)` and the numbers are right. The only fault is that the gradient no longer has the shape of its parameter.\n\n**(b)** With no axis the sum runs over every entry and returns a single number, shape `()`. A scalar broadcasts against anything, so the update raises no error and the biases keep the shape `(1, 3)`. The numbers are wrong: every bias is moved by the total over all neurons and all samples instead of by its own column sum.\n\n**(c)** Axis 1 is the neuron axis, so this sums each sample's row and gives shape `(2, 1)`. Against `(1, 3)` both size-1 axes stretch and the result has shape `(2, 3)`: the bias row has become one row per sample, each shifted by that sample's total. The shape and the numbers are both wrong, and no error is raised here. The next forward pass adds a `(2, 3)` array to its output, which raises an error only when the batch has three or more samples; a batch of one broadcasts and returns two rows.\n\nThe correct line, `np.sum(dvalues, axis=0, keepdims=True)`, gives `(1, 3)` directly, and comparing `dbiases.shape` with `biases.shape` detects all three variants.",
+      "solution": "Broadcasting compares shapes from the last axis backwards, pads the shorter shape with 1s on the left, and stretches every axis of size 1.\n\n**(a)** `dbiases` has shape `(3,)`. Against `(1, 3)` it is padded to `(1, 3)`, so it acts as a row and lines up with the three biases. The updated biases have shape `(1, 3)`, and the numbers are right. The only fault is that the gradient no longer has the shape of its parameter.\n\n**(b)** Without an axis, the sum runs over all entries and returns a single number, shape `()`. A single number broadcasts against any shape, so the update raises no error and the biases keep the shape `(1, 3)`. The numbers are wrong in general: every bias moves by the total over all neurons and samples, and not by the sum of its own column.\n\n**(c)** Axis 1 is the neuron axis, so this adds up the row of each sample and gives the shape `(4, 1)`. Against `(1, 3)`, both axes of size 1 stretch, and the result has shape `(4, 3)`. The one row of biases has become one row per sample, each shifted by the total of that sample. Shape and numbers are both wrong, and no error is raised here. The next forward pass adds a `(4, 3)` array to its output. That raises an error for most batch sizes. A batch of four runs, with other biases for each sample, and a batch of one runs and returns four rows.\n\nThe correct line, `np.sum(dvalues, axis=0, keepdims=True)`, gives `(1, 3)` directly. Comparing `dbiases.shape` with `biases.shape` finds all three variants.",
       "rubric": [
         {
           "criterion": "States the broadcasting rule used: align from the last axis, pad with 1s on the left, stretch size-1 axes",
@@ -537,7 +540,7 @@
           "points": 2
         },
         {
-          "criterion": "(c): shape (2, 1), updated biases become (2, 3), wrong numbers and wrong shape without an error at the update",
+          "criterion": "(c): shape (4, 1), updated biases become (4, 3), wrong numbers and wrong shape without an error at the update",
           "points": 2
         },
         {
@@ -546,70 +549,10 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 8 runs the correct line and these three variants on a $(2, 3)$ upstream gradient with biases $[0.1, 0.2, 0.3]$. Variant (a) gives the correct $[-0.4, -0.5, -0.6]$, variant (b) subtracts $0.1 \\cdot 21$ from every bias, and variant (c) returns a $(2, 3)$ array. The rules that decide each case are those of post 05: a 1-D array always acts as a row, a scalar fits any shape, and two size-1 axes both stretch.",
+      "explanation": "What decides each case are the rules of post 05: an array with one axis acts as a row, a single number fits any shape, and two axes of size 1 both stretch. Only variant (a) moves each bias by the sum of its own column. The Tip in Section 2 gives the test that finds all three.",
       "hints": [
-        "Write the shape of `dbiases` for each variant first.",
-        "Then align each shape with `(1, 3)` from the right and see which axes have size 1."
-      ]
-    },
-    {
-      "id": "nn-016-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1",
-        "o3"
-      ],
-      "section": "2",
-      "est_minutes": 15,
-      "tags": [
-        "dense-backward",
-        "implement"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Complete `Layer_Dense` so that `forward` keeps what `backward` needs and `backward` stores `self.dweights`, `self.dbiases` and `self.dinputs`, each with the shape of the array it differentiates. `backward` must leave `dvalues` unchanged.",
-      "kind": "complete",
-      "language": "python",
-      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        # TODO: keep what backward will need\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        # TODO: store self.dweights, self.dbiases and self.dinputs\n        pass\n",
-      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.inputs = inputs                                    # cached for backward\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        self.dweights = np.dot(self.inputs.T, dvalues)          # shape of weights\n        self.dbiases = np.sum(dvalues, axis=0, keepdims=True)   # shape of biases\n        self.dinputs = np.dot(dvalues, self.weights.T)          # shape of inputs\n",
-      "tests": "np.random.seed(0)\n\n# The batch of section 3.\nX = np.array([[1.0, 2.0, 3.0, 2.5], [2.0, 5.0, -1.0, 2.0], [-1.5, 2.7, 3.3, -0.8]])\ndvalues = np.array([[1.0, 1.0, 1.0], [2.0, 2.0, 2.0], [3.0, 3.0, 3.0]])\nlayer = Layer_Dense(4, 3)\nlayer.weights = np.array([[0.1, 0.5, 0.9], [0.2, 0.6, 1.0], [0.3, 0.7, 1.1], [0.4, 0.8, 1.2]])\nlayer.forward(X)\nkept = dvalues.copy()\nlayer.backward(dvalues)\nassert np.array_equal(dvalues, kept), \"backward must not change dvalues\"\nassert layer.dweights.shape == (4, 3), layer.dweights.shape\nassert layer.dbiases.shape == (1, 3), \"dbiases must have the shape of the biases\"\nassert layer.dinputs.shape == (3, 4), layer.dinputs.shape\nassert np.allclose(layer.dweights, np.array([[0.5, 20.1, 10.9, 4.1]] * 3).T)\nassert np.allclose(layer.dbiases, [[6.0, 6.0, 6.0]])\nassert np.allclose(layer.dinputs, np.outer([1.0, 2.0, 3.0], [1.5, 1.8, 2.1, 2.4]))\n\n# A second pass on the same layer: the cache follows the latest forward and nothing accumulates.\nlayer.forward(2.0 * X)\nlayer.backward(dvalues)\nassert np.allclose(layer.dweights, 2.0 * np.array([[0.5, 20.1, 10.9, 4.1]] * 3).T), \"dweights must belong to the latest forward call alone\"\nassert np.allclose(layer.dbiases, [[6.0, 6.0, 6.0]]), \"dbiases must not accumulate\"\n\n# A non-square layer against central differences, with the loss L = sum(output * G).\nX = np.random.randn(6, 5)\nG = np.random.randn(6, 2)\nlayer = Layer_Dense(5, 2)\nlayer.weights = np.random.randn(5, 2)\nlayer.biases = np.random.randn(1, 2)\n\n\ndef loss():\n    layer.forward(X)\n    return np.sum(layer.output * G)\n\n\nloss()\nlayer.backward(G)\nh = 1e-5\nfor array, analytic in ((layer.weights, layer.dweights), (layer.biases, layer.dbiases), (X, layer.dinputs)):\n    assert analytic.shape == array.shape\n    for index in np.ndindex(array.shape):\n        saved = array[index]\n        array[index] = saved + h\n        plus = loss()\n        array[index] = saved - h\n        minus = loss()\n        array[index] = saved\n        assert abs((plus - minus) / (2 * h) - analytic[index]) < 1e-7, index\nprint(\"Layer_Dense.backward passes\")\n",
-      "expected_output": "Layer_Dense.backward passes\n",
-      "explanation": "Section 2 gives the class: one line in `forward` to cache the inputs and three lines in `backward`. The tests repeat the batch of section 3, whose results are the transpose of post 14's weight gradient, bias gradients of 6, and multiples of $[1.5, 1.8, 2.1, 2.4]$, and then compare all three gradients of a non-square layer with central differences at $h = 10^{-5}$, as section 7 does. The second test uses the loss $\\sum \\text{output} \\cdot G$, whose gradient with respect to the output is $G$.",
-      "hints": [
-        "The first line of `backward` needs an array that only `forward` ever sees.",
-        "Each of the three results has the shape of weights, biases, and inputs in turn; choose the transposes and the axis of the sum so that the shapes come out that way."
-      ]
-    },
-    {
-      "id": "nn-016-q14",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "4.1",
-      "est_minutes": 10,
-      "tags": [
-        "relu",
-        "copy",
-        "fix"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "This `Activation_ReLU.backward` returns the right `dinputs`, yet a later component that reads the gradient passed in finds zeros it did not compute. Find and fix the bug without changing what `dinputs` holds.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import numpy as np\n\n\nclass Activation_ReLU:\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.maximum(0, inputs)\n\n    def backward(self, dvalues):\n        self.dinputs = dvalues\n        self.dinputs[self.inputs <= 0] = 0\n",
-      "solution": "import numpy as np\n\n\nclass Activation_ReLU:\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.maximum(0, inputs)\n\n    def backward(self, dvalues):\n        self.dinputs = dvalues.copy()                           # the caller's array stays intact\n        self.dinputs[self.inputs <= 0] = 0\n",
-      "tests": "relu = Activation_ReLU()\nrelu.forward(np.array([[1.0, -2.0, 3.0], [0.0, 4.0, -5.0]]))\nupstream = np.array([[5.0, 6.0, 7.0], [8.0, 9.0, 10.0]])\nkept = upstream.copy()\nrelu.backward(upstream)\nassert np.array_equal(relu.dinputs, [[5.0, 0.0, 7.0], [0.0, 9.0, 0.0]]), relu.dinputs\nassert np.array_equal(upstream, kept), \"backward wrote into the array it was handed\"\nassert relu.dinputs is not upstream\nassert relu.dinputs.shape == relu.inputs.shape\nassert np.array_equal(relu.inputs, [[1.0, -2.0, 3.0], [0.0, 4.0, -5.0]]), \"the cached inputs must not change\"\nprint(\"Activation_ReLU.backward passes\")\n",
-      "expected_output": "Activation_ReLU.backward passes\n",
-      "explanation": "Section 4.1 describes the bug: `self.dinputs = dvalues` gives a second name to the caller's array, and the masking line then writes zeros into it. Starting from `dvalues.copy()` leaves the caller's array as it was and costs one allocation. The mask itself, `self.inputs <= 0`, is right and stays, so an input of exactly 0 still passes no gradient (section 8).",
-      "hints": [
-        "The numbers in `dinputs` are right, so look at what else the method changes.",
-        "Count the arrays that exist after the first line of `backward` has run."
+        "First write down the shape of `dbiases` for each variant.",
+        "Then align each shape with `(1, 3)` from the right, and see which axes have size 1."
       ]
     },
     {
@@ -627,7 +570,7 @@
         "call-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A network is `dense1`, then `activation1` (ReLU), then `dense2`, and `dloss` is the gradient of the loss with respect to the output of `dense2`. Put the six calls of one forward and backward pass in the order in which they must run.",
       "items": [
         {
@@ -664,9 +607,9 @@
         "c"
       ],
       "partial_credit": true,
-      "explanation": "Section 6 writes the pass out. The forward calls run left to right, each reading the `output` of the component before it and filling its own cache. The backward calls run right to left, each reading the `dinputs` of the component after it. No other order works: an argument such as `dense2.dinputs` does not exist until `dense2.backward` has run, and every `backward` needs the cache its own `forward` left behind (section 5).",
+      "explanation": "Section 6 writes out the whole pass. The forward calls run from left to right. Each reads the `output` of the component before it and fills its own cache. The backward calls run from right to left, and each reads the `dinputs` of the component after it. The arguments fix the order: `dense2.dinputs`, for example, does not exist until `dense2.backward` has run. And every `backward` needs the cache that its own `forward` left behind (Section 5).",
       "hints": [
-        "Each call's argument names the attribute that must already exist."
+        "The argument of each call names an attribute that must already exist."
       ]
     },
     {
@@ -683,7 +626,7 @@
         "shapes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A `Layer_Dense(5, 7)` has run `forward` on a batch of 10 samples and then `backward`. Match each array to its shape.",
       "left": [
         {
@@ -735,9 +678,9 @@
         "c": "s",
         "d": "p"
       },
-      "explanation": "Every gradient has the shape of the array it differentiates (section 2). `dvalues` is the gradient with respect to the layer's output, $(10, 7)$. `dweights` has the shape of the weights, $(5, 7)$; $(7, 5)$ is the row-per-neuron layout of posts 13 and 14, which this class does not use. `dbiases` has the shape of the biases, $(1, 7)$, kept by `keepdims=True`, and `dinputs` has the shape of the inputs, $(10, 5)$.",
+      "explanation": "Every gradient has the shape of the array it belongs to (Section 2). `dvalues` is the gradient with respect to the layer's output, $(10, 7)$. `dweights` has the shape of the weights, $(5, 7)$. The shape $(7, 5)$ belongs to the layout of posts 13 and 14, with one row per neuron. `dbiases` has the shape of the biases, $(1, 7)$, kept by `keepdims=True`, and `dinputs` has the shape of the inputs, $(10, 5)$.",
       "hints": [
-        "Name, for each gradient, the array of the forward pass that it differentiates."
+        "For each gradient, name the array of the forward pass that it belongs to."
       ]
     },
     {
@@ -755,7 +698,7 @@
         "transpose"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A reader copies the weight-gradient line of the row-per-neuron layout into `Layer_Dense.backward` as `self.dweights = np.dot(dvalues.T, self.inputs)`. The layer is `Layer_Dense(4, 3)` and the batch has 8 samples. A training step then runs `layer.weights -= 0.1 * layer.dweights`. What happens?",
       "select": "single",
       "options": [
@@ -769,29 +712,29 @@
           "key": "b",
           "text": "The subtraction runs, and the weights end up holding the transposed layout.",
           "correct": false,
-          "feedback": "An in-place subtraction never changes the shape of the array it writes to, and shapes $(4, 3)$ and $(3, 4)$ do not broadcast."
+          "feedback": "An in-place subtraction does not change the shape of the array it writes to, and the shapes $(4, 3)$ and $(3, 4)$ do not broadcast."
         },
         {
           "key": "c",
           "text": "The subtraction raises a `ValueError`, because `(3, 4)` cannot be broadcast onto `(4, 3)`.",
           "correct": true,
-          "feedback": "Right: `backward` itself succeeds and stores a gradient of shape $(3, 4)$, the transpose of the weights, and the update is the first place the shapes meet."
+          "feedback": "Right: `backward` itself runs and stores a gradient of shape $(3, 4)$, the transpose of the weights. The update is the first place where the two shapes meet."
         },
         {
           "key": "d",
           "text": "The step runs and is correct, because the two lines hold the same twelve numbers.",
           "correct": false,
-          "feedback": "They do hold the same twelve numbers, but in transposed positions. The entry for input $j$ and neuron $k$ must sit at row $j$, column $k$ to match the weights."
+          "feedback": "They do hold the same twelve numbers, but in other places. The entry for input $j$ and neuron $k$ must stand in row $j$, column $k$ to match the weights."
         }
       ],
-      "explanation": "Section 2.1 notes that `dL_dZ.T @ X` is the weight gradient for weights stored one row per neuron, with shape $(m, n)$, and that it is the transpose of the line this class needs. Here the product $(3, 8) \\cdot (8, 4)$ succeeds and gives $(3, 4)$, so the mistake surfaces at the update, where $(4, 3)$ and $(3, 4)$ cannot be combined. With a square layer nothing would be raised at all and the weights would be updated with the transposed gradient.",
+      "explanation": "By Section 2.1, `dL_dZ.T @ X` is the weight gradient for one row of weights per neuron, shape $(m, n)$, and this class needs its transpose. Here, the product $(3, 8) \\cdot (8, 4)$ runs and gives $(3, 4)$. The mistake shows only at the update, where $(4, 3)$ and $(3, 4)$ do not fit. In a square layer, nothing would be raised at all, and the weights would be updated with the transposed gradient.",
       "hints": [
-        "Compute the shape of the product first.",
-        "Then compare that shape with the shape of `layer.weights`."
+        "First compute the shape of the product.",
+        "Then compare it with the shape of `layer.weights`."
       ]
     },
     {
-      "id": "nn-016-q18",
+      "id": "nn-016-q22",
       "type": "mcq",
       "track": "edge",
       "difficulty": 2,
@@ -805,36 +748,36 @@
         "assignment"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A training loop calls `layer.forward(X)` and `layer.backward(dvalues)` on the `Layer_Dense` of the post five times in a row, with the same `X` and the same `dvalues`, and never resets anything between the calls. How does `layer.dweights` after the fifth call compare with `layer.dweights` after the first?",
+      "updated": "2026-12-23",
+      "prompt": "A `Layer_Dense(2, 1)` handles two batches of one sample each. First it runs `forward([[1.0, 2.0]])` and `backward([[3.0]])`, then `forward([[2.0, -1.0]])` and `backward([[4.0]])`. The weights are not updated, and nothing is reset in between. What does `dweights` hold at the end?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It is five times as large, because each call adds its gradient to the stored one.",
+          "text": "`[[11.0], [2.0]]`",
           "correct": false,
-          "feedback": "That would need `+=`. The line is `self.dweights = np.dot(...)`, an assignment, so each call replaces the stored array."
+          "feedback": "This is the sum of the two gradients. It would need `+=`, and the line is a plain assignment."
         },
         {
           "key": "b",
-          "text": "It is the same, because each call assigns a fresh array.",
+          "text": "`[[8.0], [-4.0]]`",
           "correct": true,
-          "feedback": "Right: none of the three lines accumulates, so the gradients of one call never mix with those of the next and there is nothing to reset."
+          "feedback": "Right: the second call assigns a fresh array, $2 \\cdot 4$ and $-1 \\cdot 4$. Nothing is left of the first."
         },
         {
           "key": "c",
-          "text": "It is the average of the five gradients, because the layer smooths repeated calls.",
+          "text": "`[[5.5], [1.0]]`",
           "correct": false,
-          "feedback": "The layer keeps no history of earlier calls. Running averages of gradients appear later, inside some optimisers, not in `backward`."
+          "feedback": "This is the average of the two gradients. The layer keeps no history of earlier calls."
         },
         {
           "key": "d",
-          "text": "It is undefined, because the cache is cleared after the first `backward`.",
+          "text": "`[[3.0], [6.0]]`",
           "correct": false,
-          "feedback": "`backward` reads `self.inputs` and does not clear it, and every `forward` call sets it again anyway."
+          "feedback": "This is the gradient of the first batch. The second call has replaced it."
         }
       ],
-      "explanation": "Section 2 points out that each of the three lines of `backward` is a plain assignment. The stored gradients always belong to the latest call, and a loop needs no step that sets them to zero first. A design that adds each new gradient to the stored one would need such a reset, but that is not how these classes are written.",
+      "explanation": "Each of the three lines of `backward` assigns a new array (Section 2). The stored gradients belong to the latest call, so the loop does not have to set anything to zero first.",
       "hints": [
         "Look at the operator between `self.dweights` and `np.dot` in the method."
       ]

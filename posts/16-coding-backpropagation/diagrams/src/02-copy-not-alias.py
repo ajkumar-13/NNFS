@@ -107,5 +107,5 @@ name(gb1.box.x - 16, YB1 + 25, "self.dinputs", G)
 fig.text(gb0.box.right + 16, YB0 + 25, "unchanged", "note")
 fig.text(gb1.box.right + 16, YB1 + 25, "masked", "note")
 
-fig.caption("Both versions return the same gradient; only the copy leaves the caller's array as it was.")
+fig.caption("Without the copy, the caller is left with 5, 0, 7. With it, the 5, 6, 7 is still there.")
 fig.write()

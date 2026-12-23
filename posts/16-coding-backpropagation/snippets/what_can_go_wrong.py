@@ -1,10 +1,10 @@
-"""Post 16, section 8: the ways a hand-written backward method fails.
+"""Mistakes in a hand-written backward method, made on purpose.
 
-Contents: backward called before forward; a ReLU backward that aliases dvalues instead of
-copying it; four ways to write the bias sum and what each does to the biases; a cache
-overwritten by a second forward call; and the gradient at an input of exactly zero.
+backward is called before forward, the ReLU writes into the caller's array, the biases are summed
+in four ways, and a second forward call replaces the cached inputs. The last part is no mistake:
+it shows what the ReLU does at an input of exactly zero.
 
-Needs only NumPy. Seeded with np.random.seed(0).
+Only the first mistake raises an error. For the others, look at the shapes and the numbers.
 """
 import numpy as np
 

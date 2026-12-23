@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-016",
+  "questions": [
+    {
+      "id": "nn-016-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o3"
+      ],
+      "section": "2",
+      "est_minutes": 15,
+      "tags": [
+        "dense-backward",
+        "implement"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Complete `Layer_Dense` so that `forward` keeps what `backward` needs and `backward` stores `self.dweights`, `self.dbiases` and `self.dinputs`, each with the shape of the array it differentiates. `backward` must leave `dvalues` unchanged.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        # TODO: keep what backward will need\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        # TODO: store self.dweights, self.dbiases and self.dinputs\n        pass\n",
+      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.inputs = inputs                                    # cached for backward\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        self.dweights = np.dot(self.inputs.T, dvalues)          # shape of weights\n        self.dbiases = np.sum(dvalues, axis=0, keepdims=True)   # shape of biases\n        self.dinputs = np.dot(dvalues, self.weights.T)          # shape of inputs\n",
+      "tests": "np.random.seed(0)\n\n# The batch of section 3.\nX = np.array([[1.0, 2.0, 3.0, 2.5], [2.0, 5.0, -1.0, 2.0], [-1.5, 2.7, 3.3, -0.8]])\ndvalues = np.array([[1.0, 1.0, 1.0], [2.0, 2.0, 2.0], [3.0, 3.0, 3.0]])\nlayer = Layer_Dense(4, 3)\nlayer.weights = np.array([[0.1, 0.5, 0.9], [0.2, 0.6, 1.0], [0.3, 0.7, 1.1], [0.4, 0.8, 1.2]])\nlayer.forward(X)\nkept = dvalues.copy()\nlayer.backward(dvalues)\nassert np.array_equal(dvalues, kept), \"backward must not change dvalues\"\nassert layer.dweights.shape == (4, 3), layer.dweights.shape\nassert layer.dbiases.shape == (1, 3), \"dbiases must have the shape of the biases\"\nassert layer.dinputs.shape == (3, 4), layer.dinputs.shape\nassert np.allclose(layer.dweights, np.array([[0.5, 20.1, 10.9, 4.1]] * 3).T)\nassert np.allclose(layer.dbiases, [[6.0, 6.0, 6.0]])\nassert np.allclose(layer.dinputs, np.outer([1.0, 2.0, 3.0], [1.5, 1.8, 2.1, 2.4]))\n\n# A second pass on the same layer: the cache follows the latest forward and nothing accumulates.\nlayer.forward(2.0 * X)\nlayer.backward(dvalues)\nassert np.allclose(layer.dweights, 2.0 * np.array([[0.5, 20.1, 10.9, 4.1]] * 3).T), \"dweights must belong to the latest forward call alone\"\nassert np.allclose(layer.dbiases, [[6.0, 6.0, 6.0]]), \"dbiases must not accumulate\"\n\n# A non-square layer against central differences, with the loss L = sum(output * G).\nX = np.random.randn(6, 5)\nG = np.random.randn(6, 2)\nlayer = Layer_Dense(5, 2)\nlayer.weights = np.random.randn(5, 2)\nlayer.biases = np.random.randn(1, 2)\n\n\ndef loss():\n    layer.forward(X)\n    return np.sum(layer.output * G)\n\n\nloss()\nlayer.backward(G)\nh = 1e-5\nfor array, analytic in ((layer.weights, layer.dweights), (layer.biases, layer.dbiases), (X, layer.dinputs)):\n    assert analytic.shape == array.shape\n    for index in np.ndindex(array.shape):\n        saved = array[index]\n        array[index] = saved + h\n        plus = loss()\n        array[index] = saved - h\n        minus = loss()\n        array[index] = saved\n        assert abs((plus - minus) / (2 * h) - analytic[index]) < 1e-7, index\nprint(\"Layer_Dense.backward passes\")\n",
+      "expected_output": "Layer_Dense.backward passes\n",
+      "explanation": "Section 2 gives the class: one line in `forward` that caches the inputs, and three lines in `backward`. The tests first repeat the batch of Section 3. Then they compare all three gradients of a layer with 5 inputs and 2 neurons with central differences at $h = 10^{-5}$, as Section 7 does. That test uses the loss $\\sum \\text{output} \\cdot G$, whose gradient with respect to the output is $G$.",
+      "hints": [
+        "The first line of `backward` needs an array that only `forward` ever sees.",
+        "The three results have the shapes of the weights, the biases and the inputs. Choose the transposes and the axis of the sum so that these shapes come out."
+      ]
+    },
+    {
+      "id": "nn-016-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "4.1",
+      "est_minutes": 10,
+      "tags": [
+        "relu",
+        "copy",
+        "fix"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "This `Activation_ReLU.backward` stores the right `dinputs`. Yet a later component that reads the gradient passed in finds zeros that it did not expect. Find the bug and fix it, without changing what `dinputs` holds.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import numpy as np\n\n\nclass Activation_ReLU:\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.maximum(0, inputs)\n\n    def backward(self, dvalues):\n        self.dinputs = dvalues\n        self.dinputs[self.inputs <= 0] = 0\n",
+      "solution": "import numpy as np\n\n\nclass Activation_ReLU:\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.maximum(0, inputs)\n\n    def backward(self, dvalues):\n        self.dinputs = dvalues.copy()                           # the caller's array stays intact\n        self.dinputs[self.inputs <= 0] = 0\n",
+      "tests": "relu = Activation_ReLU()\nrelu.forward(np.array([[1.0, -2.0, 3.0], [0.0, 4.0, -5.0]]))\nupstream = np.array([[5.0, 6.0, 7.0], [8.0, 9.0, 10.0]])\nkept = upstream.copy()\nrelu.backward(upstream)\nassert np.array_equal(relu.dinputs, [[5.0, 0.0, 7.0], [0.0, 9.0, 0.0]]), relu.dinputs\nassert np.array_equal(upstream, kept), \"backward wrote into the array it was handed\"\nassert relu.dinputs is not upstream\nassert relu.dinputs.shape == relu.inputs.shape\nassert np.array_equal(relu.inputs, [[1.0, -2.0, 3.0], [0.0, 4.0, -5.0]]), \"the cached inputs must not change\"\nprint(\"Activation_ReLU.backward passes\")\n",
+      "expected_output": "Activation_ReLU.backward passes\n",
+      "explanation": "Section 4.1 describes the bug: `self.dinputs = dvalues` gives a second name to the caller's array, and the mask then writes zeros into it. If you start from `dvalues.copy()`, the caller's array stays as it was. The mask itself, `self.inputs <= 0`, is right and stays, so an input of exactly 0 still passes no gradient (Section 4).",
+      "hints": [
+        "The numbers in `dinputs` are right, so look at what else the method changes.",
+        "How many arrays exist after the first line of `backward` has run?"
+      ]
+    }
+  ]
+}
