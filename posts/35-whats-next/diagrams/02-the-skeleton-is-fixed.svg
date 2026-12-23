@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="nn-02-the-skeleton-is-fixed-title" aria-describedby="nn-02-the-skeleton-is-fixed-desc">
 <title id="nn-02-the-skeleton-is-fixed-title">A layer answers two calls, an optimiser three</title>
-<desc id="nn-02-the-skeleton-is-fixed-desc">Three columns. Left, a card Any layer: forward stores its output; backward receives dvalues and stores dinputs, both in the gradient colour; built in this series: Layer_Dense, ReLU, softmax, the sigmoid, dropout; after it: convolution, recurrence, attention, normalisation. Centre, one step of the loop of post 22 as five boxes joined by downward arrows: forward of every layer in order, backward of every layer, pre_update_params(), update_params(layer) for every layer with parameters, post_update_params(). Arrows run from the first two boxes to the layer card's two methods and from the last three to the three methods of the right card, Any optimiser, which lists gradient descent, decay, momentum, AdaGrad, RMSProp and Adam, and notes that a schedule is another formula in pre_update_params. Below, three things do change (section 8): a layer with shared weights sums gradient contributions inside its backward; training and evaluation modes, for dropout and batch normalisation, through a training argument; carried state, which a recurrent layer resets between unrelated sequences.</desc>
+<desc id="nn-02-the-skeleton-is-fixed-desc">Three columns. Left, a card Any layer: forward stores its output; backward receives dvalues and stores dinputs, both in the gradient colour; built in this series: Layer_Dense, ReLU, softmax, the sigmoid, dropout; after it: convolution, recurrence, attention, normalisation. Centre, one step of the loop of post 22 as five boxes joined by downward arrows: forward of every layer in order, backward of every layer, pre_update_params(), update_params(layer) for every layer with parameters, post_update_params(). Arrows run from the first two boxes to the layer card's two methods and from the last three to the three methods of the right card, Any optimiser, which lists gradient descent, decay, momentum, AdaGrad, RMSProp and Adam, and notes that a schedule is another formula in pre_update_params. Below, three things do change: a layer with shared weights sums gradient contributions inside its backward; carried state, which a recurrent layer resets between unrelated sequences; training and evaluation modes, for dropout and batch normalisation, through a training argument.</desc>
 <style>
   :root {
     --nn-bg: #FAFAF7;
@@ -192,7 +192,7 @@
 <path d="M616,300 L669,300" class="flow" marker-end="url(#nn-02-the-skeleton-is-fixed-arrow)"/>
 <path d="M616,364 L669,364" class="flow" marker-end="url(#nn-02-the-skeleton-is-fixed-arrow)"/>
 <path d="M616,428 L669,428" class="flow" marker-end="url(#nn-02-the-skeleton-is-fixed-arrow)"/>
-<text x="40" y="528" class="t-head" data-w="275">Three things do change, section 8</text>
+<text x="40" y="528" class="t-head" data-w="192">Three things do change</text>
 <rect x="672" y="516" width="16" height="16" class="f-purple s-purple w1"/>
 <text x="704" y="528" class="t-label" data-w="63">gradients</text>
 <rect x="40" y="544" width="248" height="84" rx="8" class="card"/>
@@ -200,16 +200,16 @@
 <text x="56" y="592" class="t-note" data-w="188">sums gradient contributions</text>
 <text x="56" y="612" class="t-note" data-w="128">inside its <tspan class="mono">backward</tspan></text>
 <rect x="344" y="544" width="272" height="84" rx="8" class="card"/>
-<text x="360" y="572" class="t-label" data-w="207">Training and evaluation modes</text>
-<text x="360" y="592" class="t-note" data-w="198">dropout, batch normalisation:</text>
-<g data-grid="skip">
-<text x="360" y="612" class="t-note" data-w="9">a</text>
-<text x="372" y="612" class="t-code" data-w="69">training</text>
-<text x="444" y="612" class="t-note" data-w="65">argument</text>
-</g>
+<text x="360" y="572" class="t-label" data-w="88">Carried state</text>
+<text x="360" y="592" class="t-note" data-w="213">a recurrent layer, reset between</text>
+<text x="360" y="612" class="t-note" data-w="140">unrelated sequences</text>
 <rect x="672" y="544" width="248" height="84" rx="8" class="card"/>
-<text x="688" y="572" class="t-label" data-w="88">Carried state</text>
-<text x="688" y="592" class="t-note" data-w="213">a recurrent layer, reset between</text>
-<text x="688" y="612" class="t-note" data-w="140">unrelated sequences</text>
+<text x="688" y="572" class="t-label" data-w="207">Training and evaluation modes</text>
+<text x="688" y="592" class="t-note" data-w="198">dropout, batch normalisation:</text>
+<g data-grid="skip">
+<text x="688" y="612" class="t-note" data-w="9">a</text>
+<text x="700" y="612" class="t-code" data-w="69">training</text>
+<text x="772" y="612" class="t-note" data-w="65">argument</text>
+</g>
 <text x="40" y="684" class="t-note" data-w="538">A new layer brings a forward and a backward; a new optimiser brings three calls.</text>
 </svg>

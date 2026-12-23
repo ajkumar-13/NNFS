@@ -1,13 +1,13 @@
 id: nn-035
 slug: 35-whats-next
 title: "35 - What to read after this series"
-summary: "A map of what comes after the dense network: what convolution, recurrence, attention, normalisation, residual connections and new problem framings each add to it, with a paper and a from-scratch tutorial for each."
+summary: "A map of what comes after the dense network: what convolution, recurrence, attention, normalisation, residual connections and new problem framings each add to it, and one good place to start with each."
 date: 2026-05-30
-updated: 2026-10-06
+updated: 2026-12-23
 status: complete
 part: "Part VIII - Practical training and extensions"
 level: intermediate
-reading_time: 20
+reading_time: 13
 tags: [neural-networks, from-scratch, reading-list, convolution, recurrence, attention, transformers, pytorch]
 hero: diagrams/01-whats-next-map.svg
 prerequisites: [nn-031, nn-034]

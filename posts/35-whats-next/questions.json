@@ -1,10 +1,10 @@
 {
   "standard": "2.1.0",
   "post": "nn-035",
-  "next_ordinal": 19,
+  "next_ordinal": 27,
   "questions": [
     {
-      "id": "nn-035-q01",
+      "id": "nn-035-q19",
       "type": "mcq",
       "track": "intuition",
       "difficulty": 1,
@@ -17,87 +17,78 @@
         "weight-sharing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "Convolutional layers, recurrent layers and attention answer the same weakness of a dense layer. Which one?",
+      "updated": "2026-12-23",
+      "prompt": "A dense network learns to read digits. In every training image, the digit stands in the left half, and the right half is black (all zeros). Then you test it on the same kind of digits, moved to the right half, with the left half black. How well does it read them?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It has no non-linearity of its own",
-          "correct": false,
-          "feedback": "True of `Layer_Dense`, and equally true of a convolution or a recurrent weighted sum. The activation is a separate step in all of them."
+          "text": "Hardly better than guessing, because the weights of the right half have learned nothing",
+          "correct": true,
+          "feedback": "Right: an input of zero gives its weights a gradient of zero, so they are still the random numbers of the start. What the other half has learned cannot be used here."
         },
         {
           "key": "b",
-          "text": "It has a separate weight for every input position",
-          "correct": true,
-          "feedback": "Right: what it learns at one position it cannot use at another, and all three layers share weights across positions."
+          "text": "As well as before, because the strokes have the same shapes",
+          "correct": false,
+          "feedback": "That would need weights that are shared over positions. In a dense layer, each pixel has weights of its own."
         },
         {
           "key": "c",
-          "text": "It cannot be trained by backpropagation through its weights",
+          "text": "A little worse, because only the biases have to adapt to the new place",
           "correct": false,
-          "feedback": "Posts 12 to 21 train it by backpropagation. The three new layers are trained the same way."
+          "feedback": "The biases do not know about places at all. The weights of the right half matter now, and they have never been trained."
         },
         {
           "key": "d",
-          "text": "It needs labelled data",
+          "text": "As well as before if the layer is wide, because more neurons cover more places",
           "correct": false,
-          "feedback": "Labels are a property of the task and the loss. A dense layer can be trained on a self-supervised task as well."
+          "feedback": "Every extra neuron has the same problem: its weights for the right half never received a gradient."
         }
       ],
-      "explanation": "Section 2 opens with it: a dense layer has a separate weight for every input position, so nothing learned at one position is available at another. Each of the three layers reuses one set of weights across positions, over a grid, over time, or over all pairs of positions.",
+      "explanation": "Section 2 names the weakness: a dense layer has a separate weight for every input position, and what it learns at one position it cannot use at another. Here the right half was always zero. So the gradient of its weights was zero too, and they stayed as random as they began.",
       "hints": [
-        "Ask what a dense layer would have to do to recognise the same pattern in two different places of its input."
+        "What is the gradient of a weight whose input is always 0?"
       ]
     },
     {
-      "id": "nn-035-q02",
-      "type": "mcq",
-      "track": "intuition",
+      "id": "nn-035-q20",
+      "type": "numeric",
+      "track": "workout",
       "difficulty": 2,
       "outcomes": [
         "o1"
       ],
       "section": "2",
-      "est_minutes": 3,
+      "est_minutes": 4,
       "tags": [
-        "convolution"
+        "convolution",
+        "weight-sharing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "A convolutional layer can be described as a dense layer with constraints placed on its weights. Which pair of constraints is it?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "Each output reads the whole input, and the weights are fixed instead of learned",
-          "correct": false,
-          "feedback": "The filter's weights are learned by gradient descent like any others, and each output reads a small patch only."
-        },
-        {
-          "key": "b",
-          "text": "Each output reads a small patch, and every output has weights of its own",
-          "correct": false,
-          "feedback": "Reading a patch is half of it. With separate weights per position, a pattern would still be learned once per position."
-        },
-        {
-          "key": "c",
-          "text": "Each output reads a small patch, and outputs of one filter share their weights",
-          "correct": true,
-          "feedback": "Right: locality and sharing. Together they make the parameter count independent of the size of the input."
-        },
-        {
-          "key": "d",
-          "text": "Each output reads the whole input, and the bias is removed",
-          "correct": false,
-          "feedback": "A filter keeps its bias, and it reads one patch at a time, not the whole input."
-        }
-      ],
-      "explanation": "Section 2.1: the output of a filter at one position is the weighted sum of a small patch plus a bias, and the same filter is applied at every position. Seen as a dense layer, every weight outside the patch is fixed at zero and the remaining weights are tied to those of every other position.",
+      "updated": "2026-12-23",
+      "prompt": "A filter of 3 weights, none of them zero, moves over an input of 8 values, one place at a time, and never leaves the input. You could get the same outputs from a dense layer, one neuron per output, if you filled in its weights by hand. How many outputs are there, and how many entries of the dense layer's weight matrix must be zero?",
+      "answer": {
+        "parts": [
+          {
+            "label": "outputs",
+            "value": 6,
+            "tolerance": 0,
+            "unit": "outputs"
+          },
+          {
+            "label": "weights that must be zero",
+            "value": 30,
+            "tolerance": 0,
+            "unit": "weights"
+          }
+        ]
+      },
+      "precision_note": "Exact counts: 8 - 3 + 1 = 6 positions; the matrix has 8*6 = 48 entries, 3 per neuron are used, 48 - 18 = 30 are zero.",
+      "explanation": "The filter of Section 2.1 fits at $8 - 3 + 1 = 6$ places. The dense layer therefore has $8 \\cdot 6 = 48$ weights. Each neuron may read only its own patch of 3 values, which leaves $48 - 6 \\cdot 3 = 30$ zeros. The other 18 are the same 3 numbers, six times over. That is a convolutional layer: a dense layer with most weights at zero and the rest shared.",
       "hints": [
-        "Think of one output value of the layer: which inputs does it read?",
-        "Then compare two output values produced by the same filter: what do they have in common?"
+        "At which places can the first weight of the filter stand?",
+        "Each neuron reads one patch. How many of its 8 weights are then not zero?"
       ]
     },
     {
@@ -241,17 +232,17 @@
         "transformer"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "Which paper introduced the transformer, the model built from attention without recurrence? Give its title or its first author.",
+      "updated": "2026-12-23",
+      "prompt": "In 2017, a paper dropped recurrence from the translation network, and its model became the ancestor of today's language models. Which paper was it? Give the title or the first author.",
       "answer": {
         "model": "\"Attention Is All You Need\", by Vaswani et al.",
         "accept": [
           "^(?![\\s\\S]*(?:\\bnot\\b|\\bnever\\b|n't|\\bneither\\b|\\bnor\\b)[\\s\\S]{0,60}(?:vaswani|attention\\s+is\\s+all))(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|either|probably|i\\s+think|i\\s+guess|not\\s+sure)\\b)(?!(?:(?!\\b(?:not|unlike|rather\\s+than|instead\\s+of)\\b)[\\s\\S])*\\b(?:bahdanau|cho|bengio|hochreiter|schmidhuber|lecun|bottou|haffner|ioffe|szegedy|kingma|devlin|radford|srivastava|hinton|karpathy|alammar|olah|long\\s+short|lstm\\s+paper|bert|jointly\\s+learning)\\b)[\\s\\S]*(?:\\battention\\s+is\\s+all\\s+(?:you|we)\\s+need\\b|\\bvaswani\\b)"
         ]
       },
-      "explanation": "Section 2.3: Vaswani et al., \"Attention Is All You Need\", removed the recurrence from the encoder-decoder models before it and built the whole model from attention, dense layers, residual connections and layer normalisation. Bahdanau, Cho and Bengio had added attention to a recurrent model earlier.",
+      "explanation": "Section 2.3: Vaswani et al., \"Attention Is All You Need\", kept attention and dense layers, with residual connections and layer normalisation between them. Bahdanau, Cho and Bengio had added attention to a recurrent translator earlier.",
       "hints": [
-        "The title states the paper's claim about which mechanism suffices."
+        "The title claims that one mechanism is enough."
       ]
     },
     {
@@ -349,15 +340,15 @@
         "recurrence"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "A reader wants to see a recurrent network's forward and backward pass written out in NumPy, in the style of this series. Which of the sources the post names for recurrence does that?",
+      "updated": "2026-12-23",
+      "prompt": "A reader wants to see the forward and the backward pass of a recurrent network written out in NumPy, in the style of this series. Which of these sources does that?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Olah's essay \"Understanding LSTM Networks\"",
           "correct": false,
-          "feedback": "The post lists it as the explainer: it draws the cell gate by gate and contains no implementation."
+          "feedback": "It is the best place to start, because it draws the cell gate by gate. But it contains no implementation."
         },
         {
           "key": "b",
@@ -369,7 +360,7 @@
           "key": "c",
           "text": "Alammar's essay \"The Illustrated Transformer\"",
           "correct": false,
-          "feedback": "It is the explainer the post names for attention and transformers, not for recurrence, and it is an illustrated essay."
+          "feedback": "It explains attention and transformers, not recurrence, and it does so in pictures."
         },
         {
           "key": "d",
@@ -378,9 +369,9 @@
           "feedback": "Right: a character-level recurrent network in NumPy, forward and backward, which updates its parameters with AdaGrad."
         }
       ],
-      "explanation": "Section 2.2 separates three kinds of source. The paper introduces the method, the explainer draws it, and the from-scratch source writes it: the sibling series Recurrent Neural Networks from Scratch and Karpathy's `min-char-rnn`, a character-level recurrent network in about a hundred lines of NumPy.",
+      "explanation": "Section 2.2 names three kinds of source. The paper introduces the method, the essay draws it, and the code writes it out: Karpathy's `min-char-rnn`, a whole network in 112 lines of NumPy, and the sibling series *Recurrent Neural Networks from Scratch*.",
       "hints": [
-        "The post lists a paper, an explainer and a from-scratch source for each architecture. Which kind contains code?"
+        "A paper, two essays and a program: which of them contains code?"
       ]
     },
     {
@@ -476,34 +467,76 @@
       ]
     },
     {
-      "id": "nn-035-q11",
-      "type": "short",
-      "track": "intuition",
+      "id": "nn-035-q21",
+      "type": "numeric",
+      "track": "edge",
       "difficulty": 2,
       "outcomes": [
         "o1"
       ],
       "section": "3",
-      "est_minutes": 2,
+      "est_minutes": 3,
       "tags": [
         "normalisation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "Batch normalisation takes the mean and standard deviation of each feature over the mini-batch. Over what does layer normalisation take its mean and standard deviation?",
+      "updated": "2026-12-23",
+      "prompt": "The output of a dense layer has shape $(32, 64)$: 32 samples, 64 neurons. In training, how many different means does batch normalisation compute for this array, and how many does layer normalisation?",
       "answer": {
-        "model": "Over the features of each single sample, so it does not depend on the batch.",
-        "accept": [
-          "^(?!(?:(?!\\b(?:not|instead|rather|independent|unlike|without|never|no|whereas|while|but|than)\\b|n't|\\bbatch\\s+norm)[\\s\\S])*\\b(?:over|across|along|from|on)\\s+(?:the\\s+|a\\s+|each\\s+|every\\s+)?(?:whole\\s+|entire\\s+|mini-?)?batch\\b)(?![\\s\\S]*\\b(?:or|maybe|perhaps|possibly)\\b)(?![\\s\\S]*(?:\\b(?:not|never)\\b|n't)(?:(?!batch|\\bbut\\b|[;,.])[\\s\\S]){0,25}(?:features?|activations?|units?|neurons?|dimensions?|values?|outputs?|columns?|elements?)\\s+(?:of|in|within)\\s+(?:each|every|one|a|any|single|the\\s+same|per|an\\s+individual|an)\\s)(?![\\s\\S]*\\b(?:each|every|per|one)\\s+(?:single\\s+)?(?:feature|column|unit|neuron)\\b)(?![\\s\\S]*\\b(?:sample|example|row|input|data\\s+point|datapoint|position|token)s?\\s+(?:of|in|across|over)\\s+(?:the|a|each)\\s+(?:mini-?)?batch\\b)[\\s\\S]*(?:\\b(?:features?|activations?|units?|neurons?|dimensions?|values?|outputs?|columns?|elements?)\\b[\\s\\S]{0,40}\\b(?:each|every|one|a|any|single|the\\s+same|per|an\\s+individual|an)\\s+(?:single\\s+|individual\\s+|one\\s+)?(?:sample|example|row|input|data\\s+point|datapoint|position|token)\\b(?!s)|\\b(?:each|every|one|a|any|single|the\\s+same|per|an\\s+individual|an)\\s+(?:single\\s+|individual\\s+)?(?:sample|example|row|input|data\\s+point|datapoint|position|token)(?:'s)?\\b(?!s)[\\s\\S]{0,40}\\b(?:features?|activations?|units?|neurons?|dimensions?|values?|outputs?|columns?|elements?)\\b|\\b(?:per|within|inside)\\s+(?:each\\s+|every\\s+|a\\s+|one\\s+)?(?:single\\s+|individual\\s+)?(?:sample|example|row|input|data\\s+point|datapoint|position|token)\\b(?!s))"
+        "parts": [
+          {
+            "label": "batch normalisation",
+            "value": 64,
+            "tolerance": 0,
+            "unit": "means"
+          },
+          {
+            "label": "layer normalisation",
+            "value": 32,
+            "tolerance": 0,
+            "unit": "means"
+          }
         ]
       },
-      "explanation": "Section 3.1: layer normalisation takes the statistics over the features of each sample, so the result for one sample does not depend on which other samples share its batch. This is the form transformers use.",
+      "precision_note": "Exact counts: one mean per feature (64 columns) against one mean per sample (32 rows).",
+      "explanation": "Section 3.1: batch normalisation takes the mean of each feature over the mini-batch, which is one mean per column, so 64. Layer normalisation averages over the features of each sample, which is one mean per row, so 32. A row is complete in itself, and so layer normalisation gives the same result whoever else is in the batch.",
       "hints": [
-        "Ask which of the two normalisations still works when the batch holds one sample only."
+        "Which of the two works along the columns of the array, and which along the rows?"
       ]
     },
     {
-      "id": "nn-035-q12",
+      "id": "nn-035-q22",
+      "type": "short",
+      "track": "connect",
+      "difficulty": 1,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "4",
+      "est_minutes": 2,
+      "tags": [
+        "self-supervised",
+        "loss"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "You have the notes of 2,000 piano pieces, and nobody has labelled them. You hide one note at a time, and a network has to say which of the 88 keys it was, from the notes around it. Its last layer gives 88 scores. Which loss function of this series can you use as it stands?",
+      "connects": [
+        "nn-008"
+      ],
+      "answer": {
+        "model": "Categorical cross-entropy, after a softmax over the 88 scores.",
+        "accept": [
+          "^(?!\\W*(?:none|no)\\b)(?![\\s\\S]*cross[\\s-]*entropy\\s+(?:(?:does|do|can|could|will|would|is)\\s*(?:not|n't)|cannot|won't|can't|needs|requires)\\b(?!\\s+(?:need|require)))(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|either|or|i\\s+think|i\\s+guess|not\\s+sure)\\b)(?!(?:(?!\\b(?:not|unlike|rather\\s+than|instead\\s+of)\\b)[\\s\\S])*(?:\\bbinary\\b|\\bbce\\b|\\bsquared\\b|\\bmse\\b|\\bsigmoid\\b|\\babsolute\\b))(?![\\s\\S]*(?:\\bnot\\b|\\bnever\\b|n't|\\bno\\b|\\bunlike\\b|\\brather\\s+than\\b|\\binstead\\s+of\\b)\\s+(?:(?:the|a|use|with|categorical|softmax|and)\\s+){0,3}cross)[\\s\\S]*(?:(?:\\b|_|categorical)cross[\\s-]*entropy\\b|\\bcce\\b|\\bnegative\\s+log[\\s-]*likelihood\\b)"
+        ]
+      },
+      "explanation": "The hidden note is the label, so this is a classification with 88 classes. The softmax turns the scores into probabilities, and the categorical cross-entropy of post 08 charges the probability of the right key. As Section 4 says, the targets come from somewhere else, and the losses stay.",
+      "hints": [
+        "Exactly one of 88 keys is right. Which kind of problem is that?"
+      ]
+    },
+    {
+      "id": "nn-035-q23",
       "type": "mcq",
       "track": "intuition",
       "difficulty": 2,
@@ -516,39 +549,39 @@
         "choosing"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "A reader wants to classify bird calls from spectrograms: grids of sound energy with time on one axis and frequency on the other, in which the same call can occur at any moment of a recording. Which addition to the dense network should be studied first?",
+      "updated": "2026-12-23",
+      "prompt": "A mat of $64 \\times 64$ pressure sensors lies in front of a garden door. Each visitor leaves one snapshot of the mat, and may step on any part of it. You have 50,000 snapshots, each labelled cat, hedgehog or fox, and a dense network makes too many mistakes. What do you try next?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Reinforcement learning",
+          "text": "A recurrent layer, because the rows of the mat can be read one after another",
           "correct": false,
-          "feedback": "That framing is for an agent that acts and is rewarded later. Here every recording has a label, which is supervised learning."
+          "feedback": "It can be done, but nothing here happens in an order. A paw print has a height as well as a width, and reading row by row takes it apart."
         },
         {
           "key": "b",
-          "text": "Diffusion models",
+          "text": "A pretrained network with fine-tuning, because animals are hard to tell apart",
           "correct": false,
-          "feedback": "Those generate new images or audio. The task is to classify existing recordings."
+          "feedback": "That helps most when labels are few and a related large dataset exists. Here you have 50,000 labels, and pressure maps are unlike the photos of most pretrained networks."
         },
         {
           "key": "c",
-          "text": "Convolutional layers",
+          "text": "A convolutional layer, because the same paw can land anywhere on the mat",
           "correct": true,
-          "feedback": "Right: a grid in which a pattern can appear anywhere calls for weights shared over positions."
+          "feedback": "Right: a grid with local patterns that may appear at any place calls for weights shared over positions."
         },
         {
           "key": "d",
-          "text": "Mixed-precision training",
+          "text": "A wider dense layer, because 4,096 sensors need more neurons",
           "correct": false,
-          "feedback": "That makes training cheaper on suitable hardware. It adds nothing a dense layer lacks on a grid."
+          "feedback": "More neurons do not remove the weakness: each of them still has to learn the same paw again at every place."
         }
       ],
-      "explanation": "Section 7 sends images, spectrograms and other grids to weights shared over positions, the convolutional layer of section 2.1, and to the sibling series Convolutional Neural Networks from Scratch. A pattern that can occur anywhere in a grid is the case weight sharing was made for. The task is supervised classification, so no new framing is needed.",
+      "explanation": "Section 7 starts from the data: what would a dense layer miss in them? A snapshot is a grid, and its patterns are small and can stand anywhere. This is the case for the convolutional layer of Section 2.1. The labels are there and nothing has an order, so neither a new framing nor a state is needed. Test the choice against the dense network.",
       "hints": [
-        "Decide first whether the task needs a new kind of layer or a new source of targets.",
-        "The same pattern can occur at any place of the input: which layer reuses its weights across places of a grid?"
+        "Look at the shape of one snapshot, and ask whether it has an order in time.",
+        "What would a dense layer have to learn again when the same animal steps on another corner?"
       ]
     },
     {
@@ -565,8 +598,8 @@
         "choosing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "Match each problem to what it needs beyond the classes of this series, as the post's table of choices gives it.",
+      "updated": "2026-12-23",
+      "prompt": "Match each problem to what it needs beyond the classes of this series.",
       "left": [
         {
           "key": "a",
@@ -637,47 +670,47 @@
       ]
     },
     {
-      "id": "nn-035-q14",
+      "id": "nn-035-q24",
       "type": "long",
       "track": "edge",
       "difficulty": 4,
       "outcomes": [
         "o1"
       ],
-      "section": "8",
-      "est_minutes": 15,
+      "section": "1",
+      "est_minutes": 12,
       "tags": [
-        "critique",
+        "debugging",
         "training-loop"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "A colleague writes: \"A network that contains batch normalisation and a recurrent layer can be trained and evaluated with the loop of post 22 exactly as it stands, because every new layer is only a `forward` and a `backward`.\" Say what is right in this claim and name the changes the loop or the layers need that the claim overlooks.",
-      "kind": "critique",
-      "solution": "**What is right.** The interface holds. Batch normalisation and a recurrent layer each have a `forward` that stores an output and a `backward` that receives `dvalues` and stores `dinputs`, and the optimiser is handed their parameters through the same three calls (section 1). No new mathematics is needed either: both are built from sums, products and a division, and the chain rule of post 11 gives their gradients.\n\n**What it overlooks.**\n\n1. *Two modes.* Batch normalisation uses the statistics of the mini-batch in training and stored averages in evaluation (section 3.1). The loop of post 22 has one kind of pass. The loop, or a flag it sets, has to tell the layer which mode is running, as the evaluation pass of the MNIST project already does when it calls its dropout layers with `training=False`. Evaluating with batch statistics makes a sample's prediction depend on the other samples of its batch.\n2. *Carried state.* A recurrent layer keeps a hidden state from one step to the next. Between two unrelated sequences that state has to be reset, or the second sequence starts from the memory of the first. Nothing in the loop of post 22 does that, because no layer of this series keeps anything between calls except what `backward` needs.\n3. *Shared weights.* The recurrent weights are used at every timestep, so their gradient is the sum of the contributions of all timesteps. That sum is formed inside the layer's `backward`, by accumulation over the steps; a `backward` that assigns the contribution of one step, in the manner of `Layer_Dense`, returns a wrong gradient without raising an error. This is a change inside the layer and not in the loop, and a gradient check (post 21) catches it.\n\n**Verdict.** The skeleton survives, and the loop needs small additions: a mode and a reset. \"Exactly as it stands\" is too strong.",
+      "updated": "2026-12-23",
+      "prompt": "Three colleagues have each added one layer to the classes of this series, and train with the loop of post 22. Nothing fails with an error, but each reports something odd.\n\n1. **Batch normalisation.** At test time, the same sample gets a different prediction when it shares its batch with other samples.\n2. **A recurrent layer.** The test sequences have nothing to do with each other. Yet the accuracy changes when they are read in another order.\n3. **Another recurrent layer.** For sequences of one step, the gradient check of $\\mathbf{W}_x$ passes. For sequences of ten steps, it fails.\n\nFor each case, name the cause, the repair, and the place of the repair: in the layer, or in the loop.",
+      "kind": "explain",
+      "solution": "**1. The layer is still in training mode.** It uses the mean and standard deviation of the test batch, so each prediction depends on the company. In evaluation, it has to use the averages stored during training (Section 3.1). The layer needs both modes, and the loop has to say which one is on, as it already does for dropout with `training=False`.\n\n**2. The hidden state is not reset.** Each sequence starts with the memory of the one before, so the order matters (Section 2.2). Set the state to zero before every new sequence. The layer needs a way to do this, and the loop has to ask for it, because only the loop knows where a sequence ends.\n\n**3. The backward pass assigns where it should add.** $\\mathbf{W}_x$ is used at every step, so its gradient is the sum over all steps (Section 2.1 and post 11). With `=` in the loop over the steps, only the step visited last counts. With a single step, that is the whole sum, and the check passes. Start with an array of zeros and use `+=`. This repair is inside the layer's `backward`, and the training loop stays as it is.",
       "rubric": [
         {
-          "criterion": "States what is right: the forward and backward interface and the optimiser calls are unchanged",
+          "criterion": "Case 1: the layer uses batch statistics at test time; it needs an evaluation mode with stored averages, chosen by the loop",
           "points": 2
         },
         {
-          "criterion": "Names the training and evaluation modes of batch normalisation and that the loop must select between them",
+          "criterion": "Case 2: the hidden state is carried from one sequence into the next; the loop has to reset it",
           "points": 2
         },
         {
-          "criterion": "Names the hidden state of the recurrent layer and the need to reset it between unrelated sequences",
+          "criterion": "Case 3: the contributions of the steps are assigned and not summed; the repair is inside the layer's backward",
           "points": 2
         },
         {
-          "criterion": "States that a shared weight's gradient is a sum over its uses, formed inside the layer's backward",
-          "points": 2
+          "criterion": "Case 3: explains why one step passes the check: a sum with one term is that term",
+          "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 8 lists the three changes: a layer that behaves differently in training and evaluation needs a loop that knows which pass it is running; a recurrent layer's state must be reset between unrelated sequences; a layer with shared weights sums its gradient contributions inside `backward`. Section 1 gives what stays: the two-method interface and the optimiser's three calls.",
+      "explanation": "These are the three kerbs of Section 1, met from behind: two modes (Section 3.1), a state that outlives its sequence (Section 2.2), and a shared weight whose contributions must be summed (Section 2.1). The first two need a word from the loop. The third stays inside the layer.",
       "hints": [
-        "Start with what is right: which calls does the loop make, and do they change?",
-        "Then ask which of the two layers behaves differently in evaluation, and which one keeps something between calls."
+        "For the first two cases, ask what the layer knows about a sample apart from the sample itself.",
+        "For the third, ask how often $\\mathbf{W}_x$ is used in one step and in ten."
       ]
     },
     {
@@ -696,7 +729,7 @@
         "choosing"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "prompt": "A reader has trained the dense network of the Fashion-MNIST project and sees that most of its errors are confusions between similar garments, such as shirts and pullovers. The reader plans to replace the first dense layer by a convolutional layer and to report whether that helps. Write the plan: say why this addition fits the problem, which parts of the series' code stay as they are, what has to be checked in the new layer before a run is trusted, and how the comparison has to be run for its result to mean anything.",
       "connects": [
         "nn-027",
@@ -728,142 +761,109 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 7 sends a grid input to weights shared over positions, section 1 says which interfaces stay fixed, and sections 1 and 8 repeat the series' rule that a comparison is read over several seeds on held-out data. The plan is those three things applied to one project.",
+      "explanation": "Section 7 sends a grid to weights shared over positions, and its Tip warns against a comparison with one run per method. Section 1 says which calls stay as they are. The plan puts these three together for one project, and reads the result on held-out data.",
       "hints": [
-        "Why does a dense layer use an image poorly? Section 2.1 gives two reasons in its first paragraph.",
+        "Why does a dense layer use an image poorly? The first paragraph of Section 2.1 gives two reasons.",
         "Post 27 compared six optimisers. What did one seed show, and what did five?"
       ]
     },
     {
-      "id": "nn-035-q16",
+      "id": "nn-035-q25",
       "type": "order",
       "track": "workout",
       "difficulty": 2,
       "outcomes": [
-        "o3"
+        "o1"
       ],
-      "section": "7",
+      "section": "3",
       "est_minutes": 4,
       "tags": [
-        "reading-order"
+        "mixed-precision"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "A reader with no particular problem in mind wants to reach the point of writing a small transformer. Put these steps in the order the post recommends.",
+      "updated": "2026-12-23",
+      "prompt": "Put the parts of one training step in mixed precision in order. The step begins with the weights in float32.",
       "items": [
         {
           "key": "a",
-          "text": "Read Vaswani et al., \"Attention Is All You Need\""
+          "text": "Update the float32 weights"
         },
         {
           "key": "b",
-          "text": "Study the LSTM"
+          "text": "Multiply the loss by a large constant"
         },
         {
           "key": "c",
-          "text": "Follow a lecture that builds a transformer language model and write it"
+          "text": "Make a 16-bit copy of the weights"
         },
         {
           "key": "d",
-          "text": "Study backpropagation through time and vanishing gradients"
+          "text": "Divide the gradients by the constant"
         },
         {
           "key": "e",
-          "text": "Read Alammar's essay \"The Illustrated Transformer\""
+          "text": "Run the forward pass in 16 bits, up to the loss"
+        },
+        {
+          "key": "f",
+          "text": "Run the backward pass in 16 bits"
         }
       ],
       "answer": [
-        "d",
-        "b",
+        "c",
         "e",
-        "a",
-        "c"
+        "b",
+        "f",
+        "d",
+        "a"
       ],
       "partial_credit": true,
-      "explanation": "Section 7 puts recurrence first (backpropagation through time and vanishing gradients, then the LSTM), and then, for attention, the explainer before the paper and the paper before the implementation. Section 8 gives the reasons: the transformer paper presents its model as a replacement for recurrent models, and both papers were written for readers who knew what came before.",
+      "explanation": "Section 3.4 names the parts. The forward and backward passes run in 16 bits, so the 16-bit copy comes first. The loss is multiplied before the backward pass, because that is where small gradients would round to zero. All gradients are then too large by the same constant, so it has to be divided out before the update. The update uses the float32 weights, which can take a tiny step without losing it.",
       "hints": [
-        "Two rules decide the order: the older architecture before the newer one, and the explainer before the paper."
+        "The constant protects the gradients. So where does it have to come in, and when does it have to go?"
       ]
     },
     {
-      "id": "nn-035-q17",
-      "type": "code",
-      "track": "workout",
-      "difficulty": 3,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "2",
-      "est_minutes": 12,
-      "tags": [
-        "implement",
-        "convolution"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "Write `conv1d_forward(x, w, b)`: the forward pass of one filter slid over a one-dimensional input. Output $i$ is the weighted sum of the patch $x_i, \\dots, x_{i+k-1}$ with the $k$ weights of the filter, plus the bias, so an input of $n$ values gives $n - k + 1$ outputs. The same weights are used at every position.",
-      "kind": "implement",
-      "language": "python",
-      "starter": "import numpy as np\n\n\ndef conv1d_forward(x, w, b):\n    \"\"\"One filter slid over a 1-D input, as the post describes a convolutional layer.\n\n    x: array of shape (n,), the input.\n    w: array of shape (k,), the filter; the same weights are used at every position.\n    b: float, the filter's bias.\n    Returns an array of shape (n - k + 1,). Output i is the weighted sum of the\n    patch x[i], ..., x[i + k - 1] with w[0], ..., w[k - 1], plus b.\n    \"\"\"\n    raise NotImplementedError\n",
-      "solution": "import numpy as np\n\n\ndef conv1d_forward(x, w, b):\n    \"\"\"One filter slid over a 1-D input, as the post describes a convolutional layer.\n\n    x: array of shape (n,), the input.\n    w: array of shape (k,), the filter; the same weights are used at every position.\n    b: float, the filter's bias.\n    Returns an array of shape (n - k + 1,). Output i is the weighted sum of the\n    patch x[i], ..., x[i + k - 1] with w[0], ..., w[k - 1], plus b.\n    \"\"\"\n    k = len(w)\n    out = np.zeros(len(x) - k + 1)\n    for i in range(len(out)):\n        # The neuron of post 01, with the patch as its input and shared weights.\n        out[i] = np.dot(x[i:i + k], w) + b\n    return out\n",
-      "tests": "import numpy as np\n\nx = np.array([1.0, 2.0, 0.0, -1.0, 3.0])\nw = np.array([2.0, -1.0, 0.5])\nout = np.asarray(conv1d_forward(x, w, 0.25), dtype=float)\nassert out.shape == (3,), f\"shape {out.shape}, expected (3,)\"\nassert np.allclose(out, [0.25, 3.75, 2.75]), out\n\n# A filter of one weight scales and shifts every element.\nout1 = np.asarray(conv1d_forward(x, np.array([3.0]), -1.0), dtype=float)\nassert out1.shape == (5,), out1.shape\nassert np.allclose(out1, 3.0 * x - 1.0), out1\n\n# A filter as long as the input is one neuron: a single weighted sum plus a bias.\nout_full = np.asarray(conv1d_forward(x, np.arange(5.0), 2.0), dtype=float)\nassert out_full.shape == (1,), out_full.shape\nassert np.allclose(out_full, [np.dot(x, np.arange(5.0)) + 2.0]), out_full\n\n# The inputs are left as they were.\nassert np.array_equal(x, [1.0, 2.0, 0.0, -1.0, 3.0]) and np.array_equal(w, [2.0, -1.0, 0.5])\n\nrng = np.random.default_rng(0)\nxr, wr = rng.normal(size=12), rng.normal(size=4)\nref = np.array([sum(xr[i + j] * wr[j] for j in range(4)) + 0.5 for i in range(9)])\ngot = np.asarray(conv1d_forward(xr, wr, 0.5), dtype=float)\nassert got.shape == (9,), got.shape\nassert np.allclose(got, ref), \"does not match the patch-by-patch weighted sum\"\nprint(\"ok\")\n",
-      "explanation": "Section 2.1: the output of a filter at one position is the weighted sum of a small patch plus a bias, the neuron of post 01 with a patch as its input, and sliding the filter gives one such output per position. The loop writes exactly that; the filter is not reversed and the bias is added once per output.",
-      "hints": [
-        "Each output is one neuron of post 01. What is its input?",
-        "Slice the patch `x[i:i + k]` for every valid start `i`; there are `len(x) - len(w) + 1` of them."
-      ]
-    },
-    {
-      "id": "nn-035-q18",
-      "type": "mcq",
+      "id": "nn-035-q26",
+      "type": "numeric",
       "track": "connect",
       "difficulty": 3,
       "outcomes": [
         "o1"
       ],
       "section": "2",
-      "est_minutes": 4,
+      "est_minutes": 6,
       "tags": [
         "weight-sharing",
         "backward"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "A filter has a weight $w$ that is used at 26 positions of one input. In the backward pass the layer receives one upstream gradient per output position. How is $\\partial L / \\partial w$ obtained?",
+      "updated": "2026-12-23",
+      "prompt": "A filter with two weights $w_0$ and $w_1$ moves over the input $x = (1, 2, 0, -1, 3)$. Output $i$ is $w_0 x_i + w_1 x_{i+1} + b$, so there are four outputs. The backward pass receives `dvalues` $= (1, -1, 2, 0.5)$, one number per output. What are the gradients of $w_0$ and $w_1$?",
       "connects": [
         "nn-011"
       ],
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "From the last position only, since a `backward` assigns its gradient",
-          "correct": false,
-          "feedback": "Assigning applies to the stored array as a whole on each call. Within one call, every use of the weight contributes."
-        },
-        {
-          "key": "b",
-          "text": "As the mean of the 26 products of upstream gradient and input value",
-          "correct": false,
-          "feedback": "The chain rule adds the paths. A mean would make the gradient 26 times too small."
-        },
-        {
-          "key": "c",
-          "text": "As 26 separate gradients, followed by 26 separate updates of $w$",
-          "correct": false,
-          "feedback": "That treats the positions as 26 unshared weights. There is one $w$ and it has one gradient."
-        },
-        {
-          "key": "d",
-          "text": "As the sum of the 26 products of upstream gradient and input value",
-          "correct": true,
-          "feedback": "Right: one path per use of the weight, and contributions along several paths are added."
-        }
-      ],
-      "explanation": "Section 2.1: a shared weight is used at every position, so its gradient is the sum of the contributions from all of them. It is the rule of post 11 for a variable that reaches the loss along several paths: each use is one path, with the local derivative being the input value the weight multiplied there, and the paths are added.",
+      "answer": {
+        "parts": [
+          {
+            "label": "gradient of $w_0$",
+            "value": -1.5,
+            "tolerance": 0.001,
+            "unit": ""
+          },
+          {
+            "label": "gradient of $w_1$",
+            "value": 1.5,
+            "tolerance": 0.001,
+            "unit": ""
+          }
+        ]
+      },
+      "precision_note": "Exact: 1*1 - 1*2 + 2*0 + 0.5*(-1) = -1.5 and 1*2 - 1*0 + 2*(-1) + 0.5*3 = 1.5. Assigning the last position gives -0.5 and 1.5, a mean gives -0.375 and 0.375.",
+      "explanation": "Each weight is used four times, and by post 11 the contributions of all paths are added. At output $i$, $w_0$ meets $x_i$ and $w_1$ meets $x_{i+1}$. So $w_0$ gets $1 \\cdot 1 - 1 \\cdot 2 + 2 \\cdot 0 + 0.5 \\cdot (-1) = -1.5$, and $w_1$ gets $1 \\cdot 2 - 1 \\cdot 0 + 2 \\cdot (-1) + 0.5 \\cdot 3 = 1.5$. If you keep only the last position, $w_0$ comes out as $-0.5$. This is the first kerb of Section 2.1.",
       "hints": [
-        "Each of the 26 uses of $w$ is a separate path from $w$ to the loss.",
-        "Post 11 says what to do with the contributions of several paths to one variable."
+        "Write down, for each of the four outputs, which input $w_0$ is multiplied by.",
+        "Multiply each of these inputs by the entry of `dvalues` for its output, and add."
       ]
     }
   ]

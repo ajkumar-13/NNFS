@@ -1,21 +1,18 @@
-"""Post 35, sections 1 and 8: the calls every layer and every optimiser answer, one step of the loop that makes them,
-and the three things section 8 says do change.
+"""Post 35, section 1: the calls every layer and every optimiser answer, one step of the loop that makes them, and the
+three things that do change (the three kerbs of sections 2.1, 2.2 and 3.1).
 
 Run from anywhere:  python posts/35-whats-next/diagrams/src/02-the-skeleton-is-fixed.py
 Writes posts/35-whats-next/diagrams/02-the-skeleton-is-fixed.svg.
 
-Nothing here is a measurement. Every label is the post's own wording, asserted against index.md (markdown emphasis
-and backticks removed):
+Nothing here is a measurement. The statements behind the labels are asserted against index.md (markdown emphasis and
+backticks removed):
   - the layer card: section 1, "Every layer has a forward that stores its output and a backward that receives
-    dvalues and stores dinputs (post 16)"; the layers built are section 1's list (Layer_Dense, ReLU and softmax,
-    the sigmoid, dropout); the layers after the series are sections 2 and 3.1 (convolution, recurrence, attention,
-    and normalisation, which section 3.1 calls a layer);
-  - the optimiser card: section 1, "every optimiser answers the same three calls: pre_update_params,
-    update_params(layer) and post_update_params (post 23, section 8)", the six optimisers of section 1, and the
-    summary table's "another formula in pre_update_params" for a schedule;
-  - the loop: section 1, "The loop that calls them in order and then hands every layer with parameters to an
-    optimiser is post 22's";
-  - the three changes: section 8 and pitfall 2.
+    dvalues and stores dinputs (post 16)"; the layers built are section 1's list; the layers after the series are
+    those of sections 2 and 3.1;
+  - the optimiser card: section 1, "Every optimiser answers the same three calls (post 23, Section 8)", with the
+    names of the calls from post 23, and section 3.3's "another formula in pre_update_params" for a schedule;
+  - the loop: one step of post 22's loop, in the order of post 23's class;
+  - the three changes: the two Watch out boxes of section 2 and the two modes of section 3.1.
 Arrows run from a step of the loop to the method it calls, as in post 23's class card. dvalues and dinputs are
 gradients and take the gradient colour; everything else is ink.
 """
@@ -41,20 +38,15 @@ def said(*pieces):
 
 said("Every layer has a forward that stores its output and a backward that receives dvalues and stores dinputs "
      "(post 16)",
-     "The loop that calls them in order and then hands every layer with parameters to an optimiser is post 22's",
-     "every optimiser answers the same three calls: pre_update_params, update_params(layer) and "
-     "post_update_params (post 23, section 8)",
+     "Every optimiser answers the same three calls (post 23, Section 8)",
+     "The loop of post 22 needs little else",
      "Layers: Layer_Dense (post 04), ReLU and softmax (post 06), the sigmoid (posts 17 and 34), dropout (post 31)",
      "Optimisers: gradient descent, decay, momentum, AdaGrad, RMSProp and Adam (posts 22 to 27)",
-     "Batch normalisation (Ioffe and Szegedy, 2015) is a layer",
-     "### 2.1. Convolutional layers", "### 2.2. Recurrent layers", "### 2.3. Attention",
+     "### 2.1. Convolutional layers", "### 2.2. Recurrent layers", "### 2.3. Attention", "### 3.1. Normalisation",
      "another formula in pre_update_params",
-     "Three things do change",
-     "a layer with shared weights sums gradient contributions inside its backward",
-     "Training and evaluation modes, and carried state, are the loop's business (section 8)",
-     "dropout in post 31 and batch normalisation here",
-     "takes a training argument",
-     "A recurrent layer carries state between calls, which has to be reset between unrelated sequences")
+     "A backward that visits the positions in a loop has to add up the contributions",
+     "a layer with two modes, and a loop that has to say which one is on",
+     "the state outlives the sequence. Reset it between two unrelated sequences")
 
 
 def sans(s, style="label"):
@@ -86,10 +78,10 @@ fig = Figure(
     "pre_update_params(), update_params(layer) for every layer with parameters, post_update_params(). Arrows run "
     "from the first two boxes to the layer card's two methods and from the last three to the three methods of the "
     "right card, Any optimiser, which lists gradient descent, decay, momentum, AdaGrad, RMSProp and Adam, and "
-    "notes that a schedule is another formula in pre_update_params. Below, three things do change (section 8): a "
-    "layer with shared weights sums gradient contributions inside its backward; training and evaluation modes, for "
-    "dropout and batch normalisation, through a training argument; carried state, which a recurrent layer resets "
-    "between unrelated sequences.",
+    "notes that a schedule is another formula in pre_update_params. Below, three things do change: a "
+    "layer with shared weights sums gradient contributions inside its backward; carried state, which a recurrent "
+    "layer resets between unrelated sequences; training and evaluation modes, for dropout and batch normalisation, "
+    "through a training argument.",
     subtitle="Section 1: the layer contract of post 16, one step of post 22's loop, the optimiser calls of post 23.",
     height=720, data_w=True)
 
@@ -157,18 +149,16 @@ for s, style in [("pre_update_params()", "code"), ("update_params(layer)", "code
                  ("gradient descent, decay,", "label")]:
     assert width(s, style) <= RW - 2 * PAD, s
 
-# -- what does change, section 8
+# -- what does change
 RY = 528
-fig.text(LX, RY, "Three things do change, section 8", "head")
+fig.text(LX, RY, "Three things do change", "head")
 fig.legend(RX, RY, [dict(color=G, label="gradients")])
 CH = [
     (LX, LW, ["A layer with shared weights", "sums gradient contributions", rich("inside its ", span("backward", mono=True))]),
-    (MX, MW, ["Training and evaluation modes", "dropout, batch normalisation:",
+    (MX, MW, ["Carried state", "a recurrent layer, reset between", "unrelated sequences"]),
+    (RX, RW, ["Training and evaluation modes", "dropout, batch normalisation:",
               None]),
-    (RX, RW, ["Carried state", "a recurrent layer, reset between", "unrelated sequences"]),
 ]
-said("A layer with shared weights", "sums gradient contributions", "inside its backward", "Training and evaluation modes",
-     "a training argument", "Carried state", "reset between unrelated sequences")
 for cx, cw, lines in CH:
     fig.card(cx, RY + 16, cw, 84)
     for i, s in enumerate(lines):

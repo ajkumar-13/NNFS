@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-035",
+  "questions": [
+    {
+      "id": "nn-035-q17",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "2",
+      "est_minutes": 12,
+      "tags": [
+        "implement",
+        "convolution"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Write `conv1d_forward(x, w, b)`, the forward pass of one filter that moves over a one-dimensional input. Output $i$ is the weighted sum of the patch $x_i, \\dots, x_{i+k-1}$ with the $k$ weights of the filter, plus the bias. An input of $n$ values gives $n - k + 1$ outputs. Leave `x` and `w` unchanged.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef conv1d_forward(x, w, b):\n    \"\"\"One filter slid over a 1-D input, as the post describes a convolutional layer.\n\n    x: array of shape (n,), the input.\n    w: array of shape (k,), the filter; the same weights are used at every position.\n    b: float, the filter's bias.\n    Returns an array of shape (n - k + 1,). Output i is the weighted sum of the\n    patch x[i], ..., x[i + k - 1] with w[0], ..., w[k - 1], plus b.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\ndef conv1d_forward(x, w, b):\n    \"\"\"One filter slid over a 1-D input, as the post describes a convolutional layer.\n\n    x: array of shape (n,), the input.\n    w: array of shape (k,), the filter; the same weights are used at every position.\n    b: float, the filter's bias.\n    Returns an array of shape (n - k + 1,). Output i is the weighted sum of the\n    patch x[i], ..., x[i + k - 1] with w[0], ..., w[k - 1], plus b.\n    \"\"\"\n    k = len(w)\n    out = np.zeros(len(x) - k + 1)\n    for i in range(len(out)):\n        # The neuron of post 01, with the patch as its input and shared weights.\n        out[i] = np.dot(x[i:i + k], w) + b\n    return out\n",
+      "tests": "import numpy as np\n\nx = np.array([1.0, 2.0, 0.0, -1.0, 3.0])\nw = np.array([2.0, -1.0, 0.5])\nout = np.asarray(conv1d_forward(x, w, 0.25), dtype=float)\nassert out.shape == (3,), f\"shape {out.shape}, expected (3,)\"\nassert np.allclose(out, [0.25, 3.75, 2.75]), out\n\n# A filter of one weight scales and shifts every element.\nout1 = np.asarray(conv1d_forward(x, np.array([3.0]), -1.0), dtype=float)\nassert out1.shape == (5,), out1.shape\nassert np.allclose(out1, 3.0 * x - 1.0), out1\n\n# A filter as long as the input is one neuron: a single weighted sum plus a bias.\nout_full = np.asarray(conv1d_forward(x, np.arange(5.0), 2.0), dtype=float)\nassert out_full.shape == (1,), out_full.shape\nassert np.allclose(out_full, [np.dot(x, np.arange(5.0)) + 2.0]), out_full\n\n# The inputs are left as they were.\nassert np.array_equal(x, [1.0, 2.0, 0.0, -1.0, 3.0]) and np.array_equal(w, [2.0, -1.0, 0.5])\n\nrng = np.random.default_rng(0)\nxr, wr = rng.normal(size=12), rng.normal(size=4)\nref = np.array([sum(xr[i + j] * wr[j] for j in range(4)) + 0.5 for i in range(9)])\ngot = np.asarray(conv1d_forward(xr, wr, 0.5), dtype=float)\nassert got.shape == (9,), got.shape\nassert np.allclose(got, ref), \"does not match the patch-by-patch weighted sum\"\nprint(\"all checks passed\")\n",
+      "explanation": "Section 2.1 describes the filter as the neuron of post 01 on a walk: the weighted sum of a small patch, plus a bias, with the same weights at every place. The loop does exactly that. The filter is not reversed, and the bias is added once per output.",
+      "hints": [
+        "Each output is one neuron of post 01. What is its input?",
+        "Slice the patch `x[i:i + k]` for every valid start `i`; there are `len(x) - len(w) + 1` of them."
+      ],
+      "expected_output": "all checks passed"
+    }
+  ]
+}

@@ -40,21 +40,21 @@ FILTERS, K = 8, 5
 CONV = FILTERS * K * K + FILTERS
 SIDE = 28
 assert SIDE * SIDE == PIX and (DENSE, CONV) == (100_480, 208)
-said("maps 784 pixels to 128 neurons and has $784 \\cdot 128 + 128 = 100{,}480$ parameters",
-     "8 filters of size $5 \\times 5$ on the same one-channel image has $8 \\cdot 25 + 8 = 208$, whatever the size")
+said("$784 \\cdot 128 + 128 = 100{,}480$ parameters",
+     "8 filters of size $5 \\times 5$ has $8 \\cdot 25 + 8 = 208$, whatever the size")
 FEAT, HID = 10, 64
 RNN = FEAT * HID + HID * HID + HID
 assert RNN == 4_800
-said("with 10 features and 64 hidden units it is $10 \\cdot 64 + 64 \\cdot 64 + 64 = 4{,}800$ for 5 steps and for 500",
-     "The same $\\mathbf{W}_x$, $\\mathbf{W}_h$ and $\\mathbf{b}$ are used at every step",
+said("With 10 features and 64 hidden units, it has $10 \\cdot 64 + 64 \\cdot 64 + 64 = 4{,}800$ parameters, "
+     "for 5 steps and for 500",
      "\\mathbf{h}_t = \\tanh(\\mathbf{x}_t \\mathbf{W}_x + \\mathbf{h}_{t-1} \\mathbf{W}_h + \\mathbf{b})")
 SCORES = {n: n * n for n in (100, 1_000)}
 assert SCORES == {100: 10_000, 1_000: 1_000_000}
-said("one score per pair of positions: 100 positions give 10,000 scores and 1,000 give 1,000,000",
-     "the row-wise softmax of post 06", "### 2.1. Convolutional layers: the same weights at every place",
+said("one score per pair of positions", "100 positions give 10,000 scores and 1,000 give 1,000,000",
+     "### 2.1. Convolutional layers: the same weights at every place",
      "### 2.2. Recurrent layers: the same weights at every timestep",
      "### 2.3. Attention and transformers: every position reads every other",
-     "Each of the three reuses one set of weights across positions")
+     "using one set of weights again and again")
 
 W, IN, OUT = "weight", "input", "output"
 fig = Figure(
@@ -125,6 +125,6 @@ fig.table(b3.x, TABLE_Y, [["positions", "scores"], [num(100), num(SCORES[100])],
           COLW, row_h=28)
 assert TABLE_Y + 3 * 28 <= 476
 
-said("so its gradient is the sum of the contributions from all of them, the rule of post 11")
+said("its gradient is the sum over all of them (post 11)")
 fig.caption("A shared weight's gradient is the sum of the contributions from every position, the rule of post 11.")
 fig.write()

@@ -3,13 +3,11 @@
 Run from anywhere:  python posts/35-whats-next/diagrams/src/01-whats-next-map.py
 Writes posts/35-whats-next/diagrams/01-whats-next-map.svg.
 
-Nothing here is a measurement and the figure shows no numbers except the years of the works it cites. Every
-heading, card name, line and source is the post's own wording, asserted against index.md (markdown emphasis and
-backticks removed): the column headings are the headings of sections 2, 3 and 4; the card names are the
-subsection headings, shortened where they carry a colon; the line under each name is the post's phrase for what
-the addition adds (the summary table of section 9 for the three layers, the sections themselves for the others);
-the sources are the works each section names. The dashed slot closing the framings column is section 4's
-sentence "the networks, losses and optimisers stay".
+Nothing here is a measurement and the figure shows no numbers except the years of the works it cites. The column
+headings are the headings of sections 2, 3 and 4, the card names are the subsection headings (shortened where they
+carry a colon), and the works are the ones each section names: all asserted against index.md (markdown emphasis and
+backticks removed). The line under each name is the figure's own short form of what the section says. The dashed
+slot closing the framings column is section 4's sentence "the networks, losses and optimisers stay".
 
 Layout: three columns of neutral cards (no role colours: nothing here is an input, a weight or a gradient), the
 columns' bottoms aligned: 3 layer cards of 148, 5 infrastructure cards of 84 and 4 framing cards of 84 plus the
@@ -39,45 +37,44 @@ def said(*pieces):
 COLS = [
     (said("New layer types"), [
         (said("Convolutional layers"), ["one filter's weights reused", "at every position of a grid"],
-         [(said("LeCun et al. (1998)"), "note"), ("our CNN series", "note")]),
+         [("LeCun et al. (1998)", "note"), ("our CNN series", "note")]),
         (said("Recurrent layers"), ["one layer's weights reused at", "every timestep, with a carried state"],
-         [(said("Hochreiter and Schmidhuber (1997)"), "note"), ("our RNN series", "note")]),
+         [("Hochreiter and Schmidhuber (1997)", "note"), ("our RNN series", "note")]),
         (said("Attention and transformers"), ["every position reads every other,", "weighted by a softmax of scores"],
-         [(said("Vaswani et al. (2017)"), "note"), ("Karpathy, Let's build GPT", "note")]),
+         [("Vaswani et al. (2017)", "note"), ("Karpathy, Let's build GPT", "note")]),
     ]),
     (said("New training infrastructure"), [
-        (said("Normalisation"), [said("activations rescaled")], [(said("Ioffe and Szegedy (2015)"), "note")]),
+        (said("Normalisation"), ["activations rescaled"], [("Ioffe and Szegedy (2015)", "note")]),
         (said("Residual connections"), [said("adds the input of a block to its output")],
-         [(said("He et al. (2016)"), "note")]),
+         [("He et al. (2016)", "note")]),
         ("Learning-rate schedules", [("another formula in ", "pre_update_params")],
-         [(said("Loshchilov and Hutter (2017)"), "note")]),
+         [("Loshchilov and Hutter (2017)", "note")]),
         (said("Mixed precision"), [said("forward and backward passes in 16 bits")],
          [("Micikevicius et al. (2018)", "note")]),
         (said("Distributed training"), [said("every device holds a copy of the model")],
          [(said("DistributedDataParallel"), "code")]),
     ]),
     (said("New problem framings"), [
-        (said("Self-supervised learning"), [said("takes its labels from the input")],
+        (said("Self-supervised learning"), ["guesses missing words or patches"],
          [("BERT, GPT-2, Masked Autoencoders", "note")]),
-        (said("Transfer learning"), [said("a pretrained network")], [(said("LoRA (Hu et al., 2022)"), "note")]),
-        (said("Reinforcement learning"), [said("no labels; reward-weighted gradients")],
+        (said("Transfer learning"), [said("a pretrained network")], [("LoRA (Hu et al., 2022)", "note")]),
+        (said("Reinforcement learning"), ["no labels; reward-weighted gradients"],
          [("Sutton and Barto (2018)", "note")]),
-        (said("Diffusion models"), [said("a denoising objective")], [(said("Ho, Jain and Abbeel (2020)"), "note")]),
+        (said("Diffusion models"), ["a denoising objective"], [(said("Ho, Jain and Abbeel (2020)"), "note")]),
     ]),
 ]
-# the wording that is split over lines or joined from several places of the post
-said("one filter's weights reused at every position of a grid",
-     "one layer's weights reused at every timestep, with a carried state",
-     "every position reads every other, weighted by a softmax of scores",
-     "another formula in pre_update_params", "Learning-rate schedules beyond",
-     "Micikevicius et al., 2018", "Sutton and Barto", "MIT Press, 2018", "BERT", "GPT-2", "Masked Autoencoders", "Karpathy", "Let's build GPT",
-     "the networks, losses and optimisers stay",
+# the works, as the sections name them, and the wording the short forms stand for
+said("LeCun, Bottou, Bengio and Haffner (1998)", "Hochreiter and Schmidhuber, 1997", "Vaswani et al., 2017",
+     "Ioffe and Szegedy, 2015", "He, Zhang, Ren and Sun (2016)", "Loshchilov and Hutter, 2017",
+     "Micikevicius et al., 2018", "Hu et al., 2022", "Sutton and Barto", "2nd edition, 2018", "BERT", "GPT-2",
+     "masked autoencoders", "Karpathy", "Let's build GPT", "another formula in pre_update_params",
+     "reward-weighted gradients", "a denoising objective", "the networks, losses and optimisers stay",
      "Convolutional Neural Networks from Scratch", "Recurrent Neural Networks from Scratch")
 assert "### 3.3. Learning-rate schedules" in RAW and "### 4.2. Transfer learning and fine-tuning" in RAW
 assert [len(c[1]) for c in COLS] == [3, 5, 4]
 
 fig = Figure(
-    "01-whats-next-map", "Everything after this series is an addition",
+    "01-whats-next-map", "Twelve additions to the network you have built",
     "Three columns of cards. New layer types: convolutional layers, one filter's weights reused at every "
     "position of a grid, LeCun et al. (1998) and our CNN series; recurrent layers, one layer's weights reused at "
     "every timestep with a carried state, Hochreiter and Schmidhuber (1997) and our RNN series; attention and "
@@ -86,8 +83,8 @@ fig = Figure(
     "Szegedy (2015); residual connections, adds the input of a block to its output, He et al. (2016); "
     "learning-rate schedules, another formula in pre_update_params, Loshchilov and Hutter (2017); mixed precision, "
     "forward and backward passes in 16 bits, Micikevicius et al. (2018); distributed training, every device holds a "
-    "copy of the model, DistributedDataParallel. New problem framings: self-supervised learning, takes its labels "
-    "from the input, BERT, GPT-2 and Masked Autoencoders; transfer learning, a pretrained network, LoRA (Hu et al., "
+    "copy of the model, DistributedDataParallel. New problem framings: self-supervised learning, guesses missing "
+    "words or patches, BERT, GPT-2 and Masked Autoencoders; transfer learning, a pretrained network, LoRA (Hu et al., "
     "2022); reinforcement learning, no labels and reward-weighted gradients, Sutton and Barto (2018); diffusion models, a "
     "denoising objective, Ho, Jain and Abbeel (2020); and a dashed slot: the networks, losses and optimisers stay.",
     subtitle="What sections 2 to 4 add to the forward pass, backward pass and optimiser step of posts 01 to 34.",
