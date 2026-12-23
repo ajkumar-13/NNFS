@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-025",
+  "questions": [
+    {
+      "id": "nn-025-q26",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o3"
+      ],
+      "section": "4",
+      "est_minutes": 15,
+      "tags": [
+        "effective-rate",
+        "cumulative-sum"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The gradients of a run have been saved in an array `gradients` of shape (updates, parameters): row 0 belongs to the first update. Write `rates_from_history(gradients, alpha, decay=0.0, epsilon=1e-7)`. It returns an array of the same shape with the effective learning rate that AdaGrad used for each parameter at each update. The schedule is that of post 23, with $t = 0$ in the first row. Do not change the array you are given.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef rates_from_history(gradients, alpha, decay=0.0, epsilon=1e-7):\n    \"\"\"Return the effective learning rate of every parameter after every update, shape (updates, parameters).\"\"\"\n    # TODO: one cache per column, and one scheduled rate per row\n    pass\n",
+      "solution": "import numpy as np\n\n\ndef rates_from_history(gradients, alpha, decay=0.0, epsilon=1e-7):\n    \"\"\"Return the effective learning rate of every parameter after every update, shape (updates, parameters).\"\"\"\n    cache = np.cumsum(np.square(gradients, dtype=float), axis=0)     # row t includes the gradient of row t\n    t = np.arange(len(gradients)).reshape(-1, 1)                     # one schedule value per row\n    scheduled = alpha / (1.0 + decay * t)\n    return scheduled / (np.sqrt(cache) + epsilon)\n",
+      "tests": "history = np.array([[0.5, 3.0, 0.0], [0.0, 4.0, 0.0], [1.2, 0.0, 2.0]])\nsaved = history.copy()\n\nplain = rates_from_history(history, 1.0)\nassert plain.shape == (3, 3), \"one row per update and one column per parameter\"\nassert abs(plain[0, 0] - 2.0) < 1e-5, \"the gradient of an update already counts in its own rate\"\nassert np.allclose(plain[:, 0], [2.0, 2.0, 1 / 1.3], atol=1e-5), \"a zero gradient leaves the rate as it is\"\nassert np.allclose(plain[:, 1], [1 / 3, 0.2, 0.2], atol=1e-5), \"add up the squares: 9, then 9 + 16\"\nassert np.allclose(plain[:2, 2], 1e7), \"without any gradient so far, the rate is alpha / epsilon\"\n\ndecayed = rates_from_history(history, 0.6, decay=0.5)\nassert np.allclose(decayed[:, 1], [0.6 / 3, 0.4 / 5, 0.3 / 5], atol=1e-6), \"the schedule gives 0.6, 0.4 and 0.3\"\n\nwide = rates_from_history(np.array([[1.0]]), 1.0, epsilon=1.0)\nassert abs(wide[0, 0] - 0.5) < 1e-12, \"epsilon stands beside the root, not under it\"\nwhole = rates_from_history(np.array([[3], [4]]), 1.0)\nassert np.allclose(whole[:, 0], [1 / 3, 0.2], atol=1e-5), \"whole-number gradients must work, too\"\nassert np.array_equal(history, saved), \"do not change the gradients\"\nprint(\"all rates_from_history checks passed\")\n",
+      "expected_output": "all rates_from_history checks passed\n",
+      "explanation": "Sections 2 and 4: the cache after an update is the running sum of the squared gradients of that parameter, which `np.cumsum` along the updates gives for all of them at once. The scheduled rate is the same for a whole row. Without a decay, no column of the result ever rises. With one, every column falls at each update, even where the gradient is zero.",
+      "hints": [
+        "The cache after each update is a running sum. Along which axis?",
+        "The schedule has one value per row. Give it the shape (updates, 1), so that it is broadcast over the parameters."
+      ]
+    }
+  ]
+}

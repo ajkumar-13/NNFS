@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="nn-03-spiral-run-title" aria-describedby="nn-03-spiral-run-desc">
 <title id="nn-03-spiral-run-title">A violent start, then rates that only fall</title>
-<desc id="nn-03-spiral-run-desc">Two charts of the documented run on seed 0, learning rate 1 and decay 10 to the minus 4, on one logarithmic epoch axis from 1 to 10,000; epoch 0, with the loss 1.0986 and a median rate of 10,685, lies left of it. Top, the loss: 6.2613 at epoch 1 and 9.9083 at epoch 2, back to 1.1331 at epoch 10, when 32 of the 64 hidden neurons are dead, then falling below ln 3 to 0.3847 at epoch 10,000. Bottom, the effective rates of the 387 parameters after each epoch's update on a logarithmic axis: the median falls from 18.42 at epoch 1 to 1.20 and the smallest from 1.171 to 0.045. At epoch 10,000 the 204 parameters of dead neurons have a median rate of 3.71 and the other 183 one of 0.41. Dots mark the epochs the script prints.</desc>
+<desc id="nn-03-spiral-run-desc">Two charts of the documented run on seed 0, learning rate 1 and decay 10 to the minus 4, on one logarithmic epoch axis from 1 to 10,000; epoch 0, with the loss 1.0986 and a median rate of 10,685, lies left of it. Top, the loss: 6.2613 at epoch 1 and 9.9083 at epoch 2, back to 1.1331 at epoch 10, when 32 of the 64 hidden neurons are dead, then falling below ln 3 to 0.3847 at epoch 10,000. Bottom, the effective rates of the 387 parameters after each epoch's update on a logarithmic axis: the median falls from 18.42 at epoch 1 to 1.20 and the smallest from 1.171 to 0.045. Dots mark the epochs the script prints.</desc>
 <style>
   :root {
     --nn-bg: #FAFAF7;
@@ -289,17 +289,5 @@
 <g data-grid="skip">
 <text x="724" y="581.6" class="t-note f-ink-muted" data-w="101">smallest, 0.045</text>
 </g>
-<g data-grid="skip">
-<path d="M712,478.68 L718,484.68 L712,490.68 L706,484.68 Z" class="nofill s-ink w15"/>
-</g>
-<g data-grid="skip">
-<path d="M712,524.62 L718,530.62 L712,536.62 L706,530.62 Z" class="nofill s-ink w15"/>
-</g>
-<g data-grid="skip">
-<text x="724" y="489.68" class="t-note" data-w="175">204 of dead neurons, 3.71</text>
-</g>
-<g data-grid="skip">
-<text x="724" y="535.62" class="t-note" data-w="127">the other 183, 0.41</text>
-</g>
-<text x="40" y="684" class="t-note" data-w="627">Dots: the epochs the script prints. Diamonds: the medians of the two groups at epoch 10,000.</text>
+<text x="40" y="684" class="t-note" data-w="227">Dots: the epochs the script prints.</text>
 </svg>

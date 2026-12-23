@@ -51,7 +51,7 @@ for t in TS:
     assert abs(r - rate(G0, t)) < 1e-9 and abs(r - 2 / np.sqrt(t)) < 1e-9
     assert abs(d - DIST[t - 1]) < 1e-4 * d                        # the class moves exactly the sum of the steps
 assert f"{0.5 * 10000:,.0f}" == "5,000" and "moves 0.5 at every step, 5,000 in all" in INDEX
-assert abs(DIST[-1] - 2 * np.sqrt(10000)) < 2                     # "approaches 2 sqrt(t)"
+assert abs(DIST[-1] - 2 * np.sqrt(10000)) < 2                     # "grows like 2 sqrt(t)"
 
 # -- the two parameters of section 3: |g| = 2.0 and 0.2 after 1,000 updates
 SNAP = {}
@@ -62,7 +62,7 @@ for g in (2.0, 0.2):
     SNAP[g] = (cache, 1 / np.sqrt(cache))
 assert (f"{SNAP[2.0][0]:,.0f}", f"{SNAP[0.2][0]:,.0f}", f"{SNAP[2.0][1]:.3g}", f"{SNAP[0.2][1]:.3g}") == \
        ("4,000", "40", "0.0158", "0.158")
-assert "hold caches of 4,000 and 40 after 1,000 updates and effective rates of 0.0158 and 0.158" in INDEX
+assert "at update 1,000 the caches are 40 and 4,000 and the rates 0.158 and 0.0158" in INDEX   # the alt text
 
 
 def absg(v):
@@ -70,7 +70,7 @@ def absg(v):
 
 
 fig = Figure(
-    "02-constant-gradient", rich("Every effective rate falls as 1/√", var("t")),
+    "02-constant-gradient", rich("Steady gradient: rates fall as 1/√", var("t")),
     "Two log-log charts over 1 to 10,000 updates with a learning rate of 1. Left, the effective learning rate "
     "alpha over the root of the cache for three constant gradients: for 0.2 it falls from 5 to 0.05, for 0.5 from 2 "
     "to 0.02, for 2.0 from 0.5 to 0.005, three parallel lines. Dots on the 0.5 line at the updates of section 3's "
@@ -118,5 +118,5 @@ ax.text(1e4, 0.5e4, num(5000), "note", color="ink-muted", dx=12, dy=9)
 ax.text(1e4, DIST[-1], "AdaGrad,", "note", dx=12, dy=-11)
 ax.text(1e4, DIST[-1], f"{TABLE[10000][2]:.2f}", "note", dx=12, dy=9)
 
-fig.caption("Dots: section 3's table; triangle and square: update 1,000. A hundred times the updates buy ten times the distance.")
+fig.caption("Dots: section 3's table; triangle and square: update 1,000.")
 fig.write()

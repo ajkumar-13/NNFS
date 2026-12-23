@@ -58,7 +58,6 @@ assert (f"after 100 steps w1 = {AG[100, 0]:.6f}, w2 = {AG[100, 1]:.6f}, caches {
         f"and {AG_LAYER.weight_cache[0, 1]:.4g}") in INDEX
 assert (f"{GD[100, 0]:.4f}", f"{GD[100, 1]:.4g}", f"{AG[100, 0]:.6f}") == ("0.8186", "2.037e-10", "0.027387")
 assert (f"{GD[1, 1]:.4g}", f"{AG[10, 0]:.4f}") == ("0.8", "0.5537")           # the two notes
-assert round(100 * (1 - GD[100, 0])) == 18                        # "w1 has covered 18 percent of its way"
 assert np.max(np.abs(AG[:, 0] - AG[:, 1])) < 1e-5                 # the two AdaGrad weights travel together
 C1, C2 = f"{AG_LAYER.weight_cache[0, 0]:.4g}", f"{AG_LAYER.weight_cache[0, 1]:.4g}"
 assert (C1, C2) == ("0.004011", "40.11")

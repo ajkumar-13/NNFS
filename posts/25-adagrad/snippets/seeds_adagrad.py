@@ -1,7 +1,7 @@
-"""Post 25, section 7: the documented AdaGrad setting on five seeds.
+"""AdaGrad on seeds 0 to 4, with the setting of the post. Takes 35 to 50 seconds.
 
-Needs NumPy and the nnfs package. The classes and the training loop are imported from adagrad.py
-in the same directory. Five full runs of 10,001 epochs: 35 to 50 seconds.
+Each seed draws its own spiral points and its own starting weights, and trains for 10,001 epochs. Compare
+the rows with those of gradient descent and of momentum, and look at the dead neurons.
 """
 import sys
 

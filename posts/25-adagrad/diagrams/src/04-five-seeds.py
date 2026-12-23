@@ -41,8 +41,8 @@ assert all(a > s for a, s in zip(ACC["adagrad"], ACC["sgd"]))                  #
 assert [a > m for a, m in zip(ACC["adagrad"], ACC["momentum"])] == [False, True, True, True, False]
 assert (f"{min(ACC['adagrad']):.1f}", f"{max(ACC['adagrad']):.1f}") == ("75.7", "92.7")
 assert f"{ACC['momentum'][0] - ACC['adagrad'][0]:.1f}" == "11.7"
-assert "Seed 0 alone would say that AdaGrad loses to momentum by 11.7 points; five seeds do not support that" in INDEX
-assert "AdaGrad's accuracies lie between 75.7 and 92.7 percent and momentum's between 68.7 and 98.0" in INDEX
+assert "On seed 0, AdaGrad is 11.7 points behind" in INDEX
+assert "between 68.7 and 98.0 percent, and those of AdaGrad between 75.7 and 92.7" in INDEX
 
 def pct(n):
     v = [f"{a:.1f}" for a in ACC[n]]

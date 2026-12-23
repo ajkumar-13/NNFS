@@ -1,10 +1,10 @@
-"""Post 25, section 10: four ways to get AdaGrad wrong, each measured.
+"""Four ways to get AdaGrad wrong. None of them stops the program. Takes about 10 seconds.
 
-Contents: epsilon moved inside the square root; epsilon set to zero; the cache zeroed on every
-call; and the square root left out. Each mistake is a subclass that changes only update_params.
+Epsilon moves under the square root; epsilon is zero; the cache is emptied on every call; and the square
+root is left out. Each mistake is a small class of its own that changes only update_params.
 
-Needs NumPy and the nnfs package. The classes and the training loop are imported from adagrad.py
-in the same directory. Seeded; about 10 seconds.
+Look at the first step of a parameter: in the correct class it is as long as the learning rate, whatever
+the gradient is. Then see what each mistake does to the training of the spiral network.
 """
 import sys
 import warnings

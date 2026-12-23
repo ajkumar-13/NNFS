@@ -102,8 +102,7 @@ fig = Figure(
     "the loss: 6.2613 at epoch 1 and 9.9083 at epoch 2, back to 1.1331 at epoch 10, when 32 of the 64 hidden "
     "neurons are dead, then falling below ln 3 to 0.3847 at epoch 10,000. Bottom, the effective rates of the 387 "
     "parameters after each epoch's update on a logarithmic axis: the median falls from 18.42 at epoch 1 to 1.20 "
-    "and the smallest from 1.171 to 0.045. At epoch 10,000 the 204 parameters of dead neurons have a median "
-    "rate of 3.71 and the other 183 one of 0.41. Dots mark the epochs the script prints.",
+    "and the smallest from 1.171 to 0.045. Dots mark the epochs the script prints.",
     subtitle=rich("Seed 0, ", var("α"), " = 1, decay ", sup("10", num(-4), italic=False),
                   ". Epoch 0, loss 1.0986 and median rate 10,685, lies left of the axes."),
     height=720, data_w=True)
@@ -137,10 +136,6 @@ ax.text(1, MEDIAN[1], "median of 387, 18.42", "note", dx=12, dy=-6)
 ax.text(1, SMALLEST[1], "smallest, 1.171", "note", color="ink-muted", dx=12, dy=-8)
 ax.text(1e4, MEDIAN[10000], "median of 387, 1.20", "note", dx=12, dy=5)
 ax.text(1e4, SMALLEST[10000], "smallest, 0.045", "note", color="ink-muted", dx=12, dy=5)
-ax.point(1e4, SPLIT[10000][1], "diamond", "ink", size=10, hollow=True)
-ax.point(1e4, SPLIT[10000][3], "diamond", "ink", size=10, hollow=True)
-ax.text(1e4, SPLIT[10000][1], "204 of dead neurons, 3.71", "note", dx=12, dy=5)
-ax.text(1e4, SPLIT[10000][3], "the other 183, 0.41", "note", dx=12, dy=5)
 
-fig.caption("Dots: the epochs the script prints. Diamonds: the medians of the two groups at epoch 10,000.")
+fig.caption("Dots: the epochs the script prints.")
 fig.write()

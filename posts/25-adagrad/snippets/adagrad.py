@@ -1,11 +1,15 @@
-"""Post 25, sections 1 to 8: Optimizer_Adagrad, three small examples, and the documented spiral run.
+"""AdaGrad: a learning rate of its own for every parameter. Takes about 7 seconds.
 
-Contents: the classes of posts 16 and 19 and the Optimizer_SGD of post 24, unchanged; the new
-Optimizer_Adagrad; the training loop as one function; a two-parameter loss under gradient descent
-and under AdaGrad; a constant gradient followed for 10,000 steps; a frequent and a rare
-parameter; and the documented run, with the cache and the effective rate printed along the way.
+First three small examples. A loss with two weights, whose gradients differ by a factor of 100, is
+minimised by gradient descent and by AdaGrad: compare how far w1 and w2 get. Then one parameter receives
+the same gradient 10,000 times, and we follow its cache G and the distance it moves. Then one parameter
+receives a gradient at every update and another at every hundredth.
 
-Needs NumPy and the nnfs package. Every run is seeded.
+At the end comes the spiral network on seed 0. Look at three things in its table: the loss in the first
+rows, the column of dead neurons, and the rates, which only fall. The last two lines separate the
+parameters of dead neurons from the others.
+
+The layers and the loss are the ones built earlier in the series. The other scripts import from this one.
 """
 from types import SimpleNamespace
 

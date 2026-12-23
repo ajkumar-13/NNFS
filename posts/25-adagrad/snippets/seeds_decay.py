@@ -1,7 +1,8 @@
-"""Post 25, section 6: AdaGrad with ten times the documented decay, on the same five seeds.
+"""AdaGrad with ten times the decay of the post, on seeds 0 to 4. Takes 35 to 50 seconds.
 
-Needs NumPy and the nnfs package. The classes and the training loop are imported from adagrad.py
-in the same directory. Five full runs of 10,001 epochs: 35 to 50 seconds.
+The first two lines show how much of the learning rate each decay leaves at the last epoch, before the
+cache lowers it further. Compare the final losses with those of the milder decay: some are higher and some
+are lower.
 """
 import sys
 

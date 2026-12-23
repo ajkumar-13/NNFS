@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-02-constant-gradient-title" aria-describedby="nn-02-constant-gradient-desc">
-<title id="nn-02-constant-gradient-title">Every effective rate falls as 1/√t</title>
+<title id="nn-02-constant-gradient-title">Steady gradient: rates fall as 1/√t</title>
 <desc id="nn-02-constant-gradient-desc">Two log-log charts over 1 to 10,000 updates with a learning rate of 1. Left, the effective learning rate alpha over the root of the cache for three constant gradients: for 0.2 it falls from 5 to 0.05, for 0.5 from 2 to 0.02, for 2.0 from 0.5 to 0.005, three parallel lines. Dots on the 0.5 line at the updates of section 3's table, 2, 1.4142, 0.6325, 0.2, 0.0632 and 0.02; at update 1,000 the parameter with gradient 0.2 has a cache of 40 and a rate of 0.158, the one with 2.0 a cache of 4,000 and a rate of 0.0158. Right, for the gradient 0.5, the distance moved: AdaGrad 1.00, 1.71, 5.02, 18.59, 61.80 and 198.54, gradient descent 0.5 per step, 5,000 after 10,000 updates.</desc>
 <style>
   :root {
@@ -140,7 +140,7 @@
 <clipPath id="nn-02-constant-gradient-clip-2"><rect x="546" y="154" width="252" height="268"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="390">Every effective rate falls as 1/√<tspan class="i">t</tspan></text>
+<text x="40" y="48" class="t-title" data-w="409">Steady gradient: rates fall as 1/√<tspan class="i">t</tspan></text>
 <text x="40" y="76" class="t-subtitle" data-w="664"><tspan class="i">α</tspan> = 1. Left: the effective rate for three gradient sizes. Right: the distance moved for |<tspan class="i">g</tspan>| = 0.5.</text>
 <text x="40" y="120" class="t-head" data-w="227">Effective learning rate <tspan class="i">α</tspan>/√<tspan class="i">G</tspan></text>
 <g data-grid="skip">
@@ -257,5 +257,5 @@
 <g data-grid="skip">
 <text x="804" y="256.15" class="t-note" data-w="45">198.54</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="770">Dots: section 3's table; triangle and square: update 1,000. A hundred times the updates buy ten times the distance.</text>
+<text x="40" y="504" class="t-note" data-w="387">Dots: section 3's table; triangle and square: update 1,000.</text>
 </svg>

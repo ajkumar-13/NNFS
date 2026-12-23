@@ -1,7 +1,7 @@
-"""Post 25, section 7: the momentum run of post 24 on the same five seeds.
+"""Gradient descent with decay and momentum on seeds 0 to 4, for the comparison with AdaGrad. Takes 35 to 50 seconds.
 
-Needs NumPy and the nnfs package. The classes and the training loop are imported from adagrad.py
-in the same directory. Five full runs of 10,001 epochs: 35 to 50 seconds.
+The data and the starting weights of each seed are the same as in the AdaGrad runs. Look at how far apart
+the five accuracies lie.
 """
 import sys
 
