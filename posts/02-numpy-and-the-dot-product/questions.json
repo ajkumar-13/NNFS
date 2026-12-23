@@ -18,7 +18,7 @@
         "layer"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "`W` has shape $(5, 3)$ and `x` has shape $(3,)$. Which neural-network computation does `np.dot(W, x)` carry out, before any bias is added?",
       "select": "single",
       "options": [
@@ -38,7 +38,7 @@
           "key": "c",
           "text": "A layer of 3 neurons on a batch of 5 samples; the result has shape $(5, 3)$.",
           "correct": false,
-          "feedback": "A batch needs a 2-D second argument holding several samples. A 1-D `x` is a single sample, so the result is 1-D."
+          "feedback": "Here `x` is 1-D, so it is a single sample, and the result is 1-D."
         },
         {
           "key": "d",
@@ -47,7 +47,7 @@
           "feedback": "That reads the shape backwards. The size that meets the 3 entries of `x` is the last axis of `W`; the 5 rows are the neurons and survive into the result."
         }
       ],
-      "explanation": "Section 3's table lists the matrix by vector form: shapes $(m, n)$ and $(n,)$ give $(m,)$, one dot product per row of the matrix, which is a layer of $m$ neurons on one sample. Here $m = 5$ and $n = 3$, so the call returns the five weighted sums of a 5-neuron layer.",
+      "explanation": "This is the matrix by vector form in the table of section 3. Shapes $(m, n)$ and $(n,)$ give $(m,)$, one dot product per row of the matrix, which is a layer of $m$ neurons on one sample. Here $m = 5$ and $n = 3$, so the call returns the five weighted sums of a 5-neuron layer.",
       "hints": [
         "Count the axes of each argument first, then find the two sizes that must be equal."
       ]
@@ -118,7 +118,7 @@
         "timing"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "prompt": "Suppose the last line of the script is changed to `compare(500, 20, 30, loop_repeats=3, dot_repeats=20)`. Inside `compare`, the call `np.dot(X, W.T)` then receives `X` of shape $(500, 20)$, one row per sample, and `W` of shape $(30, 20)$, one row per neuron. Give the number of rows and of columns of its result, the number of dot products that one call computes, and the multiply-add count the script prints for this case.",
       "stimulus": {
         "kind": "code",
@@ -155,7 +155,7 @@
         ]
       },
       "precision_note": "Closed form: the batch form returns $(N, m) = (500, 30)$, one dot product per entry, each over $n = 20$ terms. Running `snippets/loop_vs_dot.py` with that last line prints `300,000 multiply-adds`.",
-      "explanation": "The call is the batch form: $(500, 20) \\cdot (20, 30) \\to (500, 30)$, one row per sample and one column per neuron. Every entry is one dot product, so there are $500 \\cdot 30 = 15{,}000$ of them, each a sum of 20 products, $300{,}000$ multiply-adds in all, which is the product of the three sizes that the script prints. Section 10 reports that on the script's own large case nested Python loops took about a thousand times as long as the one `np.dot` call. A fair timing uses plain NumPy, as the script does: the `nnfs.init()` call of later posts wraps `np.dot` so that its arguments are converted to float64 and its result to float32, which adds to the measured time.",
+      "explanation": "The call is the batch form: $(500, 20) \\cdot (20, 30) \\to (500, 30)$, one row per sample and one column per neuron. Every entry is one dot product, so there are $500 \\cdot 30 = 15{,}000$ of them, each a sum of 20 products, $300{,}000$ multiply-adds in all, which is the product of the three sizes that the script prints. Section 10 reports that on the script's own large case nested Python loops took about a thousand times as long as the one `np.dot` call.",
       "hints": [
         "The batch form returns one row per sample and one column per neuron.",
         "Each entry of the result is one dot product over the shared axis of length 20."
@@ -323,7 +323,7 @@
         "valueerror"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "The last line of this code raises. Name the exception class, and give the two sizes that failed to match.",
       "stimulus": {
         "kind": "code",
@@ -336,7 +336,7 @@
           "^(?![\\s\\S]*\\b(?:not|no|never|isn't|is\\s+not|rather\\s+than|instead\\s+of)\\s+(?:an?\\s+|the\\s+)?`?value\\s*error)(?![\\s\\S]*\\bno\\s+(?:error|exception)\\b)(?![\\s\\S]*\\b(?:does\\s+not|doesn't|won't|will\\s+not|would\\s+not|wouldn't)\\s+raise)(?![\\s\\S]*value\\s*error`?\\s+(?:is|was|will\\s+be|would\\s+be)\\s*(?:not|never)\\s+(?:be\\s+)?(?:raised|thrown))(?![\\s\\S]*value\\s*error`?\\s+(?:isn't|wasn't|won't\\s+be|wouldn't\\s+be)\\s+(?:raised|thrown))(?!(?:(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b)|(?!(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b))[\\s\\S])*?\\b(?:5|five)\\b(?:(?:\\s+\\w+){0,2}?\\s*(?:!=|<>|=/=|vs\\.?|versus|against)|\\s*(?:and|&|with|/))\\s*(?:the\\s+)?\\b(?:3|three)\\b)(?!(?:(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b)|(?!(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b))[\\s\\S])*?\\b(?:3|three)\\b(?:(?:\\s+\\w+){0,2}?\\s*(?:!=|<>|=/=|vs\\.?|versus|against)|\\s*(?:and|&|with|/))\\s*(?:the\\s+)?\\b(?:5|five)\\b)(?!(?:(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b)|(?!(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b))[\\s\\S])*?\\b(?:5|five)\\b[^.;:\\n0-9]{0,30}?(?:(?:not|n't)\\s+(?:equal|match|the\\s+same|agree)|differs?\\b|mismatch))(?![\\s\\S]*(?:not|n't)\\s+(?:equal|match)\\s+(?:to\\s+)?(?:the\\s+)?\\b(?:5|five)\\b)(?=[\\s\\S]*value\\s*error)(?=(?:(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b)|(?!(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b))[\\s\\S])*?\\b(?:4|four)\\b)(?=(?:(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b)|(?!(?:[(\\[]\\s*\\d+\\s*,\\s*\\d+\\s*[)\\]]|\\b\\d+\\s*(?:x|\\*|by)\\s*\\d+\\b))[\\s\\S])*?\\b(?:3|three)\\b)"
         ]
       },
-      "explanation": "The call is $(5, 4) \\cdot (3, 4)$: the last axis of `X` has size 4 and the first axis of `W` has size 3, so the inner sizes do not match and NumPy raises `ValueError: shapes (5,4) and (3,4) not aligned: 4 (dim 1) != 3 (dim 0)`. Section 7 gives the cure, `np.dot(X, W.T)`, which is $(5, 4) \\cdot (4, 3) \\to (5, 3)$, and section 11 reads the same message for the post's pair of $(3, 4)$ arrays.",
+      "explanation": "The call is $(5, 4) \\cdot (3, 4)$: the last axis of `X` has size 4 and the first axis of `W` has size 3, so the inner sizes do not match and NumPy raises `ValueError: shapes (5,4) and (3,4) not aligned: 4 (dim 1) != 3 (dim 0)`. Section 7 gives the cure, `np.dot(X, W.T)`, which is $(5, 4) \\cdot (4, 3) \\to (5, 3)$, and quotes the same message for two arrays of shape $(3, 4)$.",
       "hints": [
         "Compare the last size of the first shape with the first size of the second."
       ]
@@ -350,7 +350,7 @@
         "o2",
         "o4"
       ],
-      "section": "11",
+      "section": "7",
       "est_minutes": 4,
       "tags": [
         "square-layer",
@@ -358,7 +358,7 @@
         "transpose"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A layer has 4 neurons with 4 inputs each, so its weights `W` have shape $(4, 4)$, one row per neuron, and `W` is not symmetric. The batch `X` has shape $(10, 4)$, one row per sample. A developer writes `np.dot(X, W)`, forgetting the transpose. What happens?",
       "select": "single",
       "options": [
@@ -387,7 +387,7 @@
           "feedback": "The result takes the outer sizes in order, 10 then 4. A $(4, 10)$ result would come from `np.dot(W, X.T)`."
         }
       ],
-      "explanation": "Section 11 runs this case with a $3 \\times 3$ weight matrix: for the sample $(1, 0, 0)$ the call with the transpose returns every neuron's first weight, the call without it returns neuron 1's three weights, and neither raises. The shape rule only compares inner sizes, and for a square `W` they match in both layouts, so `np.dot(X, W)` computes $\\mathbf{X}\\mathbf{W}$ where the layer needs $\\mathbf{X}\\mathbf{W}^\\top$. Only a check on values, or a test with a non-square layer, exposes the mistake.",
+      "explanation": "Section 7 runs this case with a $3 \\times 3$ weight matrix and the sample $(1, 0, 0)$. With the transpose, the call returns the first weight of every neuron. Without it, the call returns the three weights of neuron 1. Neither raises an error. The shape rule only compares inner sizes, and for a square `W` they match in both layouts, so `np.dot(X, W)` computes $\\mathbf{X}\\mathbf{W}$ where the layer needs $\\mathbf{X}\\mathbf{W}^\\top$. Only a check on values, or a test with a non-square layer, exposes the mistake.",
       "hints": [
         "Apply the inner-size test to $(10, 4)$ and $(4, 4)$ before deciding whether anything is raised.",
         "Entry $(i, j)$ of the result pairs row $i$ of `X` with column $j$ of `W`; ask whose weights a column of `W` holds."
@@ -458,7 +458,7 @@
         "silent-bug"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "`inputs` and `weights` both have shape $(3, 4)$: 3 samples of 4 features, and 3 neurons of 4 inputs. What do `np.dot(inputs, weights)` and `inputs * weights` each do?",
       "select": "single",
       "options": [
@@ -487,7 +487,7 @@
           "feedback": "In NumPy `*` between arrays is always element-wise. Matrix multiplication is `np.dot`, `np.matmul` or `@`."
         }
       ],
-      "explanation": "Section 3.1 separates the two operations: `np.dot` contracts the last axis of the first argument with the first axis of the second, so $(3, 4)$ with $(3, 4)$ fails on inner sizes 4 and 3, while `*` multiplies matching positions and accepts two equal shapes. Section 11 runs both on the post's arrays: `np.dot(inputs, weights)` raises and `inputs * weights` returns a $(3, 4)$ array without complaint, which is what makes the second mistake harder to find.",
+      "explanation": "Section 3.1 separates the two operations. `np.dot` pairs the last axis of the first argument with the first axis of the second, so $(3, 4)$ with $(3, 4)$ fails on the inner sizes 4 and 3. `*` multiplies matching positions and accepts two equal shapes, so it returns a $(3, 4)$ array without complaint. That makes the second mistake harder to find.",
       "hints": [
         "Ask what each operation requires of the two shapes: equal inner sizes, or equal (broadcastable) shapes."
       ]
@@ -560,7 +560,7 @@
         "shape-diary"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "Match each call to what it computes. `w` and `x` have shape $(n,)$; `W` has shape $(m, n)$, one row per neuron; `X` has shape $(N, n)$, one row per sample; $N$, $m$ and $n$ are all different.",
       "left": [
         {
@@ -621,67 +621,9 @@
         "d": "s",
         "e": "t"
       },
-      "explanation": "Section 9's shape diary lists the first three: two vectors give a scalar, one neuron on one sample; `np.dot(W, x)` gives $(m,)$, a layer on one sample; `np.dot(X, W.T)` gives $(N, m)$, the batch form with one row per sample. `np.dot(W, X.T)` is the neurons-first form of section 3, $(m, n) \\cdot (n, N) \\to (m, N)$, with one column per sample. `np.dot(X, w)` is the matrix by vector form read the other way: one dot product per row of `X`, so one neuron applied to every sample, shape $(N,)$. No call here multiplies position by position, and all five satisfy the shape rule.",
+      "explanation": "Section 9's shape diary lists the first three: two vectors give a scalar, one neuron on one sample; `np.dot(W, x)` gives $(m,)$, a layer on one sample; `np.dot(X, W.T)` gives $(N, m)$, the batch form with one row per sample. `np.dot(W, X.T)` is the matrix by matrix form of section 3 with the neurons first, $(m, n) \\cdot (n, N) \\to (m, N)$, with one column per sample. `np.dot(X, w)` is the matrix by vector form read the other way: one dot product per row of `X`, so one neuron applied to every sample, shape $(N,)$. No call here multiplies position by position, and all five satisfy the shape rule.",
       "hints": [
         "Work out each result shape from the inner and outer sizes, then ask what its rows and columns count."
-      ]
-    },
-    {
-      "id": "nn-002-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "3",
-      "est_minutes": 15,
-      "tags": [
-        "shape-rule",
-        "implementation"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "implement",
-      "language": "python",
-      "prompt": "Implement `dot_shape(shape_a, shape_b)`, which predicts what `np.dot` does with two arrays of the given shapes without computing any product. Each shape is a tuple of one or two positive integers. Return the shape of the result as a tuple, with `()` for a scalar, and raise `ValueError` exactly when `np.dot` would.",
-      "starter": "def dot_shape(shape_a, shape_b):\n    \"\"\"Shape of np.dot(A, B) for A of shape shape_a and B of shape shape_b.\n\n    Each shape is a tuple of one or two positive integers. Returns a tuple, () for a\n    scalar result. Raises ValueError when np.dot would refuse the two shapes.\n    \"\"\"\n    raise NotImplementedError\n",
-      "solution": "def dot_shape(shape_a, shape_b):\n    \"\"\"Shape of np.dot(A, B) for A of shape shape_a and B of shape shape_b.\n\n    Each shape is a tuple of one or two positive integers. Returns a tuple, () for a\n    scalar result. Raises ValueError when np.dot would refuse the two shapes.\n    \"\"\"\n    if shape_a[-1] != shape_b[0]:\n        raise ValueError(f\"shapes {shape_a} and {shape_b} not aligned: {shape_a[-1]} != {shape_b[0]}\")\n    return tuple(shape_a[:-1]) + tuple(shape_b[1:])\n",
-      "tests": "import itertools\n\nimport numpy as np\n\nsizes = [1, 2, 3, 4]\nshapes = [(n,) for n in sizes] + [(m, n) for m in sizes for n in sizes]\nchecked = 0\nfor shape_a, shape_b in itertools.product(shapes, repeat=2):\n    try:\n        expected = np.dot(np.zeros(shape_a), np.zeros(shape_b)).shape\n    except ValueError:\n        expected = \"ValueError\"\n    try:\n        got = dot_shape(shape_a, shape_b)\n    except ValueError:\n        got = \"ValueError\"\n    assert got == expected, f\"dot_shape({shape_a}, {shape_b}) gave {got}, np.dot gives {expected}\"\n    if expected != \"ValueError\":\n        assert isinstance(got, tuple), f\"dot_shape({shape_a}, {shape_b}) must return a tuple\"\n    checked += 1\n\nassert dot_shape((4,), (4,)) == ()\nassert dot_shape((3, 4), (4,)) == (3,)\nassert dot_shape((4,), (4, 5)) == (5,)\nassert dot_shape((3, 4), (4, 5)) == (3, 5)\nprint(f\"all {checked} shape pairs agree with np.dot\")\n",
-      "explanation": "Section 3's one rule is the whole implementation: the last axis of the first argument is contracted with the first axis of the second, so those two sizes must be equal, and the result keeps every other axis in order. For shapes of one or two axes that is `shape_a[:-1] + shape_b[1:]`, which yields `()` for two vectors, $(m,)$ for a matrix and a vector, $(p,)$ for a vector and a matrix, and $(m, p)$ for two matrices. The tests compare the function with `np.dot` on arrays of zeros for every pair of shapes with sizes 1 to 4.",
-      "hints": [
-        "Only two of the sizes ever have to be compared; find which two for each of the four combinations of 1-D and 2-D.",
-        "Once the inner sizes match, the result is what remains of the first shape followed by what remains of the second.",
-        "Tuple slicing handles the 1-D cases without a branch: a 1-D shape has nothing left once its only axis is removed."
-      ]
-    },
-    {
-      "id": "nn-002-q14",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "8",
-      "est_minutes": 10,
-      "tags": [
-        "transpose",
-        "batch",
-        "bug-fix"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "fix",
-      "language": "python",
-      "prompt": "`layer_forward(inputs, weights, biases)` should return the weighted sums of a dense layer for a batch. `inputs` holds one sample per row, shape $(N, n)$; `weights` holds one neuron per row, shape $(m, n)$; `biases` has shape $(m,)$; the result has shape $(N, m)$. Each argument may be a NumPy array or a nested Python list. The starter raises on most layers and, on a layer with as many neurons as inputs, returns wrong numbers without raising. Fix it.",
-      "starter": "import numpy as np\n\n\ndef layer_forward(inputs, weights, biases):\n    \"\"\"Weighted sums of a dense layer for a batch.\n\n    inputs: (N, n), one sample per row. weights: (m, n), one neuron per row.\n    biases: (m,). Arrays or nested lists. Returns an array of shape (N, m).\n    \"\"\"\n    return np.dot(inputs, weights) + biases\n",
-      "solution": "import numpy as np\n\n\ndef layer_forward(inputs, weights, biases):\n    \"\"\"Weighted sums of a dense layer for a batch.\n\n    inputs: (N, n), one sample per row. weights: (m, n), one neuron per row.\n    biases: (m,). Arrays or nested lists. Returns an array of shape (N, m).\n    \"\"\"\n    return np.dot(inputs, np.array(weights).T) + biases\n",
-      "tests": "import numpy as np\n\n\ndef _reference(inputs, weights, biases):\n    out = []\n    for sample in inputs:\n        row = []\n        for neuron_weights, bias in zip(weights, biases):\n            total = bias\n            for x_i, w_i in zip(sample, neuron_weights):\n                total += x_i * w_i\n            row.append(total)\n        out.append(row)\n    return np.array(out)\n\n\n# 1. The post's batch, passed as plain lists.\ninputs = [[1.0, 2.0, 3.0, 2.5], [2.0, 5.0, -1.0, 2.0], [-1.5, 2.7, 3.3, -0.8]]\nweights = [[0.2, 0.8, -0.5, 1.0], [0.5, -0.91, 0.26, -0.5], [-0.26, -0.27, 0.17, 0.87]]\nbiases = [2.0, 3.0, 0.5]\nout = layer_forward(inputs, weights, biases)\nassert np.shape(out) == (3, 3), np.shape(out)\nassert np.allclose(out, [[4.8, 1.21, 2.385], [8.9, -1.81, 0.2], [1.41, 1.051, 0.026]]), out\n\n# 2. Five samples through three neurons of four inputs: the result is (5, 3).\nrng = np.random.default_rng(2)\nX, W, b = rng.standard_normal((5, 4)), rng.standard_normal((3, 4)), rng.standard_normal(3)\nout = layer_forward(X, W, b)\nassert out.shape == (5, 3), out.shape\nassert np.allclose(out, _reference(X.tolist(), W.tolist(), b.tolist()))\n\n# 3. A square layer: a missing transpose runs here and returns wrong numbers.\nX, W, b = rng.standard_normal((6, 3)), rng.standard_normal((3, 3)), rng.standard_normal(3)\nout = layer_forward(X, W, b)\nassert out.shape == (6, 3), out.shape\nassert np.allclose(out, _reference(X.tolist(), W.tolist(), b.tolist())), \"square layer: each sample must meet the rows of the weights\"\nprint(\"all tests passed\")\n",
-      "explanation": "Section 8's batch call is `np.dot(inputs, weights.T) + biases`: the inputs lead with the sample count, so the row-per-neuron weights are transposed to bring the shared feature axis inward, $(N, n) \\cdot (n, m) \\to (N, m)$. Section 7 adds that a Python list has no `.T`, so the weights are converted with `np.array` first. The tests use the post's batch as plain lists, a $(5, 4)$ batch through 3 neurons, and a square layer, where the starter would run and return each sample dotted with the columns of the weights.",
-      "hints": [
-        "Print the two shapes that reach `np.dot` and compare the inner sizes.",
-        "The fix must also work when `weights` is a list of lists, which has no `.T` attribute."
       ]
     },
     {
@@ -742,7 +684,7 @@
         "o2",
         "o4"
       ],
-      "section": "11",
+      "section": "7",
       "est_minutes": 15,
       "tags": [
         "silent-bug",
@@ -751,7 +693,7 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "kind": "critique",
       "prompt": "A teammate argues: 'NumPy checks the shapes, so if a layer call runs, the call is right.' Critique the claim for a layer whose weights `W` have shape $(m, n)$, one row per neuron, and a batch `X` of shape $(N, n)$, one row per sample. Give two concrete situations in which a wrong call runs without an error, say what each wrong call actually computes, and name a check that would catch them.",
       "answer_length": "half a page",
@@ -774,7 +716,7 @@
           "points": 2
         }
       ],
-      "explanation": "Section 11 lists the failures that run: a square weight matrix satisfies the shape rule with or without the transpose, and `*` accepts any two equal shapes. NumPy verifies that sizes fit, never that the axes mean what the author intended. The post's defence is a value check against a dot product worked by hand and a test layer whose sizes are all different, since a shape assertion cannot see the square case.",
+      "explanation": "The post shows two failures that run. In section 7, a square weight matrix satisfies the shape rule with or without the transpose. In section 3.1, `*` accepts any two equal shapes. NumPy verifies that sizes fit, never that the axes mean what the author intended. The post's defence has two parts: compare one value with a dot product worked by hand, and test a layer whose sizes are all different. A check of the output shape cannot see the square case.",
       "hints": [
         "List what `np.dot` and `*` each require of two shapes, then look for values of $N$, $m$ and $n$ that meet the requirement by coincidence.",
         "For the square case, write entry $(i, j)$ of `np.dot(X, W)` as a sum and ask whether it uses a row or a column of `W`."
@@ -844,7 +786,7 @@
         "dense-layer"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "connects": [
         "nn-004"
       ],
@@ -876,7 +818,7 @@
           "feedback": "Right. $(N, n_\\text{inputs}) \\cdot (n_\\text{inputs}, n_\\text{neurons})$: the inner sizes already meet, so storing one column per neuron removes this post's `.T` from the forward call."
         }
       ],
-      "explanation": "Section 7 describes the two conventions: with one row per neuron the batch call needs `weights.T`, and with one column per neuron, the layout post 04 adopts, the weights already have shape $(n_\\text{inputs}, n_\\text{neurons})$ and `np.dot(X, W)` satisfies the shape rule as written. The two layouts hold the same numbers and differ by a transpose, so the result is the same $(N, n_\\text{neurons})$ array either way.",
+      "explanation": "Section 7 describes the two conventions. With one row per neuron, the batch call needs `weights.T`. With one column per neuron, the layout that post 04 adopts, the weights already have shape $(n_\\text{inputs}, n_\\text{neurons})$ and `np.dot(X, W)` satisfies the shape rule as written. The two layouts hold the same numbers and differ by a transpose, so the result is the same $(N, n_\\text{neurons})$ array either way.",
       "hints": [
         "Write the shape of `W` as post 04 stores it, then test the inner sizes of each candidate."
       ]

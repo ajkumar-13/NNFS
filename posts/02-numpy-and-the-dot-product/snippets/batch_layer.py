@@ -1,3 +1,9 @@
+"""One layer call for a whole batch: 3 samples of 4 features through 3 neurons.
+
+Each row of the output belongs to one sample and each column to one neuron. The last two lines check
+the result: sample 1 on its own gives the first row, and multiplying the other way round gives the
+same numbers with rows and columns swapped.
+"""
 import numpy as np
 
 inputs = np.array([[ 1.0,  2.0,  3.0,  2.5],     # Sample 1

@@ -1,0 +1,64 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-002",
+  "questions": [
+    {
+      "id": "nn-002-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "3",
+      "est_minutes": 15,
+      "tags": [
+        "shape-rule",
+        "implementation"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `dot_shape(shape_a, shape_b)`, which predicts what `np.dot` does with two arrays of the given shapes without computing any product. Each shape is a tuple of one or two positive integers. Return the shape of the result as a tuple, with `()` for a scalar, and raise `ValueError` exactly when `np.dot` would.",
+      "starter": "def dot_shape(shape_a, shape_b):\n    \"\"\"Shape of np.dot(A, B) for A of shape shape_a and B of shape shape_b.\n\n    Each shape is a tuple of one or two positive integers. Returns a tuple, () for a\n    scalar result. Raises ValueError when np.dot would refuse the two shapes.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "def dot_shape(shape_a, shape_b):\n    \"\"\"Shape of np.dot(A, B) for A of shape shape_a and B of shape shape_b.\n\n    Each shape is a tuple of one or two positive integers. Returns a tuple, () for a\n    scalar result. Raises ValueError when np.dot would refuse the two shapes.\n    \"\"\"\n    if shape_a[-1] != shape_b[0]:\n        raise ValueError(f\"shapes {shape_a} and {shape_b} not aligned: {shape_a[-1]} != {shape_b[0]}\")\n    return tuple(shape_a[:-1]) + tuple(shape_b[1:])\n",
+      "tests": "import itertools\n\nimport numpy as np\n\nsizes = [1, 2, 3, 4]\nshapes = [(n,) for n in sizes] + [(m, n) for m in sizes for n in sizes]\nchecked = 0\nfor shape_a, shape_b in itertools.product(shapes, repeat=2):\n    try:\n        expected = np.dot(np.zeros(shape_a), np.zeros(shape_b)).shape\n    except ValueError:\n        expected = \"ValueError\"\n    try:\n        got = dot_shape(shape_a, shape_b)\n    except ValueError:\n        got = \"ValueError\"\n    assert got == expected, f\"dot_shape({shape_a}, {shape_b}) gave {got}, np.dot gives {expected}\"\n    if expected != \"ValueError\":\n        assert isinstance(got, tuple), f\"dot_shape({shape_a}, {shape_b}) must return a tuple\"\n    checked += 1\n\nassert dot_shape((4,), (4,)) == ()\nassert dot_shape((3, 4), (4,)) == (3,)\nassert dot_shape((4,), (4, 5)) == (5,)\nassert dot_shape((3, 4), (4, 5)) == (3, 5)\nprint(f\"all {checked} shape pairs agree with np.dot\")\n",
+      "explanation": "Section 3's one rule is the whole implementation: the last axis of the first argument is contracted with the first axis of the second, so those two sizes must be equal, and the result keeps every other axis in order. For shapes of one or two axes that is `shape_a[:-1] + shape_b[1:]`, which yields `()` for two vectors, $(m,)$ for a matrix and a vector, $(p,)$ for a vector and a matrix, and $(m, p)$ for two matrices. The tests compare the function with `np.dot` on arrays of zeros for every pair of shapes with sizes 1 to 4.",
+      "hints": [
+        "Only two of the sizes ever have to be compared; find which two for each of the four combinations of 1-D and 2-D.",
+        "Once the inner sizes match, the result is what remains of the first shape followed by what remains of the second.",
+        "Tuple slicing handles the 1-D cases without a branch: a 1-D shape has nothing left once its only axis is removed."
+      ]
+    },
+    {
+      "id": "nn-002-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "8",
+      "est_minutes": 10,
+      "tags": [
+        "transpose",
+        "batch",
+        "bug-fix"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`layer_forward(inputs, weights, biases)` should return the weighted sums of a dense layer for a batch. `inputs` holds one sample per row, shape $(N, n)$; `weights` holds one neuron per row, shape $(m, n)$; `biases` has shape $(m,)$; the result has shape $(N, m)$. Each argument may be a NumPy array or a nested Python list. The starter raises on most layers and, on a layer with as many neurons as inputs, returns wrong numbers without raising. Fix it.",
+      "starter": "import numpy as np\n\n\ndef layer_forward(inputs, weights, biases):\n    \"\"\"Weighted sums of a dense layer for a batch.\n\n    inputs: (N, n), one sample per row. weights: (m, n), one neuron per row.\n    biases: (m,). Arrays or nested lists. Returns an array of shape (N, m).\n    \"\"\"\n    return np.dot(inputs, weights) + biases\n",
+      "solution": "import numpy as np\n\n\ndef layer_forward(inputs, weights, biases):\n    \"\"\"Weighted sums of a dense layer for a batch.\n\n    inputs: (N, n), one sample per row. weights: (m, n), one neuron per row.\n    biases: (m,). Arrays or nested lists. Returns an array of shape (N, m).\n    \"\"\"\n    return np.dot(inputs, np.array(weights).T) + biases\n",
+      "tests": "import numpy as np\n\n\ndef _reference(inputs, weights, biases):\n    out = []\n    for sample in inputs:\n        row = []\n        for neuron_weights, bias in zip(weights, biases):\n            total = bias\n            for x_i, w_i in zip(sample, neuron_weights):\n                total += x_i * w_i\n            row.append(total)\n        out.append(row)\n    return np.array(out)\n\n\n# 1. The post's batch, passed as plain lists.\ninputs = [[1.0, 2.0, 3.0, 2.5], [2.0, 5.0, -1.0, 2.0], [-1.5, 2.7, 3.3, -0.8]]\nweights = [[0.2, 0.8, -0.5, 1.0], [0.5, -0.91, 0.26, -0.5], [-0.26, -0.27, 0.17, 0.87]]\nbiases = [2.0, 3.0, 0.5]\nout = layer_forward(inputs, weights, biases)\nassert np.shape(out) == (3, 3), np.shape(out)\nassert np.allclose(out, [[4.8, 1.21, 2.385], [8.9, -1.81, 0.2], [1.41, 1.051, 0.026]]), out\n\n# 2. Five samples through three neurons of four inputs: the result is (5, 3).\nrng = np.random.default_rng(2)\nX, W, b = rng.standard_normal((5, 4)), rng.standard_normal((3, 4)), rng.standard_normal(3)\nout = layer_forward(X, W, b)\nassert out.shape == (5, 3), out.shape\nassert np.allclose(out, _reference(X.tolist(), W.tolist(), b.tolist()))\n\n# 3. A square layer: a missing transpose runs here and returns wrong numbers.\nX, W, b = rng.standard_normal((6, 3)), rng.standard_normal((3, 3)), rng.standard_normal(3)\nout = layer_forward(X, W, b)\nassert out.shape == (6, 3), out.shape\nassert np.allclose(out, _reference(X.tolist(), W.tolist(), b.tolist())), \"square layer: each sample must meet the rows of the weights\"\nprint(\"all tests passed\")\n",
+      "explanation": "Section 8's batch call is `np.dot(inputs, weights.T) + biases`: the inputs lead with the sample count, so the row-per-neuron weights are transposed to bring the shared feature axis inward, $(N, n) \\cdot (n, m) \\to (N, m)$. Section 7 adds that a Python list has no `.T`, so the weights are converted with `np.array` first. The tests use the post's batch as plain lists, a $(5, 4)$ batch through 3 neurons, and a square layer, where the starter would run and return each sample dotted with the columns of the weights.",
+      "hints": [
+        "Print the two shapes that reach `np.dot` and compare the inner sizes.",
+        "The fix must also work when `weights` is a list of lists, which has no `.T` attribute."
+      ]
+    }
+  ]
+}

@@ -1,3 +1,8 @@
+"""Four mistakes with np.dot. Look for the ones that raise no error.
+
+A forgotten transpose raises an error for most layers, and none when the weight matrix is square.
+The star operator runs whenever the two shapes fit. The last part compares np.dot with @.
+"""
 import numpy as np
 
 inputs = np.array([[ 1.0,  2.0,  3.0,  2.5],

@@ -1,7 +1,8 @@
 """Time one batched layer call two ways: nested Python loops and np.dot.
 
-The two results are compared before any time is reported. The times depend on the machine and
-change from run to run; what the post quotes is the size of the gap.
+The script first checks that both ways give the same numbers. Then it times a tiny layer and a large
+batch. The times change with the machine and from run to run, so look at the size of the gap, and at
+how much smaller it is for the tiny layer.
 """
 import time
 

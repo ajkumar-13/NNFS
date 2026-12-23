@@ -31,7 +31,7 @@ OUT = np.dot(X, W.T) + b
 assert np.allclose(OUT, [[4.8, 1.21, 2.385], [8.9, -1.81, 0.2], [1.41, 1.051, 0.026]])   # section 8's output
 assert X.shape == (3, 4) and W.T.shape == (4, 3) and OUT.shape == (3, 3)
 
-buf = io.StringIO()                              # the loud failure, as section 11 prints it
+buf = io.StringIO()                              # the loud failure, as section 7 quotes it
 with contextlib.redirect_stdout(buf):
     runpy.run_path(str(SNIPPETS / "silent_failures.py"))
 assert ("np.dot(inputs, weights): shapes (3,4) and (3,4) not aligned: 4 (dim 1) != 3 (dim 0)"

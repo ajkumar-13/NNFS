@@ -1,3 +1,7 @@
+"""The dot product of two vectors, in both orders and in three spellings.
+
+Every line prints 32: for two vectors, the order of the arguments does not matter.
+"""
 import numpy as np
 
 a = [1, 2, 3]

@@ -3,11 +3,11 @@ slug: 02-numpy-and-the-dot-product
 title: "02 - NumPy and the dot product"
 summary: "The three forms of np.dot, vector by vector, matrix by vector, and matrix by matrix, and the one shape rule that says which runs, whether the call succeeds, and when a batch needs the transpose."
 date: 2026-05-24
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: beginner
-reading_time: 20
+reading_time: 17
 tags: [neural-networks, from-scratch, numpy, linear-algebra, foundations]
 hero: diagrams/01-three-forms.svg
 prerequisites: [nn-001]

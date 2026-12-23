@@ -1,3 +1,8 @@
+"""A vector and a matrix, multiplied in both orders.
+
+With the square matrix B, both orders run and give different vectors. With C, which is not square,
+only one order runs, and the error message names the two sizes that failed to meet.
+"""
 import numpy as np
 
 a = np.array([1, 2, 3])

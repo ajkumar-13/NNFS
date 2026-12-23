@@ -1,3 +1,8 @@
+"""Two matrices, multiplied in both orders.
+
+Compare the shapes: the two inner sizes must be equal, and the two outer sizes form the result.
+Swapping the arguments turns a (3, 3) result into a (4, 4) one.
+"""
 import numpy as np
 
 A = np.array([[1, 2, 3, 4],
