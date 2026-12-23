@@ -1,7 +1,7 @@
-"""Post 07, section 9: each failure the post warns about, triggered on purpose.
+"""Eight mistakes with the forward pass, made on purpose.
 
-Every block prints the error message or the wrong result that the section quotes.
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Each block prints the error message or the wrong result. Look for the blocks without an error message:
+in block 1 the ReLU is skipped, and the output still looks right.
 """
 import numpy as np
 import nnfs
@@ -31,7 +31,7 @@ class Activation_Softmax:
 
 
 def build_and_run():
-    """The script of section 3 from the data line on; returns the data and the four objects."""
+    """Draw the data, build the four objects, run them, and return everything."""
     X, y = spiral_data(samples=100, classes=3)
     dense1      = Layer_Dense(2, 3)
     activation1 = Activation_ReLU()
@@ -63,6 +63,7 @@ print(f"   largest difference from the correct logits: {np.max(np.abs(skipped - 
 activation2.forward(skipped)
 print(f"   its probabilities, farthest from 1/3: {np.max(np.abs(activation2.output - 1 / 3)):.1e}",
       "| rows sum to 1:", np.allclose(np.sum(activation2.output, axis=1), 1))
+print(f"   its accuracy: {np.mean(np.argmax(activation2.output, axis=1) == y):.2f}")
 dense2.forward(activation1.output)              # restore the correct logits
 activation2.forward(dense2.output)              # and the correct probabilities
 

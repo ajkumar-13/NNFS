@@ -1,6 +1,7 @@
-"""Post 07, section 3: the complete forward pass, spiral data through Dense, ReLU, Dense, Softmax.
+"""The complete forward pass: spiral data through Dense, ReLU, Dense and Softmax.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Follow the four forward calls: each one reads the output that the object before it has stored. The script
+prints the first five rows of the result. Nothing has been trained, so look for values close to one third.
 """
 import numpy as np
 import nnfs

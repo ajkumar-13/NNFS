@@ -1,6 +1,7 @@
-"""Post 07, section 7: the same three classes wired into a deeper, wider network.
+"""The same three classes, connected to a network with two hidden layers of 64 neurons.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Compare it with the small network: 4,547 parameters instead of 21, and an untrained output that is even
+closer to one third. The column of largest entries shows why.
 """
 import numpy as np
 import nnfs

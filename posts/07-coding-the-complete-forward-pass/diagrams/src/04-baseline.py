@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/07-coding-the-complete-forward-pass/diagrams/src/04-baseline.py
 Writes posts/07-coding-the-complete-forward-pass/diagrams/04-baseline.svg.
 uniform_baseline.py is run here (runpy). The counts are tallied from its `predictions` and `y` arrays and
-asserted against its printout (block 4 and 5) and against section 5 and 8 of the text (3 of the 8 ties are class 0,
+asserted against its printout (block 4 and 5) and against section 5 of the text (3 of the 8 ties are class 0,
 99 class-2 points are predicted as class 2, 102 correct).
 """
 import contextlib
@@ -71,5 +71,5 @@ fig.text(CX, 432, f"accuracy {CORRECT / 300:.2f}", "note", anchor="end")
 fig.legend(168, 412, [dict(color=c, label=f"predicted class {k}" + (" (none)" if COUNT[:, k].sum() == 0 else "")) for k, c in enumerate(COLORS)], direction="row")
 fig.note(Box(168, 432, 0, 0), "The 8 points predicted as class 0 have three logits of exactly 0: np.argmax gives the tie "
          "to class 0.")
-fig.caption("One fixed answer for every point also scores 100 of 300.")
+fig.caption("One fixed answer for every point scores 100 of 300.")
 fig.write()

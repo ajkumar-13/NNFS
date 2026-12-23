@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-007",
+  "questions": [
+    {
+      "id": "nn-007-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "5",
+      "est_minutes": 15,
+      "tags": [
+        "baseline",
+        "row-sums",
+        "accuracy",
+        "implementation"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "prompt": "Implement `baseline_checks(probabilities, y)` for an output of shape $(N, K)$ and $N$ integer labels. It returns three things: `rows_ok`, which is true only when every entry is non-negative and every row sums to 1 within $10^{-5}$; `predictions`, the $(N,)$ array holding the index of the largest probability of each row; and `accuracy`, the fraction of rows whose prediction equals the label.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef baseline_checks(probabilities, y):\n    \"\"\"Return (rows_ok, predictions, accuracy) for an (N, K) output and N class indices.\n\n    rows_ok     : True when every entry is non-negative and every row sums to 1 within 1e-5\n    predictions : (N,) array, the index of the largest probability of each row\n    accuracy    : the fraction of rows whose prediction equals the label\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\ndef baseline_checks(probabilities, y):\n    \"\"\"Return (rows_ok, predictions, accuracy) for an (N, K) output and N class indices.\n\n    rows_ok     : True when every entry is non-negative and every row sums to 1 within 1e-5\n    predictions : (N,) array, the index of the largest probability of each row\n    accuracy    : the fraction of rows whose prediction equals the label\n    \"\"\"\n    row_sums = np.sum(probabilities, axis=1)                  # one sum per row\n    rows_ok = bool(np.all(probabilities >= 0) and np.all(np.abs(row_sums - 1) <= 1e-5))\n    predictions = np.argmax(probabilities, axis=1)            # one class index per row\n    accuracy = float(np.mean(predictions == y))\n    return rows_ok, predictions, accuracy\n",
+      "tests": "import numpy as np\n\n# 1. A well-formed output with a tie in row 1.\nprobabilities = np.array([[0.2, 0.5, 0.3],\n                          [0.4, 0.4, 0.2],\n                          [0.1, 0.1, 0.8],\n                          [0.6, 0.3, 0.1]])\ny = np.array([1, 1, 2, 2])\nrows_ok, predictions, accuracy = baseline_checks(probabilities, y)\nassert rows_ok is True or rows_ok == True, rows_ok\nassert np.shape(predictions) == (4,), np.shape(predictions)\nassert list(predictions) == [1, 0, 2, 0], predictions\nassert abs(accuracy - 0.5) < 1e-12, accuracy\n\n# 2. float32 rounding in the row sums is not a failure.\nuniform = np.full((300, 3), 1 / 3, dtype=np.float32)\nlabels = np.repeat(np.arange(3), 100)\nrows_ok, predictions, accuracy = baseline_checks(uniform, labels)\nassert rows_ok, \"row sums within 1e-5 of 1 must pass\"\nassert np.all(predictions == 0), \"an exact tie goes to the first index\"\nassert abs(accuracy - 1 / 3) < 1e-12, accuracy\n\n# 3. A softmax taken along axis 0: columns sum to 1, rows do not. Not square, on purpose.\nlogits = np.array([[0.1, 0.2, 0.3], [0.0, 0.0, 0.0], [0.3, 0.1, 0.2], [0.2, 0.2, 0.2], [0.1, 0.0, 0.1]])\nby_column = np.exp(logits) / np.sum(np.exp(logits), axis=0, keepdims=True)\nrows_ok, predictions, accuracy = baseline_checks(by_column, np.zeros(5, dtype=int))\nassert not rows_ok, \"rows that do not sum to 1 must fail\"\nassert np.shape(predictions) == (5,), \"predictions are per row even when the check fails\"\n\n# 4. Rows that sum to 1 but hold a negative entry are not probabilities.\nrows_ok, _, _ = baseline_checks(np.array([[1.2, -0.2], [0.5, 0.5]]), np.array([0, 1]))\nassert not rows_ok, \"a negative entry must fail\"\n\n# 5. A row sum that is off by 1e-3 is not rounding.\nrows_ok, _, _ = baseline_checks(np.array([[0.5, 0.501], [0.5, 0.5]]), np.array([0, 1]))\nassert not rows_ok, \"a row sum of 1.001 must fail\"\n\n# 6. Two classes, six rows: the axis must be the class axis.\nsix = np.array([[0.9, 0.1], [0.2, 0.8], [0.7, 0.3], [0.4, 0.6], [0.5, 0.5], [0.1, 0.9]])\nrows_ok, predictions, accuracy = baseline_checks(six, np.array([0, 1, 1, 1, 1, 0]))\nassert rows_ok and list(predictions) == [0, 1, 0, 1, 0, 1], predictions\nassert abs(accuracy - 0.5) < 1e-12, accuracy\n\n# 7. Every row is checked, not the rows on average: sums of 1.2 and 0.8 must fail.\nrows_ok, _, _ = baseline_checks(np.array([[0.6, 0.6], [0.4, 0.4]]), np.array([0, 1]))\nassert not rows_ok, \"each row must sum to 1, not the rows on average\"\nprint(\"all tests passed\")\n",
+      "explanation": "Section 5 computes all three in three lines: `np.sum(probabilities, axis=1)` for the row sums, `np.argmax(probabilities, axis=1)` for the predictions, and `np.mean(predictions == y)` for the accuracy. Both reductions run along `axis=1`, the class axis. The tests include a softmax taken along the wrong axis, whose rows do not sum to 1, and a `float32` uniform output, whose rounding error must not count as a failure.",
+      "hints": [
+        "Both the row sums and the predictions are reductions along the class axis, one result per row.",
+        "Compare each row sum with 1 using an absolute tolerance, and remember that a comparison of two arrays gives booleans whose mean is a fraction."
+      ]
+    },
+    {
+      "id": "nn-007-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5",
+        "o1"
+      ],
+      "section": "7",
+      "est_minutes": 20,
+      "tags": [
+        "depth",
+        "shape-continuity",
+        "extend"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "prompt": "The starter builds and runs this post's network for exactly one hidden layer. Extend `build_network(sizes)` so that a list such as `[2, 64, 64, 3]` gives one `Layer_Dense` per consecutive pair of sizes, an `Activation_ReLU` after every dense layer except the last, and an `Activation_Softmax` after the last; and extend `forward_network(network, X)` so that it runs a batch through any such list and returns the probabilities.",
+      "kind": "extend",
+      "language": "python",
+      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n\nclass Activation_ReLU:\n    def forward(self, inputs):\n        self.output = np.maximum(0, inputs)\n\n\nclass Activation_Softmax:\n    def forward(self, inputs):\n        shifted = inputs - np.max(inputs, axis=1, keepdims=True)\n        exp_values = np.exp(shifted)\n        self.output = exp_values / np.sum(exp_values, axis=1, keepdims=True)\n\n\ndef build_network(sizes):\n    \"\"\"Return the list of objects for layer sizes such as [2, 3, 3]: only one hidden layer so far.\"\"\"\n    n_inputs, n_hidden, n_classes = sizes\n    return [Layer_Dense(n_inputs, n_hidden), Activation_ReLU(),\n            Layer_Dense(n_hidden, n_classes), Activation_Softmax()]\n\n\ndef forward_network(network, X):\n    \"\"\"Run X through the objects and return the probabilities: only four objects so far.\"\"\"\n    dense1, activation1, dense2, activation2 = network\n    dense1.forward(X)\n    activation1.forward(dense1.output)\n    dense2.forward(activation1.output)\n    activation2.forward(dense2.output)\n    return activation2.output\n",
+      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n\nclass Activation_ReLU:\n    def forward(self, inputs):\n        self.output = np.maximum(0, inputs)\n\n\nclass Activation_Softmax:\n    def forward(self, inputs):\n        shifted = inputs - np.max(inputs, axis=1, keepdims=True)\n        exp_values = np.exp(shifted)\n        self.output = exp_values / np.sum(exp_values, axis=1, keepdims=True)\n\n\ndef build_network(sizes):\n    \"\"\"Return the list of objects for layer sizes such as [2, 64, 64, 3], any number of hidden layers.\"\"\"\n    network = []\n    for i in range(len(sizes) - 1):\n        # Each layer's n_inputs is the n_neurons of the layer before it.\n        network.append(Layer_Dense(sizes[i], sizes[i + 1]))\n        last = i == len(sizes) - 2\n        network.append(Activation_Softmax() if last else Activation_ReLU())\n    return network\n\n\ndef forward_network(network, X):\n    \"\"\"Run X through the objects in order and return the probabilities.\"\"\"\n    values = X\n    for component in network:\n        component.forward(values)\n        values = component.output          # the next object reads this output\n    return values\n",
+      "tests": "import numpy as np\n\nnp.random.seed(0)\n\n# 1. One hidden layer still works: Dense, ReLU, Dense, Softmax.\nsmall = build_network([2, 3, 3])\nassert [type(c).__name__ for c in small] == [\"Layer_Dense\", \"Activation_ReLU\", \"Layer_Dense\", \"Activation_Softmax\"]\n\n# 2. Two hidden layers: three dense layers, ReLU after the hidden ones, softmax last.\ndeep = build_network([2, 64, 64, 3])\nnames = [type(c).__name__ for c in deep]\nassert names == [\"Layer_Dense\", \"Activation_ReLU\", \"Layer_Dense\", \"Activation_ReLU\",\n                 \"Layer_Dense\", \"Activation_Softmax\"], names\nassert [c.weights.shape for c in deep[0::2]] == [(2, 64), (64, 64), (64, 3)]\nassert sum(c.weights.size + c.biases.size for c in deep[0::2]) == 4547\n\n# 3. The forward pass keeps 300 rows and ends in probabilities.\nX = np.random.randn(300, 2)\nout = forward_network(deep, X)\nassert out.shape == (300, 3), out.shape\nassert np.allclose(np.sum(out, axis=1), 1)\nassert [c.output.shape for c in deep] == [(300, 64)] * 4 + [(300, 3)] * 2\n\n# 4. The numbers are the chain Dense, ReLU, Dense, ReLU, Dense, Softmax, with larger weights\n#    so that a skipped ReLU or a skipped layer changes the result visibly.\nnet = build_network([4, 5, 6, 7, 2])\nassert len(net) == 8\nfor dense in net[0::2]:\n    dense.weights = np.random.randn(*dense.weights.shape)\n    dense.biases = np.random.randn(*dense.biases.shape)\nXs = np.random.randn(9, 4)\nout = forward_network(net, Xs)\nvalues = Xs\nfor index, dense in enumerate(net[0::2]):\n    values = np.dot(values, dense.weights) + dense.biases\n    if index < 3:\n        values = np.maximum(0, values)\nshifted = values - np.max(values, axis=1, keepdims=True)\nexpected = np.exp(shifted) / np.sum(np.exp(shifted), axis=1, keepdims=True)\nassert out.shape == (9, 2), out.shape\nassert np.allclose(out, expected), \"the output is not Dense, ReLU, ..., Dense, Softmax in order\"\nprint(\"all tests passed\")\n",
+      "explanation": "Section 7 adds depth by repeating one pattern: a `Layer_Dense` whose `n_inputs` equals the `n_neurons` of the layer before it, followed by an activation, with each `forward` call reading the `output` of the object before it. Written as a loop over consecutive pairs of sizes, that is the whole solution. For `[2, 64, 64, 3]` it gives weights of shape $(2, 64)$, $(64, 64)$, and $(64, 3)$, and the 4,547 parameters of the post.",
+      "hints": [
+        "Consecutive entries of `sizes` are the `n_inputs` and `n_neurons` of one dense layer.",
+        "In the forward pass keep one variable holding the latest output, and hand it to the next object."
+      ]
+    }
+  ]
+}

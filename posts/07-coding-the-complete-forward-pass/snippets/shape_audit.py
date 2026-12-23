@@ -1,6 +1,7 @@
-"""Post 07, section 4: the shape of every array the forward pass creates.
+"""The shape of every array that the forward pass creates.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Look at the two numbers of each shape. The first is the number of points in the batch and stays the same.
+The second changes only at a dense layer. The last line repeats the pass with 7 points.
 """
 import numpy as np
 import nnfs

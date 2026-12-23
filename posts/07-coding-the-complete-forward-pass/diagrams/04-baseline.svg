@@ -187,5 +187,5 @@
 <rect x="568" y="400" width="16" height="16" class="f-green s-green w1"/>
 <text x="600" y="412" class="t-label">predicted class 2</text>
 <text x="168" y="460" class="t-note">The 8 points predicted as class 0 have three logits of exactly 0: np.argmax gives the tie to class 0.</text>
-<text x="40" y="504" class="t-note">One fixed answer for every point also scores 100 of 300.</text>
+<text x="40" y="504" class="t-note">One fixed answer for every point scores 100 of 300.</text>
 </svg>

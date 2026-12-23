@@ -1,13 +1,13 @@
 id: nn-007
 slug: 07-coding-the-complete-forward-pass
 title: "07 - Coding the complete forward pass"
-summary: "The three classes built so far wired into one script: spiral data through Dense, ReLU, Dense, and Softmax, the shape of every array on the way, and why the untrained output is one third for every class, the baseline training has to beat."
+summary: "The three classes built so far wired into one script: spiral data through Dense, ReLU, Dense, and Softmax, the shape of every array on the way, and why the untrained output is near one third per class, the baseline training has to beat."
 date: 2026-05-27
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part II - Activations and forward pass"
 level: beginner
-reading_time: 20
+reading_time: 14
 tags: [neural-networks, from-scratch, forward-pass, integration]
 hero: diagrams/01-pipeline.svg
 prerequisites: [nn-004, nn-006]

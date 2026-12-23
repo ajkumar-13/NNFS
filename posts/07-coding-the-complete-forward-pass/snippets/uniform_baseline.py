@@ -1,6 +1,8 @@
-"""Post 07, section 5: why the untrained output is uniform, and what that baseline is worth.
+"""Why the untrained output is close to one third everywhere, and what accuracy it reaches.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+Blocks 1 and 2 follow the numbers as they shrink on the way to the softmax. Blocks 3 and 4 check the row
+sums and the accuracy. Block 5 explains why nearly every point gets the same answer, and block 6 repeats
+the experiment with 200 seeds.
 """
 import numpy as np
 import nnfs
@@ -32,7 +34,7 @@ class Activation_Softmax:
 
 
 def forward_pass(X):
-    """Build the 2 -> 3 -> 3 network of section 3 and run X through it."""
+    """Build the network with 2 inputs, 3 hidden neurons and 3 classes, and run X through it."""
     dense1      = Layer_Dense(2, 3)
     activation1 = Activation_ReLU()
     dense2      = Layer_Dense(3, 3)
@@ -48,7 +50,7 @@ X, y = spiral_data(samples=100, classes=3)
 dense1, activation1, dense2, activation2 = forward_pass(X)
 probabilities = activation2.output
 
-# The two checks of section 5, on all 300 rows.
+# The two checks on the values, for all 300 rows.
 row_sums    = np.sum(probabilities, axis=1)         # (300,): one sum per row
 predictions = np.argmax(probabilities, axis=1)      # (300,): one class index per row
 accuracy    = np.mean(predictions == y)             # fraction of rows predicted correctly

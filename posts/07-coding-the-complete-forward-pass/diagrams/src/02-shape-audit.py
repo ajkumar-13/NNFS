@@ -46,7 +46,7 @@ def wshape(t):
 
 
 fig = Figure(
-    "02-shape-audit", "Rows come from the batch, columns from the last dense layer",
+    "02-shape-audit", "Rows come from the batch, columns from the dense layers",
     "The five arrays of the forward pass drawn twice, as bands one column per feature. Top, the batch of 300 "
     "spiral points, each band drawn short: X is (300, 2), dense1.output (300, 3), activation1.output (300, 3), dense2.output (300, 3), "
     "activation2.output (300, 3). Between the arrays, the four objects: dense1 with weights (2, 3), activation1 "
@@ -102,5 +102,5 @@ B = lambda v, c: span(str(v), color=c, bold=True)  # noqa: E731
 fig.text(40, 632, rich(B(300, "input"), ", ", B(7, "input"), ": rows, one per point of the batch"), "label")
 fig.text(392, 632, rich(B(2, "weight"), ", ", B(3, "weight"),
                         ": columns, the features; a dense layer sets them to its neuron count"), "label")
-fig.caption("Section 9 hands dense2 the wrong one of the four; only a check on the values catches it.")
+fig.caption("Section 5 hands dense2 the wrong one of the four, and no shape changes.")
 fig.write()
