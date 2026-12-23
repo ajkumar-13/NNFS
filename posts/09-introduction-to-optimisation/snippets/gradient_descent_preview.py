@@ -1,19 +1,15 @@
-"""Post 09, sections 4 and 5: what the update rule does with the same budget as the random walk.
+"""Gradient descent with the same start and the same number of iterations as the random walk.
 
-Gradient descent on the spiral for 10,000 steps, from the same start as random_perturbation.py:
-on the 21-parameter network and on the 387-parameter one, each with a learning rate of 1 and of
-0.1. With the argument long, one run of 100,000 steps of the 21-parameter network at a learning
-rate of 0.1 instead (about 30 seconds on a CPU).
+It takes 10,000 steps on the spiral with the 21-parameter network and with the 387-parameter one,
+each at a learning rate of 1 and of 0.1. The random walk never keeps a bad step, so its final loss
+is also its lowest. Gradient descent keeps every step. So the script prints the final loss, the
+lowest loss on the way, and on how many steps the loss went up.
 
-For every run the script prints the loss at the last step, the lowest loss seen on the way, and
-on how many steps the loss went up, so that the runs can be compared with the random walk, whose
-final loss is always its lowest.
+The backward pass, which computes the gradient, is borrowed from later posts: the gradient of the
+loss and the softmax from post 19, of the dense layers from post 16, and of the ReLU from post 17.
+You do not need to follow those lines yet. Post 22 writes the same loop with classes.
 
-The gradient is computed by a backward pass that this post has not derived. Its lines are
-borrowed from later posts (the loss and softmax gradient from post 19, the dense-layer gradients
-from post 16, the ReLU gradient from post 17); post 22 writes the same loop with classes.
-
-Needs NumPy and the nnfs helper package.
+A longer job, long, is in the file as well: 100,000 steps on the small network.
 """
 import sys
 
@@ -115,7 +111,7 @@ def gradient_descent(X, y, n_hidden, learning_rate, steps=10_000):
         dweights1 = np.dot(X.T, dhidden)
         dbiases1  = np.sum(dhidden, axis=0, keepdims=True)
 
-        # The update rule of section 5: every parameter steps against its own slope.
+        # The update rule: every parameter steps against its own slope.
         dense1.weights -= learning_rate * dweights1
         dense1.biases  -= learning_rate * dbiases1
         dense2.weights -= learning_rate * dweights2
@@ -129,7 +125,7 @@ def gradient_descent(X, y, n_hidden, learning_rate, steps=10_000):
 nnfs.init()
 
 if len(sys.argv) > 1 and sys.argv[1] == "long":
-    # The long run of section 4: ten times the budget on the 21-parameter network.
+    # The long job: ten times the budget on the 21-parameter network.
     X, y = spiral_data(samples=100, classes=3)
     print("spiral, 3 hidden neurons (21 parameters), learning rate 0.1, 100,000 steps")
     gradient_descent(X, y, n_hidden=3, learning_rate=0.1, steps=100_000)

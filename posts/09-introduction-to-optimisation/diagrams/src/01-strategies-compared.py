@@ -1,4 +1,4 @@
-"""Post 09 hero (section 4): the final loss of each strategy on the spiral after 10,000 iterations.
+"""Post 09 section 4: the final loss of each strategy on the spiral after 10,000 iterations.
 
 Run from anywhere:  python posts/09-introduction-to-optimisation/diagrams/src/01-strategies-compared.py
 Writes posts/09-introduction-to-optimisation/diagrams/01-strategies-compared.svg (about two minutes).
@@ -90,7 +90,7 @@ fig = Figure(
     f"perturbation, the printed run {f4(PRINTED[64])} and 20 streams from {STATS[64][0]} to {STATS[64][2]}, "
     f"median {STATS[64][1]}; gradient descent {f4(GD[(64, '1.0')])} at learning rate 1 and "
     f"{f4(GD[(64, '0.1')])} at 0.1.",
-    subtitle="Spiral data, 10,000 iterations from one start; the walk repeated with 20 streams of nudges.")
+    subtitle="Spiral data, 10,000 iterations from one start; the walk with nudges of 0.05, in 20 more streams.")
 
 LO, HI, TICKS = 0.85, 1.10, [0.85, 0.90, 0.95, 1.00, 1.05, 1.10]
 PX0, PX1 = 312, 784                       # the plot's left and right edges (clear of the longest heading)

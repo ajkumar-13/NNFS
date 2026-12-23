@@ -1,8 +1,9 @@
-"""Post 09, section 5.1: gradient descent on one parameter, and what the learning rate does to it.
+"""Gradient descent on a single parameter, and what the learning rate does to it.
 
-The loss is f(w) = w ** 2, whose slope at w is 2 * w (post 10 derives it). Starting from w = 5,
-the update rule w = w - learning_rate * slope(w) is applied 100 times for five learning rates.
-Needs nothing beyond the standard library.
+The loss is f(w) = w ** 2, and its slope at w is 2 * w (post 10 derives this). Each run starts at
+w = 5 and applies the update rule w = w - learning_rate * slope(w) 100 times. Look at the last
+column of the table: one learning rate reaches the minimum, two are still on their way, one jumps
+back and forth, and one flies apart.
 """
 
 

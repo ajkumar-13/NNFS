@@ -1,16 +1,15 @@
-"""Post 09, sections 3 and 4: random perturbation, on easy data and on the spiral.
+"""Random perturbation: nudge every parameter a little, and keep the nudge only if the loss falls.
 
-Every iteration adds a small random amount to all parameters, keeps the change if the loss is
-lower than the best so far (starting from the loss of the initial parameters) and undoes it
-otherwise. Three runs of 10,000 iterations each: the 21-parameter network on three side-by-side
-clusters (vertical_data), the same network on the spiral, and a 387-parameter network (64 hidden
-neurons) on the spiral. With the argument long, one run of 100,000 iterations of the 21-parameter
-network on the spiral instead (about 15 seconds on a CPU). With the argument seeds, the two
-spiral runs are repeated from the same start with 20 other streams of nudges and the spread of the
-final loss is printed (about a minute and a half).
+The loss to beat is at first the loss of the starting parameters. A nudge that does not lower the
+best loss is undone. There are three runs of 10,000 iterations: the 21-parameter network on three
+clusters that lie side by side (vertical_data), the same network on the spiral, and a network with
+64 hidden neurons, which has 387 parameters, on the spiral. Compare the final losses, and how many
+nudges each run keeps.
 
-Needs NumPy and the nnfs helper package. Layer_Dense, Activation_ReLU,
-Activation_Softmax and the two loss classes are the classes of posts 04, 06 and 08, unchanged.
+Two longer jobs, long and seeds, are in the file as well: ten times the iterations, and the spiral
+runs repeated with 20 other streams of random nudges.
+
+The layer, the activations and the loss are the classes of posts 04, 06 and 08, unchanged.
 """
 import contextlib
 import io
@@ -139,14 +138,14 @@ def random_perturbation(X, y, n_hidden, iterations=10_000, nudge_seed=None):
 nnfs.init()
 
 if len(sys.argv) > 1 and sys.argv[1] == "long":
-    # The long run of section 4: ten times the budget on the 21-parameter network.
+    # The long job: ten times the budget on the 21-parameter network.
     X, y = spiral_data(samples=100, classes=3)
     print("spiral, 3 hidden neurons, 100,000 iterations")
     random_perturbation(X, y, n_hidden=3, iterations=100_000)
     sys.exit()
 
 if len(sys.argv) > 1 and sys.argv[1] == "seeds":
-    # The seed spread of section 4: the same data and starting parameters, 20 other streams of nudges.
+    # How much does luck matter? The same data and starting parameters, 20 other streams of nudges.
     # The gradient-descent losses are the final losses printed by gradient_descent_preview.py.
     gradient_descent = {3: {"1": 1.0776, "0.1": 1.0797}, 64: {"1": 0.8737, "0.1": 1.0226}}
     for n_hidden in (3, 64):

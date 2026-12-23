@@ -146,7 +146,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title">Only gradient descent uses the 387 parameters</text>
-<text x="40" y="76" class="t-subtitle">Spiral data, 10,000 iterations from one start; the walk repeated with 20 streams of nudges.</text>
+<text x="40" y="76" class="t-subtitle">Spiral data, 10,000 iterations from one start; the walk with nudges of 0.05, in 20 more streams.</text>
 <g data-grid="skip">
 <path d="M312,132 L312,428" class="s-grid w075 nofill"/>
 <path d="M406.4,132 L406.4,428" class="s-grid w075 nofill"/>
