@@ -1,8 +1,8 @@
-"""Post 03: two dense layers with no activation between them are one dense layer.
+"""Two dense layers with no activation between them do the work of one.
 
-Builds the single equivalent layer of section 4 from the two layers of section 8, checks that it
-reproduces the two-layer output, counts the parameters of both forms, and sets the layer-2
-weights to the identity matrix to show that layer 2 then only adds its bias.
+The script builds the single layer that replaces the two, and compares the outputs. Look at the largest
+absolute difference, which is only rounding, and at the two parameter counts. At the end, layer 2 gets the
+identity matrix as its weights, so that all it does is add its bias.
 """
 import numpy as np
 
@@ -24,7 +24,7 @@ biases2  = np.array([-1.0, 2.0, -0.5])
 layer1_outputs = np.dot(inputs,         weights1.T) + biases1
 layer2_outputs = np.dot(layer1_outputs, weights2.T) + biases2
 
-# The single equivalent layer of section 4.
+# The single equivalent layer: W_star = W1^T . W2^T and b_star = b1 . W2^T + b2.
 weights_star = np.dot(weights1.T, weights2.T)           # (4, 3)
 biases_star  = np.dot(biases1, weights2.T) + biases2    # (3,)
 collapsed    = np.dot(inputs, weights_star) + biases_star

@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-003",
+  "questions": [
+    {
+      "id": "nn-003-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o2"
+      ],
+      "section": "8.2",
+      "est_minutes": 15,
+      "tags": [
+        "implementation",
+        "numpy",
+        "forward-pass"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `forward(X, weights, biases)` for a stack of dense layers of any depth with no activation, in the layout of this post: `weights[k]` has one row per neuron and `biases[k]` is a 1-D array. Return a list holding the output of every layer, first layer first, so that a caller can print every intermediate shape. The input batch must not be modified.",
+      "starter": "import numpy as np\n\n\ndef forward(X, weights, biases):\n    \"\"\"Forward pass through a stack of dense layers with no activation.\n\n    X: array of shape (N, n), one sample per row.\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns a list holding the output of every layer, first layer first; the last\n    entry is the output of the network.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\ndef forward(X, weights, biases):\n    \"\"\"Forward pass through a stack of dense layers with no activation.\n\n    X: array of shape (N, n), one sample per row.\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns a list holding the output of every layer, first layer first; the last\n    entry is the output of the network.\n    \"\"\"\n    outputs = []\n    z = X\n    for w, b in zip(weights, biases):\n        z = np.dot(z, w.T) + b      # this layer's output is the next layer's input\n        outputs.append(z)\n    return outputs\n",
+      "tests": "import numpy as np\n\n# 1. The two-layer network of the post.\nX = np.array([[1.0, 2.0, 3.0, 2.5],\n              [2.0, 5.0, -1.0, 2.0],\n              [-1.5, 2.7, 3.3, -0.8]])\nw1 = np.array([[0.2, 0.8, -0.5, 1.0],\n               [0.5, -0.91, 0.26, -0.5],\n               [-0.26, -0.27, 0.17, 0.87]])\nb1 = np.array([2.0, 3.0, 0.5])\nw2 = np.array([[0.1, -0.14, 0.5],\n               [-0.5, 0.12, -0.33],\n               [-0.44, 0.73, -0.13]])\nb2 = np.array([-1.0, 2.0, -0.5])\nX_before = X.copy()\noutputs = forward(X, [w1, w2], [b1, b2])\nassert isinstance(outputs, list) and len(outputs) == 2, \"one output per layer, in a list\"\nassert np.allclose(outputs[0], [[4.8, 1.21, 2.385], [8.9, -1.81, 0.2], [1.41, 1.051, 0.026]]), outputs[0]\nassert np.allclose(outputs[1], [[0.5031, -1.04185, -2.03875],\n                                [0.2434, -2.7332, -5.7633],\n                                [-0.99314, 1.41254, -0.35655]]), \"layer 2 must read layer 1's output through w2.T\"\nassert np.array_equal(X, X_before), \"the input batch must not be modified\"\n\n# 2. A deeper stack with layers of different widths: every shape is (N, neurons).\nrng = np.random.default_rng(3)\nsizes = [4, 6, 5, 3, 4, 2]\nweights = [rng.standard_normal((m, n)) for n, m in zip(sizes[:-1], sizes[1:])]\nbiases = [rng.standard_normal(m) for m in sizes[1:]]\nX = rng.standard_normal((7, 4))\noutputs = forward(X, weights, biases)\nassert [o.shape for o in outputs] == [(7, 6), (7, 5), (7, 3), (7, 4), (7, 2)], [o.shape for o in outputs]\nexpected = X\nfor w, b, got in zip(weights, biases, outputs):\n    expected = expected @ w.T + b\n    assert np.allclose(got, expected), \"a layer's output disagrees with the chained reference\"\n\n# 3. A single layer is a stack of depth one.\noutputs = forward(X, weights[:1], biases[:1])\nassert len(outputs) == 1 and np.allclose(outputs[0], X @ weights[0].T + biases[0])\nprint(\"all tests passed\")\n",
+      "explanation": "Section 8.2 runs a forward pass of any depth as one line inside a loop, where the output of each layer becomes the input of the next. The solution also keeps every intermediate array in a list, so the shapes $(N, m_1)$, $(N, m_2)$ and so on of section 5 can be checked after the call. The tests run the post's two-layer network, a five-layer stack with layers of different widths, and a single layer.",
+      "hints": [
+        "Keep one variable for the array currently flowing through the stack and update it once per layer.",
+        "Each layer applies the call of section 8 to the previous layer's output; append each result to the list before moving on."
+      ]
+    },
+    {
+      "id": "nn-003-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "8.1",
+      "est_minutes": 20,
+      "tags": [
+        "implementation",
+        "numpy",
+        "collapse"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `collapse(weights, biases)`. Given a stack of dense layers of any depth with no activation, in the layout of this post (`weights[k]` has one row per neuron, `biases[k]` is 1-D), return the weight matrix `W` and bias `b` of the single dense layer, in the same layout, that computes the same function: `np.dot(X, W.T) + b` must equal the output of the whole stack for every batch `X`.",
+      "starter": "import numpy as np\n\n\ndef collapse(weights, biases):\n    \"\"\"Single dense layer equivalent to a stack of dense layers with no activation.\n\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns (W, b) in the same layout, W of shape (neurons in the last layer,\n    inputs to the first layer) and b of shape (neurons in the last layer,), such\n    that np.dot(X, W.T) + b equals the output of the whole stack for any batch X.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\ndef collapse(weights, biases):\n    \"\"\"Single dense layer equivalent to a stack of dense layers with no activation.\n\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns (W, b) in the same layout, W of shape (neurons in the last layer,\n    inputs to the first layer) and b of shape (neurons in the last layer,), such\n    that np.dot(X, W.T) + b equals the output of the whole stack for any batch X.\n    \"\"\"\n    W = weights[0]\n    b = biases[0]\n    for w_next, b_next in zip(weights[1:], biases[1:]):\n        b = np.dot(w_next, b) + b_next      # the old bias passes through the new layer\n        W = np.dot(w_next, W)               # rows of the new layer combine the rows so far\n    return W, b\n",
+      "tests": "import numpy as np\n\n\ndef _stack_output(X, weights, biases):\n    z = X\n    for w, b in zip(weights, biases):\n        z = np.dot(z, w.T) + b\n    return z\n\n\n# 1. The two-layer network of the post: W is W2 . W1 and b is b1 . W2^T + b2.\nX = np.array([[1.0, 2.0, 3.0, 2.5],\n              [2.0, 5.0, -1.0, 2.0],\n              [-1.5, 2.7, 3.3, -0.8]])\nw1 = np.array([[0.2, 0.8, -0.5, 1.0],\n               [0.5, -0.91, 0.26, -0.5],\n               [-0.26, -0.27, 0.17, 0.87]])\nb1 = np.array([2.0, 3.0, 0.5])\nw2 = np.array([[0.1, -0.14, 0.5],\n               [-0.5, 0.12, -0.33],\n               [-0.44, 0.73, -0.13]])\nb2 = np.array([-1.0, 2.0, -0.5])\nW, b = collapse([w1, w2], [b1, b2])\nassert W.shape == (3, 4), W.shape\nassert b.shape == (3,), b.shape\nassert np.allclose(W, [[-0.18, 0.0724, -0.0014, 0.605],\n                       [0.0458, -0.4201, 0.2251, -0.8471],\n                       [0.3108, -0.9812, 0.3877, -0.9181]]), W\nassert np.allclose(b, [-0.97, 1.195, 0.745]), b\nassert np.allclose(np.dot(X, W.T) + b, _stack_output(X, [w1, w2], [b1, b2]))\n\n# 2. Five layers of different widths collapse to one layer from 4 inputs to 2 neurons.\nrng = np.random.default_rng(5)\nsizes = [4, 6, 5, 3, 4, 2]\nweights = [rng.standard_normal((m, n)) for n, m in zip(sizes[:-1], sizes[1:])]\nbiases = [rng.standard_normal(m) for m in sizes[1:]]\nkept = [w.copy() for w in weights]\nW, b = collapse(weights, biases)\nassert W.shape == (2, 4) and b.shape == (2,), (W.shape, b.shape)\nX = rng.standard_normal((9, 4))\nassert np.allclose(np.dot(X, W.T) + b, _stack_output(X, weights, biases)), \"the single layer does not reproduce the stack\"\nassert all(np.array_equal(w, k) for w, k in zip(weights, kept)), \"the stack's weights must not be modified\"\n\n# 3. A stack of one layer collapses to itself.\nW, b = collapse(weights[:1], biases[:1])\nassert np.allclose(W, weights[0]) and np.allclose(b, biases[0])\nprint(\"all tests passed\")\n",
+      "explanation": "Section 4 collapses two layers into $\\mathbf{W}_\\ast = \\mathbf{W}_1^\\top \\mathbf{W}_2^\\top$ and $\\mathbf{b}_\\ast = \\mathbf{b}_1 \\mathbf{W}_2^\\top + \\mathbf{b}_2$, and notes that in the one-row-per-neuron layout the same layer stores $\\mathbf{W}_\\ast^\\top = \\mathbf{W}_2 \\mathbf{W}_1$. Repeating the substitution one layer at a time gives the loop of the solution: the bias so far passes through the next layer and that layer's bias is added, and the weights so far are multiplied on the left by the next layer's matrix. The tests check the post's numbers, a five-layer stack, and a stack of one layer.",
+      "hints": [
+        "Collapse two layers first, then treat the result as the first layer of a shorter stack.",
+        "In this layout the combined weight of two layers is the second layer's matrix times the first layer's, and the first bias has to pass through the second layer before the second bias is added.",
+        "Check the result on shapes: for layer sizes $4 \\to 3 \\to 3$ the returned `W` must be $(3, 4)$."
+      ]
+    }
+  ]
+}

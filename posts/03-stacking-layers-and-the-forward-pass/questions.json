@@ -18,8 +18,8 @@
         "chaining"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The stimulus is the forward pass of this post's two-layer network (4 input features, then 3 and 3 neurons) with one name blanked out. Which name completes the second line?",
+      "updated": "2026-12-23",
+      "prompt": "The code is the forward pass of this post's two-layer network, with 4 input features and then 3 and 3 neurons. One name is missing. Which name completes the second line?",
       "stimulus": {
         "kind": "code",
         "language": "python",
@@ -72,7 +72,7 @@
         "weights"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "In a two-layer network, every neuron of layer 2 owns one weight for each number it receives. How many weights does each layer-2 neuron have?",
       "select": "single",
       "options": [
@@ -101,7 +101,7 @@
           "feedback": "The number of neurons in layer 2 sets how many rows its weight matrix has, one row per neuron. The weights per neuron come from the layer before it."
         }
       ],
-      "explanation": "Section 3 states the rule: the number of weights per neuron in layer $\\ell$ equals the number of neurons in layer $\\ell - 1$. With 5 neurons in layer 1 and 2 neurons in layer 2, every neuron of layer 2 has 5 weights, whatever the batch size and whatever the number of original features.",
+      "explanation": "Section 3 states the rule: the number of weights per neuron in a layer equals the number of neurons in the layer before it. With 5 neurons in layer 1 and 2 neurons in layer 2, every neuron of layer 2 has 5 weights, whatever the batch size and whatever the number of original features.",
       "hints": [
         "Ask where the numbers arriving at a layer-2 neuron come from."
       ]
@@ -149,7 +149,7 @@
         "depth"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A network is a stack of three dense layers with no activation function anywhere. A fourth dense layer, with as many neurons as the third and again no activation, is appended. What does the network gain?",
       "select": "single",
       "options": [
@@ -178,7 +178,7 @@
           "feedback": "A product of matrices is a matrix, which is exactly why the stack collapses. A non-linearity has to be added on purpose, as an activation between layers."
         }
       ],
-      "explanation": "Section 3.1 says that stacking does not add expressive power on its own, because a composition of linear maps is a linear map, and section 4 extends the collapse to any depth. What an extra layer does add is counted in sections 3.1 and 6: $m_\\ell \\cdot m_{\\ell-1}$ more multiplications per sample and $m_\\ell (m_{\\ell-1} + 1)$ more parameters.",
+      "explanation": "Section 3.1 says that stacking alone adds no new abilities, because a mixture of mixtures is another mixture, and section 4 extends the collapse to any depth. What an extra layer does add is cost. By sections 3.1 and 6, layer $\\ell$ brings $m_\\ell \\cdot m_{\\ell-1}$ multiplications per sample and $m_\\ell (m_{\\ell-1} + 1)$ parameters.",
       "hints": [
         "Ask what kind of function results when one linear function is applied to the output of another."
       ]
@@ -265,7 +265,7 @@
         "shape-diary"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A batch of 5 samples with 4 features each passes through a first layer of 6 neurons and a second layer of 2 neurons, with weights stored one row per neuron. Match each array with its shape.",
       "left": [
         {
@@ -339,7 +339,7 @@
         "e": "t",
         "f": "u"
       },
-      "explanation": "Section 5 traces the shapes: the batch is $(N, n) = (5, 4)$; every weight matrix is (neurons, inputs), so $\\mathbf{W}_1$ is $(6, 4)$ and $\\mathbf{W}_2$ is $(2, 6)$; a bias has one entry per neuron, so $\\mathbf{b}_1$ is $(6,)$; and every layer output is $(N, m_\\ell)$, here $(5, 6)$ and then $(5, 2)$. The shapes $(4, 6)$ and $(6, 2)$ are the weight matrices with their two sizes swapped, and $(2,)$ is the shape of $\\mathbf{b}_2$, which is not on the list.",
+      "explanation": "Section 5 follows the arrays, and the table of section 6 gives their shapes: the batch is $(N, n) = (5, 4)$; every weight matrix is (neurons, inputs), so $\\mathbf{W}_1$ is $(6, 4)$ and $\\mathbf{W}_2$ is $(2, 6)$; a bias has one entry per neuron, so $\\mathbf{b}_1$ is $(6,)$; and every layer output is $(N, m_\\ell)$, here $(5, 6)$ and then $(5, 2)$. The shapes $(4, 6)$ and $(6, 2)$ are the weight matrices with their two sizes swapped, and $(2,)$ is the shape of $\\mathbf{b}_2$, which is not on the list.",
       "hints": [
         "Every array that flows through the network has the batch size as its first number.",
         "A weight matrix has one row per neuron of its own layer."
@@ -412,8 +412,8 @@
         "trace"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Trace the script in the stimulus by hand. Give the three entries of `z1` and the single entry of `z2`.",
+      "updated": "2026-12-23",
+      "prompt": "Trace this script by hand. Give the three entries of `z1` and the single entry of `z2`.",
       "stimulus": {
         "kind": "code",
         "language": "python",
@@ -448,7 +448,7 @@
         ]
       },
       "precision_note": "Running the stimulus prints [[1. 3. 2.]] [[2.5]]. By hand, $z_1 = [1,\\ 2 + 1,\\ 3 - 1]$ and $z_2 = 1 - 3 + 4 + 0.5$.",
-      "explanation": "Each neuron of layer 1 takes a weighted sum of the sample $[1, 2]$ and adds its bias: $1 \\cdot 1 + 0 \\cdot 2 + 0 = 1$, $0 \\cdot 1 + 1 \\cdot 2 + 1 = 3$, and $1 \\cdot 1 + 1 \\cdot 2 - 1 = 2$. Layer 2 has one neuron, and it reads those three outputs, not the original two features: $1 \\cdot 1 - 1 \\cdot 3 + 2 \\cdot 2 + 0.5 = 2.5$. Handing `z1` to the second call is the chain of sections 4 and 8.",
+      "explanation": "Each neuron of layer 1 takes a weighted sum of the sample $[1, 2]$ and adds its bias: $1 \\cdot 1 + 0 \\cdot 2 + 0 = 1$, $0 \\cdot 1 + 1 \\cdot 2 + 1 = 3$, and $1 \\cdot 1 + 1 \\cdot 2 - 1 = 2$. Layer 2 has one neuron, and it reads those three outputs, not the original two features: $1 \\cdot 1 - 1 \\cdot 3 + 2 \\cdot 2 + 0.5 = 2.5$. Reading `z1` in the second call is what makes the two layers a stack (sections 4 and 8).",
       "hints": [
         "Work one layer at a time, and one neuron at a time inside a layer.",
         "Each row of `w1` is the weights of one neuron; the neuron of layer 2 multiplies its weights by `z1`, not by `x`."
@@ -469,8 +469,8 @@
         "forward-pass"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In the network of this post the first sample leaves layer 1 as $[4.8, 1.21, 2.385]$, and $\\mathbf{b}_2 = [-1.0, 2.0, -0.5]$. The layer-2 weights are replaced by the matrix in the stimulus, an identity matrix with its first two rows exchanged. Give the three layer-2 outputs for that sample.",
+      "updated": "2026-12-23",
+      "prompt": "In the network of this post the first sample leaves layer 1 as $[4.8, 1.21, 2.385]$, and $\\mathbf{b}_2 = [-1.0, 2.0, -0.5]$. The layer-2 weights are now replaced by the matrix in the code, which is an identity matrix with its first two rows exchanged. Give the three layer-2 outputs for that sample.",
       "stimulus": {
         "kind": "code",
         "language": "python",
@@ -503,66 +503,6 @@
       "hints": [
         "Read the weight matrix one row at a time: each row holds the weights of one neuron.",
         "A row with a single 1 copies the input in that position; the bias of that neuron is then added."
-      ]
-    },
-    {
-      "id": "nn-003-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1",
-        "o2"
-      ],
-      "section": "8.2",
-      "est_minutes": 15,
-      "tags": [
-        "implementation",
-        "numpy",
-        "forward-pass"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "implement",
-      "language": "python",
-      "prompt": "Implement `forward(X, weights, biases)` for a stack of dense layers of any depth with no activation, in the layout of this post: `weights[k]` has one row per neuron and `biases[k]` is a 1-D array. Return a list holding the output of every layer, first layer first, so that a caller can print every intermediate shape. The input batch must not be modified.",
-      "starter": "import numpy as np\n\n\ndef forward(X, weights, biases):\n    \"\"\"Forward pass through a stack of dense layers with no activation.\n\n    X: array of shape (N, n), one sample per row.\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns a list holding the output of every layer, first layer first; the last\n    entry is the output of the network.\n    \"\"\"\n    raise NotImplementedError\n",
-      "solution": "import numpy as np\n\n\ndef forward(X, weights, biases):\n    \"\"\"Forward pass through a stack of dense layers with no activation.\n\n    X: array of shape (N, n), one sample per row.\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns a list holding the output of every layer, first layer first; the last\n    entry is the output of the network.\n    \"\"\"\n    outputs = []\n    z = X\n    for w, b in zip(weights, biases):\n        z = np.dot(z, w.T) + b      # this layer's output is the next layer's input\n        outputs.append(z)\n    return outputs\n",
-      "tests": "import numpy as np\n\n# 1. The two-layer network of the post.\nX = np.array([[1.0, 2.0, 3.0, 2.5],\n              [2.0, 5.0, -1.0, 2.0],\n              [-1.5, 2.7, 3.3, -0.8]])\nw1 = np.array([[0.2, 0.8, -0.5, 1.0],\n               [0.5, -0.91, 0.26, -0.5],\n               [-0.26, -0.27, 0.17, 0.87]])\nb1 = np.array([2.0, 3.0, 0.5])\nw2 = np.array([[0.1, -0.14, 0.5],\n               [-0.5, 0.12, -0.33],\n               [-0.44, 0.73, -0.13]])\nb2 = np.array([-1.0, 2.0, -0.5])\nX_before = X.copy()\noutputs = forward(X, [w1, w2], [b1, b2])\nassert isinstance(outputs, list) and len(outputs) == 2, \"one output per layer, in a list\"\nassert np.allclose(outputs[0], [[4.8, 1.21, 2.385], [8.9, -1.81, 0.2], [1.41, 1.051, 0.026]]), outputs[0]\nassert np.allclose(outputs[1], [[0.5031, -1.04185, -2.03875],\n                                [0.2434, -2.7332, -5.7633],\n                                [-0.99314, 1.41254, -0.35655]]), \"layer 2 must read layer 1's output through w2.T\"\nassert np.array_equal(X, X_before), \"the input batch must not be modified\"\n\n# 2. A deeper stack with layers of different widths: every shape is (N, neurons).\nrng = np.random.default_rng(3)\nsizes = [4, 6, 5, 3, 4, 2]\nweights = [rng.standard_normal((m, n)) for n, m in zip(sizes[:-1], sizes[1:])]\nbiases = [rng.standard_normal(m) for m in sizes[1:]]\nX = rng.standard_normal((7, 4))\noutputs = forward(X, weights, biases)\nassert [o.shape for o in outputs] == [(7, 6), (7, 5), (7, 3), (7, 4), (7, 2)], [o.shape for o in outputs]\nexpected = X\nfor w, b, got in zip(weights, biases, outputs):\n    expected = expected @ w.T + b\n    assert np.allclose(got, expected), \"a layer's output disagrees with the chained reference\"\n\n# 3. A single layer is a stack of depth one.\noutputs = forward(X, weights[:1], biases[:1])\nassert len(outputs) == 1 and np.allclose(outputs[0], X @ weights[0].T + biases[0])\nprint(\"all tests passed\")\n",
-      "explanation": "Section 8.2 runs a forward pass of any depth as one line inside a loop, where the output of each layer becomes the input of the next. The solution also keeps every intermediate array in a list, so the shapes $(N, m_1)$, $(N, m_2)$ and so on of section 5 can be checked after the call. The tests run the post's two-layer network, a five-layer stack with layers of different widths, and a single layer.",
-      "hints": [
-        "Keep one variable for the array currently flowing through the stack and update it once per layer.",
-        "Each layer applies the call of section 8 to the previous layer's output; append each result to the list before moving on."
-      ]
-    },
-    {
-      "id": "nn-003-q12",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "8.1",
-      "est_minutes": 20,
-      "tags": [
-        "implementation",
-        "numpy",
-        "collapse"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "implement",
-      "language": "python",
-      "prompt": "Implement `collapse(weights, biases)`. Given a stack of dense layers of any depth with no activation, in the layout of this post (`weights[k]` has one row per neuron, `biases[k]` is 1-D), return the weight matrix `W` and bias `b` of the single dense layer, in the same layout, that computes the same function: `np.dot(X, W.T) + b` must equal the output of the whole stack for every batch `X`.",
-      "starter": "import numpy as np\n\n\ndef collapse(weights, biases):\n    \"\"\"Single dense layer equivalent to a stack of dense layers with no activation.\n\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns (W, b) in the same layout, W of shape (neurons in the last layer,\n    inputs to the first layer) and b of shape (neurons in the last layer,), such\n    that np.dot(X, W.T) + b equals the output of the whole stack for any batch X.\n    \"\"\"\n    raise NotImplementedError\n",
-      "solution": "import numpy as np\n\n\ndef collapse(weights, biases):\n    \"\"\"Single dense layer equivalent to a stack of dense layers with no activation.\n\n    weights: list of 2-D arrays, one row of weights per neuron, so weights[k] has\n        shape (neurons in that layer, inputs to that layer).\n    biases: list of 1-D arrays, biases[k] of shape (neurons in that layer,).\n    Returns (W, b) in the same layout, W of shape (neurons in the last layer,\n    inputs to the first layer) and b of shape (neurons in the last layer,), such\n    that np.dot(X, W.T) + b equals the output of the whole stack for any batch X.\n    \"\"\"\n    W = weights[0]\n    b = biases[0]\n    for w_next, b_next in zip(weights[1:], biases[1:]):\n        b = np.dot(w_next, b) + b_next      # the old bias passes through the new layer\n        W = np.dot(w_next, W)               # rows of the new layer combine the rows so far\n    return W, b\n",
-      "tests": "import numpy as np\n\n\ndef _stack_output(X, weights, biases):\n    z = X\n    for w, b in zip(weights, biases):\n        z = np.dot(z, w.T) + b\n    return z\n\n\n# 1. The two-layer network of the post: W is W2 . W1 and b is b1 . W2^T + b2.\nX = np.array([[1.0, 2.0, 3.0, 2.5],\n              [2.0, 5.0, -1.0, 2.0],\n              [-1.5, 2.7, 3.3, -0.8]])\nw1 = np.array([[0.2, 0.8, -0.5, 1.0],\n               [0.5, -0.91, 0.26, -0.5],\n               [-0.26, -0.27, 0.17, 0.87]])\nb1 = np.array([2.0, 3.0, 0.5])\nw2 = np.array([[0.1, -0.14, 0.5],\n               [-0.5, 0.12, -0.33],\n               [-0.44, 0.73, -0.13]])\nb2 = np.array([-1.0, 2.0, -0.5])\nW, b = collapse([w1, w2], [b1, b2])\nassert W.shape == (3, 4), W.shape\nassert b.shape == (3,), b.shape\nassert np.allclose(W, [[-0.18, 0.0724, -0.0014, 0.605],\n                       [0.0458, -0.4201, 0.2251, -0.8471],\n                       [0.3108, -0.9812, 0.3877, -0.9181]]), W\nassert np.allclose(b, [-0.97, 1.195, 0.745]), b\nassert np.allclose(np.dot(X, W.T) + b, _stack_output(X, [w1, w2], [b1, b2]))\n\n# 2. Five layers of different widths collapse to one layer from 4 inputs to 2 neurons.\nrng = np.random.default_rng(5)\nsizes = [4, 6, 5, 3, 4, 2]\nweights = [rng.standard_normal((m, n)) for n, m in zip(sizes[:-1], sizes[1:])]\nbiases = [rng.standard_normal(m) for m in sizes[1:]]\nkept = [w.copy() for w in weights]\nW, b = collapse(weights, biases)\nassert W.shape == (2, 4) and b.shape == (2,), (W.shape, b.shape)\nX = rng.standard_normal((9, 4))\nassert np.allclose(np.dot(X, W.T) + b, _stack_output(X, weights, biases)), \"the single layer does not reproduce the stack\"\nassert all(np.array_equal(w, k) for w, k in zip(weights, kept)), \"the stack's weights must not be modified\"\n\n# 3. A stack of one layer collapses to itself.\nW, b = collapse(weights[:1], biases[:1])\nassert np.allclose(W, weights[0]) and np.allclose(b, biases[0])\nprint(\"all tests passed\")\n",
-      "explanation": "Section 4 collapses two layers into $\\mathbf{W}_\\ast = \\mathbf{W}_1^\\top \\mathbf{W}_2^\\top$ and $\\mathbf{b}_\\ast = \\mathbf{b}_1 \\mathbf{W}_2^\\top + \\mathbf{b}_2$, and notes that in the one-row-per-neuron layout the same layer stores $\\mathbf{W}_\\ast^\\top = \\mathbf{W}_2 \\mathbf{W}_1$. Repeating the substitution one layer at a time gives the loop of the solution: the bias so far passes through the next layer and that layer's bias is added, and the weights so far are multiplied on the left by the next layer's matrix. The tests check the post's numbers, a five-layer stack, and a stack of one layer.",
-      "hints": [
-        "Collapse two layers first, then treat the result as the first layer of a shorter stack.",
-        "In this layout the combined weight of two layers is the second layer's matrix times the first layer's, and the first bias has to pass through the second layer before the second bias is added.",
-        "Check the result on shapes: for layer sizes $4 \\to 3 \\to 3$ the returned `W` must be $(3, 4)$."
       ]
     },
     {
@@ -624,46 +564,46 @@
         "o1",
         "o2"
       ],
-      "section": "9",
+      "section": "8",
       "est_minutes": 4,
       "tags": [
         "transpose",
         "silent-bug"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A batch of 6 samples with 5 features goes through a first layer of 4 neurons and a second layer of 4 neurons, with weights stored one row per neuron. The second call is written `np.dot(z1, w2) + b2`, without the transpose. What happens?",
+      "updated": "2026-12-23",
+      "prompt": "A batch `X` of 6 samples with 5 features goes through a first layer of 5 neurons and a second layer of 3 neurons, with weights stored one row per neuron. Both transposes are forgotten: `z1 = np.dot(X, w1) + b1`, then `z2 = np.dot(z1, w2) + b2`. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "NumPy raises a `ValueError`, because the inner sizes of the product no longer match.",
+          "text": "NumPy raises a `ValueError` in the first line, because that is where the first mistake is.",
           "correct": false,
-          "feedback": "That is what happens when the weight matrix is not square. Here `z1` is $(6, 4)$ and `w2` is $(4, 4)$, so the inner sizes are 4 and 4 with or without the transpose."
+          "feedback": "`X` is $(6, 5)$ and `w1` is $(5, 5)$, so the inner sizes match with or without the transpose. The first line runs."
         },
         {
           "key": "b",
-          "text": "It runs and returns the correct $(6, 4)$ output, because a square matrix equals its transpose.",
+          "text": "Both lines run, and `z2` is a $(6, 3)$ array of wrong numbers.",
           "correct": false,
-          "feedback": "Only a symmetric matrix equals its transpose. A square weight matrix generally has different rows and columns, so the numbers change."
+          "feedback": "The second line does not get that far. `z1` is $(6, 5)$ and `w2` is $(3, 5)$, so 5 meets 3."
         },
         {
           "key": "c",
-          "text": "It runs and returns a $(6, 4)$ array of wrong numbers, built from the columns of `w2`.",
+          "text": "The first line runs and gives wrong numbers, and the second raises a `ValueError`.",
           "correct": true,
-          "feedback": "Right. The shapes still line up, so nothing is raised, but each neuron now uses a column of `w2` where it should use its own row."
+          "feedback": "Right. `w1` is square, so its missing transpose is silent. `w2` is $(3, 5)$, so there the inner sizes 5 and 3 clash. If you repair only the line in the error message, the first mistake stays."
         },
         {
           "key": "d",
-          "text": "It runs but returns a $(4, 6)$ array, with samples and neurons exchanged.",
+          "text": "The first line runs and gives the right numbers, and the second raises a `ValueError`.",
           "correct": false,
-          "feedback": "The output shape comes from the outer sizes, 6 and 4, which are unchanged. The shape is right, which is why the mistake is silent."
+          "feedback": "The second half is right. But a square matrix does not in general equal its transpose, so the first line has already used the columns of `w1` where it needed the rows."
         }
       ],
-      "explanation": "Section 9 runs this mistake: with a square weight matrix the inner sizes match with or without `.T`, so NumPy raises nothing and the output keeps its shape, $(6, 4)$. The numbers are wrong because `np.dot(z1, w2)` pairs each sample with the columns of `w2`. On the first layer, whose matrix is $(4, 5)$, the same slip raises a `ValueError`.",
+      "explanation": "Section 8 makes both kinds of mistake on the network of the post. The first weight matrix is $(5, 5)$, so `np.dot(X, w1)` runs, keeps the shape $(6, 5)$, and pairs each sample with the columns of `w1` instead of its rows. The second is $(3, 5)$, so $(6, 5)$ meets $(3, 5)$ and NumPy raises. The error message names the second line only. The first mistake has to be found by checking a value by hand, or by testing with layer sizes that all differ.",
       "hints": [
-        "Write the two shapes entering the product and compare their inner sizes.",
-        "When the product is legal, ask which entries of `w2` each output neuron ends up using."
+        "Write the two shapes entering each product and compare their inner sizes.",
+        "When a product is legal, ask which entries of the weight matrix each neuron ends up using."
       ]
     },
     {
@@ -674,7 +614,7 @@
       "outcomes": [
         "o2"
       ],
-      "section": "9",
+      "section": "8",
       "est_minutes": 4,
       "tags": [
         "bias",
@@ -682,7 +622,7 @@
         "silent-bug"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "The biases of a layer of 4 neurons are stored as a column, shape $(4, 1)$, and added to the layer's product of shape $(N, 4)$. The code is tried on a batch of 4 samples and then on a batch of 32. What happens in the two runs?",
       "select": "single",
       "options": [
@@ -711,7 +651,7 @@
           "feedback": "It fits when $N = 4$, and when $N = 1$, which is what makes the mistake dangerous: a test on a batch as large as the layer is wide passes without an error."
         }
       ],
-      "explanation": "Section 9 shows both outcomes for a $(3, 1)$ bias: against a $(3, 3)$ output it runs and gives sample $i$ the bias $i$ on every neuron, and against a $(2, 3)$ output NumPy raises. A 1-D bias of shape $(m,)$ always lines up with the $m$ columns, one bias per neuron.",
+      "explanation": "Section 8 shows both outcomes for a $(3, 1)$ bias. Against a $(3, 3)$ output it runs, and sample $i$ gets bias $i$ on every neuron. Against a $(2, 3)$ output NumPy raises an error. A 1-D bias of shape $(m,)$ always lines up with the $m$ columns, one bias per neuron.",
       "hints": [
         "Compare the two shapes from the right: the last sizes are 4 and 1, the next ones $N$ and 4.",
         "Decide for each run whether $N$ and 4 are compatible, and if they are, which axis of the output the four biases run along."
@@ -733,7 +673,7 @@
         "parameter-count"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "kind": "critique",
       "prompt": "A colleague argues: \"An activation-free stack of sizes $6 \\to 2 \\to 6$ collapses to one layer from 6 inputs to 6 neurons, so it can compute anything such a layer can, for example copying its input to its output.\" Critique the argument: say which part is right, show why this stack cannot copy its input, and compare the parameter count of the stack with that of a single dense layer from 6 inputs to 6 neurons.",
       "answer_length": "half a page",
@@ -760,7 +700,7 @@
           "points": 1
         }
       ],
-      "explanation": "Section 4 notes that the collapse never adds anything and can take something away: when the hidden layer is narrower than both the input and the output, every sample is squeezed through that many numbers. The formula of section 6 gives the two parameter counts. The argument in the prompt reads the collapse backwards, from every such stack being a layer to every layer being such a stack.",
+      "explanation": "Section 4 notes that a stack without activations can even be weaker than one layer: when the hidden layer is narrower than both the input and the output, every sample is squeezed through that many numbers. The formula of section 6 gives the two parameter counts. The argument in the prompt reads the collapse backwards, from every such stack being a layer to every layer being such a stack.",
       "hints": [
         "Count how many numbers describe one sample between the two layers.",
         "Look for two different inputs that the first layer cannot tell apart, and ask what a copy would have to do with them.",

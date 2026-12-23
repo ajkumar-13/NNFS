@@ -1,5 +1,7 @@
-"""Post 03: four mistakes in a two-layer forward pass, and which of them NumPy reports.
+"""Four mistakes in a two-layer forward pass, and which of them NumPy reports.
 
+The first line of the output is the correct result for sample 1. Compare it with cases 2 and 4, which run
+without an error and return other numbers. Case 5 is no mistake: it repeats the correct pass.
 """
 import numpy as np
 

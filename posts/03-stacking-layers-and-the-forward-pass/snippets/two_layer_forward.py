@@ -1,5 +1,7 @@
-"""Post 03: a batch of three samples through two stacked dense layers.
+"""A batch of three samples goes through two stacked dense layers.
 
+The second call reads layer1_outputs and not inputs: that is the whole idea of a stack. In the output,
+each row belongs to one sample and each column to one neuron of the layer that produced it.
 """
 import numpy as np
 

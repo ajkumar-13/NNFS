@@ -1,9 +1,11 @@
-"""Post 03: the same call repeated for five layers, with every shape printed.
+"""The same layer call, repeated for five layers, with every shape printed.
 
+In the output, the second number of each W is the last number of the array above it, and every Z starts
+with the batch size, 3. The last lines replace all five layers by one and count the parameters of both.
 """
 import numpy as np
 
-np.random.seed(0)
+np.random.seed(0)                                # the same random numbers on every run
 
 # 4 input features, then layers of 6, 5, 3, 4 and 2 neurons.
 sizes = [4, 6, 5, 3, 4, 2]

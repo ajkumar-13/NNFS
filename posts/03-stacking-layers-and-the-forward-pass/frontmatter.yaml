@@ -3,7 +3,7 @@ slug: 03-stacking-layers-and-the-forward-pass
 title: "03 - Stacking layers and the forward pass"
 summary: "How one dense layer's output becomes the next layer's input: a two-layer forward pass in NumPy with every shape traced, the weight-shape rule, and why layers stacked without an activation are still one linear layer."
 date: 2026-05-24
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: beginner
