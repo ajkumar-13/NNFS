@@ -1,13 +1,11 @@
-"""Post 22, sections 4 and 6: the documented run repeated from other seeds, and run for longer.
+"""The documented run, repeated from other seeds.
 
-Arguments:
-    (none)  seeds 0 to 4
-    10      seeds 0 to 9
-    long    50,001 epochs, seeds 0 to 4
+Each run draws its own spiral points and its own starting weights. Everything else is the run of train_sgd.py,
+and seed 0 is that run. Without an argument, the script trains seeds 0 to 4 for 10,001 epochs.
 
-Each run calls np.random.seed(seed) after nnfs.init() and then draws the data and the weights, so
-seed 0 is the run of train_sgd.py. Everything else is that run: the 2 -> 64 -> 3 network, float32,
-Optimizer_SGD(learning_rate=1.0), full-batch epochs.
+What to look for: how far apart the final accuracies lie, and how different the last epoch of a run can be from
+the lowest and highest values of its last 1,000 epochs. A hidden neuron counts as dead if it outputs zero for
+all 300 samples.
 
 Needs NumPy and the nnfs helper package.
 """
@@ -28,7 +26,7 @@ def update_both(optimizer, dense1, dense2):
 
 def train(seed, learning_rate=1.0, epochs=10001, update=update_both):
     """The loop of train_sgd.py from one seed. Returns the loss and the accuracy of every epoch,
-    and the number of hidden neurons that output zero for all 300 samples in the last forward pass."""
+    and the number of dead hidden neurons in the last forward pass."""
     np.random.seed(seed)
     X, y = spiral_data(samples=100, classes=3)
 

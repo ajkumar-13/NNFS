@@ -1,58 +1,10 @@
 {
   "standard": "2.1.0",
   "post": "nn-022",
-  "next_ordinal": 19,
+  "next_ordinal": 36,
   "questions": [
     {
-      "id": "nn-022-q01",
-      "type": "mcq",
-      "track": "intuition",
-      "difficulty": 1,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "1",
-      "est_minutes": 2,
-      "tags": [
-        "learning-rate"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In the update $\\theta \\leftarrow \\theta - \\alpha g$, with $g$ the gradient of the loss with respect to the parameter $\\theta$, what does the learning rate $\\alpha$ do?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "It multiplies the gradient, and so sets how far each parameter moves in one update.",
-          "correct": true,
-          "feedback": "The step is $\\alpha g$: the gradient gives the direction and the relative size, the learning rate scales it."
-        },
-        {
-          "key": "b",
-          "text": "It sets how many updates the training loop makes before it stops.",
-          "correct": false,
-          "feedback": "That is the number of epochs in the `for` statement. The learning rate changes the size of an update, not the number of updates."
-        },
-        {
-          "key": "c",
-          "text": "It sets how many of the 300 samples go into each gradient.",
-          "correct": false,
-          "feedback": "That would be a batch size. The post's loop uses all 300 samples for every gradient, whatever the learning rate is."
-        },
-        {
-          "key": "d",
-          "text": "It rescales the loss before the backward pass, so the layers store a different gradient.",
-          "correct": false,
-          "feedback": "The backward pass does not know the learning rate. The layers store the same gradients for any $\\alpha$, and the optimiser scales them when it updates."
-        }
-      ],
-      "explanation": "Section 1: the rule subtracts $\\alpha$ times the gradient from every parameter, so $\\alpha$ scales the step and nothing else. The number of updates is set by the loop, the number of samples per gradient by what the loop feeds forward, and the gradient itself by the backward pass.",
-      "hints": [
-        "Look at what $\\alpha$ is multiplied by in the rule."
-      ]
-    },
-    {
-      "id": "nn-022-q02",
+      "id": "nn-022-q35",
       "type": "mcq",
       "track": "intuition",
       "difficulty": 1,
@@ -62,45 +14,45 @@
       "section": "2",
       "est_minutes": 2,
       "tags": [
-        "contract"
+        "update-rule"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Which arrays of a layer does `Optimizer_SGD.update_params(layer)` read, and which does it change?",
+      "updated": "2026-12-23",
+      "prompt": "Two weights of a layer are 3.0 and $-0.1$. Both have the gradient 0.4. Which of them moves further in one call of `update_params`?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It reads `dinputs` and changes `weights` and `biases`.",
+          "text": "The weight 3.0",
           "correct": false,
-          "feedback": "`dinputs` is the gradient with respect to the layer's input. It is handed to the component before the layer and is never used for an update."
+          "feedback": "The value of a weight does not enter the step. Only its gradient and the learning rate do."
         },
         {
           "key": "b",
-          "text": "It reads `weights` and `biases` and changes `dweights` and `dbiases`.",
-          "correct": false,
-          "feedback": "This is the wrong way round: the gradients are written by `backward`, and the optimiser only reads them."
+          "text": "Neither: they move equally far",
+          "correct": true,
+          "feedback": "Both steps are the learning rate times 0.4, in the same direction."
         },
         {
           "key": "c",
-          "text": "It reads `dweights` and `dbiases` and changes `weights` and `biases`.",
-          "correct": true,
-          "feedback": "Each parameter array is moved against the gradient array stored beside it, in place."
+          "text": "The weight $-0.1$",
+          "correct": false,
+          "feedback": "Compared with its own size, it does change more. But the distance is the learning rate times 0.4 for both."
         },
         {
           "key": "d",
-          "text": "It reads `dweights` and `dbiases`, changes `weights` and `biases`, and sets both gradients to zero.",
+          "text": "It depends on the learning rate",
           "correct": false,
-          "feedback": "The class leaves the gradients as they are. The next `backward` assigns new ones, so there is nothing to clear."
+          "feedback": "The learning rate sets how far both move. It is the same number for both, so it cannot make a difference between them."
         }
       ],
-      "explanation": "Section 2: the two lines of the method are `layer.weights -= self.learning_rate * layer.dweights` and the same for the biases. The parameter gradients are read, the parameters are changed in place, and nothing else on the layer is touched.",
+      "explanation": "Section 2: each step is the learning rate times the weight's own gradient. Both gradients are 0.4, so both weights go down by the same amount. How large a weight is plays no part in this rule.",
       "hints": [
-        "The method has two lines, one for each kind of parameter."
+        "Write the rule for each of the two weights. Which part of it differs?"
       ]
     },
     {
-      "id": "nn-022-q03",
+      "id": "nn-022-q20",
       "type": "short",
       "track": "intuition",
       "difficulty": 1,
@@ -111,24 +63,24 @@
       "est_minutes": 1,
       "tags": [
         "epoch",
-        "full-batch"
+        "counting"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The loop of the post hands all 300 spiral samples to the network in every epoch. How many times is each parameter updated during one epoch?",
+      "updated": "2026-12-23",
+      "prompt": "The loop of the post is written with `for epoch in range(501)`. At the moment when the loss of epoch 500 is measured, how many updates has the network had?",
       "answer": {
-        "model": "Once: with the full batch, one epoch is one update.",
+        "model": "500: the loss of an epoch is measured before the update of that epoch.",
         "accept": [
-          "^(?![\\s\\S]*(?<!not )(?<!than )\\b(300|three hundred|64|387)\\s*(times|updates|steps)?\\s*$)(?![\\s\\S]*(?<!not )(?<!than )\\b(300|three hundred|64|387)\\s*(times|updates|steps)\\b)(?![\\s\\S]*(?<!not )(?<!than )(?<!instead of )(?<!not once )(?<!not one )(?<!than once )(?<!not updated )(?<!not updated once )\\bper\\s+((individual|single|data|training|spiral)\\s+)*(sample|point|row|example)\\b)(?![\\s\\S]*(?<!not )(?<!than )(?<!instead of )(?<!not once )(?<!not one )(?<!than once )(?<!not updated )(?<!not updated once )\\bfor\\s+(each|every)\\s+((one\\s+)?of\\s+the\\s+)?(300\\s+)?((individual|single|data|training|spiral)\\s+)*(sample|point|row|example)s?\\b(?!\\s+separately))(?![\\s\\S]*\\b(twice|several|many|multiple|zero|never)\\b)(?![\\s\\S]*\\b(two|2|three|3)\\s+(times|updates|steps)\\b)(?![\\s\\S]*\\bmore than (once|one|1)\\b)(?![\\s\\S]*\\b(not|n't)\\s+(just\\s+|only\\s+)?(once|one|1|a single)\\b(?!\\s+(per|for\\s+each|for\\s+every)\\b))[\\s\\S]*\\b(once|one|1|single)\\b"
+          "^(?![\\s\\S]*(?<!not )\\b(501|499)\\b)(?![\\s\\S]*\\b(not|n't)\\s+(500|five hundred)\\b)[\\s\\S]*\\b(500|five hundred)\\b(?![.,]?\\d)"
         ]
       },
-      "explanation": "Section 3: an epoch is one pass over the whole training set, and the loop makes one forward pass, one backward pass and one update on all 300 samples together. One epoch is therefore one update of every parameter. With mini-batches an epoch would be several updates.",
+      "explanation": "Section 3: the forward pass and the log come before the update. Epoch 0 is measured after no update, epoch 1 after one, and epoch 500 after 500. The 501st update follows, and nothing measures its effect any more.",
       "hints": [
-        "Count the `update_params` calls that reach one layer in one turn of the loop."
+        "Begin with epoch 0. How many updates came before its loss?"
       ]
     },
     {
-      "id": "nn-022-q04",
+      "id": "nn-022-q21",
       "type": "numeric",
       "track": "workout",
       "difficulty": 2,
@@ -138,32 +90,33 @@
       "section": "2",
       "est_minutes": 3,
       "tags": [
-        "update-rule"
+        "update-rule",
+        "stale-gradients"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A layer holds one weight, $0.8$, whose gradient is $-0.4$, and one bias, $-0.3$, whose gradient is $0.6$. `Optimizer_SGD(learning_rate=0.5).update_params(layer)` is called once. Give the new weight and the new bias.",
+      "updated": "2026-12-23",
+      "prompt": "A layer holds one weight, $2.0$, with the stored gradient $0.6$, and one bias, $-0.3$, with the stored gradient $-0.2$. A loop contains a slip: after one backward pass, it calls `Optimizer_SGD(learning_rate=0.5).update_params(layer)` twice in a row. Which values do the weight and the bias have then?",
       "answer": {
         "parts": [
           {
-            "label": "new weight",
-            "value": 1.0,
+            "label": "weight",
+            "value": 1.4,
             "tolerance": 0.0005,
             "unit": ""
           },
           {
-            "label": "new bias",
-            "value": -0.6,
+            "label": "bias",
+            "value": -0.1,
             "tolerance": 0.0005,
             "unit": ""
           }
         ]
       },
-      "precision_note": "Closed form $\\theta - \\alpha g$: $0.8 - 0.5 \\cdot (-0.4) = 1.0$ and $-0.3 - 0.5 \\cdot 0.6 = -0.6$; confirmed with the class of snippets/optimizer_sgd.py. Adding the gradient instead gives 0.6 and 0.0.",
-      "explanation": "Section 2: each parameter moves against its own gradient by the learning rate times that gradient. The weight becomes $0.8 - 0.5 \\cdot (-0.4) = 1.0$: a negative gradient means the loss falls as the weight grows, so the weight grows. The bias becomes $-0.3 - 0.5 \\cdot 0.6 = -0.6$.",
+      "precision_note": "Closed form: $2.0 - 2 \\cdot 0.5 \\cdot 0.6 = 1.4$ and $-0.3 - 2 \\cdot 0.5 \\cdot (-0.2) = -0.1$; confirmed with the class of snippets/optimizer_sgd.py. A single call gives 1.7 and $-0.2$.",
+      "explanation": "Section 2: the class reads whatever gradients are stored, and it does not clear them. Both calls therefore make the same step. The weight goes $2.0 \\to 1.7 \\to 1.4$, and the bias goes $-0.3 \\to -0.2 \\to -0.1$. The second step uses a gradient that belongs to the old parameters, and nothing warns you.",
       "hints": [
-        "Apply $\\theta \\leftarrow \\theta - \\alpha g$ to each number separately.",
-        "Subtracting a negative gradient increases the parameter."
+        "Does the first call change the stored gradients?",
+        "Make the same step twice for each number, and watch the sign for the bias."
       ]
     },
     {
@@ -207,10 +160,60 @@
       ]
     },
     {
-      "id": "nn-022-q06",
-      "type": "order",
+      "id": "nn-022-q22",
+      "type": "mcq",
+      "track": "edge",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "2",
+      "est_minutes": 4,
+      "tags": [
+        "in-place",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Somebody wants to test that `dense1` is updated. The test runs `before = dense1.weights`, then one full step of the loop, and then `np.array_equal(before, dense1.weights)`. It prints `True`. The gradient of `dense1` is not zero. What follows?",
+      "select": "single",
+      "options": [
+        {
+          "key": "a",
+          "text": "`dense1` was left out of the update, because its weights have not changed.",
+          "correct": false,
+          "feedback": "The test would print `True` for a layer that was updated as well, so it cannot show that."
+        },
+        {
+          "key": "b",
+          "text": "The learning rate is too small to change a weight in `float32`.",
+          "correct": false,
+          "feedback": "That can happen for tiny steps, but this test prints `True` for steps of any size."
+        },
+        {
+          "key": "c",
+          "text": "Nothing about the update: the two names stand for one array.",
+          "correct": true,
+          "feedback": "The assignment makes no copy, and `-=` changes the array in place. So the test compares an array with itself."
+        },
+        {
+          "key": "d",
+          "text": "The optimiser has changed a copy of the weights, and the layer still holds the old ones.",
+          "correct": false,
+          "feedback": "The method uses `-=`, which writes into the array that the layer holds."
+        }
+      ],
+      "explanation": "Section 2: `update_params` writes in place. `before = dense1.weights` only gives the same array a second name, so `before` changes along with it, and the comparison is always true. With `before = dense1.weights.copy()`, the test would work.",
+      "hints": [
+        "Ask how many arrays exist after the first line.",
+        "What does `-=` do to an array that has two names?"
+      ]
+    },
+    {
+      "id": "nn-022-q23",
+      "type": "mcq",
       "track": "workout",
-      "difficulty": 2,
+      "difficulty": 3,
       "outcomes": [
         "o2"
       ],
@@ -221,127 +224,43 @@
         "call-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Put the steps of one epoch of the post's training loop in the order in which they must run.",
-      "items": [
+      "updated": "2026-12-23",
+      "prompt": "In the loop of the post, somebody moves the two `update_params` calls to the very top of the loop body, before the forward pass, and skips them at epoch 0. Everything else stays. How do the logged losses change?",
+      "select": "single",
+      "options": [
         {
           "key": "a",
-          "text": "`dense2.backward(loss_activation.dinputs)`"
+          "text": "Each of them now belongs to parameters that have had one update more.",
+          "correct": false,
+          "feedback": "Count for epoch 1. In the old loop, one update came before its forward pass, and in the new loop also one."
         },
         {
           "key": "b",
-          "text": "`optimizer.update_params(dense1)` and `optimizer.update_params(dense2)`"
+          "text": "Not at all, because the calls still follow each other in the same order.",
+          "correct": true,
+          "feedback": "Between two forward passes there is still one backward pass and then one update, in this order."
         },
         {
           "key": "c",
-          "text": "`loss = loss_activation.forward(dense2.output, y)`"
+          "text": "They are wrong, because each update now uses the gradients of an old forward pass.",
+          "correct": false,
+          "feedback": "At the top of epoch 1, the stored gradients are those of epoch 0. The parameters have not moved since, so they are up to date."
         },
         {
           "key": "d",
-          "text": "`dense1.backward(activation1.dinputs)`"
-        },
-        {
-          "key": "e",
-          "text": "`dense1.forward(X)`, `activation1.forward(dense1.output)`, `dense2.forward(activation1.output)`"
-        },
-        {
-          "key": "f",
-          "text": "`loss_activation.backward(loss_activation.output, y)`"
-        },
-        {
-          "key": "g",
-          "text": "`activation1.backward(dense2.dinputs)`"
+          "text": "Only the loss of epoch 0 changes, because it has no update.",
+          "correct": false,
+          "feedback": "In the old loop too, the loss of epoch 0 is measured before any update."
         }
       ],
-      "answer": [
-        "e",
-        "c",
-        "f",
-        "a",
-        "g",
-        "d",
-        "b"
-      ],
-      "partial_credit": true,
-      "explanation": "Section 3: the forward pass runs from the data to the loss, the backward pass visits the same objects in the opposite order, each call reading what the call before it stored, and the optimiser is called when both dense layers hold their gradients. Every step reads something that only the step before it creates, so no other order of these seven items works.",
+      "explanation": "Section 3: write both loops out as one long line. Both read forward, backward, update, forward, backward, update, and so on. The loss of epoch $t$ is measured after $t$ updates in both. The one difference comes after the last log: the old loop makes a last update, and the new one does not.",
       "hints": [
-        "Forward first, then the same objects in reverse, then the optimiser."
+        "Write down the order of the calls for the first two epochs, once for each loop.",
+        "Which gradients are stored when epoch 1 begins, and have the parameters moved since they were computed?"
       ]
     },
     {
-      "id": "nn-022-q07",
-      "type": "match",
-      "track": "intuition",
-      "difficulty": 2,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "5",
-      "est_minutes": 4,
-      "tags": [
-        "learning-rate",
-        "measurement"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The post trains the spiral network for 10,001 epochs with several constant learning rates, from five seeds each. Match each rate to what was measured in all five runs.",
-      "left": [
-        {
-          "key": "a",
-          "text": "0.001"
-        },
-        {
-          "key": "b",
-          "text": "0.1"
-        },
-        {
-          "key": "c",
-          "text": "1"
-        },
-        {
-          "key": "d",
-          "text": "10"
-        }
-      ],
-      "right": [
-        {
-          "key": "p",
-          "text": "The loss rises on more than four updates in ten and ends between 0.39 and 0.99."
-        },
-        {
-          "key": "q",
-          "text": "The loss becomes `nan` within 110 epochs."
-        },
-        {
-          "key": "r",
-          "text": "The loss is still within 0.0003 of its starting value after 10,000 updates."
-        },
-        {
-          "key": "s",
-          "text": "Every hidden neuron is dead within 79 epochs, and the accuracy stays at one third."
-        },
-        {
-          "key": "t",
-          "text": "The loss never rises and ends between 1.00 and 1.06."
-        },
-        {
-          "key": "u",
-          "text": "The loss falls on every update and ends below 0.2."
-        }
-      ],
-      "answer": {
-        "a": "r",
-        "b": "t",
-        "c": "p",
-        "d": "s"
-      },
-      "explanation": "Section 5: at 0.001 the loss ends between 1.0984 and 1.0985, next to its start of 1.0986; at 0.1 it never rises and ends between 1.0014 and 1.0583; at 1 it rises on 4,154 to 4,765 of 10,000 updates and ends between 0.3943 and 0.9906; at 10 all 64 hidden neurons are dead by epoch 79 at the latest. A `nan` belongs to the sign error of section 8, and no rate in the table ends below 0.2.",
-      "hints": [
-        "Order the four rates from crawling to destroying the network."
-      ]
-    },
-    {
-      "id": "nn-022-q08",
+      "id": "nn-022-q24",
       "type": "mcq",
       "track": "intuition",
       "difficulty": 2,
@@ -351,46 +270,119 @@
       "section": "4",
       "est_minutes": 3,
       "tags": [
-        "seed-spread",
-        "reading-a-result"
+        "reading-a-log"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The documented run of the post prints an accuracy of 64.7 percent at epoch 10,000. Which reading of that number do the post's measurements support?",
+      "updated": "2026-12-23",
+      "prompt": "A run with a constant learning rate prints its loss at epochs 0, 500, 1,000 and so on. Every row is lower than the one before. Somebody repeats the run with the same seed and prints at epochs 10, 510, 1,010 and so on. Now two of the rows are higher than the row before. What is the likely reason?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It is the level this optimiser reaches on the spiral: a run from another seed would end within a point or two of it.",
+          "text": "The second run started from other weights.",
           "correct": false,
-          "feedback": "Ten seeds ended between 43.0 and 87.0 percent, a spread of 44 points."
+          "feedback": "The seed is the same, so the data, the weights and every update are the same."
         },
         {
           "key": "b",
-          "text": "Training has converged: the loss has settled near 0.87, and further epochs would leave the accuracy where it is.",
+          "text": "Printing at other epochs has changed the course of the training.",
           "correct": false,
-          "feedback": "The loss was rising on about every second update when the run stopped, and the same seed reaches 90.7 percent at epoch 50,000."
+          "feedback": "The log only reads the loss. No parameter depends on when it is printed."
         },
         {
           "key": "c",
-          "text": "It is one reading of a bouncing curve from one seed; ten seeds end between 43.0 and 87.0 percent.",
-          "correct": true,
-          "feedback": "Both the epoch at which the run stops and the seed it starts from move the number by many points."
+          "text": "The loss began to rise for good at some point.",
+          "correct": false,
+          "feedback": "Then the rows of the first log would rise from that point on too, and they all fall."
         },
         {
           "key": "d",
-          "text": "It is about what a hidden layer of 64 neurons can fit on 300 spiral points, so a better optimiser could not raise it much.",
-          "correct": false,
-          "feedback": "The same network on the same kind of data ends at 87.0 percent from seed 3, and above 90 percent in four of five runs of 50,001 epochs."
+          "text": "The loss bounces from update to update, and each log catches it at other moments.",
+          "correct": true,
+          "feedback": "Both logs show a few points of one curve that falls on average and jumps in between."
         }
       ],
-      "explanation": "Section 4: the loss of the run rose on 4,628 of its 10,000 updates, the accuracy moved between 56.3 and 65.3 percent within the last thousand epochs, and the same run from ten seeds ended between 43.0 and 87.0 percent. The printed value is one sample of a bouncing curve from one seed, not a level the optimiser settles at.",
+      "explanation": "Section 4: a log with a row every few hundred epochs is a sample of the curve. If the loss goes up and down between the rows, it is partly chance whether the rows look like a steady descent. The two logs do not contradict each other.",
       "hints": [
-        "Ask what the run did between the logged epochs, and what other seeds did."
+        "Is it one curve or two?",
+        "What did the documented run do between its printed rows?"
       ]
     },
     {
-      "id": "nn-022-q09",
+      "id": "nn-022-q25",
+      "type": "match",
+      "track": "edge",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "5",
+      "est_minutes": 5,
+      "tags": [
+        "diagnosis",
+        "learning-rate"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Four networks sort their inputs into four classes with equally many samples each. An untrained network has a loss of $\\ln 4 = 1.3863$. Match each training log to the cause that fits it best.",
+      "left": [
+        {
+          "key": "a",
+          "text": "After 5,000 updates the loss is 1.3861. It has fallen a little on every update."
+        },
+        {
+          "key": "b",
+          "text": "From epoch 60 on the accuracy is exactly 25 percent, while the loss wanders between 1.4 and 2.2."
+        },
+        {
+          "key": "c",
+          "text": "The loss climbs from the first update on and becomes `nan` after about a hundred."
+        },
+        {
+          "key": "d",
+          "text": "The loss goes up on almost every second update, and its average over 100 epochs keeps falling."
+        }
+      ],
+      "right": [
+        {
+          "key": "p",
+          "text": "The update adds the gradient."
+        },
+        {
+          "key": "q",
+          "text": "The learning rate is large, and the network still learns."
+        },
+        {
+          "key": "r",
+          "text": "No layer is handed to the optimiser."
+        },
+        {
+          "key": "s",
+          "text": "The learning rate is far too small."
+        },
+        {
+          "key": "t",
+          "text": "All hidden neurons output zero for every sample."
+        },
+        {
+          "key": "u",
+          "text": "The loss is logged after the update and not before it."
+        }
+      ],
+      "answer": {
+        "a": "s",
+        "b": "t",
+        "c": "p",
+        "d": "q"
+      },
+      "explanation": "Sections 4 and 5: steps that are far too small go downhill and hardly move the loss. With a dead hidden layer, every sample gets the same answer, which is right for one class in four, and the output biases still change the loss. An added gradient climbs until the numbers overflow. A large rate bounces, and falls on average. If no layer were updated, the loss would not change at all, and logging after the update only shifts the curve by one epoch.",
+      "hints": [
+        "Exactly 25 percent on four balanced classes means that every sample gets the same answer.",
+        "For the other three, ask whether the loss goes down on average, and how fast."
+      ]
+    },
+    {
+      "id": "nn-022-q26",
       "type": "mcq",
       "track": "edge",
       "difficulty": 3,
@@ -404,123 +396,73 @@
         "learning-rate"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "With a learning rate of 10 the post's network scores exactly 100 of 300 correct from about epoch 80 to the end of every run, while the logged loss keeps changing. Which explanation fits both observations?",
+      "updated": "2026-12-23",
+      "prompt": "A learning rate of 10 has killed all 64 hidden neurons of the post's network. Somebody stops the run, lowers the rate to 0.1, and goes on from the present parameters for many thousand epochs. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The weights have overflowed to `nan`, and `argmax` of a row of `nan` returns class 0 for every sample.",
-          "correct": false,
-          "feedback": "A `nan` in the weights makes the loss `nan` as well, and a `nan` does not keep changing. This is what the sign error of the post produces, not a rate of 10."
+          "text": "The loss settles near $\\ln 3$, and the accuracy stays at one third.",
+          "correct": true,
+          "feedback": "Only the three output biases still learn. The best they can do on three balanced classes is the uniform guess."
         },
         {
           "key": "b",
-          "text": "All hidden neurons output zero for every sample; only the output biases still get a gradient.",
-          "correct": true,
-          "feedback": "With a hidden output of zeros every sample gets the same logits, which explains the constant accuracy, and the three biases that still move explain the changing loss."
+          "text": "The hidden neurons come back one by one, because the steps are now small enough.",
+          "correct": false,
+          "feedback": "Their gradients are exactly 0, so their weights and biases do not move at any learning rate."
         },
         {
           "key": "c",
-          "text": "The steps are so long that the network jumps between two good solutions, and both happen to score 100 of 300.",
+          "text": "Nothing moves any more, and the loss stays where the first run left it.",
           "correct": false,
-          "feedback": "A solution that separates the classes at all scores above one third. Exactly 100 of 300 on balanced classes means one class is predicted for every point."
+          "feedback": "The gradient of the output biases is not zero as long as the predictions differ from the class shares."
         },
         {
           "key": "d",
-          "text": "Every probability is clipped at $10^{-7}$, so the gradient is zero and no parameter moves any more.",
+          "text": "The loss falls far below $\\ln 3$, because the output layer still learns.",
           "correct": false,
-          "feedback": "A fully clipped loss would be near 16.1 and constant. The measured loss ends between 1.19 and 1.93 and keeps changing, so some parameters still move."
+          "feedback": "The output layer reads only zeros. All samples get the same prediction, and no single prediction does better than $\\ln 3$ on three balanced classes."
         }
       ],
-      "explanation": "Section 5: at a rate of 10 all 64 hidden neurons are dead by epoch 79 at the latest. The hidden output is then zero for every sample, so every sample receives the same logits, the three output biases, and one class is predicted for all 300 points. Those biases are the only parameters that still receive a gradient, which is why the loss still moves. The loss stays finite, between 1.19 and 1.93 at the end.",
+      "explanation": "Section 5: with a hidden output of zeros, all gradients vanish except that of the three output biases. A small rate moves these biases steadily to the best prediction that is the same for every sample. With three classes of equal size, that is one third for each class, with a loss of $\\ln 3 = 1.0986$. The remedy has to come before the neurons die.",
       "hints": [
-        "Exactly one third on three balanced classes means every sample gets the same prediction.",
-        "Ask which parameters still have a non-zero gradient when the hidden layer outputs only zeros."
+        "Which parameters still have a gradient that is not zero?",
+        "If every sample gets the same three probabilities, which ones give the lowest loss on three classes of equal size?"
       ]
     },
     {
-      "id": "nn-022-q10",
-      "type": "mcq",
-      "track": "edge",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "8",
-      "est_minutes": 4,
-      "tags": [
-        "debugging",
-        "loop"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A copy of the post's loop runs without an error at a learning rate of 1. Its loss falls on every single update, never rising once, and after 10,001 epochs it stands at 1.07 with 43 percent correct. Which mistake fits these symptoms?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "The update adds the gradient: `+=` stands where `-=` should.",
-          "correct": false,
-          "feedback": "Then the loss climbs from the first update, reaches 10.7454 by epoch 50 and is `nan` soon after epoch 100."
-        },
-        {
-          "key": "b",
-          "text": "`update_params` is called on `activation1` as well as on the two dense layers.",
-          "correct": false,
-          "feedback": "That call raises an `AttributeError` in the first epoch, because an activation has no `weights`."
-        },
-        {
-          "key": "c",
-          "text": "The line `optimizer.update_params(dense1)` is missing.",
-          "correct": true,
-          "feedback": "The hidden layer keeps its initial weights, the output layer alone learns, and the run is smooth, slow and stuck above 1.06."
-        },
-        {
-          "key": "d",
-          "text": "Nothing is wrong: a smooth, slow fall is how the correct loop behaves at this rate.",
-          "correct": false,
-          "feedback": "At a rate of 1 the correct loop raises the loss on 4,154 to 4,765 of 10,000 updates and ends below 1.0 in all five seeds."
-        }
-      ],
-      "explanation": "Section 8: with `dense1` left out of the update the loss never rises and ends between 1.0682 and 1.0825 over five seeds, because only the output layer learns, on top of hidden features that stay random. The correct loop at this rate looks worse from step to step, rising on more than four updates in ten, and ends far lower, between 0.3943 and 0.9906.",
-      "hints": [
-        "Compare the symptoms with how the correct loop behaves at this learning rate.",
-        "A loop in which only part of the network learns can be smoother and still end much higher."
-      ]
-    },
-    {
-      "id": "nn-022-q11",
+      "id": "nn-022-q27",
       "type": "short",
-      "track": "edge",
+      "track": "intuition",
       "difficulty": 1,
       "outcomes": [
         "o1"
       ],
-      "section": "8",
+      "section": "1",
       "est_minutes": 1,
       "tags": [
-        "exception",
-        "contract"
+        "learning-rate"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "`optimizer.update_params(activation1)` is called by mistake, where `activation1` is an `Activation_ReLU`. Python raises an exception on the first line of the method. Name the exception class.",
+      "updated": "2026-12-23",
+      "prompt": "By mistake, a full-batch training loop is started with `Optimizer_SGD(learning_rate=0)`. What does the loss do from epoch to epoch?",
       "answer": {
-        "model": "`AttributeError`: an `Activation_ReLU` object has no attribute `weights`.",
+        "model": "It stays the same, because no parameter moves.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not|never|no|isn't|rather than|instead of)\\s+(an?\\s+)?`?attribute[\\s_]*error)(?![\\s\\S]*(?<!not )(?<!not a )(?<!not an )(?<!than )(?<!than a )(?<!than an )\\b(type|value|index|key|name|zero\\s*division|runtime)[\\s_]*error)[\\s\\S]*\\battribute[\\s_]*error\\b"
+          "^(?![\\s\\S]*(?<!not )(?<!n't )(?<!neither )(?<!never )(?<!nor )(?<!or )\\b(fall|decreas|ris|increas|grow|drop|climb|explod|shrink|bounc)\\w*)(?![\\s\\S]*\\bloss\\s+(\\w+\\s+){0,3}(zero|0|nan)\\b)(?![\\s\\S]*\\b(not|n't)\\s+(the\\s+)?(same|constant|flat|unchanged)\\b)[\\s\\S]*(\\b(same|constant|unchanged|flat|nothing|identical)\\b|\\b(not|never|no|neither)\\s+(\\w+\\s+)?(chang|mov|fall|ris|decreas|increas)\\w*|n't\\s+(\\w+\\s+)?(chang|mov|fall|ris|decreas|increas)\\w*)",
+          "^\\W*(?:it|the\\s+loss)\\s+(?:just\\s+|simply\\s+)?(?:stays?|remains?)\\s+(?:put|equal|constant|(?:at|on)\\s+(?:its|the)\\s+(?:initial|first|starting|start|same)\\s+(?:value|loss|level)|where\\s+it\\s+(?:is|was))\\b"
         ]
       },
-      "explanation": "Section 8: the first line of `update_params` reads `layer.weights`, and an `Activation_ReLU` object has no such attribute, so Python raises `AttributeError: 'Activation_ReLU' object has no attribute 'weights'`. The optimiser is handed only objects that store `weights`, `biases`, `dweights` and `dbiases`.",
+      "explanation": "Section 1: every step is the learning rate times the gradient. With a rate of 0, every step is 0, so the parameters stay as they were drawn. The same parameters on the same full batch give the same loss in every epoch.",
       "hints": [
-        "The method asks the object for something a ReLU does not have."
+        "How far does each parameter move?"
       ]
     },
     {
-      "id": "nn-022-q12",
+      "id": "nn-022-q28",
       "type": "short",
-      "track": "intuition",
+      "track": "edge",
       "difficulty": 2,
       "outcomes": [
         "o3"
@@ -531,121 +473,92 @@
         "budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The 10,001-epoch runs of the post end between 43.0 and 87.0 percent correct. With the data, the network, the optimiser and the learning rate all left as they are, what single change made four of five seeds end above 90 percent?",
+      "updated": "2026-12-23",
+      "prompt": "At a rate of 0.1, the five runs of the post end with a loss between 1.0014 and 1.0583. Suppose that the loss is still falling at the last epoch. You want to know whether this rate can get much lower. The rate, the data, the network, the seeds and the rule have to stay as they are. What do you change?",
       "answer": {
-        "model": "More epochs: 50,001 instead of 10,001.",
+        "model": "The number of epochs: train for longer.",
         "accept": [
-          "^(?![\\s\\S]*\\b(fewer|less|shorter|reduc\\w*|decreas\\w*|halv\\w*|stop\\w* (early|earlier|sooner))\\b)(?![\\s\\S]*\\b(not|n't|without|instead of)\\s+(\\w+\\s+){0,3}(more|longer|additional|extra)\\b)(?![\\s\\S]*\\b(step|update)\\s*(size|length)s?\\b)(?![\\s\\S]*\\b(longer|larger|bigger)\\s+(steps?|updates?)\\b)(?![\\s\\S]*\\b(higher|larger|bigger|lower|smaller|different|another|increas\\w*|decreas\\w*|rais\\w*|lower\\w*|chang\\w*|decay\\w*)\\s+(the\\s+)?(learning\\s+)?rate\\b)(?![\\s\\S]*\\b(learning\\s+)?rate\\s+decay\\b)(?![\\s\\S]*\\b(more|wider|larger|bigger)\\s+(\\w+\\s+)?(neurons?|layers?|data|samples|parameters)\\b)[\\s\\S]*(?:\\b(more|longer|additional|extra|further)\\s+(of\\s+)?(the\\s+)?((training|gradient|full-batch|descent)\\s+){0,2}(epochs?|updates?|steps?|iterations?|training|run|runs|budget)\\b|\\b(train\\w*|run\\w*|runs|ran|continu\\w*|kept|keep\\w*)\\s+(\\w+\\s+){0,4}(longer|further|on)\\b|\\b50[,.\\s]?00[01]\\b|\\b(five|5)\\s*(times|x)\\s+(\\w+\\s+){0,3}(epochs?|updates?|steps?|iterations?|budget|long\\w*)\\b|\\bincreas\\w*\\s+(\\w+\\s+){0,4}(epochs?|updates?|iterations?|budget)\\b|\\b(larger|bigger|greater|higher)\\s+((number|count|budget)\\s+of\\s+)?(epochs?|updates?|iterations?|budget)\\b|\\b(epochs?|updates?|iterations?|budget)\\s+(\\w+\\s+){0,3}(increas\\w*|rais\\w*|extend\\w*)\\b)"
+          "^(?![\\s\\S]*\\b(fewer|less|shorter|reduc\\w*|decreas\\w*|halv\\w*|stop\\w* (early|earlier|sooner))\\b)(?![\\s\\S]*\\b(not|n't|without|instead of)\\s+(\\w+\\s+){0,3}(more|longer|additional|extra)\\b)(?![\\s\\S]*\\b(step|update)\\s*(size|length)s?\\b)(?![\\s\\S]*\\b(longer|larger|bigger)\\s+(steps?|updates?)\\b)(?![\\s\\S]*\\b(higher|larger|bigger|lower|smaller|different|another|increas\\w*|decreas\\w*|rais\\w*|lower\\w*|chang\\w*|decay\\w*)\\s+(the\\s+)?(learning\\s+)?rate\\b)(?![\\s\\S]*\\b(learning\\s+)?rate\\s+decay\\b)(?![\\s\\S]*\\b(more|wider|larger|bigger)\\s+(\\w+\\s+)?(neurons?|layers?|data|samples|parameters)\\b)[\\s\\S]*(?:\\b(more|longer|additional|extra|further)\\s+(of\\s+)?(the\\s+)?((training|gradient|full-batch|descent)\\s+){0,2}(epochs?|updates?|steps?|iterations?|training|run|runs|budget)\\b|\\b(train\\w*|run\\w*|runs|ran|continu\\w*|kept|keep\\w*)\\s+(\\w+\\s+){0,4}(longer|further|on)\\b|\\b50[,.\\s]?00[01]\\b|\\b(five|5)\\s*(times|x)\\s+(\\w+\\s+){0,3}(epochs?|updates?|steps?|iterations?|budget|long\\w*)\\b|\\bincreas\\w*\\s+(\\w+\\s+){0,4}(epochs?|updates?|iterations?|budget)\\b|\\b(larger|bigger|greater|higher)\\s+((number|count|budget)\\s+of\\s+)?(epochs?|updates?|iterations?|budget)\\b|\\b(epochs?|updates?|iterations?|budget)\\s+(\\w+\\s+){0,3}(increas\\w*|rais\\w*|extend\\w*)\\b)",
+          "^\\s*(only\\s+)?(the\\s+)?((number|count|amount)\\s+of\\s+)?(training\\s+)?(epochs|updates|iterations)\\s*\\.?\\s*$",
+          "^(?![\\s\\S]*\\b(fewer|less|reduce|lower|decrease|not)\\b)\\s*(the\\s+)?(number|count)\\s+of\\s+(training\\s+)?(epochs|updates|iterations)\\b[\\s\\S]*\\b(increase|raise|more|longer|higher)\\b"
         ]
       },
-      "explanation": "Section 6: the same runs continued to 50,001 epochs end higher in every one of the five seeds, and above 90 percent in four of them. Nothing but the number of updates changed, which is why the post calls the earlier results a limit of the rule and its budget and not of the data.",
+      "explanation": "Section 6: a run that is still falling when it stops has been cut off by its budget. The post saw this at a rate of 1, where five times the updates lifted the accuracy on all five seeds. Whether 0.1 gets much lower too, only a longer run can show.",
       "hints": [
-        "The change is to the `for` statement of the loop."
+        "Go through everything that sets up a run. What is not on the list of things that must stay?"
       ]
     },
     {
-      "id": "nn-022-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1",
-        "o2"
-      ],
-      "section": "3",
-      "est_minutes": 20,
-      "tags": [
-        "implement",
-        "optimiser",
-        "training-loop"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Complete `Optimizer_SGD.update_params` and the function `train`, which trains the post's four objects on the full batch for a given number of epochs and returns the loss of every epoch. The tests supply the layer, activation and loss classes of the post, check the optimiser on an object that holds only the four arrays, and compare the losses and the final parameters with the same training written on loose arrays.",
-      "kind": "complete",
-      "language": "python",
-      "starter": "class Optimizer_SGD:\n\n    def __init__(self, learning_rate=1.0):\n        self.learning_rate = learning_rate\n\n    def update_params(self, layer):\n        # TODO: move layer.weights and layer.biases against their gradients\n        pass\n\n\ndef train(dense1, activation1, dense2, loss_activation, optimizer, X, y, epochs):\n    \"\"\"Full-batch training for `epochs` epochs.\n\n    dense1 and dense2 are Layer_Dense objects, activation1 is an Activation_ReLU and\n    loss_activation is an Activation_Softmax_Loss_CategoricalCrossentropy, as in the post.\n    Returns a list with one loss per epoch, each taken from that epoch's forward pass,\n    which is the loss before that epoch's update.\n    \"\"\"\n    losses = []\n    # TODO: forward pass, backward pass, update and log, `epochs` times\n    return losses\n",
-      "solution": "class Optimizer_SGD:\n\n    def __init__(self, learning_rate=1.0):\n        self.learning_rate = learning_rate\n\n    def update_params(self, layer):\n        layer.weights -= self.learning_rate * layer.dweights\n        layer.biases -= self.learning_rate * layer.dbiases\n\n\ndef train(dense1, activation1, dense2, loss_activation, optimizer, X, y, epochs):\n    \"\"\"Full-batch training for `epochs` epochs.\n\n    dense1 and dense2 are Layer_Dense objects, activation1 is an Activation_ReLU and\n    loss_activation is an Activation_Softmax_Loss_CategoricalCrossentropy, as in the post.\n    Returns a list with one loss per epoch, each taken from that epoch's forward pass,\n    which is the loss before that epoch's update.\n    \"\"\"\n    losses = []\n    for epoch in range(epochs):\n        # Forward pass.\n        dense1.forward(X)\n        activation1.forward(dense1.output)\n        dense2.forward(activation1.output)\n        loss = loss_activation.forward(dense2.output, y)\n\n        # Backward pass.\n        loss_activation.backward(loss_activation.output, y)\n        dense2.backward(loss_activation.dinputs)\n        activation1.backward(dense2.dinputs)\n        dense1.backward(activation1.dinputs)\n\n        # Update: one call for each layer that has parameters.\n        optimizer.update_params(dense1)\n        optimizer.update_params(dense2)\n\n        # Log.\n        losses.append(loss)\n    return losses\n",
-      "tests": "from types import SimpleNamespace\n\nimport numpy as np\n\n\nclass Layer_Dense:\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        self.dweights = np.dot(self.inputs.T, dvalues)\n        self.dbiases = np.sum(dvalues, axis=0, keepdims=True)\n        self.dinputs = np.dot(dvalues, self.weights.T)\n\n\nclass Activation_ReLU:\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.maximum(0, inputs)\n\n    def backward(self, dvalues):\n        self.dinputs = dvalues.copy()\n        self.dinputs[self.inputs <= 0] = 0\n\n\nclass Activation_Softmax_Loss_CategoricalCrossentropy:\n    def forward(self, inputs, y_true):\n        exp_values = np.exp(inputs - np.max(inputs, axis=1, keepdims=True))\n        self.output = exp_values / np.sum(exp_values, axis=1, keepdims=True)\n        confidences = np.clip(self.output[range(len(inputs)), y_true], 1e-7, 1 - 1e-7)\n        return np.mean(-np.log(confidences))\n\n    def backward(self, dvalues, y_true):\n        samples = len(dvalues)\n        self.dinputs = dvalues.copy()\n        self.dinputs[range(samples), y_true] -= 1\n        self.dinputs /= samples\n\n\n# 1. The optimiser alone, on an object that has nothing but the four arrays.\nassert Optimizer_SGD().learning_rate == 1.0, \"the default learning rate of the series is 1.0\"\nlayer = SimpleNamespace(weights=np.array([[1.0, -2.0, 0.5]]), biases=np.array([[0.2, 0.0, -0.4]]),\n                        dweights=np.array([[0.5, -1.0, 0.0]]), dbiases=np.array([[-2.0, 4.0, 1.0]]))\nOptimizer_SGD(learning_rate=0.1).update_params(layer)\nassert np.allclose(layer.weights, [[0.95, -1.9, 0.5]], rtol=0, atol=1e-12), \"weights must become weights - learning_rate * dweights\"\nassert np.allclose(layer.biases, [[0.4, -0.4, -0.5]], rtol=0, atol=1e-12), \"biases must become biases - learning_rate * dbiases\"\nassert np.allclose(layer.dweights, [[0.5, -1.0, 0.0]]) and np.allclose(layer.dbiases, [[-2.0, 4.0, 1.0]]), \"the gradients are read, not changed\"\n\n\ndef reference(X, y, W1, b1, W2, b2, learning_rate, epochs):\n    \"\"\"The same training on loose arrays: the losses before each update, and the final parameters.\"\"\"\n    losses = []\n    for epoch in range(epochs):\n        Z1 = X @ W1 + b1\n        A1 = np.maximum(0, Z1)\n        Z2 = A1 @ W2 + b2\n        E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n        P = E / E.sum(axis=1, keepdims=True)\n        losses.append(np.mean(-np.log(np.clip(P[range(len(y)), y], 1e-7, 1 - 1e-7))))\n        dZ2 = P.copy()\n        dZ2[range(len(y)), y] -= 1\n        dZ2 /= len(y)\n        dZ1 = (dZ2 @ W2.T) * (Z1 > 0)\n        W2 = W2 - learning_rate * A1.T @ dZ2\n        b2 = b2 - learning_rate * dZ2.sum(axis=0, keepdims=True)\n        W1 = W1 - learning_rate * X.T @ dZ1\n        b1 = b1 - learning_rate * dZ1.sum(axis=0, keepdims=True)\n    return losses, W1, b1, W2, b2\n\n\n# 2. The loop, against the same training written on loose arrays.\nfor seed, (n_in, n_hidden, n_out, n_samples), learning_rate, epochs in [(1, (2, 5, 3, 12), 0.5, 25),\n                                                                        (2, (3, 6, 4, 10), 0.1, 40),\n                                                                        (3, (2, 4, 2, 8), 1.0, 1)]:\n    rng = np.random.default_rng(seed)\n    X = rng.normal(size=(n_samples, n_in))\n    y = rng.integers(0, n_out, size=n_samples)\n    dense1, activation1 = Layer_Dense(n_in, n_hidden), Activation_ReLU()\n    dense2, loss_activation = Layer_Dense(n_hidden, n_out), Activation_Softmax_Loss_CategoricalCrossentropy()\n    dense1.weights = rng.normal(scale=0.5, size=(n_in, n_hidden))\n    dense1.biases = rng.normal(scale=0.5, size=(1, n_hidden))\n    dense2.weights = rng.normal(scale=0.5, size=(n_hidden, n_out))\n    dense2.biases = rng.normal(scale=0.5, size=(1, n_out))\n    want_losses, *want = reference(X, y, dense1.weights.copy(), dense1.biases.copy(),\n                                   dense2.weights.copy(), dense2.biases.copy(), learning_rate, epochs)\n    gates = (X @ dense1.weights + dense1.biases) > 0\n    assert gates.any() and not gates.all(), \"the test batch must open some ReLU gates and close others\"\n\n    losses = train(dense1, activation1, dense2, loss_activation,\n                   Optimizer_SGD(learning_rate=learning_rate), X, y, epochs)\n\n    assert losses is not None and len(losses) == epochs, \"train must return one loss per epoch\"\n    assert abs(losses[0] - want_losses[0]) < 1e-9, \"the first loss is that of the untrained network, measured before any update\"\n    assert np.allclose(losses, want_losses, rtol=0, atol=1e-9), \"the losses do not follow gradient descent on all four parameter arrays\"\n    for name, got, expected in zip((\"dense1.weights\", \"dense1.biases\", \"dense2.weights\", \"dense2.biases\"),\n                                   (dense1.weights, dense1.biases, dense2.weights, dense2.biases), want):\n        assert got.shape == expected.shape, name + \" changed shape\"\n        assert np.allclose(got, expected, rtol=0, atol=1e-9), name + \" is not what \" + str(epochs) + \" updates leave\"\nprint(\"all optimiser and training-loop checks passed\")\n",
-      "expected_output": "all optimiser and training-loop checks passed\n",
-      "explanation": "The optimiser is the two lines of section 2, and `train` is the loop of section 3 without the accuracy: four forward calls, four backward calls, one `update_params` call for each dense layer, and the loss of the forward pass appended once per epoch. The tests fail if the gradient is added, if the biases or one of the layers are left out of the update, if the learning rate is ignored, if the loss is logged after the update, or if the loop makes one update too few or too many.",
-      "hints": [
-        "The optimiser needs one line for the weights and one for the biases; both subtract.",
-        "Inside the loop the order is forward, backward, update, and the loss to append is the one the forward pass returned. Only `dense1` and `dense2` are handed to the optimiser."
-      ]
-    },
-    {
-      "id": "nn-022-q14",
+      "id": "nn-022-q29",
       "type": "numeric",
-      "track": "run",
+      "track": "workout",
       "difficulty": 3,
       "outcomes": [
         "o3"
       ],
       "section": "5",
-      "est_minutes": 10,
+      "est_minutes": 6,
       "tags": [
-        "learning-rate",
-        "run-it"
+        "dead-neurons",
+        "learning-rate"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "Run the documented run of the post, `train_sgd.py` (seed 0, 10,001 epochs), with one change: `Optimizer_SGD(learning_rate=0.1)`. Give the loss logged at epoch 10,000, and the number of updates, out of 10,000, on which the loss rose.",
+      "updated": "2026-12-23",
+      "prompt": "Every spiral point lies within a distance of 1 from the origin. A hidden neuron has the weights $(0.6, -0.8)$ and the bias $0.3$. In one update with a learning rate of 10, the gradients of its two weights happen to be $0$, and the gradient of its bias is $0.15$. Give the new bias, and then the largest pre-activation that any point within that distance can now give this neuron.",
       "answer": {
         "parts": [
           {
-            "label": "loss at epoch 10,000",
-            "value": 1.0226,
-            "tolerance": 0.002,
+            "label": "new bias",
+            "value": -1.2,
+            "tolerance": 0.0005,
             "unit": ""
           },
           {
-            "label": "updates on which the loss rose",
-            "value": 0,
-            "tolerance": 0,
+            "label": "largest possible pre-activation",
+            "value": -0.2,
+            "tolerance": 0.0005,
             "unit": ""
           }
         ]
       },
-      "precision_note": "`train(0, learning_rate=0.1)` of snippets/seed_spread.py after `nnfs.init()`: `losses[-1]` is 1.0226 and `np.sum(np.diff(losses) > 0)` is 0. The rate of 1 gives 0.8737 and 4,628; a rate of 0.01 gives 1.0867.",
-      "explanation": "Section 5: at a rate of 0.1 the loss never rose in any of the five seeds, and seed 0 ends at 1.0226 with 44.3 percent correct, against 0.8737 at a rate of 1. Every step went downhill and the budget ran out first: the steady rate is the slow one. Post 09 lists the same 1.0226 for these steps written without classes.",
+      "precision_note": "Closed form: $0.3 - 10 \\cdot 0.15 = -1.2$; the weight vector has length $\\sqrt{0.36 + 0.64} = 1$, so the weighted sum of a point within distance 1 is at most 1, and $1 - 1.2 = -0.2$.",
+      "explanation": "Section 5: the bias becomes $0.3 - 10 \\cdot 0.15 = -1.2$. The weighted sum is largest for the point at distance 1 in the direction of the weights, $(0.6, -0.8)$ itself, where it is $0.36 + 0.64 = 1$. So the pre-activation is at most $1 - 1.2 = -0.2$. It is negative for every point, and a single step has killed the neuron. At a rate of 1, the bias would have moved to 0.15 only.",
       "hints": [
-        "Only the argument of the optimiser changes; the count of rises is `np.sum(np.diff(losses) > 0)` on the script's list of losses.",
-        "Expect a final loss between the 0.8737 of the rate of 1 and the 1.0986 of the untrained network, much nearer the second."
+        "The new bias is one line of the update rule.",
+        "In which direction must a point of length 1 lie so that its weighted sum with $(0.6, -0.8)$ is as large as possible?"
       ]
     },
     {
-      "id": "nn-022-q15",
+      "id": "nn-022-q30",
       "type": "numeric",
       "track": "workout",
       "difficulty": 3,
       "outcomes": [
         "o2"
       ],
-      "section": "8",
+      "section": "4",
       "est_minutes": 5,
       "tags": [
         "clipping",
         "sign-error"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A loop with a sign error has driven a four-class network to give class 0 a probability of 1 for every sample. The training set has 100 samples of each class, and the loss clips every probability to the range from $10^{-7}$ to $1 - 10^{-7}$, as in the post. What mean loss does the loop log?",
+      "updated": "2026-12-23",
+      "prompt": "A loop with a sign error has driven a three-class network to give class 0 a probability of 1 for every sample. The training set has 60 samples of class 0, 90 of class 1 and 150 of class 2. The loss clips every probability to the range from $10^{-7}$ to $1 - 10^{-7}$. Which mean loss does the loop log?",
       "answer": {
-        "value": 12.0886,
+        "value": 12.8945,
         "tolerance": 0.005,
         "unit": ""
       },
-      "precision_note": "Closed form $\\tfrac{3}{4}(-\\ln 10^{-7}) + \\tfrac{1}{4}(-\\ln(1 - 10^{-7})) = 12.0886$, the four-class version of the $2/3 \\cdot 16.1181 = 10.7454$ printed by snippets/what_can_go_wrong.py. The unweighted 16.1181 and the three-class 10.7454 lie outside the tolerance.",
-      "explanation": "Section 8 does this arithmetic for three classes. A sample whose true class has probability 0 is clipped to $10^{-7}$ and costs $-\\ln 10^{-7} = 16.1181$; a sample of class 0 costs $-\\ln(1 - 10^{-7}) \\approx 10^{-7}$. Three quarters of the samples are of the first kind, so the mean is $0.75 \\cdot 16.1181 = 12.0886$. A loss stuck at such a value is the signature of a network that predicts one class with certainty.",
+      "precision_note": "Closed form $0.8 \\cdot (-\\ln 10^{-7}) + 0.2 \\cdot (-\\ln(1 - 10^{-7})) = 12.8945$. The value for three balanced classes, 10.7454, and the unweighted 16.1181 lie outside the tolerance.",
+      "explanation": "Section 4 does this for classes of equal size. Here 240 of the 300 samples belong to classes with probability 0. Each costs $-\\ln 10^{-7} = 16.1181$ after the clip. The 60 samples of class 0 cost almost nothing. The mean is $0.8 \\cdot 16.1181 = 12.8945$.",
       "hints": [
-        "Split the samples into those the network happens to get right and those it gets wrong, and find the loss of one sample of each kind.",
-        "The clipped loss of a wrong sample is $-\\ln 10^{-7}$; the share of wrong samples is three in four."
+        "What does one sample cost whose true class has a probability of 0, after the clip?",
+        "Which share of the 300 samples is of this kind?"
       ]
     },
     {
-      "id": "nn-022-q16",
+      "id": "nn-022-q31",
       "type": "long",
       "track": "connect",
       "difficulty": 4,
@@ -659,45 +572,46 @@
         "backward-pass"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "At a learning rate of 10 every hidden neuron of the post's network ends up with a negative pre-activation for all 300 samples. Using the `backward` methods of `Layer_Dense` and `Activation_ReLU` from post 16 and the account of a dead neuron in post 17, show which of the four parameter gradients are then exactly zero and which is not, and explain why no later update can bring a hidden neuron back.",
+      "updated": "2026-12-23",
+      "prompt": "A network has 2 inputs, 5 hidden ReLU neurons and 3 classes. Hidden neuron 3 has a negative pre-activation for every training sample. Each of the other four is positive for some samples. Use the `backward` methods of post 16 to show which entries of the four parameter gradients must be exactly 0. Then explain why further updates with gradient descent on the same full batch cannot bring neuron 3 back, although the other neurons and the output layer keep changing.",
       "kind": "connect",
       "connects": [
         "nn-016",
         "nn-017"
       ],
-      "solution": "1. Forward pass: every entry of $\\mathbf{Z}_1 = \\mathbf{X}\\mathbf{W}_1 + \\mathbf{b}_1$ is negative, so $\\mathbf{A}_1 = \\max(0, \\mathbf{Z}_1)$ is a matrix of zeros and $\\mathbf{Z}_2 = \\mathbf{A}_1 \\mathbf{W}_2 + \\mathbf{b}_2 = \\mathbf{b}_2$ for every sample. All 300 samples get the same logits and the same prediction.\n2. The combined class stores $\\partial L / \\partial \\mathbf{Z}_2 = (\\hat{\\mathbf{y}} - \\mathbf{y})/N$, which is not zero, since the predictions do not equal the one-hot labels.\n3. `dense2.backward` computes `dweights` as $\\mathbf{A}_1^{\\top} \\, \\partial L / \\partial \\mathbf{Z}_2$, which is zero because $\\mathbf{A}_1$ is zero; `dbiases` as the column sums of $\\partial L / \\partial \\mathbf{Z}_2$, which are in general not zero; and `dinputs` as $(\\partial L / \\partial \\mathbf{Z}_2)\\,\\mathbf{W}_2^{\\top}$.\n4. `activation1.backward` copies that array and sets it to zero wherever its input was not positive, which is everywhere. Its `dinputs` is all zeros.\n5. `dense1.backward` computes `dweights` as $\\mathbf{X}^{\\top}$ times that zero array and `dbiases` as its column sums: both are zero.\n6. So three of the four gradients are exactly zero, those of $\\mathbf{W}_1$, $\\mathbf{b}_1$ and $\\mathbf{W}_2$, and only the gradient of $\\mathbf{b}_2$ is not. The update changes $\\mathbf{b}_2$ and nothing else.\n7. Whether a hidden neuron is dead is decided by $\\mathbf{Z}_1$, which depends on $\\mathbf{X}$, $\\mathbf{W}_1$ and $\\mathbf{b}_1$ only. None of the three changes any more, so the next forward pass finds the same negative $\\mathbf{Z}_1$, and by the same steps so does every pass after it, whatever the learning rate is from then on. With one prediction for all samples and three balanced classes the accuracy is 100 of 300.",
+      "solution": "1. Forward pass: column 3 of $\\mathbf{Z}_1 = \\mathbf{X}\\mathbf{W}_1 + \\mathbf{b}_1$ is negative for all samples, so column 3 of $\\mathbf{A}_1 = \\max(0, \\mathbf{Z}_1)$ is zero.\n2. `dense2.backward` computes `dweights` as $\\mathbf{A}_1^{\\top}\\, \\partial L / \\partial \\mathbf{Z}_2$. Row 3 of this product is made from column 3 of $\\mathbf{A}_1$, so row 3, the three weights that leave neuron 3, has the gradient 0.\n3. `dense2.dbiases` adds up the columns of $\\partial L / \\partial \\mathbf{Z}_2$. It does not contain $\\mathbf{A}_1$, so nothing forces it to be 0.\n4. `dense2.dinputs` is $(\\partial L / \\partial \\mathbf{Z}_2)\\,\\mathbf{W}_2^{\\top}$. Its column 3 is in general not 0. But `activation1.backward` clears every entry whose input was not positive, and so the whole of column 3.\n5. `dense1.backward` computes `dweights` as $\\mathbf{X}^{\\top}$ times that array, and `dbiases` as its column sums. Column 3 of `dweights` (two entries) and entry 3 of `dbiases` are therefore 0.\n6. In all, $2 + 1 + 3 = 6$ entries must be 0. The other entries belong to neurons that are active for some samples, or to the output biases, and nothing forces them to be 0.\n7. Whether neuron 3 is dead depends on column 3 of $\\mathbf{Z}_1$, which is made from $\\mathbf{X}$, column 3 of $\\mathbf{W}_1$ and entry 3 of $\\mathbf{b}_1$. The data stay, and the update leaves these three parameters where they are. So the next forward pass finds the same negative column, and by the same steps so does every later one. What the other neurons and the output layer do changes $\\partial L / \\partial \\mathbf{Z}_2$, but the mask removes it before it reaches neuron 3.",
       "rubric": [
         {
-          "criterion": "States that the hidden output is zero for every sample, so every sample gets the same logits",
+          "criterion": "States that column 3 of the hidden output is 0 for every sample",
           "points": 1
         },
         {
-          "criterion": "Shows that `dense2.dweights` is zero because it is the zero hidden output transposed times the incoming gradient",
+          "criterion": "Shows that row 3 of `dense2.dweights` is 0, and that `dense2.dbiases` need not be",
           "points": 2
         },
         {
-          "criterion": "Shows that `dense2.dbiases`, the column sums of the gradient at the logits, is the one gradient that is not zero",
+          "criterion": "Shows that the ReLU mask clears column 3 of the gradient, although the gradient that arrives is in general not 0",
+          "points": 2
+        },
+        {
+          "criterion": "Concludes that column 3 of `dense1.dweights` and entry 3 of `dense1.dbiases` are 0",
           "points": 1
         },
         {
-          "criterion": "Shows that the ReLU mask zeroes the whole gradient handed back, so both gradients of `dense1` are zero",
-          "points": 2
-        },
-        {
-          "criterion": "Explains that the hidden pre-activations depend only on the data and on `dense1`'s parameters, which no longer change, so the neurons stay dead",
+          "criterion": "Explains that the pre-activation of neuron 3 depends only on the data and on parameters that no longer move",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 5 states the result: once the hidden layer outputs only zeros, `dense2.dweights` is zero, nothing reaches `dense1`, and only the three biases of `dense2` still move. The derivation is the backward pass of post 16 with $\\mathbf{A}_1 = 0$ and a mask that is closed everywhere, and the hidden layer cannot recover because the pre-activations depend only on the data and on parameters that no longer change.",
+      "explanation": "Section 5 describes the case in which all hidden neurons are dead. With one dead neuron, the same argument holds for its own column of `dense1`, its own bias, and its own row of `dense2`. The mask stops every message before it reaches the three parameters that decide whether the neuron is active, so gradient descent on the same data leaves them as they are.",
       "hints": [
-        "Write what each `backward` method computes, and put in a hidden output that is zero everywhere.",
-        "For the last part, ask which arrays decide whether a hidden neuron is dead, and whether any of them still changes."
+        "Write down what each `backward` method computes, and follow column 3 through all of them.",
+        "In `dense2.weights`, does neuron 3 own a row or a column?",
+        "For the last part, list the parameters that decide the sign of the pre-activation of neuron 3."
       ]
     },
     {
-      "id": "nn-022-q17",
+      "id": "nn-022-q32",
       "type": "long",
       "track": "edge",
       "difficulty": 4,
@@ -712,81 +626,82 @@
         "budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A report on the post's setup reads: \"Vanilla gradient descent reaches 64.7 percent on the spiral after 10,001 epochs. The data are evidently too hard for a hidden layer of 64 neurons. Optimiser B reached 70.3 percent in the same number of epochs, so B is the better optimiser.\" Each sentence rests on one run of each optimiser. Using the measurements of the post, say what is wrong with each of the three sentences and what the report would have to measure to support its last one.",
+      "updated": "2026-12-23",
+      "prompt": "A team trains a small four-class network for 3,000 epochs with each of two optimisers, one run each, from different seeds. The report says: \"Optimiser A ends at 81.0 percent and optimiser B at 84.5, so B is better. The loss of both runs goes up on every other update, so the backward pass must contain a mistake. Neither run reaches 90 percent, so the network is too small for the data.\" The team's notes add: over the last 500 epochs, the accuracy moved between 73.5 and 86.0 percent for A, and between 75.0 and 88.5 for B. The mean loss over 500 epochs was still falling in both runs. Judge each of the three conclusions, and describe the experiment that you would ask for.",
       "kind": "critique",
-      "solution": "**First sentence.** 64.7 percent is the accuracy of one seed at one epoch. Within the last thousand epochs of that run the accuracy moved between 56.3 and 65.3 percent, because the loss rose on 4,628 of the 10,000 updates, and the same run from ten seeds ended between 43.0 and 87.0 percent. The optimiser does not reach a level; it produces a wide range.\n\n**Second sentence.** The data are not the limit. On the same kind of data and the same architecture seed 3 ends at 87.0 percent, and when the runs are continued to 50,001 epochs every one of five seeds ends higher, four of them above 90 percent. A network of 64 hidden neurons can fit the spiral; the rule with a constant rate is slow at finding the fit.\n\n**Third sentence.** A lead of 5.6 points from one run each is much smaller than the 44 points by which gradient descent differs from itself across seeds, and smaller than the nine points the documented run moves within its last thousand epochs. Optimiser B could be better, equal or worse.\n\n**What to measure.** Both optimisers on the same setup (data, architecture, initialisation, epochs) from the same list of several seeds; for each run a summary that does not hang on one epoch, such as the mean accuracy or the lowest loss over the last thousand epochs; and the range of that summary over the seeds for each optimiser. The claim that B is better is supported if B is ahead in every seed, or nearly every seed, or if the two ranges do not overlap.",
+      "solution": "**B is better.** The report does not show this. The two final values differ by 3.5 points, and each run moved by 12.5 or 13.5 points within its last 500 epochs. A few epochs earlier or later, the order could have been the other way round. The runs also started from different seeds, so part of the difference may come from the seed. In the post, the seed alone moved the final accuracy by 44 points.\n\n**The backward pass contains a mistake.** The rises do not show this. With a learning rate that is large for the network, a correct loop raises the loss on nearly every other update, and still falls on average. That is what the notes describe. A gradient check, or a run with a much smaller learning rate, would test the backward pass.\n\n**The network is too small.** The mean loss was still falling when the runs stopped, so the budget may be the limit and not the network. In the post, the same network got from between 53.7 and 87.0 percent to between 74.3 and 96.3 when it was given five times the updates. Here only a longer run can tell.\n\n**The experiment.** Both optimisers start from the same list of seeds, at least five, with the same data and starting weights for each seed, and the same number of epochs. Each gets a learning rate that was chosen in the same way. For every run, report the mean accuracy or loss over the last 500 epochs and not the last epoch. Then compare seed by seed, and give the range over the seeds. To judge the size of the network, train a few of these runs for much longer, until the mean loss stops falling.",
       "rubric": [
         {
-          "criterion": "Notes that the last epoch is one point of a bouncing curve, citing the band of the last thousand epochs or the count of rises",
+          "criterion": "Sets the difference of 3.5 points against the movement of 12.5 and 13.5 points within the last 500 epochs",
           "points": 2
         },
         {
-          "criterion": "Cites the spread over seeds, 43.0 to 87.0 percent, against the single 64.7",
+          "criterion": "Notes that one run each from different seeds cannot separate the optimiser from the seed",
           "points": 2
         },
         {
-          "criterion": "Refutes the claim about the data with the 87.0 percent of another seed or the results at 50,001 epochs",
+          "criterion": "Explains that a correct loop with a large learning rate also raises the loss on many updates, and names a real test of the backward pass",
           "points": 2
         },
         {
-          "criterion": "States that 5.6 points between single runs lies inside the spread and so decides nothing",
-          "points": 1
+          "criterion": "Uses the falling mean loss to show that the budget may be the limit and not the network",
+          "points": 2
         },
         {
-          "criterion": "Proposes a comparison over several seeds on one setup, with a summary steadier than the last epoch",
+          "criterion": "Proposes several shared seeds, equal budgets and a summary that does not hang on one epoch",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Sections 4 and 6 hold the three measurements the report ignores: the accuracy moves by nine points within the last thousand epochs of the documented run and by 44 points across ten seeds, and the same network passes 90 percent in four of five runs of 50,001 epochs. A difference of 5.6 points between two single runs is far inside that spread, so it shows nothing until both optimisers are run from several seeds.",
+      "explanation": "Sections 4 to 6 hold the three measurements that the report lacks: how far a bouncing run moves near its end, how far the seed moves the result, and what a longer run does. A difference between two final rows, a loss that sometimes rises, and an accuracy below 90 percent each have a harmless explanation that the report has not ruled out.",
       "hints": [
-        "Take the sentences one at a time: what does the post measure about the last epoch, about other seeds, and about longer runs?",
-        "For the comparison, set the 5.6 points between the two optimisers beside the spread of one optimiser over ten seeds."
+        "Take the three conclusions one at a time, and look in the notes for a number that speaks against each.",
+        "For the second conclusion, ask what a correct loop does at a large learning rate.",
+        "For the experiment, decide what must be equal for both optimisers, and how one run becomes one number."
       ]
     },
     {
-      "id": "nn-022-q18",
+      "id": "nn-022-q33",
       "type": "long",
       "track": "intuition",
-      "difficulty": 2,
+      "difficulty": 3,
       "outcomes": [
         "o1"
       ],
-      "section": "1",
-      "est_minutes": 8,
+      "section": "1.1",
+      "est_minutes": 12,
       "tags": [
         "contract",
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Explain why the series puts the update rule into an optimiser object and not into `Layer_Dense.backward`, and state the contract between a layer and the optimiser: what each side provides, and when `update_params` may be called.",
-      "kind": "explain",
-      "solution": "Two questions are kept apart. What the gradient of an operation is depends on the operation, so it is answered inside each component's `backward`. How a gradient is turned into a new parameter, and with which learning rate, is the same question for every layer, so it is answered once, in the optimiser. If the subtraction stood inside `Layer_Dense.backward`, every layer would have to know the learning rate, a change of the rule would mean rewriting the layers, and the backward pass could not be run without changing the parameters, for instance for a gradient check.\n\nThe contract is four attributes and one rule about order. A layer with parameters stores `weights` and `biases`, and its `backward` stores `dweights` and `dbiases`, each with the shape of its parameter. The optimiser's `update_params(layer)` reads the two gradients and changes the two parameters in place; it knows nothing about how the gradients were computed and works on any object that has the four arrays. It is called once for each layer that has parameters, after the backward pass is complete, so that every gradient it reads belongs to the current forward pass. Components without parameters, the ReLU and the combined softmax and loss class, are never handed to it.\n\nThe gain is that the optimiser can be replaced by another one that keeps the same call, while the layers stay as they are.",
+      "updated": "2026-12-23",
+      "prompt": "A colleague wants to get rid of the optimiser object. `Layer_Dense` gets the learning rate in its constructor, and its `backward` ends with two extra lines that subtract the learning rate times `dweights` and `dbiases`. (a) For plain gradient descent on the network of the post, does training give the same parameters as before? (b) What goes wrong if the two lines stand before the line that computes `dinputs`? (c) Name two things that become harder with this design.",
+      "kind": "design",
+      "solution": "**(a) Yes.** `dense2.backward` computes `dinputs` with the old weights before it changes them, so `dense1` receives the same gradient as before. No layer reads the weights of another layer in its own `backward`. After the last backward call, all four arrays have had the same subtractions as with the optimiser.\n\n**(b)** `dinputs` is `dvalues` times the transposed weights. If the weights have already moved, `dense2` hands back a gradient that belongs partly to the new weights and partly to the old forward pass. The gradients of `dense1` are then wrong. The shapes are right, so no error appears, and with a small learning rate the difference is easy to miss.\n\n**(c)** Any two of these. A new rule, such as one with a memory, means rewriting the layer class, and every other class with parameters too. A learning rate that changes during training has to be set on every layer. The backward pass can no longer be run without changing the parameters, which a gradient check needs. A rule that wants to see all gradients before it moves anything has no place to stand.",
       "rubric": [
         {
-          "criterion": "Separates the two concerns: `backward` computes gradients, the optimiser decides how they change the parameters",
+          "criterion": "Answers (a) with yes, because `dinputs` is computed before the weights change",
           "points": 2
         },
         {
-          "criterion": "Names the four attributes and which side writes which: the layer stores `weights`, `biases`, `dweights`, `dbiases`; the optimiser reads the gradients and changes the parameters",
+          "criterion": "Explains in (b) that `dinputs` would use the new weights, so the gradients of the earlier layer are wrong",
           "points": 2
         },
         {
-          "criterion": "States when `update_params` is called: once per layer with parameters, after the backward pass, never on a component without parameters",
-          "points": 2
-        },
-        {
-          "criterion": "Gives a consequence of the split, such as changing the rule without changing the layers",
+          "criterion": "Notes that the mistake in (b) raises no error",
           "points": 1
+        },
+        {
+          "criterion": "Names two real costs in (c), such as changing the rule, changing the rate during training, or a backward pass without an update",
+          "points": 2
         }
       ],
       "answer_length": "two paragraphs",
-      "explanation": "Section 1.1: a component's `backward` knows what its gradient is, the optimiser knows how a gradient becomes a new parameter, and the two meet in four attributes. Because the optimiser reads only `dweights` and `dbiases` and writes only `weights` and `biases`, the rule can be changed without touching a layer, which is what the rest of Part VI does.",
+      "explanation": "Section 1.1 separates two questions: what the gradient of an operation is, and how a gradient becomes a new parameter. Joining them gives the same result for this rule, as long as the order inside `backward` is right. The price is that the rule, the rate and the update can no longer be changed or left out without touching the layer.",
       "hints": [
-        "Ask what a layer knows that the optimiser does not need, and the other way round.",
-        "List the four attributes involved and say which side writes each of them."
+        "For (a) and (b), look at which weights the line for `dinputs` reads, and when.",
+        "For (c), think of the later posts of Part VI, and of the gradient check in post 21."
       ]
     }
   ]

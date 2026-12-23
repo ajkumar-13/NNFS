@@ -1,12 +1,11 @@
-"""Post 22, section 5: six learning rates on the spiral network, five seeds each.
+"""Six learning rates on the spiral network, from five seeds each.
 
-Arguments:
-    (none)  2,001 epochs
-    full    10,001 epochs
+Everything but the learning rate is the setup of train_sgd.py. For every rate, the table gives the smallest and
+the largest value over seeds 0 to 4. Without an argument, the script trains for 2,001 epochs. The table in the
+post comes from the same code with 10,001 epochs.
 
-The setup is that of train_sgd.py except for the learning rate; the seeds are those of
-seed_spread.py. For every rate the table gives the smallest and the largest value over seeds 0 to 4.
-The second block follows the largest rate through its first epochs.
+What to look for: the rates at which the loss never rises, the rates that end lowest, and the last row, where
+all 64 hidden neurons are dead. The second block finds the epoch at which that happened.
 
 Needs NumPy and the nnfs helper package.
 """

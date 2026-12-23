@@ -1,9 +1,32 @@
 # 22 - Gradient-descent optimiser
 
-> **TL;DR.** Gradients become learning once a rule turns them into new parameters, and the simplest rule subtracts the learning rate times the gradient from every parameter: `Optimizer_SGD` holds it in one method, `update_params(layer)`, which a training loop calls once per layer after every backward pass. On the spiral data, with a learning rate of 1 and 10,001 epochs, the documented run ends at a loss of 0.8737 and 64.7 percent accuracy, but its loss rose on 4,628 of the 10,000 updates, and ten seeds end anywhere between 43.0 and 87.0 percent. Rates of 0.01 and 0.1 never raise the loss and learn too slowly, a rate of 10 kills all 64 hidden neurons within 79 epochs, and five times the epochs lift every seed tried: the limit is the rule and its budget, not the data.
+> **TL;DR.** The gradients are ready, and now the network finally learns. In this post we pack the update rule into a small class, `Optimizer_SGD`, write the complete training loop around it, and let it run on the spiral for 10,001 epochs. Then we ask how much one such run can tell us, and what the learning rate does to it. The later posts of Part VI measure their optimisers against this run, so we also look at what its log leaves out.
+
+![A card with the class Optimizer_SGD, whose update_params subtracts self.learning_rate times layer.dweights from layer.weights and times layer.dbiases from layer.biases, parameters in orange and gradients in purple. Below it the call with learning rate 0.1: weights 0.5, −1.0, 2.0, 0.0 minus 0.1 times dweights 1.0, −2.0, 0.0, 4.0 gives 0.4, −0.8, 2.0, −0.4, and biases 0.10, −0.20 minus 0.1 times dbiases −1.00, 0.50 gives 0.20, −0.25.](diagrams/02-update-params.svg)
+
+*The whole optimiser, and one call of it with a **learning rate** of 0.1, the number that sets the size of the steps. Follow one entry from left to right.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The rule is one subtraction.** Each parameter moves by the learning rate times its own gradient, against the gradient.
+- **The layer computes, the optimiser moves.** They meet in four arrays, so a new optimiser needs no new layers.
+- **The documented run ends at a loss of 0.8737 and 64.7 percent.** On the way, the loss rose on 4,628 of 10,000 updates.
+- **One run is one draw.** Ten seeds end between 43.0 and 87.0 percent.
+- **No rate that we tried is both steady and quick.** Rates of 0.01 and 0.1 never raise the loss and get little done. Rates of 1 and 3 get further and bounce. A rate of 10 kills all 64 hidden neurons.
+- **The data are not the limit.** With five times the updates, all five seeds end higher, four of them above 90 percent.
+
+**Have ten minutes?** Read [Section 4](#4-what-the-run-produces) for the run, and [Section 5](#5-the-learning-rate-trade-off) for the learning rates.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 21 - Coding the full backpropagation](nn-021).
-> **Safe to skip?** Skip it if the reader can already write a full-batch training loop around an optimiser object from memory, and knows from a measurement, not from a rule of thumb, what a learning rate of 0.1, 1 and 10 does to this network.
+>
+> **Safe to skip?** Yes, if you can write a full-batch training loop around an optimiser object from memory, and know from a measurement what a learning rate of 0.1, 1 and 10 does to this network.
 >
 > **After reading, you will be able to:**
 >
@@ -11,35 +34,33 @@
 > - Write a complete training loop (forward, backward, update, log) for the spiral classifier.
 > - Explain why the accuracy vanilla gradient descent reaches on the spiral is a limit of the optimiser and its budget, not of the data.
 
-![Two charts of the documented run against the epoch, 0 to 10,000. Top, the loss of every epoch as a thin red line that bounces around the eleven printed rows, which fall from ln 3 = 1.0986 to 0.8737; the largest single rise, 0.0553, ends at epoch 1,604, and the lowest loss is 0.8343, at epoch 7,874. Bottom, the accuracy of every epoch around the printed rows, from 0.3600 to 0.6467, with the last 1,000 epochs shaded, where it moved between 0.5633 and 0.6533.](diagrams/01-documented-run.svg)
-
-*The documented run of [section 4](#4-what-the-run-produces), every epoch drawn: eleven printed rows read as a steady descent, while the loss rose on 4,628 of the 10,000 updates.*
-
 ---
 
 ## 1. The question: what turns four gradient arrays into a network that learns?
 
-[Post 21](nn-021) ends with a gradient stored beside each of the four parameter arrays of the spiral classifier: `dense1.dweights`, `dense1.dbiases`, `dense2.dweights` and `dense2.dbiases`. Nothing has moved yet. [Post 20](nn-020), section 5, made one update by writing four subtractions, and left two things open: who owns those subtractions, and what happens when the cycle of forward pass, backward pass and update is repeated ten thousand times. The question of this post is: **what is the simplest rule that turns gradients into new weights, and how far does it get on the spiral?**
+A picture hangs crooked. You stand at the wall with a hand on the frame, too close to judge. A friend on the sofa calls out how far one corner is from level, and you push back by some share of that number. The friend calls again.
 
-The rule is the one [post 09](nn-009) introduced. For any parameter $\theta$, a weight or a bias, with gradient $g = \partial L / \partial \theta$:
+How large a share? Push a hundredth of what you hear, and the picture is still crooked at supper. Push almost twice what you hear, and it swings past level every time, to one side and then to the other. Give it a real shove, and the wire jumps off the nail. After that, the friend can call whatever they like.
+
+Our network gets such calls for every weight and every bias: the gradients that the backward pass has stored. [Post 20](nn-020) answered them once, with four subtractions. Now we repeat that ten thousand times, and ask: **what is the simplest rule that turns gradients into new weights, and how far does it get on the spiral?**
+
+The rule is that of [post 09](nn-009). For a parameter $\theta$ with the gradient $g = \partial L / \partial \theta$:
 
 $$\theta \leftarrow \theta - \alpha \, g$$
 
-$\alpha$ is the **learning rate**, the only setting the rule has. The rule is applied to every weight and every bias once per step, and the object that applies it is called an **optimiser**. This one is **gradient descent**, also called vanilla gradient descent to set it apart from the refinements of posts 23 to 27.
+The learning rate $\alpha$ plays the part of your share, and it is the only setting. One thing is different: the friend calls out a distance, while a gradient gives only a slope. It does not say how far there is to go.
 
-The class is named `Optimizer_SGD`, for stochastic gradient descent. The stochastic variant steps on a gradient estimated from a random part of the data, an idea that goes back to the stochastic approximation method of Robbins and Monro (1951). The loop of this post uses all 300 samples for every step, so nothing in it is random after the initial weights; the update rule is the same, and the name is the one the series keeps when [post 32](nn-032) makes the batches random.
+An object that applies such a rule is called an **optimiser**. This one is **gradient descent**, or vanilla gradient descent, to tell it from the refinements of posts 23 to 27.
+
+> **Good to know.** Our class is called `Optimizer_SGD`, for *stochastic* gradient descent, which estimates each gradient from a random part of the data. It grew out of a method of Robbins and Monro (1951) for solving equations from noisy measurements. Our loop uses all 300 samples in every step. The rule is the same, and [post 32](nn-032) makes the batches random.
 
 ### 1.1. Why the layer and the optimiser are separate objects
 
-| Concern | Lives in |
-|---|---|
-| What the gradient of this operation is | the component's `backward` |
-| How a gradient becomes a new parameter | the optimiser's `update_params` |
-| The learning rate, and anything remembered between steps | the optimiser |
+A layer knows the gradient of its own operation. How a gradient becomes a new parameter is another matter, and the same one for every layer. So that is the optimiser's job, along with the learning rate and anything that has to be remembered between steps.
 
-The two sides meet in four attributes. A layer with parameters stores `weights`, `biases`, `dweights` and `dbiases`; the optimiser reads the last two and writes the first two, and knows nothing about how the gradients were computed. That is the contract every optimiser of Part VI keeps: `update_params(layer)` is called once for each layer that has parameters, after the backward pass is complete. [Post 23](nn-023) adds two calls around it, `pre_update_params` and `post_update_params`, once per step each; from then on a new optimiser is a change of one line in the loop.
+The two meet in four arrays. The layer stores `weights`, `biases`, `dweights` and `dbiases`. The optimiser reads the last two and changes the first two. It is called once for each layer with parameters, after the backward pass is complete.
 
----
+All of Part VI keeps this contract. [Post 23](nn-023) adds two calls around it, and from then on, trying a new optimiser means changing one line of the loop.
 
 ## 2. The `Optimizer_SGD` class
 
@@ -54,51 +75,36 @@ class Optimizer_SGD:
         layer.biases -= self.learning_rate * layer.dbiases
 ```
 
-The constructor stores one number. `update_params` is the rule, once for the weights and once for the biases. [`one_update.py`](codebox) calls it on numbers that can be checked by hand:
+The figure at the top works one call by hand. The second weight has a negative gradient, so it goes *up*, from $-1.0$ to $-0.8$.
 
-```python
-layer = SimpleNamespace(weights=np.array([[0.5, -1.0], [2.0, 0.0]]),
-                        biases=np.array([[0.1, -0.2]]),
-                        dweights=np.array([[1.0, -2.0], [0.0, 4.0]]),
-                        dbiases=np.array([[-1.0, 0.5]]))
-array_before = layer.weights
+**It works on anything that has the four arrays.** The object in the figure is not even a layer, only a container with four arrays. The ReLU and the combined softmax and loss class have no parameters, so we never hand them over.
 
-optimizer = Optimizer_SGD(learning_rate=0.1)
-optimizer.update_params(layer)
-```
+**It writes in place.** `-=` changes the arrays that the layer already holds, so the next forward pass uses the new values, and nothing has to be handed back.
+
+**It remembers nothing.** The learning rate is all it stores. The default of 1.0 is the value of our run below, and no recommendation.
+
+[`one_update.py`](codebox) also repeats the step of post 20 with the class. The parameters agree with the four written-out subtractions to the last bit.
+
+> **Watch out.** Call the optimiser before any backward pass, and Python stops with an `AttributeError`, because there is no `dweights` yet. That is the friendly case. Once gradients exist, the class cannot tell fresh ones from old ones. Call it twice, or after a forward pass alone, and it steps again on whatever is stored. Nothing warns you.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
+== One update, checked by hand
 weights [[0.4, -0.8], [2.0, -0.4]]
 biases  [[0.2, -0.25]]
 same array object as before the update: True
-```
-
-Each entry moved against its own gradient by a tenth of it: $0.5 - 0.1 \cdot 1.0 = 0.4$ and $-1.0 - 0.1 \cdot (-2.0) = -0.8$; the entry whose gradient is 0 stayed at 2.0. The figure below draws the class above this call, entry by entry.
-
-![A card with the class Optimizer_SGD, whose update_params subtracts self.learning_rate times layer.dweights from layer.weights and times layer.dbiases from layer.biases, parameters in orange and gradients in purple. Below it the call with learning rate 0.1: weights 0.5, −1.0, 2.0, 0.0 minus 0.1 times dweights 1.0, −2.0, 0.0, 4.0 gives 0.4, −0.8, 2.0, −0.4, and biases 0.10, −0.20 minus 0.1 times dbiases −1.00, 0.50 gives 0.20, −0.25.](diagrams/02-update-params.svg)
-
-*`update_params` reads the two gradient arrays and writes into the two parameter arrays the layer already holds.*
-
-Three things follow from the eight lines of the class.
-
-- **It works on anything that has the four arrays.** The `layer` above is a bare `SimpleNamespace`, not a `Layer_Dense`. `Activation_ReLU` and the combined softmax and loss class have no parameters, so they are never handed to it.
-- **It writes in place.** `-=` changes the array the layer already holds, so the next forward pass sees the new parameters without anything being handed back.
-- **It remembers nothing.** The only attribute is the learning rate; each call uses the gradients of the moment and forgets them. Its default of 1.0 is the value the documented run of [section 3](#3-the-training-loop) uses, not a recommendation; [section 5](#5-the-learning-rate-trade-off) measures what other values do.
-
-The same script repeats the single update of [post 20](nn-020), section 5, on that post's batch and seed, with `Optimizer_SGD(learning_rate=0.01)` in place of the four written-out subtractions:
-
-```text
+== The update of post 20, section 5, made by the class
 loss before 1.098629   after 1.098210
 largest difference from the four subtractions written out: 0.0e+00
 ```
 
-These are [post 20](nn-020)'s two losses, and the parameters agree to the last bit. The class adds no arithmetic; it gives the subtractions an owner.
-
----
+</details>
 
 ## 3. The training loop
 
-[`train_sgd.py`](codebox) puts the four objects of [post 20](nn-020), the optimiser, and a loop over epochs together:
+Now everything comes together in [`train_sgd.py`](codebox):
 
 ```python
 nnfs.init()                                   # seed 0, float32 arrays, and a patched np.dot
@@ -141,17 +147,13 @@ for epoch in range(10001):
         print(f"epoch {epoch:5d}  loss {loss:.4f}  acc {accuracy:.4f}")
 ```
 
-The forward and backward calls are those of posts [20](nn-020) and [21](nn-021), and the classes are those of posts [16](nn-016) and [19](nn-019), unchanged. Four things about the loop are fixed here, because every later post of Part VI repeats this run and compares its own optimiser with it.
+The eight calls are those of post 20, and the classes are those of posts [16](nn-016) and [19](nn-019). Three things are new.
 
-**The setup.** `nnfs.init()` seeds NumPy with 0 and makes every array `float32`; the data are the 300 spiral points of [post 04](nn-004); the weights start as `0.01 * np.random.randn` and the biases at zero; the learning rate is 1.0; the loop runs 10,001 times. The script prints this setup.
+**The hidden layer has 64 neurons, not 3.** That makes $2 \cdot 64 + 64 + 64 \cdot 3 + 3 = 387$ parameters instead of 21. Post 09, Section 4, has shown that the small network gets almost nowhere.
 
-**The hidden layer has 64 neurons, not 3.** The network has $2 \cdot 64 + 64 + 64 \cdot 3 + 3 = 387$ parameters where the network of [post 20](nn-020) had 21. [Post 09](nn-009), section 4, ran gradient descent on both for 10,000 steps: it ended at a loss of 1.0776 with 3 hidden neurons and at 0.8737 with 64.
+**An epoch is one pass over the whole training set.** All 300 samples go through at once, so here one epoch is one update.
 
-**An epoch is one pass over the whole training set.** All 300 samples go through at once, so here one epoch is one update. With mini-batches ([post 32](nn-032)) an epoch is several updates.
-
-**The loss and the accuracy are measured before the update.** The numbers logged at epoch $t$ belong to the parameters after $t$ updates, so epoch 0 shows the untrained network and epoch 10,000 the result of 10,000 updates. Accuracy is only reported; the gradient comes from the loss.
-
----
+**The loss and the accuracy are measured before the update.** Epoch 0 shows the untrained network, and epoch 10,000 the result of 10,000 updates. The accuracy is only reported. The gradient comes from the loss.
 
 ## 4. What the run produces
 
@@ -169,13 +171,27 @@ epoch  9000  loss 0.8717  acc 0.5700
 epoch 10000  loss 0.8737  acc 0.6467
 ```
 
-The first row is the untrained network: a loss of $\ln 3 = 1.0986$ and 108 of 300 correct. The last row, a loss of 0.8737 and 194 of 300 correct, is the result [post 09](nn-009) obtained with the same steps written without classes. It is the **documented run** of Part VI.
+This is the **documented run** of Part VI. It starts at $\ln 3 = 1.0986$, the loss of a uniform guess, and ends with 194 of 300 points right.
 
-**The start is slow.** After 100 updates the loss is 1.0869, and after 1,000 it is 1.0623 with 40 percent correct. The cause is the one [post 20](nn-020), section 5, measured on a small batch: with weights at a scale of 0.01 and every class equally frequent, the first gradients are tiny, and a step of $\alpha$ times a tiny gradient is tiny whatever $\alpha$ is.
+The start is slow, because the first gradients are tiny ([post 20](nn-020), Section 5). After 100 updates, the loss has only come down to 1.0869.
 
-**The log hides most of what the loss did.** Eleven rows a thousand epochs apart read as a steady descent; the figure at the top of the post draws every epoch of the run beside them. The script also looks between them:
+### What the log leaves out
+
+Eleven rows, a thousand epochs apart, read like a steady descent. Here is every epoch:
+
+![Two charts of the documented run against the epoch, 0 to 10,000. Top, the loss of every epoch as a thin red line that bounces around the eleven printed rows, which fall from ln 3 = 1.0986 to 0.8737; the largest single rise, 0.0553, ends at epoch 1,604, and the lowest loss is 0.8343, at epoch 7,874. Bottom, the accuracy of every epoch around the printed rows, from 0.3600 to 0.6467, with the last 1,000 epochs shaded, where it moved between 0.5633 and 0.6533.](diagrams/01-documented-run.svg)
+
+*The dots are the printed rows. The thin lines are what happened between them.*
+
+The loss rose on 4,628 of the 10,000 updates. In the first thousand, that was about one update in ten, and in the second thousand already every other one. The curve falls on average and bounces from step to step, like a picture that is pushed a little too hard.
+
+So the last row is a matter of timing. Within the last thousand epochs, the accuracy moved between 56.3 and 65.3 percent, and the printed 64.7 lies near the top.
+
+<details>
+<summary>Show what the script prints about the epochs in between</summary>
 
 ```text
+after 100 updates: loss 1.0869  acc 0.4000
 the loss rose on 4,628 of 10,000 updates; largest single rise 0.0553, at epoch 1,604
 lowest loss 0.8343, at epoch 7,874; highest accuracy 0.6700, at epoch 8,117
 epochs 9,001 to 10,000: loss 0.8350 to 0.9330, accuracy 0.5633 to 0.6533
@@ -183,9 +199,31 @@ updates 1 to 1,000: the loss rose on 105
 updates 1,001 to 2,000: the loss rose on 503
 ```
 
-In its first thousand updates the loss rose on about one in ten; from then on it rose on about every second one. The curve falls on average and bounces from step to step. Over the last thousand epochs the accuracy moved between 56.3 and 65.3 percent, so the 64.7 percent of the final row sits near the top of a band nine points wide, and stopping a few epochs earlier or later would have printed a different result. The loss and the accuracy do not even move together: from epoch 3,000 to epoch 6,000 the loss fell from 0.9854 to 0.9398 while the accuracy fell from 54.3 to 49.0 percent.
+</details>
 
-**One seed is one run.** [`seed_spread.py`](codebox) with the argument `10` repeats the run from ten seeds, calling `np.random.seed` after `nnfs.init()` so that the data and the initial weights are both redrawn; seed 0 is the documented run.
+### One seed is one run
+
+> **Predict first.** We repeat the run from ten seeds. Each draws its own spiral points and its own starting weights, and everything else stays. Seed 0 ended at 64.7 percent. Where do the ten runs end?
+>
+> - **A.** All within about five points of 64.7
+> - **B.** Between about 55 and 75 percent
+> - **C.** Between about 40 and 90 percent
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** They end between 43.0 percent (seed 5) and 87.0 percent (seed 3). Our 64.7 percent is one draw from that range, and not "what gradient descent reaches on the spiral".
+
+</details>
+
+[`seed_spread.py`](codebox) also shows that the bouncing was no accident of seed 0: the loss rose on 4,154 to 4,858 of the 10,000 updates in every run. The last epoch can mislead even more: seed 5 ends at a loss of 2.2696, and had been as low as 0.6053 within the thousand epochs before.
+
+> **Tip.** Average over the last part of a run. Over epochs 9,001 to 10,000, the ten runs have a mean loss of 0.4159 to 0.9071 and a mean accuracy of 56.1 to 84.5 percent. Compare a later optimiser with these means, and not with one final row.
+
+<details>
+<summary>Show all ten seeds</summary>
+
+The last four columns are the lowest and highest values over epochs 9,001 to 10,000. `dead` counts the hidden neurons that output zero for all 300 samples at the end.
 
 ```text
 seed  final loss  final acc  loss rose on  dead   lowest loss  highest loss  lowest acc  highest acc
@@ -202,17 +240,69 @@ seed  final loss  final acc  loss rose on  dead   lowest loss  highest loss  low
 over the 10 seeds: final loss 0.3943 to 2.2696, final accuracy 0.4300 to 0.8700
 ```
 
-The last four columns are the lowest and highest loss and accuracy over epochs 9,001 to 10,000, and `dead` counts the hidden neurons that output zero for all 300 samples at the end. Three readings follow.
+</details>
 
-- **The final accuracy is anywhere from 43.0 to 87.0 percent.** The 64.7 percent of seed 0 is one draw from that range, not what this optimiser reaches on the spiral.
-- **The loss rose on 4,154 to 4,858 of the 10,000 updates in every run.** The bouncing belongs to the learning rate of 1 on this network, not to one unlucky start.
-- **The last epoch is an arbitrary place to stop.** Seed 5 ends at a loss of 2.2696, about twice the 1.0986 of the untrained network, only because epoch 10,000 fell on a peak: within its last thousand epochs the loss was as low as 0.6053 and the accuracy as high as 69.0 percent. The steadier figure is the mean over epochs 9,001 to 10,000, which the script prints seed by seed after the table: across the ten runs a loss of 0.4159 to 0.9071 and an accuracy of 56.1 to 84.5 percent. These means, not the final rows, are what a later optimiser is to be compared with.
+### A curve without a single rise
 
----
+> **Find the mistake.** "Your loss jumps about," says a colleague, who has written the same loop, with the same network and a rate of 1. "Mine never rises, not once in 10,000 updates. It ends at 1.07. My loop is clearly the better one." What do you think of that, and where in the loop would you look?
+
+<details>
+<summary>Show the mistake</summary>
+
+**The smooth curve is the suspicious one.** At this rate, the correct loop bounced on all ten seeds, and still ended lower on nine. So look at the update lines first. Here, `optimizer.update_params(dense1)` was missing: only the output layer learned, on top of 64 hidden neurons that stayed as they were drawn. A missing line for `dense2`, or steps that are far too small, would look much the same.
+
+We left the line out on seeds 0 to 4. The loss never rose and ended between 1.0682 and 1.0825, with 42.3 to 45.0 percent right. No error appears, and nothing in the log names the missing line.
+
+</details>
+
+> **Watch out.** Write `+=` instead of `-=`, and the loss climbs from the first update. By epoch 50 it stands at 10.7454. The network now gives one class a probability of 1 for every sample. The 200 samples of the other two classes each cost $-\ln 10^{-7} = 16.1181$, the clip of [post 08](nn-008), and $2/3 \cdot 16.1181 = 10.7454$. Between epochs 107 and 110, depending on the seed, `float32` overflows and the loss becomes `nan`.
 
 ## 5. The learning-rate trade-off
 
-If a rate of 1 bounces, the obvious move is a smaller one. [`learning_rate.py`](codebox) with the argument `full` trains the same network with six rates, each from seeds 0 to 4, and prints the smallest and largest value over the five seeds:
+If a rate of 1 bounces, why not push more gently? We trained the network with six rates, each from seeds 0 to 4. At 0.001 and 0.01, the loss crawls. At 0.1 it never rises, and is still above 1.00 at the end. Every step helped, and 10,000 of them did not get far. At 1, the same five seeds bounced their way down to between 0.3943 and 0.9906.
+
+> **Predict first.** Now we push harder, with a rate of 3. The bounces get larger: a single update raises the loss by as much as 1.8. Where do the five runs end?
+>
+> - **A.** Lower than at 1 on the whole, and closer together
+> - **B.** Higher than at 1 on the whole
+> - **C.** Nowhere: the loss becomes `nan`
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** They end between 0.3746 and 0.5482. The way there is rougher, though: the peaks lie between 2.47 and 3.84, far above the 1.0986 of the untrained network. Each overshoot costs something, but in these runs the longer steps gained more than that. These are last epochs again, but five for each rate.
+
+</details>
+
+Now a real shove.
+
+> **Predict first.** With a rate of 10, what does the log show from about epoch 80 on?
+>
+> - **A.** `nan` for the loss
+> - **B.** An accuracy of exactly one third, and a loss that still changes
+> - **C.** An accuracy that jumps up and down more than at 3
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** The picture is off the nail. By epoch 79 at the latest, all 64 hidden neurons are dead in every one of the five runs. The loss stays finite and ends between 1.1854 and 1.9295, above where it began.
+
+What has happened is the accident of [post 12](nn-012), Section 6.2, for a whole layer. Some steps were so long that they pushed the pre-activations of every neuron below zero, for every sample. From then on, `activation1.output` is all zeros. So `dense2.dweights` is zero, and nothing reaches `dense1`. Only the three biases of `dense2` still move. Every sample gets the same three logits and the same answer, which is right for 100 of the 300.
+
+</details>
+
+![Six rows, one per learning rate, each a band from the smallest to the largest final loss over seeds 0 to 4, beside a dotted line at ln 3 = 1.0986, with how many updates raised the loss and how many hidden neurons are dead. 0.001: 1.0984 to 1.0985, with 292 to 462 rises that are float32 rounding. 0.01: 1.0702 to 1.0867 and 0.1: 1.0014 to 1.0583, the loss never rose. 1: 0.3943 to 0.9906 and 3: 0.3746 to 0.5482, rising on 4,154 to 4,907 updates. 10: 1.1854 to 1.9295, all 64 hidden neurons dead.](diagrams/03-learning-rates.svg)
+
+*All six rates. Read the band together with the column beside it: the rates that end lowest are also rates that bounce.*
+
+> **Good to know.** A few dead neurons are normal here, 2 to 13 of 64 at every rate from 0.01 to 3, and those runs go on learning. Learning is over when all 64 are dead. [Post 17](nn-017), Section 2.1, names the usual remedies, a smaller learning rate and a leaky ReLU.
+
+The parabola of [post 09](nn-009), Section 5.1, had a rate that was steady *and* quick. Among our six, there is none.
+
+<details>
+<summary>Show the table for all six rates</summary>
+
+Each cell gives the smallest and the largest value over the five seeds. The "rises" at 0.001 are rounding in `float32`, at most $2.4 \times 10^{-7}$ each.
 
 ```text
 rate    final loss        final accuracy    loss rose on      largest rise    highest loss      dead of 64
@@ -226,29 +316,33 @@ learning rate 10.0: the first epoch at which all 64 hidden neurons are dead
 seed 0 to 4: [64, 38, 36, 79, 38]
 ```
 
-**Too small: 0.001 and 0.01.** After 10,000 updates the loss has not left the band from 1.07 to 1.10 in any seed. At 0.001 the "rises" are float32 rounding, at most $2.4 \times 10^{-7}$ each, on a loss that has moved by one or two ten-thousandths in total.
-
-**Steady and slow: 0.1.** The loss never rose, in 10,000 updates of any of the five runs, and it ended between 1.0014 and 1.0583, with at most 52.7 percent correct. Every step helped and the budget ran out.
-
-**Fast and unsteady: 1 and 3.** Both rates raise the loss on more than four updates in ten, with single rises as large as 1.1 and 1.8 and peaks far above the 1.0986 the run started from, and both end lower than 0.1 does in every seed. At 3 the peaks are higher and the final losses lie in a lower, narrower band than at 1. On this network the rate that gets furthest in the budget is a rate that bounces.
-
-**Too large: 10.** All 64 hidden neurons are dead by epoch 79 at the latest, in every one of the five runs. This is the failure posts [12](nn-012) and [13](nn-013) showed on one neuron and one layer: a step long enough to push every pre-activation of a ReLU below zero for every sample. From then on `activation1.output` is all zeros, so `dense2.dweights` is zero and nothing reaches `dense1`; only the three biases of `dense2` still move, every sample gets the same three logits, and the accuracy is exactly 100 of 300. The loss does not become `inf` or `nan`: it ends between 1.1854 and 1.9295, still rising on about two updates in three, in a network that can no longer learn.
-
-A handful of dead neurons, 2 to 13 of 64, appears at every rate from 0.01 to 3 and does not stop those runs; all 64 is what ends training. [Post 17](nn-017) names the usual remedies, a smaller learning rate and a leaky ReLU.
-
-This is the one-parameter experiment of [post 09](nn-009), section 5.1, on a real network: crawl, steady descent, bouncing, and, where the parabola diverged, a network of dead ReLUs. The difference is that no rate here is both steady and quick. The rates that never raise the loss are too slow for the budget, and the rates that use the budget spend nearly half their steps going up. The figure below puts the six rows of the table on one axis.
-
-![Six rows, one per learning rate, each a band from the smallest to the largest final loss over seeds 0 to 4, beside a dotted line at ln 3 = 1.0986, with how many updates raised the loss and how many hidden neurons are dead. 0.001: 1.0984 to 1.0985, with 292 to 462 rises that are float32 rounding. 0.01: 1.0702 to 1.0867 and 0.1: 1.0014 to 1.0583, the loss never rose. 1: 0.3943 to 0.9906 and 3: 0.3746 to 0.5482, rising on 4,154 to 4,907 updates. 10: 1.1854 to 1.9295, all 64 hidden neurons dead.](diagrams/03-learning-rates.svg)
-
-*The rates that never raise the loss run out of budget, the rates that use it bounce, and a rate of 10 kills the hidden layer.*
-
----
+</details>
 
 ## 6. Why the limit is the rule and not the data
 
-A final accuracy between 43 and 87 percent invites the reading that three interleaved spirals are too hard for this network. Two measurements say otherwise.
+Are three interleaved spirals too hard for 64 neurons? Seed 3 speaks against it, with its 87.0 percent on the same kind of data. A longer run tells us more.
 
-The first is in [section 4](#4-what-the-run-produces): on the same kind of data and the same architecture, seed 3 ends at 87.0 percent. The second is the budget. [`seed_spread.py`](codebox) with the argument `long` runs seeds 0 to 4 for 50,001 epochs and prints the loss and the accuracy at five epochs:
+> **Predict first.** We let seeds 0 to 4 run for 50,001 epochs instead of 10,001, and change nothing else. How does the accuracy at epoch 50,000 compare with that at epoch 10,000?
+>
+> - **A.** It is higher on all five seeds
+> - **B.** It is higher on some seeds and lower on others
+> - **C.** It is about the same
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** Four of the five end above 90 percent, and seed 2 climbs from 53.7 to 74.3. Single epochs are draws, but the averages agree. On each of the five seeds, the mean over the last thousand epochs is higher than the best single epoch between 9,001 and 10,000.
+
+</details>
+
+![Ten rows, seeds 0 to 9, on an accuracy axis. Each row has a band from the lowest to the highest accuracy over epochs 9,001 to 10,000 and a circle at the accuracy of epoch 10,000, from 0.4300 for seed 5 to 0.8700 for seed 3, with 0.6467 for seed 0, the documented run. Seeds 0 to 4 also have a diamond at epoch 50,000: 0.9067, 0.9267, 0.7433, 0.9500 and 0.9633, each higher than at epoch 10,000.](diagrams/04-seeds-and-budget.svg)
+
+*The ten seeds of Section 4, and for five of them the longer run (diamonds).*
+
+On four of the five seeds, the same 387 parameters, the same points and the same rule pass 90 percent, given five times the updates. So the data are not what stopped them. Gradient descent with one constant rate is slow.
+
+<details>
+<summary>Show the loss and the accuracy along the longer runs</summary>
 
 ```text
 seed         10,000         20,000         30,000         40,000         50,000   mean accuracy, last 1,000
@@ -260,97 +354,86 @@ seed         10,000         20,000         30,000         40,000         50,000 
 accuracy at epoch 50,000: 0.7433 to 0.9633; mean of the last 1,000 epochs: 0.7237 to 0.9481
 ```
 
-In every one of the five seeds the accuracy at epoch 50,000 is higher than at epoch 10,000, and four of the five end above 90 percent; averaged over the last thousand epochs, which is steadier than one epoch, the runs stand between 72.4 and 94.8 percent. The same 387 parameters on the same 300 points get there with the same rule, given five times the updates. The network can fit the spiral; gradient descent with one constant rate is slow at finding the fit. The figure below sets the ten seeds of [section 4](#4-what-the-run-produces) beside these five longer runs.
+</details>
 
-![Ten rows, seeds 0 to 9, on an accuracy axis. Each row has a band from the lowest to the highest accuracy over epochs 9,001 to 10,000 and a circle at the accuracy of epoch 10,000, from 0.4300 for seed 5 to 0.8700 for seed 3, with 0.6467 for seed 0, the documented run. Seeds 0 to 4 also have a diamond at epoch 50,000: 0.9067, 0.9267, 0.7433, 0.9500 and 0.9633, each higher than at epoch 10,000.](diagrams/04-seeds-and-budget.svg)
+What makes it slow? Three properties of the rule are candidates, and each of the next posts changes one of them:
 
-*The seed alone moves the accuracy at epoch 10,000 from 0.43 to 0.87; five times the updates lift every seed that was run longer.*
-
-Three properties of the rule are the candidates for the cause, and each of the next posts changes one of them.
-
-- **One rate for the whole run.** [Section 5](#5-the-learning-rate-trade-off) showed that the rates that make progress also bounce. The rule cannot take long steps early and short ones late. [Post 23](nn-023) lets the rate shrink as training goes on.
-- **No memory.** Each step uses the gradient of the moment and nothing else, so the rule cannot take into account that its last step raised the loss, as nearly half of them do at a rate of 1. [Post 24](nn-024) gives the step a memory of the steps before it.
-- **One rate for all 387 parameters.** A weight whose gradient is large and a weight whose gradient is small are scaled by the same $\alpha$. Posts 25 to 27 give every parameter its own rate.
-
-What those changes buy is measured in those posts, against the run of [section 3](#3-the-training-loop). One thing none of them changes: gradient descent in any form walks downhill from where it starts, and [post 09](nn-009), section 6, already said that this guarantees no global minimum.
-
----
+- **One rate for the whole run.** It cannot take long steps early and short ones late. [Post 23](nn-023) lets the rate shrink.
+- **No memory.** The rule does not notice that its last step has raised the loss. [Post 24](nn-024) lets each step remember the ones before.
+- **One rate for all 387 parameters.** Large and small gradients are scaled by the same $\alpha$. Posts 25 to 27 give each parameter its own.
 
 ## 7. Make it run: the optimiser, the loop, and the spreads
 
-Six scripts hold every code block and every number of this post. All print the same output on every run. The first two need only NumPy; the others also need the `nnfs` package. The times are those of an idle laptop CPU; a busy machine took up to one and a half times as long.
+| Script | What it shows | Time |
+|---|---|:---:|
+| [`optimizer_sgd.py`](codebox) | the classes that the other scripts use | 1 s |
+| [`one_update.py`](codebox) | the update by hand, and the step of post 20 | 1 s |
+| [`train_sgd.py`](codebox) | the documented run | 7 s |
+| [`seed_spread.py`](codebox) | the run from seeds 0 to 4 | 35 s |
+| [`learning_rate.py`](codebox) | the six rates after 2,001 epochs | 40 s |
+| [`what_can_go_wrong.py`](codebox) | the wrong loops of Section 4, and the missing gradients of Section 2 | 35 s |
 
-| Script | Section | Prints | Time |
-|---|:---:|---|:---:|
-| `optimizer_sgd.py` | 2 | the classes of posts [16](nn-016) and [19](nn-019) and `Optimizer_SGD`; the other scripts import them from here | 1 s |
-| `one_update.py` | 2 | the update checked by hand, and the update of [post 20](nn-020) made by the class | 1 s |
-| `train_sgd.py` | 3, 4 | the documented run, its setup, and what happened between the logged epochs | 7 s |
-| `seed_spread.py` | 4 | the run from seeds 0 to 4 | 35 s |
-| `seed_spread.py 10` | 4 | the run from seeds 0 to 9: the table of [section 4](#4-what-the-run-produces) | 70 s |
-| `seed_spread.py long` | 6 | 50,001 epochs from seeds 0 to 4 | 160 s |
-| `learning_rate.py` | 5 | the six rates after 2,001 epochs, and the epochs at which a rate of 10 kills the hidden layer | 40 s |
-| `learning_rate.py full` | 5 | the six rates after 10,001 epochs: the table of [section 5](#5-the-learning-rate-trade-off) | 185 s |
-| `what_can_go_wrong.py` | 8 | the three failures of [section 8](#8-what-can-go-wrong) | 35 s |
+The times are from an idle laptop CPU. The larger tables come from longer runs of the same code.
 
----
+## Case file: the ice on Saturday
 
-## 8. What can go wrong?
+The rink below is invented. The numbers in its table come from small training runs with the class of this post, on measurements that we made up.
 
-[`what_can_go_wrong.py`](codebox) runs three mistakes in the loop. Only the first raises an error.
+An ice rink measures the temperature of the ice and the humidity of the hall. A small network is to sort each morning's ice into three grades: too soft, right, or too brittle. The ice master wants it on the display by Saturday, for a competition.
 
-**The optimiser is called where it has nothing to read.**
+A colleague has tried three learning rates, each from the same three seeds, for 1,500 updates. The untrained network has a loss of 1.10.
 
-```text
-update_params(dense1) before any backward pass: AttributeError: 'Layer_Dense' object has no attribute 'dweights'
-update_params(activation1): AttributeError: 'Activation_ReLU' object has no attribute 'weights'
-```
+| Learning rate | Final loss, three runs | Mean loss over the last 200 epochs | Updates that raised the loss |
+|:---:|:---:|:---:|:---:|
+| 0.02 | 0.96, 0.96, 0.97 | 0.98, 0.98, 1.00 | 0 |
+| 3 | 0.74, 0.51, 1.03 | 0.60, 0.59, 0.62 | 723 to 727 |
+| 10 | 1.66, 1.29, 2.98 | 1.60, 1.60, 2.98 | 922 to 961 |
 
-A layer has no `dweights` until its `backward` has run, and an activation never has any. The first message is the lucky case. Once gradients exist, the optimiser cannot tell fresh ones from old ones: an update that is called twice, or after a forward pass with no new backward pass, steps again on whatever is stored.
+"Three is out," says the colleague. "One of its runs ended worse than all the runs at 0.02."
 
-**A layer is left out of the update.** With the line `optimizer.update_params(dense1)` missing, the loop runs to the end:
+> **Case question 1.** Which rate do you go on with?
+>
+> - **A.** 0.02, because its runs agree and its loss never rises
+> - **B.** 3, because its loss is the lowest over the last 200 epochs
+> - **C.** 10, because it takes the longest steps and only needs more time
 
-```text
-final loss 1.0682 to 1.0825, final accuracy 0.4233 to 0.4500
-```
+<details>
+<summary>Check your answer</summary>
 
-Over seeds 0 to 4 the loss falls a little on every update, never rises, and ends above 1.06, where the complete loop ended between 0.3943 and 0.9906. The output layer is learning on top of 64 hidden features that stay at their random start. A smooth, slowly falling curve looks healthier than the correct one, and nothing in the log points at the missing line.
+**B.** The 1.03 is one epoch of a bouncing run. Over its last 200 epochs, the same run averages 0.62, and all three runs at 3 lie far below all three at 0.02. Answer A mistakes calm for progress: those runs agree because none of them has got far. At 10, the loss is above its starting value, and more time will not help if the hidden layer is dead. Count the dead neurons to be sure.
 
-**The gradient is added instead of subtracted.**
+</details>
 
-```text
-seed  loss at epochs 0, 10, 50, 100       first nan at epoch  accuracy at the end
-0     1.0986  1.0987  10.7454  10.7454    109                 0.3333
-```
+The display needs one set of weights. The colleague's loop keeps only the parameters after the last update, and so its best weights are lost. You may repeat the three runs of one rate, or none.
 
-The other four seeds print the same losses to within 0.0003, with the first `nan` between epochs 107 and 110. The loss climbs from the first update. By epoch 50 the network gives one and the same class a probability of 1 for all 300 samples: the 200 samples of the other two classes each cost $-\ln 10^{-7} = 16.1181$, the clipping limit of [post 08](nn-008), and their share of the mean is $2/3 \cdot 16.1181 = 10.7454$. The weights keep growing until `float32` overflows, the loss becomes `nan`, and the accuracy is 100 of 300, because `argmax` of a row of `nan` is 0.
+> **Case question 2.** Which plan promises the lowest loss for the display?
+>
+> - **A.** Repeat nothing, and take the run with the lowest final loss
+> - **B.** Repeat the runs at 0.02, and keep the last parameters
+> - **C.** Repeat the runs at 3, and save a copy of the parameters at each new lowest loss
 
----
+<details>
+<summary>Check your answer</summary>
 
-## 9. Summary
+**C.** A run that bounces passes through better places than the one where it stops. In Section 4, the documented run touched 0.8343 and ended at 0.8737. Answer A compares stopping points, and knows nothing of what lies between them. At 0.02, the last loss is also the lowest, but that is still 0.96.
 
-| Concept | Takeaway |
-|---|---|
-| Update rule | $\theta \leftarrow \theta - \alpha g$, for every weight and bias, once per step |
-| `Optimizer_SGD` | stores `learning_rate`; `update_params(layer)` reads `dweights` and `dbiases` and changes `weights` and `biases` in place |
-| Contract | one `update_params` call per layer with parameters, after the whole backward pass |
-| Training loop | forward, backward, update, log; one epoch is one update on the full batch |
-| Documented run | seed 0, rate 1, 10,001 epochs: loss 0.8737, 64.7 percent; the loss rose on 4,628 of 10,000 updates |
-| Seed spread | ten seeds end between 43.0 and 87.0 percent |
-| Learning rate | 0.1 never raises the loss and ends above 1.00; 1 and 3 get further and bounce; 10 kills all 64 hidden neurons |
-| Not the data | at 50,001 epochs all five seeds are higher, four of them above 90 percent |
+</details>
 
----
+<details>
+<summary>Close the case</summary>
+
+You repeat the runs from the same seeds, so the same numbers come out. The lowest loss is 0.42, and it belongs to the third run, the one that was "out". It stood there 11 updates before it ended at 1.03. These weights go on the display. But 0.42 was measured on the mornings that the network has trained on. How it grades a new morning, only new mornings can tell ([post 28](nn-028)), so on Saturday the ice master still tests the ice with a skate.
+
+</details>
 
 ## Common pitfalls
 
-1. **Reporting the last epoch as the result.** At a rate of 1 the accuracy moved by nine points or more within the last thousand epochs of every one of the ten runs. A lowest loss or a mean over the last epochs says more than one row.
-2. **Comparing two settings on one seed.** The same optimiser ends between 43.0 and 87.0 percent from ten seeds; a difference smaller than that spread, measured once, is not a finding.
-3. **Leaving a layer out of the update.** No error is raised and the loss still falls. Every layer with parameters needs its `update_params` call.
-4. **Raising the learning rate to go faster.** Up to a point it works and bounces; past it the hidden layer dies and no later step can revive it.
-5. **Updating without a fresh backward pass.** The optimiser reads whatever gradients are stored, including stale ones.
-6. **Blaming the data for a low score.** The same network on the same points passes 90 percent in four of five long runs.
+A last look at the traps, each of which you have now met:
 
----
+1. Reporting the last epoch of a bouncing run as its result.
+2. Leaving a layer out of the update. The loss still falls, and no error appears.
+3. Taking a smooth curve for a good one.
+4. Blaming the data for a low score before trying a longer run.
 
 ## Further reading
 
@@ -359,8 +442,6 @@ The other four seeds print the same losses to within 0.0003, with the first `nan
 - Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 10 (2020).
 - Robbins, H. and Monro, S., *["A Stochastic Approximation Method"](https://doi.org/10.1214/aoms/1177729586)* (Annals of Mathematical Statistics, 1951).
 - Ruder, S., *["An Overview of Gradient Descent Optimization Algorithms"](https://arxiv.org/abs/1609.04747)* (arXiv:1609.04747, 2016).
-
----
 
 ## What to read next
 

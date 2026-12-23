@@ -3,13 +3,13 @@ slug: 22-gradient-descent-optimiser
 title: "22 - Gradient-descent optimiser"
 summary: "The simplest optimiser, a class that subtracts the learning rate times the gradient from every parameter, and the full training loop around it. On the spiral data ten seeds end between 43 and 87 percent after 10,001 epochs."
 date: 2026-05-29
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate
-reading_time: 20
+reading_time: 12
 tags: [neural-networks, from-scratch, optimisation, gradient-descent, sgd]
-hero: diagrams/01-documented-run.svg
+hero: diagrams/02-update-params.svg
 prerequisites: [nn-021]
 code: included
 outcomes:

@@ -1,8 +1,10 @@
-"""Post 22, section 8: three ways the training loop goes wrong.
+"""Three mistakes in the training loop, made on purpose.
 
-Contents: the optimiser called where it has nothing to read; one layer left out of the update;
-and the gradient added instead of subtracted. The setup is that of train_sgd.py, with the seeds of
-seed_spread.py.
+First, the optimiser is called where there is nothing to read. Then one layer is left out of the update. Last,
+the gradient is added instead of subtracted. The setup is that of train_sgd.py, from seeds 0 to 4.
+
+What to look for: only the first mistake raises an error. The second gives a smooth curve that never rises and
+ends far too high. The third climbs from the first update until the numbers overflow.
 
 Needs NumPy and the nnfs helper package.
 """

@@ -1,8 +1,11 @@
-"""Post 22, section 2: one call of Optimizer_SGD.update_params, twice.
+"""One call of Optimizer_SGD.update_params, checked in two ways.
 
-Contents: one update on numbers small enough to check by hand, made on an object that is not a
-layer; and the single update of post 20, section 5, repeated with the class on the same batch and
-the same seed.
+The first update uses numbers that are small enough to check by hand. It is made on a plain container with
+four arrays, which is not a layer at all. The second repeats the single step of post 20, on its batch and with
+its seed, and compares the class with the four subtractions written out.
+
+What to look for: each entry moves against its own gradient, the array is still the same object after the
+update, and the difference in the last line is exactly 0.
 
 Needs only NumPy. The only random numbers are the initial weights, seeded with np.random.seed(0).
 """

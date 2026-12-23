@@ -1,8 +1,10 @@
-"""Post 22, section 2: the Optimizer_SGD class and the classes it updates.
+"""The Optimizer_SGD class, and the classes that it works with.
 
-Contents: Layer_Dense and Activation_ReLU of post 16 and the softmax, loss and combined classes
-of post 19, unchanged, and Optimizer_SGD. The other scripts of this post import their classes from
-this file; run on its own it prints what the optimiser consists of.
+Layer_Dense, Activation_ReLU and the softmax and loss classes come from the earlier posts, unchanged.
+Optimizer_SGD at the end of the file is new. The other scripts of this post import everything from here.
+
+What to look for: the optimiser stores one number, the learning rate, and has one method besides its
+constructor. It knows nothing about how the gradients were computed.
 
 Needs only NumPy.
 """

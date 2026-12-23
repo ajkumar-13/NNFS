@@ -57,7 +57,7 @@ VERDICT = {0.001: "crawls; its rises are rounding", 0.01: "crawls", 0.1: "steady
            1.0: "fast and unsteady", 3.0: "fast and unsteady", 10.0: "kills all 64 hidden neurons"}
 A = var("α")
 fig = Figure(
-    "03-learning-rates", "No learning rate is both steady and quick",
+    "03-learning-rates", "None of these six rates is both steady and quick",
     "Six rows, one per learning rate, each with a band from the smallest to the largest final loss over seeds "
     "0 to 4 after 10,001 epochs, on an axis from 0.3 to 2.0 with a dotted line at ln 3 = 1.0986, the loss of "
     "the untrained network. 0.001: 1.0984 to 1.0985, crawls; the loss rose on 292 to 462 updates, float32 "

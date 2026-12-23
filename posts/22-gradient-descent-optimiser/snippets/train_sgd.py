@@ -1,8 +1,10 @@
-"""Post 22, sections 3 and 4: the training loop, and the documented run of Part VI.
+"""The training loop, and the documented run that the later optimiser posts compare themselves with.
 
-Contents: the 2 -> 64 -> 3 spiral classifier trained for 10,001 epochs of full-batch gradient
-descent with Optimizer_SGD(learning_rate=1.0); the log every 1,000 epochs; and what the loss and
-the accuracy did between the logged epochs.
+A network with 2 inputs, 64 hidden neurons and 3 classes learns the spiral for 10,001 epochs. Every update uses
+all 300 samples and a learning rate of 1.0.
+
+What to look for: the log prints one epoch in a thousand and looks like a steady descent. The last block counts
+what happened in between, above all on how many updates the loss went up.
 
 Needs NumPy and the nnfs helper package. nnfs.init() seeds NumPy with 0.
 """
