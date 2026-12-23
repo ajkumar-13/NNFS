@@ -1,7 +1,8 @@
-"""Post 14, section 8: the two weight layouts give the same gradient, transposed.
+"""One layer, stored in two layouts: one row of weights per neuron, and one column per neuron.
 
-Posts 01 to 03, 13 and 14 store one row of weights per neuron; `Layer_Dense` (post 04
-onward) stores one column per neuron. Needs NumPy only.
+The second is the layout of `Layer_Dense`. Look at the shapes, and at the line that says that
+one weight gradient is the transpose of the other. At the end, both copies take one update
+step, and the script checks that they still hold the same weights.
 """
 import numpy as np
 

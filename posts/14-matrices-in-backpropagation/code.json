@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-014",
+  "questions": [
+    {
+      "id": "nn-014-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o2"
+      ],
+      "section": "7",
+      "est_minutes": 15,
+      "tags": [
+        "two-line-backward",
+        "implementation"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Complete `dense_param_grads(X, dL_dZ)` so that it returns the weight gradient and the bias gradient of a dense layer that stores one row of weights per neuron. `X` has shape `(N, n)` and `dL_dZ` has shape `(N, m)`; the results must have shapes `(m, n)` and `(m,)` for any batch size, including 1.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef dense_param_grads(X, dL_dZ):\n    \"\"\"Return (dL_dW, dL_db) for a dense layer with one row of weights per neuron.\n\n    X has shape (N, n), one sample per row. dL_dZ has shape (N, m), one row per sample\n    and one column per neuron. dL_dW has shape (m, n) and dL_db has shape (m,).\n    \"\"\"\n    m, n = dL_dZ.shape[1], X.shape[1]\n    dL_dW = np.zeros((m, n))\n    dL_db = np.zeros(m)\n    # TODO: one line for each gradient\n    return dL_dW, dL_db\n",
+      "solution": "import numpy as np\n\n\ndef dense_param_grads(X, dL_dZ):\n    \"\"\"Return (dL_dW, dL_db) for a dense layer with one row of weights per neuron.\n\n    X has shape (N, n), one sample per row. dL_dZ has shape (N, m), one row per sample\n    and one column per neuron. dL_dW has shape (m, n) and dL_db has shape (m,).\n    \"\"\"\n    dL_dW = dL_dZ.T @ X              # (m, N) @ (N, n) = (m, n): the batch axis is contracted\n    dL_db = np.sum(dL_dZ, axis=0)    # one number per neuron\n    return dL_dW, dL_db\n",
+      "tests": "import numpy as np\n\n\ndef slow_reference(X, dL_dZ):\n    N, n = X.shape\n    m = dL_dZ.shape[1]\n    dW = np.zeros((m, n))\n    dB = np.zeros(m)\n    for i in range(N):\n        for k in range(m):\n            dB[k] += dL_dZ[i, k]\n            for j in range(n):\n                dW[k, j] += dL_dZ[i, k] * X[i, j]\n    return dW, dB\n\n\n# One sample: three neurons over four inputs.\nX1 = np.array([[1.0, 2.0, 3.0, 4.0]])\ndZ1 = np.array([[43.2, 43.2, 43.2]])\ndW, dB = dense_param_grads(X1, dZ1)\nassert np.shape(dW) == (3, 4) and np.shape(dB) == (3,), (np.shape(dW), np.shape(dB))\nassert np.allclose(dW, [[43.2, 86.4, 129.6, 172.8]] * 3), dW\nassert np.allclose(dB, [43.2, 43.2, 43.2]), dB\n\nrng = np.random.default_rng(14)\n\n# A batch in which the batch size, the inputs and the neurons are three different numbers.\nX = rng.standard_normal((5, 4))\ndZ = rng.standard_normal((5, 3))\nX_before, dZ_before = X.copy(), dZ.copy()\ndW, dB = dense_param_grads(X, dZ)\nref_W, ref_B = slow_reference(X, dZ)\nassert np.shape(dW) == (3, 4) and np.shape(dB) == (3,), (np.shape(dW), np.shape(dB))\nassert np.allclose(dW, ref_W) and np.allclose(dB, ref_B)\nassert np.array_equal(X, X_before) and np.array_equal(dZ, dZ_before), \"the arguments must not be modified\"\n\n# A batch whose size equals the number of neurons: a missing transpose keeps the shape here.\nX = rng.standard_normal((3, 4))\ndZ = rng.standard_normal((3, 3))\ndW, dB = dense_param_grads(X, dZ)\nref_W, ref_B = slow_reference(X, dZ)\nassert np.allclose(dW, ref_W), \"right shape, wrong numbers: check which axis the product contracts\"\nassert np.allclose(dB, ref_B), \"the bias gradient sums over the batch axis\"\nprint(\"all gradient checks passed\")\n",
+      "expected_output": "all gradient checks passed\n",
+      "explanation": "Section 7 gives the two lines: `dL_dZ.T @ X` contracts the batch axis and leaves $(m, n)$, and `np.sum(dL_dZ, axis=0)` leaves one number per neuron. The tests compare the result with a triple loop over samples, neurons and inputs. In the last case the batch size equals the number of neurons, where a missing transpose or `axis=1` would keep the shape and change the values.",
+      "hints": [
+        "Each gradient must have the shape of the array that it updates, whatever the batch size.",
+        "For the weights, arrange the product so that the batch axis is the inner one. For the biases, sum over the axis that counts the samples."
+      ]
+    },
+    {
+      "id": "nn-014-q15",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4",
+        "o2"
+      ],
+      "section": "8",
+      "est_minutes": 12,
+      "tags": [
+        "convention",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The function `backward` is meant for a layer whose weights have shape `(n_inputs, n_neurons)` and whose biases have shape `(1, n_neurons)`. It was copied from code written for the other weight layout and has two bugs, one in each line. Fix both so that each gradient has the shape of the array it updates and holds the right values.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef backward(inputs, dvalues):\n    \"\"\"Parameter gradients of a dense layer with one column of weights per neuron.\n\n    inputs has shape (N, n_inputs) and dvalues, the upstream gradient, has shape\n    (N, n_neurons). Returns dweights of shape (n_inputs, n_neurons) and dbiases of\n    shape (1, n_neurons).\n    \"\"\"\n    dweights = dvalues.T @ inputs\n    dbiases = np.sum(dvalues, keepdims=True)\n    return dweights, dbiases\n",
+      "solution": "import numpy as np\n\n\ndef backward(inputs, dvalues):\n    \"\"\"Parameter gradients of a dense layer with one column of weights per neuron.\n\n    inputs has shape (N, n_inputs) and dvalues, the upstream gradient, has shape\n    (N, n_neurons). Returns dweights of shape (n_inputs, n_neurons) and dbiases of\n    shape (1, n_neurons).\n    \"\"\"\n    dweights = inputs.T @ dvalues                       # (n_inputs, N) @ (N, n_neurons)\n    dbiases = np.sum(dvalues, axis=0, keepdims=True)    # sum over the batch axis, keep it as length 1\n    return dweights, dbiases\n",
+      "tests": "import numpy as np\n\n\ndef slow_reference(inputs, dvalues):\n    N, n_inputs = inputs.shape\n    n_neurons = dvalues.shape[1]\n    dW = np.zeros((n_inputs, n_neurons))\n    dB = np.zeros((1, n_neurons))\n    for i in range(N):\n        for k in range(n_neurons):\n            dB[0, k] += dvalues[i, k]\n            for j in range(n_inputs):\n                dW[j, k] += inputs[i, j] * dvalues[i, k]\n    return dW, dB\n\n\nrng = np.random.default_rng(15)\n\n# Three samples, two inputs, four neurons.\ninputs = rng.standard_normal((3, 2))\ndvalues = rng.standard_normal((3, 4))\ndW, dB = backward(inputs, dvalues)\nref_W, ref_B = slow_reference(inputs, dvalues)\nassert np.shape(dW) == (2, 4), f\"dweights has shape {np.shape(dW)}, the weights have shape (2, 4)\"\nassert np.shape(dB) == (1, 4), f\"dbiases has shape {np.shape(dB)}, the biases have shape (1, 4)\"\nassert np.allclose(dW, ref_W) and np.allclose(dB, ref_B)\n\n# A square layer: three inputs and three neurons, where the wrong layout keeps the shape.\ninputs = rng.standard_normal((5, 3))\ndvalues = rng.standard_normal((5, 3))\ndW, dB = backward(inputs, dvalues)\nref_W, ref_B = slow_reference(inputs, dvalues)\nassert np.shape(dW) == (3, 3) and np.shape(dB) == (1, 3)\nassert np.allclose(dW, ref_W), \"right shape, wrong layout: entry (j, k) belongs to input j and neuron k\"\nassert np.allclose(dB, ref_B)\nprint(\"both layouts reconciled\")\n",
+      "expected_output": "both layouts reconciled\n",
+      "explanation": "Section 8 gives the two lines for the layout with one column per neuron: `inputs.T @ dvalues`, of shape $(n, m)$, and `np.sum(dvalues, axis=0, keepdims=True)`, of shape $(1, m)$. The first line of the starter returns the transposed gradient. The second adds every entry into a $(1, 1)$ array, because the axis is missing. The square test case shows that a shape check alone would not catch the first bug.",
+      "hints": [
+        "Compare the shape each line returns with the shape of the array it is meant to update.",
+        "The weight gradient of one layout is the transpose of the other, and the bias sum runs over the batch axis only."
+      ]
+    }
+  ]
+}

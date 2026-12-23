@@ -1,7 +1,7 @@
-"""Post 14, section 10: six ways the two-line backward pass goes wrong.
+"""Six ways in which the two-line backward pass goes wrong, made on purpose.
 
-Each case prints what NumPy does, including the cases in which it raises nothing.
-Needs NumPy only.
+Look for the cases in which NumPy raises no error. There, the shape may fit and the numbers
+are wrong.
 """
 import numpy as np
 

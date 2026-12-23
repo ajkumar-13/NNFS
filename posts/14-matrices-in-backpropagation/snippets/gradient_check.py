@@ -1,7 +1,9 @@
-"""Post 14, section 9: the two-line backward pass checked against central differences.
+"""The two-line backward pass, checked against a measurement.
 
-The layer of post 13 on the batch of section 6.1, with a loss that is the mean over the batch
-of the squared output sum. Float64 and h = 1e-5, as post 10 recommends. Needs NumPy only.
+The layer of post 13 receives a batch of three samples. The loss is the mean, over the batch,
+of the squared sum of the outputs. A central difference moves one parameter at a time up and
+down by h and measures the slope of the loss, which needs no chain rule. Look at the two
+relative errors at the end: they should be far below 1e-7.
 """
 import numpy as np
 

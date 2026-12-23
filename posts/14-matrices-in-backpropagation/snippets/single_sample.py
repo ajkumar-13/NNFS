@@ -1,7 +1,8 @@
-"""Post 14, sections 2 to 5: one sample through the layer of post 13.
+"""One sample through the layer of post 13.
 
-The twelve weight gradients of post 13 come out of one matrix product, and the three bias
-gradients are the upstream gradient itself. Needs NumPy only.
+Its twelve weight gradients come out of one matrix product, and its three bias gradients are
+the upstream gradient itself. Look for the lines that say "identical": they compare the product
+with the slow way, one multiplication per weight.
 """
 import numpy as np
 

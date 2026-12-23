@@ -3,11 +3,11 @@ slug: 14-matrices-in-backpropagation
 title: "14 - Matrices in backpropagation"
 summary: "The per-weight gradients of a dense layer written as one matrix product and the bias gradients as one sum, checked against the hand-computed numbers of post 13 and extended to batches, where the product sums over the samples."
 date: 2026-05-28
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate
-reading_time: 22
+reading_time: 17
 tags: [neural-networks, from-scratch, backpropagation, matrices, vectorisation]
 hero: diagrams/01-matrix-weight-gradient.svg
 prerequisites: [nn-013]

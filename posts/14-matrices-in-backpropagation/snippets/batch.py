@@ -1,7 +1,8 @@
-"""Post 14, section 6: the same two lines on a batch of three samples.
+"""The two gradient lines on a batch of three samples.
 
-The matrix product sums the per-sample outer products, so the gradient keeps the shape of
-the weights whatever the batch size. Needs NumPy only.
+The matrix product adds up the tables of the single samples, so the gradient keeps the shape
+of the weights. The loop below builds the same result one sample at a time. Look at the last
+two lines of the output: the difference between the two ways, and one entry worked out by hand.
 """
 import numpy as np
 
