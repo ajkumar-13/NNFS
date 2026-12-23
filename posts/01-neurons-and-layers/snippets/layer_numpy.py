@@ -1,5 +1,6 @@
-"""Post 01, section 9: a layer of three neurons as one NumPy dot product plus the biases.
+"""A layer of three neurons in NumPy: one dot product plus the biases.
 
+np.dot takes the dot product of each row of weights with the inputs, so it returns one number per neuron.
 """
 import numpy as np
 

@@ -1,5 +1,6 @@
-"""Post 01, section 7: a layer of three neurons over four inputs, every term written by hand.
+"""A layer of three neurons over four inputs, with every product written out.
 
+Each of the three sums uses the same inputs, its own row of weights, and its own bias.
 """
 inputs = [1, 2, 3, 2.5]
 

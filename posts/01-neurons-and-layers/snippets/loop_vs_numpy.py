@@ -1,8 +1,8 @@
-"""Post 01, section 9: time the nested Python loops of section 8 against np.dot.
+"""How long the nested Python loops take, compared with np.dot, on a tiny and on a large layer.
 
-The weights, inputs, and biases are drawn from a generator seeded with 0, so the arithmetic is the
-same on every run. The timings are not: they depend on the machine and on what else it is doing,
-so the ratio is the number to read, not the microseconds.
+The weights, inputs, and biases are random numbers from a fixed seed, so they are the same on every run.
+The times are not. They depend on the computer and on what else it is doing, so look at the ratio
+and not at the microseconds.
 """
 import timeit
 

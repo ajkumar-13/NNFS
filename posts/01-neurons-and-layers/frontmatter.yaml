@@ -3,11 +3,11 @@ slug: 01-neurons-and-layers
 title: "01 - Neurons and layers"
 summary: "A neuron is a weighted sum of its inputs plus a bias, and a layer is several neurons reading the same inputs. The post codes both by hand, with loops, and with one NumPy dot product, then follows every shape from one sample to a batch."
 date: 2026-05-23
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: beginner
-reading_time: 20
+reading_time: 19
 tags: [neural-networks, from-scratch, numpy, perceptron, foundations]
 hero: diagrams/01-one-neuron.svg
 prerequisites: []

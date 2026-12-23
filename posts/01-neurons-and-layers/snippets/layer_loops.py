@@ -1,5 +1,6 @@
-"""Post 01, section 8: the same layer with two nested loops, for any number of neurons and inputs.
+"""The same layer with two nested loops, for any number of neurons and inputs.
 
+The outer loop takes one neuron at a time, and the inner loop adds up its products.
 """
 inputs = [1, 2, 3, 2.5]
 

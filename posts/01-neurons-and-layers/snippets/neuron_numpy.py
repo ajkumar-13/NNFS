@@ -1,5 +1,6 @@
-"""Post 01, section 9: one neuron as a NumPy dot product plus a bias.
+"""One neuron in NumPy: a dot product plus the bias.
 
+np.dot multiplies the two lists position by position and adds up the products.
 """
 import numpy as np
 

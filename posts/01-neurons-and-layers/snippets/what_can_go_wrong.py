@@ -1,6 +1,7 @@
-"""Post 01, section 13: every failure the post describes, run on the arrays of this post.
+"""The mistakes of this post, made on purpose with its own numbers.
 
-Each case prints either the result of a call or the exception it raises. Nothing here is random.
+Each case prints either the result of a call or the error that it raises. Look at part 3: with 3 samples
+and with 1 sample, a wrong call returns numbers and no error. Nothing here is random.
 """
 import numpy as np
 

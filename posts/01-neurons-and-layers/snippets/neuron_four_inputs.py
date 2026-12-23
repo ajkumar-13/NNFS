@@ -1,5 +1,6 @@
-"""Post 01, section 5: one neuron with four inputs, written out term by term.
+"""One neuron with four inputs, with every product written out.
 
+Compared with three inputs there is one more weight, and still only one bias.
 """
 inputs = [1.0, 2.0, 3.0, 2.5]
 weights = [0.2, 0.8, -0.5, 1.0]

@@ -1,5 +1,6 @@
-"""Post 01, section 10: a batch of three samples through the three-neuron layer in one call.
+"""Three samples through the layer of three neurons in one call.
 
+In the output, each row belongs to one sample and each column to one neuron.
 """
 import numpy as np
 

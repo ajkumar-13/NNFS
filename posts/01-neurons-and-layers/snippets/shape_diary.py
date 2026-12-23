@@ -1,5 +1,7 @@
-"""Post 01, section 10: the shape diary, checked on the arrays of this post.
+"""The shape of every array, from one neuron with one sample to a layer with a batch.
 
+The batch of 2 is there for a reason: with 3 samples and 3 neurons the output is (3, 3), and nobody
+can see which side belongs to the samples.
 """
 import numpy as np
 
