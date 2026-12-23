@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-03-fall-per-seed-title" aria-describedby="nn-03-fall-per-seed-desc">
-<title id="nn-03-fall-per-seed-title">One step's fall depends on the batch, not the seed</title>
+<title id="nn-03-fall-per-seed-title">The batch changes the fall far more than the seed does</title>
 <desc id="nn-03-fall-per-seed-desc">Two ranges on a logarithmic axis from 10 to the minus 7 to 10 to the minus 3: the fall in loss after one update with learning rate 0.01, one tick per seed, seeds 0 to 9. On the post's batch of four, labels 0, 1, 2, 1, the ten falls lie between 4.169 times 10 to the minus 4 and 4.191 times 10 to the minus 4, all in one place at this scale. On a balanced batch of six, labels 0, 1, 2, 1, 0, 2, they range from 2.723 times 10 to the minus 7 to 1.409 times 10 to the minus 6. A note says that on the balanced batch the bias gradient of dense2 nearly cancels, and what is left is small because the weights of the 0.01 initialisation are.</desc>
 <style>
   :root {
@@ -139,7 +139,7 @@
 <marker id="nn-03-fall-per-seed-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="613">One step's fall depends on the batch, not the seed</text>
+<text x="40" y="48" class="t-title" data-w="671">The batch changes the fall far more than the seed does</text>
 <text x="40" y="76" class="t-subtitle" data-w="598">One update with learning rate 0.01, from each of the seeds 0 to 9. Logarithmic axis.</text>
 <g data-grid="skip">
 <path d="M240,128V296M404,128V296M568,128V296M732,128V296M896,128V296" class="gridline"/>
@@ -176,5 +176,5 @@
 <text x="272" y="392" class="t-label" data-w="281">range over seeds 0 to 9, one tick per seed</text>
 <text x="240" y="428" class="t-note" data-w="520">On the balanced batch the bias gradient of dense2 nearly cancels; what is left</text>
 <text x="240" y="448" class="t-note" data-w="382">is small because the weights of the 0.01 initialisation are.</text>
-<text x="40" y="504" class="t-note" data-w="675">The seed barely moves the fall; on the balanced batch one step lowers the loss by a millionth or less.</text>
+<text x="40" y="504" class="t-note" data-w="678">Between seeds, the fall varies by a factor of at most 5.2; between the two batches, by more than 290.</text>
 </svg>

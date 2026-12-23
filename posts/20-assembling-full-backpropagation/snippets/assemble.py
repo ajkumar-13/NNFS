@@ -1,8 +1,11 @@
-"""Post 20, sections 2 to 6: the three classes wired into one forward pass, one backward pass and one update.
+"""One forward pass, one backward pass and one update of a small classifier.
 
-Contents: the classes of posts 16, 18 and 19, unchanged; a 2 -> 3 -> 3 network on a batch of four samples walked
-forward and then backward; the same backward pass replayed on loose arrays; one gradient-descent
-update of the four parameter arrays; and the same step for ten seeds.
+The classes come from the earlier posts, unchanged. They form a network with two inputs, three hidden
+neurons and three classes, which reads a batch of four samples. The same backward pass is then repeated
+without the objects, one formula per line, and the update is made for ten seeds and for a second batch.
+
+What to look for: each gradient has the shape of the array it belongs to, the two versions of the backward
+pass agree exactly, and the fall of the loss is close to the learning rate times the sum of the squared gradients.
 
 Needs only NumPy. The only random numbers are the initial weights, seeded with np.random.seed.
 """

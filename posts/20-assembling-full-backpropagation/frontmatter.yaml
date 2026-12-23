@@ -3,11 +3,11 @@ slug: 20-assembling-full-backpropagation
 title: "20 - Assembling full backpropagation"
 summary: "Three classes with a forward and a backward method each are wired into one pass on a two-layer classifier: four calls left to right, four right to left with each stored gradient handed on, and one update of the four parameter arrays."
 date: 2026-05-28
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate
-reading_time: 14
+reading_time: 9
 tags: [neural-networks, from-scratch, backpropagation, integration, gradient-descent]
 hero: diagrams/01-full-backprop-pipeline.svg
 prerequisites: [nn-016, nn-019]

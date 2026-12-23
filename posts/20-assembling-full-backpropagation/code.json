@@ -1,0 +1,38 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-020",
+  "questions": [
+    {
+      "id": "nn-020-q23",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o2",
+        "o3"
+      ],
+      "section": "4",
+      "est_minutes": 20,
+      "tags": [
+        "implement",
+        "training-step",
+        "depth"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The post writes out its eight calls and four subtractions for one hidden layer. Complete `train_step` so that it does the same for a list of layers of any length: one forward pass, one backward pass and one update. It returns the loss before the update. The tests supply the classes, use networks with no, one and two hidden layers, and compare the new parameters with slopes that they measure.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "def train_step(layers, loss_activation, X, y, learning_rate):\n    \"\"\"One forward pass, one backward pass and one gradient-descent update, for any depth.\n\n    layers is a list of Layer_Dense and Activation_ReLU objects, from the data to the logits.\n    loss_activation is the combined softmax and loss object. y holds one integer label per sample.\n    Every weights and biases array is updated. Returns the loss before the update.\n    \"\"\"\n    # TODO: forward through the list, backward through it, then update what has parameters\n    return None\n",
+      "solution": "def train_step(layers, loss_activation, X, y, learning_rate):\n    \"\"\"One forward pass, one backward pass and one gradient-descent update, for any depth.\n\n    layers is a list of Layer_Dense and Activation_ReLU objects, from the data to the logits.\n    loss_activation is the combined softmax and loss object. y holds one integer label per sample.\n    Every weights and biases array is updated. Returns the loss before the update.\n    \"\"\"\n    # Forward, left to right: each output is the next input.\n    output = X\n    for layer in layers:\n        layer.forward(output)\n        output = layer.output\n    loss = loss_activation.forward(output, y)\n\n    # Backward, right to left: each dinputs is the next call's dvalues.\n    loss_activation.backward(loss_activation.output, y)\n    dvalues = loss_activation.dinputs\n    for layer in reversed(layers):\n        layer.backward(dvalues)\n        dvalues = layer.dinputs\n\n    # Update: only objects with parameters have something to subtract from.\n    for layer in layers:\n        if hasattr(layer, \"weights\"):\n            layer.weights -= learning_rate * layer.dweights\n            layer.biases -= learning_rate * layer.dbiases\n    return loss\n",
+      "tests": "import numpy as np\n\n\nclass Layer_Dense:\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        self.dweights = np.dot(self.inputs.T, dvalues)\n        self.dbiases = np.sum(dvalues, axis=0, keepdims=True)\n        self.dinputs = np.dot(dvalues, self.weights.T)\n\n\nclass Activation_ReLU:\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.maximum(0, inputs)\n\n    def backward(self, dvalues):\n        self.dinputs = dvalues.copy()\n        self.dinputs[self.inputs <= 0] = 0\n\n\nclass Activation_Softmax_Loss_CategoricalCrossentropy:\n    def forward(self, inputs, y_true):\n        exp_values = np.exp(inputs - np.max(inputs, axis=1, keepdims=True))\n        self.output = exp_values / np.sum(exp_values, axis=1, keepdims=True)\n        confidences = np.clip(self.output[range(len(inputs)), y_true], 1e-7, 1 - 1e-7)\n        return np.mean(-np.log(confidences))\n\n    def backward(self, dvalues, y_true):\n        samples = len(dvalues)\n        self.dinputs = dvalues.copy()\n        self.dinputs[range(samples), y_true] -= 1\n        self.dinputs /= samples\n\n\ndef build(sizes, seed):\n    \"\"\"Dense layers of the given sizes, with a ReLU after each one except the last.\"\"\"\n    rng = np.random.default_rng(seed)\n    layers = []\n    for n_in, n_out in zip(sizes[:-1], sizes[1:]):\n        layer = Layer_Dense(n_in, n_out)\n        layer.weights = rng.normal(size=(n_in, n_out))\n        layer.biases = rng.normal(size=(1, n_out))\n        layers += [layer, Activation_ReLU()]\n    return layers[:-1]\n\n\ndef loss_of(layers, X, y):\n    output = X\n    for layer in layers:\n        layer.forward(output)\n        output = layer.output\n    return Activation_Softmax_Loss_CategoricalCrossentropy().forward(output, y)\n\n\ndef slopes(layers, X, y, array, h=1e-5):\n    \"\"\"The gradient of the loss with respect to one array, measured by central differences.\"\"\"\n    result = np.zeros_like(array)\n    for index in np.ndindex(array.shape):\n        saved = array[index]\n        array[index] = saved + h\n        plus = loss_of(layers, X, y)\n        array[index] = saved - h\n        minus = loss_of(layers, X, y)\n        array[index] = saved\n        result[index] = (plus - minus) / (2 * h)\n    return result\n\n\nfor seed, sizes, learning_rate in [(1, [2, 3], 0.1), (2, [2, 5, 3], 0.05), (3, [3, 6, 5, 4], 0.1)]:\n    rng = np.random.default_rng(100 + seed)\n    X = rng.normal(size=(9, sizes[0]))\n    y = rng.integers(0, sizes[-1], size=9)\n    layers, twin = build(sizes, seed), build(sizes, seed)\n    want_loss = loss_of(twin, X, y)\n    for relu in twin[1::2]:\n        assert (relu.inputs > 0).any() and (relu.inputs <= 0).any(), \"the test batch must open and close gates\"\n    dense = [layer for layer in twin if hasattr(layer, \"weights\")]\n    want = [(layer.weights - learning_rate * slopes(twin, X, y, layer.weights),\n             layer.biases - learning_rate * slopes(twin, X, y, layer.biases)) for layer in dense]\n\n    loss = train_step(layers, Activation_Softmax_Loss_CategoricalCrossentropy(), X, y, learning_rate)\n\n    assert loss is not None, \"train_step must return the loss of its forward pass\"\n    assert abs(loss - want_loss) < 1e-12, \"the returned loss is the one before the update\"\n    trained = [layer for layer in layers if hasattr(layer, \"weights\")]\n    for number, (layer, (weights, biases)) in enumerate(zip(trained, want), start=1):\n        for name, got, expected in [(\"weights\", layer.weights, weights), (\"biases\", layer.biases, biases)]:\n            assert got.shape == expected.shape, f\"{name} of dense layer {number} changed shape\"\n            assert np.allclose(got, expected, rtol=0, atol=1e-8), f\"{name} of dense layer {number} moved to the wrong place\"\nprint(\"all train_step checks passed\")\n",
+      "expected_output": "all train_step checks passed\n",
+      "explanation": "The hand-off of section 4 is what makes the loop possible. Every object reads one array and leaves one array, so a single variable can carry the output forward and another the gradient back. The first backward call stays outside the loop, because it is handed the predictions and the labels. The update skips the ReLUs, which have no `weights`.",
+      "hints": [
+        "Keep the array that travels in a variable. Before the first layer it is `X`, and after each layer it is that layer's `output`.",
+        "On the way back, the variable starts as `loss_activation.dinputs`. `reversed(layers)` gives the layers from right to left, and `hasattr(layer, \"weights\")` tells whether there is something to update."
+      ]
+    }
+  ]
+}

@@ -1,8 +1,10 @@
-"""Post 20, section 7: the ways the assembled pass goes wrong.
+"""Five ways to connect the parts wrongly, and one that only looks wrong.
 
-Contents: the logits handed to the first backward call; the ReLU left out of the backward pass;
-the gradient added instead of subtracted; the loss handed to a dense layer; predictions without
-labels; and an update order that looks wrong and is not.
+The logits go to the first backward call; the ReLU is left out of the backward pass; the gradient is added
+instead of subtracted; the loss goes to a dense layer; predictions are asked for without labels; and each
+layer is updated straight after its own backward call, which turns out to be harmless.
+
+What to look for: the first three raise no error, and the fourth raises one only in the next call.
 
 Needs only NumPy. Seeded with np.random.seed(0).
 """

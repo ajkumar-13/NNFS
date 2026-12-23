@@ -55,7 +55,7 @@ def sci(v):
 
 
 fig = Figure(
-    "03-fall-per-seed", "One step's fall depends on the batch, not the seed",
+    "03-fall-per-seed", "The batch changes the fall far more than the seed does",
     "Two ranges on a logarithmic axis from 10 to the minus 7 to 10 to the minus 3: the fall in loss after one "
     "update with learning rate 0.01, one tick per seed, seeds 0 to 9. On the post's batch of four, labels 0, 1, 2, 1, "
     "the ten falls lie between 4.169 times 10 to the minus 4 and 4.191 times 10 to the minus 4, all in one place at "
@@ -85,5 +85,6 @@ fig.legend(240, 392, [dict(color="gradient", label="range over seeds 0 to 9, one
 fig.text(240, 428, "On the balanced batch the bias gradient of dense2 nearly cancels; what is left", "note")
 fig.text(240, 448, "is small because the weights of the 0.01 initialisation are.", "note")
 
-fig.caption("The seed barely moves the fall; on the balanced batch one step lowers the loss by a millionth or less.")
+assert max(BAL) / min(BAL) < 5.2 and min(POST) / max(BAL) > 290
+fig.caption("Between seeds, the fall varies by a factor of at most 5.2; between the two batches, by more than 290.")
 fig.write()
