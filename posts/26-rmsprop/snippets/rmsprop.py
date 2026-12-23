@@ -1,12 +1,13 @@
-"""Post 26, sections 5 to 7: Optimizer_RMSprop, and the documented run beside post 25's AdaGrad run.
+"""RMSProp beside AdaGrad: the same network, trained once with each. Takes about 15 seconds.
 
-Contents: the layer, activation and loss classes of posts 16 and 19, unchanged; Optimizer_Adagrad
-of post 25, unchanged; Optimizer_RMSprop; the shared training run of Part VI as one function; and
-the two documented runs with their caches read at seven epochs.
+The two optimisers differ in the statement that fills the cache. For each run, the table shows the caches
+of all 387 parameters at seven epochs, the factor by which the gradients are multiplied (scale), and how
+far a parameter moves on average (|update|). Compare how the last column develops.
 
-Needs NumPy and the nnfs package (spiral data, and nnfs.init(): float32, np.dot replaced, seed 0).
-Importing this file trains nothing; the five seeds_ scripts and what_can_go_wrong.py import the
-classes, train() and seed_table() from it.
+The lines below each table separate the parameters of dead neurons from the others. The last lines follow
+the highest spike in the loss of the last 1,000 epochs.
+
+The layers and the loss are the ones built earlier in the series. The other scripts import from this one.
 """
 import numpy as np
 import nnfs

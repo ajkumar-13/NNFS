@@ -1,10 +1,11 @@
-"""Post 26, sections 2, 3 and 9: the exponential moving average as a cache, on hand-made gradients.
+"""A cache that never forgets beside one that does, on gradients made by hand. Takes about a second.
 
-Contents: how fast an old sample fades for three decay factors; AdaGrad's sum against RMSProp's
-average for a gradient of constant size; the same two caches when the gradient shrinks; and the
-size of RMSProp's first step.
+First, how fast an old value fades for three decay factors rho. Then AdaGrad's sum and RMSProp's moving
+average receive the same gradients: once of a constant size, and once with a drop from 2 to 0.1. Look at
+what each cache does after the drop. Last, the length of RMSProp's first step, which does not depend on
+the gradient.
 
-Needs only NumPy. Nothing is random, and everything is float64.
+Nothing here is random.
 """
 import numpy as np
 

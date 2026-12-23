@@ -32,7 +32,7 @@ adagrad_cache, rmsprop_cache = s["adagrad_cache"], s["rmsprop_cache"]
 
 # -- the two rules, as the post writes them
 assert "$$G_t = \\rho \\, G_{t-1} + (1 - \\rho) \\, g_t^2$$" in INDEX
-assert "its cache $G_t = \\sum_{s \\le t} g_s^2$ can only grow" in INDEX
+assert "The cache $G_t = \\sum_{s \\le t} g_s^2$ can only grow" in INDEX
 
 # -- left: a gradient of constant size 0.5, section 3's table
 G1 = np.full(100_000, 0.5)
@@ -46,7 +46,7 @@ for t in TS1:
 assert np.allclose(ADA1, 0.25 * np.arange(1, 100_001)) and np.allclose(RMS1, 0.25 * (1 - 0.9 ** np.arange(1, 100_001)))
 FIRST = int(np.argmax(RMS1 > 0.99 * 0.25)) + 1
 assert FIRST == 44 and "first t at which RMSProp's cache is within 1 percent of 0.25: 44" in OUT
-assert "it is within 1 percent of 0.25 from step 44 on" in INDEX
+assert "is within 1 percent of 0.25 from step 44 and stays there" in INDEX      # the alt text
 
 # -- right: 2 for 1,000 steps, then 0.1 for 20,000
 G2 = np.concatenate([np.full(1_000, 2.0), np.full(20_000, 0.1)])

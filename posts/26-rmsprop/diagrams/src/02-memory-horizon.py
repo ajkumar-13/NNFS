@@ -31,7 +31,7 @@ with contextlib.redirect_stdout(buf):
 OUT = buf.getvalue()
 
 assert "$G_t = (1 - \\rho) \\sum_{k=0}^{t-1} \\rho^k g_{t-k}^2$" in INDEX
-assert "which is $\\rho^k$ times the weight of the newest one" in INDEX
+assert "$k$ steps old counts $\\rho^k$ times as much as the newest one" in INDEX
 RHOS = (0.9, 0.99, 0.999)
 HORIZON = {}
 for rho in RHOS:

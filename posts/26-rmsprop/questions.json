@@ -1,7 +1,7 @@
 {
   "standard": "2.1.0",
   "post": "nn-026",
-  "next_ordinal": 19,
+  "next_ordinal": 24,
   "questions": [
     {
       "id": "nn-026-q01",
@@ -18,38 +18,38 @@
         "moving-average"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "AdaGrad keeps, for every parameter, a cache of squared gradients that can only grow. Which single change turns AdaGrad into RMSProp?",
+      "updated": "2026-12-23",
+      "prompt": "A weight has received sizeable gradients for a long time. Then its gradient is exactly zero for 50 updates in a row. The learning rate stays constant. What happens to the effective learning rate of this weight during the 50 updates?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The cache is reset to zero after a fixed number of updates.",
+          "text": "It stays the same under AdaGrad and under RMSProp.",
           "correct": false,
-          "feedback": "A reset throws the whole history away at once and then lets the sum grow again. RMSProp never resets; it lets old squared gradients fade gradually."
+          "feedback": "Under AdaGrad it does, because a zero adds nothing to the sum. But RMSProp multiplies the old cache by $\\rho$ at every update, also when the new square is zero."
         },
         {
           "key": "b",
-          "text": "The cache becomes an exponential moving average of the squared gradients.",
+          "text": "It stays the same under AdaGrad and rises under RMSProp.",
           "correct": true,
-          "feedback": "Right: $G \\leftarrow \\rho G + (1 - \\rho) g^2$ replaces $G \\leftarrow G + g^2$, and nothing else in the update changes."
+          "feedback": "Right: AdaGrad adds zero to its sum. RMSProp's cache shrinks by the factor $\\rho$ at every update, so the root that it divides by gets smaller."
         },
         {
           "key": "c",
-          "text": "A velocity is added, so that past gradients steer the direction of the step.",
+          "text": "It falls under AdaGrad and stays the same under RMSProp.",
           "correct": false,
-          "feedback": "That is momentum, which averages the gradient itself. RMSProp has no memory of direction; the series adds it in Adam."
+          "feedback": "AdaGrad's rate falls only when something is added to the cache, and the square of zero is zero. RMSProp's cache does change: the old value fades."
         },
         {
           "key": "d",
-          "text": "The cache is divided by the number of updates made so far.",
+          "text": "It rises under AdaGrad and under RMSProp.",
           "correct": false,
-          "feedback": "That would give the plain mean of all squared gradients, in which a gradient from the first step still counts as much as the newest. RMSProp weights recent gradients more."
+          "feedback": "Nothing in AdaGrad lowers a cache, so its effective rate cannot rise. Only the moving average forgets."
         }
       ],
-      "explanation": "Section 1 names the flaw, a cache with unbounded memory, and section 2 gives the fix: the running sum of squared gradients is replaced by an exponential moving average, in which old values fade geometrically. The step that divides by the root of the cache is unchanged.",
+      "explanation": "Sections 1 and 2: AdaGrad's cache is a sum, and a gradient of zero leaves it as it is. RMSProp's cache is a moving average. With a new square of zero, the rule becomes $G \\leftarrow \\rho G$, so the cache fades, and the rate $\\alpha / (\\sqrt{G} + \\epsilon)$ rises.",
       "hints": [
-        "The fix must let old squared gradients lose weight gradually, without ever throwing the history away."
+        "Put $g = 0$ into both cache rules, and see what is left."
       ]
     },
     {
@@ -67,38 +67,38 @@
         "memory-horizon"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "What does the argument `rho` of `Optimizer_RMSprop` control?",
+      "updated": "2026-12-23",
+      "prompt": "What does the argument `rho` of `Optimizer_RMSprop` set?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "How fast the global learning rate falls as training proceeds.",
+          "text": "How fast the learning rate falls as the training goes on.",
           "correct": false,
-          "feedback": "That is `decay`, which acts on `current_learning_rate` in `pre_update_params`. `rho` never touches the learning rate."
+          "feedback": "That is `decay`, which works on `current_learning_rate`. `rho` never touches the learning rate."
         },
         {
           "key": "b",
           "text": "How strongly past gradients steer the direction of the next step.",
           "correct": false,
-          "feedback": "That is the momentum coefficient of post 24, which acts on the gradient itself. `rho` averages squared gradients, and a square has lost the sign that a direction needs."
+          "feedback": "That is the momentum coefficient of post 24. `rho` averages squared gradients, and a square has lost the sign that a direction needs."
         },
         {
           "key": "c",
           "text": "How quickly old squared gradients lose their weight in the cache.",
           "correct": true,
-          "feedback": "Right: a squared gradient that is $k$ steps old carries $\\rho^k$ times the weight of the newest, so `rho` sets the length of the cache's memory."
+          "feedback": "Right: a squared gradient that is $k$ steps old counts $\\rho^k$ times as much as the newest one."
         },
         {
           "key": "d",
-          "text": "How far below zero the denominator of the update is allowed to go.",
+          "text": "How small the denominator of the update can get.",
           "correct": false,
-          "feedback": "The denominator is a square root plus `epsilon` and is never negative. Keeping it away from zero is the job of `epsilon`."
+          "feedback": "Keeping the denominator away from zero is the job of `epsilon`."
         }
       ],
-      "explanation": "Section 2: in $G_t = \\rho G_{t-1} + (1 - \\rho) g_t^2$ the weight of a squared gradient shrinks by the factor $\\rho$ at every later step. A larger $\\rho$ means a longer memory, about $1 / (1 - \\rho)$ steps, and a cache that changes more slowly.",
+      "explanation": "Section 2: in $G_t = \\rho G_{t-1} + (1 - \\rho) g_t^2$, the weight of a squared gradient shrinks by the factor $\\rho$ at every later step. A larger $\\rho$ means a longer memory, about $1 / (1 - \\rho)$ steps, and a cache that changes more slowly.",
       "hints": [
-        "Look at what multiplies the old cache in the update of the cache."
+        "Look at what multiplies the old cache in the rule."
       ]
     },
     {
@@ -115,8 +115,8 @@
         "memory-horizon"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Using the rule of thumb for the memory horizon of an exponential moving average, give the horizon in steps for $\\rho = 0.98$ and for $\\rho = 0.995$.",
+      "updated": "2026-12-23",
+      "prompt": "Use the rule of thumb for the horizon of an exponential moving average. How many steps long is the memory for $\\rho = 0.98$, and for $\\rho = 0.995$?",
       "answer": {
         "parts": [
           {
@@ -133,8 +133,8 @@
           }
         ]
       },
-      "precision_note": "Closed form of section 2, 1 / (1 - rho): 1 / 0.02 = 50 and 1 / 0.005 = 200. snippets/ema_cache.py prints the same rule for 0.9, 0.99 and 0.999.",
-      "explanation": "Section 2: the horizon is about $1 / (1 - \\rho)$ steps, the age at which a squared gradient's weight has fallen to roughly $1/e$ of the newest. For $\\rho = 0.98$ that is $1 / 0.02 = 50$ steps, and for $\\rho = 0.995$ it is $1 / 0.005 = 200$ steps.",
+      "precision_note": "Rule of Section 2, 1 / (1 - rho): 1 / 0.02 = 50 and 1 / 0.005 = 200.",
+      "explanation": "Section 2: the horizon is about $1 / (1 - \\rho)$ steps. At that age, a squared gradient counts a little over a third as much as the newest one. For $\\rho = 0.98$ that is $1 / 0.02 = 50$ steps, and for $\\rho = 0.995$ it is $1 / 0.005 = 200$.",
       "hints": [
         "The horizon depends on how far $\\rho$ is from 1."
       ]
@@ -154,29 +154,29 @@
         "worked-example"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A parameter's gradient is 0.2 at every step. Both caches start at zero. Give the AdaGrad cache and the RMSProp cache with $\\rho = 0.9$ after three steps.",
+      "updated": "2026-12-23",
+      "prompt": "The gradient of a parameter is 0.3 at every step. Both caches start at zero. How large are AdaGrad's cache and RMSProp's cache with $\\rho = 0.9$ after three steps?",
       "answer": {
         "parts": [
           {
             "label": "AdaGrad cache after 3 steps",
-            "value": 0.12,
-            "tolerance": 0.0005,
+            "value": 0.27,
+            "tolerance": 0.001,
             "unit": ""
           },
           {
             "label": "RMSProp cache after 3 steps",
-            "value": 0.01084,
-            "tolerance": 0.0002,
+            "value": 0.02439,
+            "tolerance": 0.0003,
             "unit": ""
           }
         ]
       },
-      "precision_note": "Closed forms of section 3: AdaGrad t * g^2 = 3 * 0.04; RMSProp g^2 * (1 - rho^t) = 0.04 * (1 - 0.729). Checked against adagrad_cache and rmsprop_cache of snippets/ema_cache.py with a stream of three gradients of 0.2.",
-      "explanation": "Section 3: with a constant gradient AdaGrad's cache is $t \\, g^2 = 3 \\cdot 0.04 = 0.12$. RMSProp's is $g^2 (1 - \\rho^t) = 0.04 \\cdot (1 - 0.729) = 0.01084$; step by step it is 0.004, 0.0076 and 0.01084. After three steps the average is still well under its ceiling of 0.04, and the sum has already passed it.",
+      "precision_note": "AdaGrad 3 * 0.09 = 0.27; RMSProp 0.09 * (1 - 0.9^3) = 0.09 * 0.271 = 0.02439.",
+      "explanation": "AdaGrad adds $0.3^2 = 0.09$ three times, which gives 0.27. RMSProp's cache is $g^2 (1 - \\rho^t) = 0.09 \\cdot (1 - 0.729) = 0.02439$ (Section 2). Step by step, it is 0.009, 0.0171 and 0.02439. The average is still far below its level of 0.09, and the sum has already passed it.",
       "hints": [
-        "The squared gradient is 0.04 at every step.",
-        "For RMSProp apply $G \\leftarrow 0.9 \\, G + 0.1 \\cdot 0.04$ three times, starting from zero."
+        "The squared gradient is 0.09 at every step.",
+        "For RMSProp, apply $G \\leftarrow 0.9 \\, G + 0.1 \\cdot 0.09$ three times, starting from zero."
       ]
     },
     {
@@ -194,39 +194,91 @@
         "recovery"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A parameter's RMSProp cache with $\\rho = 0.9$ stands at 4.0 after a long stretch of gradients of size 2. From now on its gradient has size 0.1. Roughly what is the cache ten steps later?",
+      "updated": "2026-12-23",
+      "prompt": "With $\\rho = 0.8$, the RMSProp cache of a parameter has settled at 9, for gradients of size 3. From now on, the gradients have the size 1. About how large is the cache five steps later?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "About 0.01, the new squared gradient",
+          "text": "1, because the horizon is five steps",
           "correct": false,
-          "feedback": "This treats the horizon of 10 steps as a cut-off. After 10 steps the old level still carries $0.9^{10} \\approx 0.35$ of its weight; the cache needs about a hundred steps to reach 0.01."
+          "feedback": "The horizon is a rule of thumb, and nothing is cut off there. After five steps, a share of $0.8^5 \\approx 0.33$ of the gap is still left."
         },
         {
           "key": "b",
-          "text": "About 1.4",
+          "text": "3.6, because about a third of the gap is left",
           "correct": true,
-          "feedback": "Right: the gap to the new level shrinks by 0.9 per step, so the cache is $0.01 + 3.99 \\cdot 0.9^{10} \\approx 1.40$."
+          "feedback": "Right: the gap to the new level shrinks by 0.8 at every step, so the cache is $1 + 8 \\cdot 0.8^5 \\approx 3.6$."
         },
         {
           "key": "c",
-          "text": "About 3.6",
+          "text": "7.4, because the cache keeps 0.8 of its old value",
           "correct": false,
-          "feedback": "This applies the factor 0.9 once. It is applied at every one of the ten steps, which gives $0.9^{10} \\approx 0.35$ of the old gap."
+          "feedback": "That is the cache after one step: $0.8 \\cdot 9 + 0.2 \\cdot 1 = 7.4$. The rule is applied five times."
         },
         {
           "key": "d",
-          "text": "Still 4.0, because a cache never falls",
+          "text": "9, because a cache never falls",
           "correct": false,
-          "feedback": "That is AdaGrad's sum. A moving average moves towards the new squared gradient from either side, and here it comes down."
+          "feedback": "That holds for AdaGrad's sum. A moving average moves towards the new squared gradient from either side."
         }
       ],
-      "explanation": "Section 2 shows that the gap between the cache and a constant squared gradient shrinks by the factor $\\rho$ per step, and section 3 runs this stream. After ten steps the gap of 3.99 has shrunk to $3.99 \\cdot 0.9^{10} \\approx 1.39$, so the cache is about 1.40. The horizon $1/(1 - \\rho) = 10$ is the age at which a weight has fallen to about $1/e$, not the time by which the past is gone.",
+      "explanation": "Section 2: the gap between the cache and a constant squared gradient shrinks by the factor $\\rho$ at every step. It starts at $9 - 1 = 8$, and after five steps it is $8 \\cdot 0.8^5 \\approx 2.62$. So the cache is about 3.6.",
       "hints": [
-        "Write the gap between the cache and the new squared gradient, and ask what one step does to it.",
-        "The gap is multiplied by 0.9 at each of the ten steps."
+        "How large is the gap between the cache and the new squared gradient, and what does one step do to it?",
+        "The gap is multiplied by 0.8 at each of the five steps."
+      ]
+    },
+    {
+      "id": "nn-026-q23",
+      "type": "long",
+      "track": "workout",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "2",
+      "est_minutes": 12,
+      "tags": [
+        "derivation",
+        "memory-horizon"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The RMSProp cache can be written as $G_t = (1 - \\rho) \\sum_{k=0}^{t-1} \\rho^k g_{t-k}^2$. Call $(1 - \\rho) \\rho^k$ the weight of the squared gradient that is $k$ steps old. (a) Show that the newest $n$ squared gradients carry the weight $1 - \\rho^n$ together, for $n \\le t$. (b) For $\\rho = 0.99$, how many of the newest squared gradients are needed to carry at least 95 percent, when $t$ is very large? (c) All $t$ weights together are less than 1. How large is their sum for $\\rho = 0.99$ and $t = 100$, and what does this mean for the cache early in a run?",
+      "kind": "derive",
+      "solution": "(a) The newest $n$ values have the ages $k = 0$ to $n - 1$. Their weights add up to $(1 - \\rho)(1 + \\rho + \\dots + \\rho^{n-1})$. The sum in the second bracket is a geometric sum, $(1 - \\rho^n)/(1 - \\rho)$. The factor $1 - \\rho$ cancels, and $1 - \\rho^n$ remains.\n\n(b) We need $1 - 0.99^n \\ge 0.95$, so $0.99^n \\le 0.05$. That gives $n \\ge \\ln 0.05 / \\ln 0.99 = 298.07$, so $n = 299$. That is about three times the horizon of 100 steps.\n\n(c) With $n = t$, all weights together are $1 - \\rho^t = 1 - 0.99^{100} \\approx 0.634$. The rest belongs to the starting value, which is zero. So early in a run the cache is too small: for a constant gradient, it holds only 63 percent of $g^2$ after 100 steps. Its root is too small as well, and the steps are longer than $\\alpha$, here by a factor of $1/\\sqrt{0.634} \\approx 1.26$.",
+      "rubric": [
+        {
+          "criterion": "(a) Adds the weights for the ages 0 to $n - 1$ and uses the geometric sum",
+          "points": 2
+        },
+        {
+          "criterion": "(a) Arrives at $1 - \\rho^n$",
+          "points": 1
+        },
+        {
+          "criterion": "(b) Turns the condition into $0.99^n \\le 0.05$ and solves it with a logarithm",
+          "points": 2
+        },
+        {
+          "criterion": "(b) Gives $n = 299$ (about 300)",
+          "points": 1
+        },
+        {
+          "criterion": "(c) Gives $1 - 0.99^{100} \\approx 0.634$",
+          "points": 1
+        },
+        {
+          "criterion": "(c) Says that the cache is too small early in a run, and that the steps are therefore longer than $\\alpha$",
+          "points": 1
+        }
+      ],
+      "answer_length": "half a page",
+      "explanation": "Section 2: the weights fall by the factor $\\rho$ with every step of age, so their sum is geometric. The newest $n$ carry $1 - \\rho^n$. Within one horizon, that is about 63 percent, and it takes about three horizons to reach 95. The same formula with $n = t$ shows the empty start, which Section 9 comes back to.",
+      "hints": [
+        "Factor out $1 - \\rho$, and look for a geometric sum.",
+        "For (b), take the logarithm of both sides. The logarithm of 0.99 is negative, so the inequality turns round when you divide by it."
       ]
     },
     {
@@ -241,41 +293,145 @@
       "est_minutes": 3,
       "tags": [
         "learning-rate",
-        "defaults"
+        "scale"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "`Optimizer_SGD` defaults to `learning_rate=1.0` and `Optimizer_RMSprop` to `0.02`. Which property of the RMSProp update makes a rate near 1 unusable for a network whose weights start at a scale of 0.01?",
+      "updated": "2026-12-23",
+      "prompt": "Somebody multiplies the loss of a network by 1,000, to get nicer numbers in the log. So every gradient is 1,000 times as large, from the first update on. Under gradient descent, the learning rate would now have to be divided by 1,000. What does the change do to the steps of `Optimizer_RMSprop`? The gradients are large compared with epsilon.",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "While a gradient is steady, the step is about as long as the learning rate itself.",
+          "text": "They stay practically the same.",
           "correct": true,
-          "feedback": "Right: the root of the cache settles near $|g|$, so $\\alpha g / \\sqrt{G}$ has a size near $\\alpha$, whatever the gradient's size. A rate of 1 moves every weight by about 1 per update."
+          "feedback": "Right: the root of the cache grows by the same factor of 1,000 as the gradient, and the two cancel."
         },
         {
           "key": "b",
-          "text": "The moving average multiplies every gradient by $1/(1 - \\rho)$ before the step is taken.",
+          "text": "They get about 1,000 times as long.",
           "correct": false,
-          "feedback": "The average does not amplify anything: its weights are non-negative and sum to at most one, so the cache never exceeds the largest squared gradient."
+          "feedback": "That is what happens under gradient descent. RMSProp also divides by the root of the cache, which has grown as well."
         },
         {
           "key": "c",
-          "text": "The cache grows without bound, so the rate has to start small to leave room for it.",
+          "text": "They get about 1,000 times as short.",
           "correct": false,
-          "feedback": "An unbounded cache is AdaGrad's property, and it shrinks the steps, which is why AdaGrad is run with a rate of 1.0. RMSProp's cache is bounded."
+          "feedback": "The cache does grow, by a factor of a million. But the update divides by its root, and the gradient in the numerator is larger too."
         },
         {
           "key": "d",
-          "text": "Epsilon stands outside the square root, which enlarges every step by a factor of $1/\\epsilon$.",
+          "text": "They get about 32 times as long.",
           "correct": false,
-          "feedback": "Epsilon only matters where the root of the cache is as small as $10^{-7}$. For ordinary gradients it changes the step by a negligible amount."
+          "feedback": "The root of 1,000 is about 32, but nothing here is multiplied by it. The cache holds squares, so its root grows by the full 1,000."
         }
       ],
-      "explanation": "Section 4: while a parameter's gradient keeps a steady size the cache settles at $g^2$, so the step $\\alpha g / (\\sqrt{G} + \\epsilon)$ is close to $\\alpha$ in size. Under RMSProp the learning rate is roughly a distance per update. With a rate of 1.0 the runs of section 11 stand at 40.33 to 58.33 percent after 1,001 epochs, against 63.67 to 74.67 percent with 0.02.",
+      "explanation": "Section 4: the step is $\\alpha g / (\\sqrt{G} + \\epsilon)$. If every gradient is multiplied by 1,000, then every square and so the cache is multiplied by 1,000,000, and its root by 1,000. The factor cancels, apart from the small effect of $\\epsilon$. Under RMSProp, the learning rate is a distance, and does not depend on the units of the loss.",
       "hints": [
-        "Ask what the root of the cache is close to when the gradient has had the same size for a while."
+        "By which factor does the cache grow, and by which its root?"
+      ]
+    },
+    {
+      "id": "nn-026-q22",
+      "type": "short",
+      "track": "edge",
+      "difficulty": 2,
+      "outcomes": [
+        "o1",
+        "o2"
+      ],
+      "section": "4",
+      "est_minutes": 2,
+      "tags": [
+        "zero-gradient",
+        "effective-rate"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Under RMSProp, the gradient of a weight becomes exactly zero and stays zero for the rest of the run. Its cache fades, so its effective learning rate gets larger and larger. How far does the weight move during that time?",
+      "answer": {
+        "model": "Not at all: the step is the effective rate times the gradient, and the gradient is zero.",
+        "accept": [
+          "^(?![\\s\\S]*\\b(?:not|never|does ?n['’]?t|won['’]?t)\\s+(?:stop|stay|remain|stand|zero|(?:be\\s+)?unchanged|(?:quite\\s+)?not\\b))(?![\\s\\S]*\\b(?:but|then|until)\\b[^.;]*\\b(?:more|further|farther|moves|grows)\\b)[\\s\\S]*(?:\\bnot\\s+at\\s+all\\b|\\bnowhere\\b|\\b(?:not|never|cannot|can['’]?t|does ?n['’]?t|will\\s+not|won['’]?t|is ?n['’]?t)\\s+(?:mov(?:e|es|ing)|change)\\b(?!\\s+(?:less|slower))|\\bno\\s+(?:movement|distance)\\b|\\b(?:stays?|remains?|stands?)\\s+(?:exactly\\s+)?(?:where|put|the\\s+same|still|in\\s+place|constant|fixed|unchanged)|\\bstops?\\s+moving\\b|\\bunchanged\\b|\\bmoves?\\s+(?:by\\s+)?(?:zero|0(?!\\.\\d*[1-9])|nothing)\\b|\\b(?:step|distance|movement|update)s?\\s+(?:is|are|=)\\s+(?:exactly\\s+|always\\s+)?(?:zero|0(?!\\.\\d*[1-9]))\\b)",
+          "^\\W*(?:it (?:is|moves)(?: by)? |exactly |by )?(?:zero|0(?:\\.0+)?|none|nothing)\\b(?!\\.\\d*[1-9])(?![\\s\\S]*\\b(?:but|then|until)\\b)"
+        ]
+      },
+      "explanation": "Section 4: the step is the effective rate times the gradient. A gradient of zero gives a step of zero, however large the rate has become. This is why Section 7.1 counts the parameters of dead neurons separately: their caches fade, and nothing moves.",
+      "hints": [
+        "Write down the step. What are the two factors?"
+      ]
+    },
+    {
+      "id": "nn-026-q21",
+      "type": "match",
+      "track": "workout",
+      "difficulty": 4,
+      "outcomes": [
+        "o1",
+        "o3"
+      ],
+      "section": "4",
+      "est_minutes": 6,
+      "tags": [
+        "step-length",
+        "optimiser-family"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "One parameter receives the gradient 0.5 at every update. The table shows how long its step is after 100, 400, 1,600 and 6,400 earlier updates, under four optimisers. Epsilon can be ignored. Which optimiser made which row? One is left over.",
+      "stimulus": {
+        "kind": "table",
+        "content": "| Row | 100 | 400 | 1,600 | 6,400 |\n|---|---|---|---|---|\n| A | 0.0500 | 0.0500 | 0.0500 | 0.0500 |\n| B | 0.0995 | 0.0499 | 0.0250 | 0.0125 |\n| C | 0.0500 | 0.0200 | 0.0059 | 0.0015 |\n| D | 0.1000 | 0.1000 | 0.1000 | 0.1000 |"
+      },
+      "left": [
+        {
+          "key": "a",
+          "text": "Row A"
+        },
+        {
+          "key": "b",
+          "text": "Row B"
+        },
+        {
+          "key": "c",
+          "text": "Row C"
+        },
+        {
+          "key": "d",
+          "text": "Row D"
+        }
+      ],
+      "right": [
+        {
+          "key": "p",
+          "text": "Gradient descent, $\\alpha = 0.1$, no decay"
+        },
+        {
+          "key": "q",
+          "text": "RMSProp, $\\alpha = 0.1$, $\\rho = 0.9$, no decay"
+        },
+        {
+          "key": "r",
+          "text": "RMSProp, $\\alpha = 0.1$, $\\rho = 0.9$, decay 0.01"
+        },
+        {
+          "key": "s",
+          "text": "AdaGrad, $\\alpha = 1$, no decay"
+        },
+        {
+          "key": "t",
+          "text": "AdaGrad, $\\alpha = 1$, decay 0.01"
+        }
+      ],
+      "answer": {
+        "a": "p",
+        "b": "s",
+        "c": "r",
+        "d": "q"
+      },
+      "explanation": "Gradient descent steps by $\\alpha g = 0.05$ every time, row A. RMSProp's cache settles at $g^2$, so its step is about $\\alpha = 0.1$, whatever the gradient is: row D (Section 4). With the decay, the same step is $0.1 / (1 + 0.01 \\, t)$, which gives 0.05, 0.02, 0.0059 and 0.0015: row C. AdaGrad's step is $1/\\sqrt{t}$ here and halves whenever the number of updates is four times as large: row B. With the extra decay, AdaGrad would already be at 0.05 after 100 updates and at 0.01 after 400.",
+      "hints": [
+        "Two rows do not change. Which optimiser multiplies the gradient by $\\alpha$, and which one has a step that is about $\\alpha$ long?",
+        "In the two falling rows, look at what happens when the number of updates is four times as large."
       ]
     },
     {
@@ -293,8 +449,8 @@
         "predict-output"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Predict the two numbers the script prints, without running it.",
+      "updated": "2026-12-23",
+      "prompt": "Which two numbers does this code print? Work them out without running it.",
       "stimulus": {
         "kind": "code",
         "language": "python",
@@ -316,41 +472,11 @@
           }
         ]
       },
-      "precision_note": "Run of the stimulus in float64 prints 0.0009 0.4. Closed form of section 9: the first step is learning_rate / sqrt(1 - rho) = 0.01 / 0.1 = 0.1.",
-      "explanation": "The script is the first update of section 9. The cache starts at zero, so after one step it is $(1 - \\rho) g^2 = 0.01 \\cdot 0.09 = 0.0009$, with root 0.03. The step is $0.01 \\cdot 0.3 / 0.03 = 0.1$, which is $\\alpha / \\sqrt{1 - \\rho}$ and does not depend on the gradient: the weight goes from 0.5 to 0.4. A step of plain gradient descent with the same rate would have been 0.003.",
+      "precision_note": "A float64 run of the code prints 0.0009 0.4. By hand: the first step is learning_rate / sqrt(1 - rho) = 0.01 / 0.1 = 0.1.",
+      "explanation": "This is the first update of Section 9. The cache starts at zero, so after one step it is $(1 - \\rho) g^2 = 0.01 \\cdot 0.09 = 0.0009$, with a root of 0.03. The step is $0.01 \\cdot 0.3 / 0.03 = 0.1$, ten times the learning rate, and the weight goes from 0.5 to 0.4. Gradient descent with the same rate would have moved it by 0.003.",
       "hints": [
-        "Only the fraction $1 - \\rho$ of the squared gradient enters the cache at the first step.",
-        "The gradient cancels between the numerator and the root of the cache."
-      ]
-    },
-    {
-      "id": "nn-026-q08",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "5",
-      "est_minutes": 15,
-      "tags": [
-        "implement",
-        "optimiser-class"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Complete `update_params` of `Optimizer_RMSprop`. The method receives a layer with `weights`, `biases`, `dweights` and `dbiases`, keeps one cache per parameter array on the layer, and updates the parameters in place. The tests compare the result with RMSProp written out for single numbers, over several updates, with learning-rate decay, and on two layers that share one optimiser.",
-      "kind": "complete",
-      "language": "python",
-      "starter": "import numpy as np\n\n\nclass Optimizer_RMSprop:\n\n    def __init__(self, learning_rate=0.02, decay=0.0, epsilon=1e-7, rho=0.9):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.decay = decay\n        self.epsilon = epsilon\n        self.rho = rho\n        self.iterations = 0\n\n    def pre_update_params(self):\n        if self.decay:\n            self.current_learning_rate = self.learning_rate / (1.0 + self.decay * self.iterations)\n\n    def update_params(self, layer):\n        \"\"\"One RMSProp update of layer.weights and layer.biases, in place.\n\n        The gradients are layer.dweights and layer.dbiases. The caches live on the layer as\n        layer.weight_cache and layer.bias_cache; they are created, filled with zeros, the first\n        time the layer is seen, and kept from one call to the next.\n        \"\"\"\n        # TODO: create the caches if the layer has none, update the caches, update the parameters\n        raise NotImplementedError\n\n    def post_update_params(self):\n        self.iterations += 1\n",
-      "solution": "import numpy as np\n\n\nclass Optimizer_RMSprop:\n\n    def __init__(self, learning_rate=0.02, decay=0.0, epsilon=1e-7, rho=0.9):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.decay = decay\n        self.epsilon = epsilon\n        self.rho = rho\n        self.iterations = 0\n\n    def pre_update_params(self):\n        if self.decay:\n            self.current_learning_rate = self.learning_rate / (1.0 + self.decay * self.iterations)\n\n    def update_params(self, layer):\n        \"\"\"One RMSProp update of layer.weights and layer.biases, in place.\n\n        The gradients are layer.dweights and layer.dbiases. The caches live on the layer as\n        layer.weight_cache and layer.bias_cache; they are created, filled with zeros, the first\n        time the layer is seen, and kept from one call to the next.\n        \"\"\"\n        if not hasattr(layer, 'weight_cache'):\n            layer.weight_cache = np.zeros_like(layer.weights)\n            layer.bias_cache = np.zeros_like(layer.biases)\n\n        # The cache is a moving average of the squared gradients.\n        layer.weight_cache = self.rho * layer.weight_cache + (1 - self.rho) * layer.dweights ** 2\n        layer.bias_cache = self.rho * layer.bias_cache + (1 - self.rho) * layer.dbiases ** 2\n\n        # The step divides by the root of the new cache; epsilon stands outside the root.\n        layer.weights -= self.current_learning_rate * layer.dweights / (np.sqrt(layer.weight_cache) + self.epsilon)\n        layer.biases -= self.current_learning_rate * layer.dbiases / (np.sqrt(layer.bias_cache) + self.epsilon)\n\n    def post_update_params(self):\n        self.iterations += 1\n",
-      "tests": "import warnings\n\nimport numpy as np\n\n\nclass Layer:\n    \"\"\"Stands in for Layer_Dense: two parameter arrays and their gradients.\"\"\"\n\n    def __init__(self, weights, biases):\n        self.weights = np.array(weights, dtype=np.float64)\n        self.biases = np.array(biases, dtype=np.float64)\n\n\ndef reference(theta, gradients, rates, rho, epsilon):\n    \"\"\"RMSProp for one scalar parameter in plain Python: its final value and its final cache.\"\"\"\n    cache = 0.0\n    for gradient, rate in zip(gradients, rates):\n        cache = rho * cache + (1 - rho) * gradient * gradient\n        theta = theta - rate * gradient / (cache ** 0.5 + epsilon)\n    return theta, cache\n\n\n# 1. One update of one weight, by hand: cache 0.01 * 0.09, step 0.01 * 0.3 / (0.03 + 1e-7).\nlayer = Layer([[0.5]], [[0.0]])\nlayer.dweights, layer.dbiases = np.array([[0.3]]), np.array([[0.0]])\noptimizer = Optimizer_RMSprop(learning_rate=0.01, rho=0.99)\noptimizer.pre_update_params()\noptimizer.update_params(layer)\nassert hasattr(layer, \"weight_cache\") and hasattr(layer, \"bias_cache\"), \"the caches are stored on the layer\"\nassert abs(layer.weight_cache[0, 0] - 0.0009) < 1e-12, \"after one step the cache is (1 - rho) * gradient ** 2\"\nassert abs(layer.weights[0, 0] - (0.5 - 0.003 / (0.03 + 1e-7))) < 1e-12, \"the step divides by sqrt(cache) + epsilon\"\nassert layer.biases[0, 0] == 0.0 and not np.isnan(layer.biases).any(), \"a zero gradient leaves the bias where it was\"\nassert optimizer.iterations == 0, \"update_params does not count the step; post_update_params does\"\n\n# 2. Three updates with decay, two layers of different shapes, one optimiser.\nrng = np.random.default_rng(26)\nfirst = Layer(rng.normal(size=(2, 3)), rng.normal(size=(1, 3)))\nsecond = Layer(rng.normal(size=(3, 2)), rng.normal(size=(1, 2)))\nstart = {id(l): (l.weights.copy(), l.biases.copy()) for l in (first, second)}\nhistory = {id(first): [], id(second): []}\noptimizer = Optimizer_RMSprop(learning_rate=0.05, decay=0.1, rho=0.9, epsilon=1e-7)\nrates = []\nfor step in range(3):\n    for l in (first, second):\n        l.dweights = rng.normal(size=l.weights.shape) * 10.0 ** rng.integers(-3, 2)\n        l.dbiases = rng.normal(size=l.biases.shape)\n        history[id(l)].append((l.dweights.copy(), l.dbiases.copy()))\n    optimizer.pre_update_params()\n    rates.append(0.05 / (1.0 + 0.1 * step))\n    optimizer.update_params(first)\n    optimizer.update_params(second)\n    optimizer.post_update_params()\nassert optimizer.iterations == 3\nfor l in (first, second):\n    assert l.weight_cache.shape == l.weights.shape and l.bias_cache.shape == l.biases.shape, \"one cache entry per parameter\"\n    w0, b0 = start[id(l)]\n    for index in np.ndindex(*l.weights.shape):\n        want, cache = reference(w0[index], [h[0][index] for h in history[id(l)]], rates, 0.9, 1e-7)\n        assert abs(l.weights[index] - want) < 1e-10, \"weights differ from RMSProp after three updates with decay\"\n        assert abs(l.weight_cache[index] - cache) < 1e-12 * max(1.0, cache), \"the weight cache is not the moving average\"\n    for index in np.ndindex(*l.biases.shape):\n        want, cache = reference(b0[index], [h[1][index] for h in history[id(l)]], rates, 0.9, 1e-7)\n        assert abs(l.biases[index] - want) < 1e-10, \"biases differ from RMSProp after three updates with decay\"\n        assert abs(l.bias_cache[index] - cache) < 1e-12 * max(1.0, cache), \"the bias cache is not the moving average\"\n\n# 3. A tiny gradient, where the place of epsilon decides the step.\nlayer = Layer([[1.0]], [[1.0]])\nlayer.dweights, layer.dbiases = np.array([[1e-8]]), np.array([[-1e-8]])\noptimizer = Optimizer_RMSprop(learning_rate=0.02, rho=0.9, epsilon=1e-7)\noptimizer.update_params(layer)\nwant, _ = reference(1.0, [1e-8], [0.02], 0.9, 1e-7)\nassert abs(layer.weights[0, 0] - want) < 1e-12, \"epsilon is added to the root of the cache, outside the square root\"\nassert abs(layer.biases[0, 0] - (2.0 - want)) < 1e-12, \"the bias takes the mirror-image step for the opposite gradient\"\n\n# 4. A gradient of exactly zero with the default epsilon: no warning, no nan, no movement.\nlayer = Layer([[0.25, -0.5]], [[0.1, 0.2]])\nlayer.dweights, layer.dbiases = np.zeros((1, 2)), np.zeros((1, 2))\nwith warnings.catch_warnings():\n    warnings.simplefilter(\"error\")\n    Optimizer_RMSprop().update_params(layer)\nassert np.array_equal(layer.weights, [[0.25, -0.5]]) and np.array_equal(layer.biases, [[0.1, 0.2]])\nprint(\"all Optimizer_RMSprop checks passed\")\n",
-      "expected_output": "all Optimizer_RMSprop checks passed\n",
-      "explanation": "Section 5: the method creates `weight_cache` and `bias_cache` on the layer when they are missing, replaces each cache by `rho * cache + (1 - rho) * gradient ** 2`, and then subtracts `current_learning_rate * gradient / (sqrt(cache) + epsilon)`. The cache is updated before the step, the decayed rate is the one used, and epsilon stands outside the root. Storing the caches on the layer is what lets one optimiser serve layers of different shapes.",
-      "hints": [
-        "The method has three parts in a fixed order: create the caches if needed, update the caches, update the parameters.",
-        "Only the cache statement differs from AdaGrad's: an assignment of a weighted average of the old cache and the squared gradient, where AdaGrad adds.",
-        "Use `self.current_learning_rate`, not `self.learning_rate`, and add `self.epsilon` after taking the square root."
+        "At the first step, only the share $1 - \\rho$ of the squared gradient enters the cache.",
+        "Take the root of the cache. What does the gradient in the numerator cancel with?"
       ]
     },
     {
@@ -368,16 +494,16 @@
         "call-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Put the six events of one training epoch with `Optimizer_RMSprop` in the order in which they happen. `update_params` is shown as its two halves, for one layer.",
+      "updated": "2026-12-23",
+      "prompt": "One training epoch uses `Optimizer_RMSprop`. Put its six events into the order in which they happen. The two halves of `update_params` are listed one by one, for a single layer.",
       "items": [
         {
           "key": "a",
-          "text": "`update_params` subtracts `current_learning_rate * gradient / (sqrt(cache) + epsilon)` from the layer's parameters"
+          "text": "`update_params` subtracts `current_learning_rate * gradient / (sqrt(cache) + epsilon)` from the parameters of the layer"
         },
         {
           "key": "b",
-          "text": "The backward pass stores `dweights` and `dbiases` on the dense layers"
+          "text": "The backward pass stores `dweights` and `dbiases` on the layers"
         },
         {
           "key": "c",
@@ -389,11 +515,11 @@
         },
         {
           "key": "e",
-          "text": "`update_params` replaces the layer's cache by `rho * cache + (1 - rho) * gradient ** 2`"
+          "text": "`update_params` replaces the cache by `rho * cache + (1 - rho) * gradient ** 2`"
         },
         {
           "key": "f",
-          "text": "`pre_update_params` sets `current_learning_rate` from `decay` and `iterations`"
+          "text": "`pre_update_params` computes `current_learning_rate` from `decay` and `iterations`"
         }
       ],
       "answer": [
@@ -405,9 +531,58 @@
         "c"
       ],
       "partial_credit": true,
-      "explanation": "Section 6: the forward pass comes first and the backward pass leaves the gradients on the layers. Then the three-call contract runs: `pre_update_params` fixes the rate for this step, `update_params` refreshes the cache and only then takes the step, so the step divides by a cache that already contains the current gradient, and `post_update_params` counts the step. Stepping before the cache is refreshed would divide the very first gradient by epsilon alone.",
+      "explanation": "Section 6: the forward pass comes first, and the backward pass leaves the gradients on the layers. Then come the three calls of the optimiser. `pre_update_params` sets the rate for this step. `update_params` first renews the cache and then takes the step, so the current gradient is already in the divisor. `post_update_params` counts the step.",
       "hints": [
-        "The gradients must exist before the optimiser is called, and the step counter moves last."
+        "The optimiser needs the gradients before it is called, and it counts a step after taking it."
+      ]
+    },
+    {
+      "id": "nn-026-q20",
+      "type": "mcq",
+      "track": "edge",
+      "difficulty": 2,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "8",
+      "est_minutes": 3,
+      "tags": [
+        "rho",
+        "decay"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A colleague uses `Optimizer_RMSprop(learning_rate=0.02, rho=0.99)`. The caches should forget old gradients faster, so the colleague adds `decay=0.1`. What does this do?",
+      "select": "single",
+      "options": [
+        {
+          "key": "a",
+          "text": "The caches forget faster, and the learning rate stays at 0.02.",
+          "correct": false,
+          "feedback": "`decay` does not appear in the cache rule at all. How fast a cache forgets depends on `rho`."
+        },
+        {
+          "key": "b",
+          "text": "The caches forget more slowly, and the learning rate stays at 0.02.",
+          "correct": false,
+          "feedback": "The two arguments are independent. `rho` stays at 0.99, and the memory at about 100 steps."
+        },
+        {
+          "key": "c",
+          "text": "Neither the caches nor the learning rate change.",
+          "correct": false,
+          "feedback": "`decay` works in every class of this series that has it: `pre_update_params` computes the rate from it."
+        },
+        {
+          "key": "d",
+          "text": "The caches forget as before, and the learning rate soon becomes tiny.",
+          "correct": true,
+          "feedback": "Right: after 1,000 updates, the rate is $0.02 / (1 + 0.1 \\cdot 1000)$, about a hundredth of its start."
+        }
+      ],
+      "explanation": "Section 8: `decay` lowers the learning rate over the run, and `rho` sets the memory of the cache. A lower `rho`, such as 0.9, would have done what the colleague wanted. The decay of 0.1 leaves about a hundredth of the rate after 1,000 updates, so the steps almost stop.",
+      "hints": [
+        "In which method is `decay` used, and what does it change there?"
       ]
     },
     {
@@ -425,8 +600,8 @@
         "state"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Match each optimiser of Part VI to what it stores for every parameter between updates.",
+      "updated": "2026-12-23",
+      "prompt": "Match each optimiser to what it stores for every parameter between two updates. Two entries on the right are left over.",
       "left": [
         {
           "key": "a",
@@ -477,9 +652,9 @@
         "c": "p",
         "d": "s"
       },
-      "explanation": "Section 9: momentum keeps a velocity, which remembers direction. AdaGrad keeps the sum of squared gradients and RMSProp a moving average of them, both of which have lost the sign. Adam keeps both kinds of memory, a moving average of the gradient and one of its square, and corrects each for its zero start. None of the four stores the previous gradient alone or an average of absolute values.",
+      "explanation": "Section 9: momentum keeps a velocity, which remembers directions. AdaGrad keeps the sum of the squared gradients, and RMSProp a moving average of them. In both, the sign is lost. Adam keeps two averages, one of the gradient and one of its square. None of the four stores the previous gradient alone, or an average of absolute values.",
       "hints": [
-        "Sort the four by two questions: is the sign of the gradient remembered, and is the size?"
+        "Ask two questions of each optimiser: does it remember the sign of past gradients, and does it remember their size?"
       ]
     },
     {
@@ -497,167 +672,38 @@
         "bridge"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Which description places RMSProp correctly between AdaGrad and Adam?",
+      "updated": "2026-12-23",
+      "prompt": "Which description puts RMSProp in the right place between AdaGrad and Adam?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It is AdaGrad with a correction for the zero start of its cache; Adam then replaces the running sum by a moving average of squared gradients.",
+          "text": "It is AdaGrad with a correction for the empty start of its cache. Adam then turns the sum of squares into a moving average.",
           "correct": false,
-          "feedback": "RMSProp has no correction for its zero start, which is why its first step has the size $\\alpha / \\sqrt{1 - \\rho}$. The moving average of squared gradients is RMSProp's own contribution, and the correction is Adam's."
+          "feedback": "The two are swapped. The moving average is RMSProp's own change, and the correction for the empty start comes with Adam."
         },
         {
           "key": "b",
-          "text": "It is momentum with a separate learning rate for every parameter; Adam then drops the velocity, keeps the cache and corrects it for its zero start.",
+          "text": "It is momentum with a separate learning rate for every parameter. Adam then drops the velocity and corrects the cache.",
           "correct": false,
-          "feedback": "RMSProp has no velocity: its step uses the current gradient alone. Adam adds a moving average of the gradient, it does not remove one."
+          "feedback": "RMSProp has no velocity: its step uses the newest gradient alone. Adam adds an average of the gradient, and does not remove one."
         },
         {
           "key": "c",
-          "text": "It is gradient descent with a decay schedule made per-parameter; Adam then replaces the cache by a velocity and corrects that for its zero start.",
+          "text": "It is gradient descent with a separate decay schedule for every parameter. Adam then puts a velocity in place of the cache.",
           "correct": false,
-          "feedback": "The cache follows each parameter's own gradients and can fall as well as rise, so it is not a schedule. Adam keeps the cache as its second moment and adds a first moment beside it."
+          "feedback": "The cache follows the gradients of its parameter and can fall as well as rise, so it is no schedule. And Adam keeps the cache."
         },
         {
           "key": "d",
-          "text": "It is AdaGrad's step with the cache filled by a moving average; Adam then adds a moving average of the gradient and a bias correction.",
+          "text": "It is AdaGrad's step with a moving average as its cache. Adam then adds an average of the gradient and a bias correction.",
           "correct": true,
-          "feedback": "Right: the step is AdaGrad's, the cache is new, and the two things RMSProp lacks, a memory of direction and a correction for the zero start, are what Adam supplies."
+          "feedback": "Right: these are the two things that RMSProp lacks, a memory of direction and a remedy for the empty start."
         }
       ],
-      "explanation": "Section 9: RMSProp keeps from AdaGrad the per-parameter division by the root of a cache of squared gradients, and changes only how the cache is filled. It lacks a memory of direction and does nothing about its zero start. Adam supplies both: a moving average of the gradient itself, and a division of both averages by $1 - \\beta^t$.",
+      "explanation": "Section 9: RMSProp keeps AdaGrad's step, divided by the root of the parameter's own cache, and changes how the cache is filled. It has no memory of direction, and does nothing about its start at zero. Adam supplies both.",
       "hints": [
-        "List what RMSProp stores, then what Adam stores, and compare."
-      ]
-    },
-    {
-      "id": "nn-026-q12",
-      "type": "mcq",
-      "track": "edge",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "11",
-      "est_minutes": 4,
-      "tags": [
-        "diagnosis",
-        "rho"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A run of the post's spiral network with `Optimizer_RMSprop` prints the losses 1.0986, 10.6379, 10.7454, 10.7454, 10.7454 for its first five epochs and stays at 10.7454. After ten updates every entry of every cache is still exactly 0.0. Which constructor argument explains both observations?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "`learning_rate=1.0`",
-          "correct": false,
-          "feedback": "A rate of 1.0 also throws the loss to about 10 at epoch 1, but the caches then fill with squared gradients and the loss keeps changing: section 11 measures 0.90 to 1.21 after 1,000 epochs."
-        },
-        {
-          "key": "b",
-          "text": "`epsilon=0.0`",
-          "correct": false,
-          "feedback": "With no epsilon a zero gradient on a zero cache gives `nan`, not a constant loss, and the caches of all other parameters still fill normally."
-        },
-        {
-          "key": "c",
-          "text": "`rho=1.0`",
-          "correct": true,
-          "feedback": "Right: the new squared gradient gets the weight $1 - \\rho = 0$, so the caches never leave zero and every gradient is divided by epsilon alone."
-        },
-        {
-          "key": "d",
-          "text": "`decay=1.0`",
-          "correct": false,
-          "feedback": "A large decay shrinks the learning rate quickly, which makes the steps small and the loss change slowly. It has no effect on the caches."
-        }
-      ],
-      "explanation": "Section 11: with $\\rho = 1$ the cache update is $G \\leftarrow G + 0 \\cdot g^2$, so the cache keeps its initial zero. The update then multiplies each gradient by $0.02 / 10^{-7} = 200{,}000$, which throws the network to a point where it predicts one class with certainty. The loss 10.7454 is two thirds of $-\\ln 10^{-7}$, the clipped loss of the two classes it gets wrong.",
-      "hints": [
-        "Ask which argument decides how much of a new squared gradient enters the cache.",
-        "A cache that is exactly zero after ten updates has been given a weight of zero for every new value."
-      ]
-    },
-    {
-      "id": "nn-026-q13",
-      "type": "mcq",
-      "track": "edge",
-      "difficulty": 4,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "7",
-      "est_minutes": 5,
-      "tags": [
-        "diagnosis",
-        "loss-spikes"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "On the post's documented spiral run, AdaGrad's loss is smooth over the last 1,000 epochs, while RMSProp's climbs from 0.30 to 1.68 and falls back within about twenty epochs. Both optimisers use a learning-rate decay. Which account agrees with the caches the post printed for the two runs?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "RMSProp's caches fell where gradients shrank, so its steps stayed long; AdaGrad's only grew.",
-          "correct": true,
-          "feedback": "Right: among the parameters that still learn, 73 of RMSProp's 201 caches shrank after epoch 1,000 and none of AdaGrad's 183 did; RMSProp's mean update fell 1.7-fold between epochs 100 and 10,000 and AdaGrad's 12.5-fold."
-        },
-        {
-          "key": "b",
-          "text": "RMSProp's decay raises its learning rate late in training, while AdaGrad's decay lowers its rate.",
-          "correct": false,
-          "feedback": "Both decays lower the rate: AdaGrad's from 1.0 to 0.5 and RMSProp's from 0.02 to 0.01818. The rate cannot explain a difference in the other direction."
-        },
-        {
-          "key": "c",
-          "text": "RMSProp's caches have grown past AdaGrad's, so its steps are too small to stay on course.",
-          "correct": false,
-          "feedback": "The opposite was printed: the largest cache at the end is 0.064 under RMSProp and 123 under AdaGrad, and small steps do not produce spikes."
-        },
-        {
-          "key": "d",
-          "text": "RMSProp's epsilon is too large beside its small caches, which adds noise to every single step.",
-          "correct": false,
-          "feedback": "Epsilon is $10^{-7}$ in both runs and makes steps smaller where it matters at all. It is not a source of noise."
-        }
-      ],
-      "explanation": "Section 7: a moving average follows a shrinking gradient down, so the factor $\\alpha / (\\sqrt{G} + \\epsilon)$ rises and the steps do not shrink as the gradients do. That is what keeps RMSProp learning, and steps that stay long can also overshoot. AdaGrad's sum cannot fall, so its steps only get shorter and its curve is smooth. Over ten seeds RMSProp's loss exceeded 1.5 somewhere in the last 1,000 epochs in eight.",
-      "hints": [
-        "Compare what happened to the two sets of caches between epoch 1,000 and epoch 10,000.",
-        "A cache that can fall makes the multiplier of the gradient rise again."
-      ]
-    },
-    {
-      "id": "nn-026-q14",
-      "type": "short",
-      "track": "edge",
-      "difficulty": 2,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "11",
-      "est_minutes": 2,
-      "tags": [
-        "rho",
-        "predict-output"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "An `Optimizer_RMSprop` is created with `rho=1.0` and used for 500 updates on a layer whose gradients all have size 0.5. What number does every entry of `layer.weight_cache` hold afterwards?",
-      "answer": {
-        "model": "0 (zero): the cache never leaves its initial value, because each new squared gradient gets the weight 1 - rho = 0.",
-        "accept": [
-          "^(?![\\s\\S]*(?:\\b(?:not|never|non|isn'?t|aren'?t|cannot|can'?t|won'?t)\\b[\\s-]*(?:be\\s+|at\\s+|exactly\\s+|equal\\s+to\\s+|stay\\s+at\\s+|stay\\s+)*(?:zero|0(?:\\.0+)?(?!\\.?\\d))|nonzero))(?![\\s\\S]*\\b(?:near|nearly|almost|approximately|about|roughly|around|above|greater|more|larger|bigger|close)\\b[\\s\\w]{0,12}?(?:zero|\\b0(?:\\.0+)?(?!\\.?\\d)))(?![\\s\\S]*\\b(?:or|nan|inf|infinity|infinite)\\b)\\W*(?:(?:still|exactly|just|always)\\s+)?(?:zero|0(?:\\.0+)?(?!\\.?\\d))(?![\\s\\S]*\\b(?:then|later|grows?|rises?|increases?)\\b)",
-          "^(?![\\s\\S]*(?:\\b(?:not|never|non|isn'?t|aren'?t|cannot|can'?t|won'?t)\\b[\\s-]*(?:be\\s+|at\\s+|exactly\\s+|equal\\s+to\\s+|stay\\s+at\\s+|stay\\s+)*(?:zero|0(?:\\.0+)?(?!\\.?\\d))|nonzero))(?![\\s\\S]*\\b(?:near|nearly|almost|approximately|about|roughly|around|above|greater|more|larger|bigger|close)\\b[\\s\\w]{0,12}?(?:zero|\\b0(?:\\.0+)?(?!\\.?\\d)))(?![\\s\\S]*\\b(?:or|nan|inf|infinity|infinite)\\b)(?!\\W*(?:0?\\.\\d*[1-9]|[1-9]))[\\s\\S]*\\b(?:(?:weight_|bias_)?caches?|entry|entries|it|they|value|values|everything|all|each|every\\s+\\w+)\\b[^.;,]*?\\b(?:stays?|remains?|is|are|holds?|keeps?|equals?)\\s+(?:all\\s+|still\\s+|exactly\\s+|at\\s+|equal\\s+to\\s+|stuck\\s+at\\s+|its\\s+initial\\s+)*(?:zero|0(?:\\.0+)?(?!\\.?\\d))"
-        ]
-      },
-      "explanation": "Section 11: the cache update is $G \\leftarrow \\rho G + (1 - \\rho) g^2$. With $\\rho = 1$ the new squared gradient gets the weight 0 and the old cache the weight 1, so the cache keeps its initial value, which is zero, however many updates are made. Every step then divides by epsilon alone.",
-      "hints": [
-        "Write the cache update with the number 1 in place of `rho` and see what is left."
+        "Write down what RMSProp stores and what Adam stores, and compare."
       ]
     },
     {
@@ -675,65 +721,18 @@
         "zero-start"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "RMSProp's cache starts at zero, which makes its first step $\\alpha / \\sqrt{1 - \\rho}$ in size whatever the gradient. What is the name of the step in Adam that cancels this start-up effect?",
+      "updated": "2026-12-23",
+      "prompt": "RMSProp's cache starts at zero, so its first step is $1 / \\sqrt{1 - \\rho}$ times as long as the learning rate. Adam cancels this effect of the empty start. What is this part of Adam called?",
       "answer": {
         "model": "The bias correction: Adam divides the cache by $1 - \\beta_2^t$.",
         "accept": [
-          "^(?![\\s\\S]*\\b(?:not|no|without|except|isn'?t|never|skips?|drops?|removes?|omits?)\\s+(?:the\\s+|a\\s+|any\\s+|its\\s+)?bias)(?![\\s\\S]*\\b(?:or|and|plus)\\s+(?:the\\s+|a\\s+|its\\s+)?(?:momentum|velocity|learning|decay|epsilon|first))(?![\\s\\S]*\\b(?:momentum|velocity|decay|epsilon)\\b\\s*(?:,|and\\b|or\\b|\\+|plus\\b))(?:(?=[\\s\\S]*\\bsecond)|(?![\\s\\S]*\\bfirst[\\s-]moment\\b))[\\s\\S]*\\bbias[\\s-]*correct"
+          "^(?![\\s\\S]*\\b(?:not|no|without|except|isn'?t|never|skips?|drops?|removes?|omits?)\\s+(?:the\\s+|a\\s+|any\\s+|its\\s+)?bias)(?![\\s\\S]*\\b(?:or|and|plus)\\s+(?:the\\s+|a\\s+|its\\s+)?(?:momentum|velocity|learning|decay|epsilon|first))(?![\\s\\S]*\\b(?:momentum|velocity|decay|epsilon)\\b\\s*(?:,|and\\b|or\\b|\\+|plus\\b))(?:(?=[\\s\\S]*\\bsecond)|(?![\\s\\S]*\\bfirst[\\s-]moment\\b))[\\s\\S]*\\bbias[\\s-]*correct",
+          "^\\W*(?:the\\s+|it\\s+is\\s+(?:the\\s+)?)?(?:correct(?:ion|ing)\\s+(?:of\\s+|for\\s+)?(?:the\\s+)?bias|de-?biasing)\\W*$"
         ]
       },
-      "explanation": "Section 9: after the first update the cache holds only the fraction $1 - \\rho$ of the squared gradient, which inflates the first step. Adam's bias correction divides the cache by $1 - \\beta_2^t$, which equals $1 - \\rho$ at the first step and cancels the factor, so Adam's first step has size $\\alpha$.",
+      "explanation": "Section 9: after the first update, the cache holds only the share $1 - \\rho$ of the squared gradient, and that makes the first step too long. Adam's bias correction divides an average by the total weight that it has collected so far, which cancels the factor.",
       "hints": [
-        "It is the one piece of Adam that neither momentum nor RMSProp contains."
-      ]
-    },
-    {
-      "id": "nn-026-q16",
-      "type": "long",
-      "track": "workout",
-      "difficulty": 3,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "2",
-      "est_minutes": 12,
-      "tags": [
-        "derivation",
-        "closed-form"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The squared gradient of a parameter is the same number $c$ at every step, and the RMSProp cache starts at $G_0 = 0$. Derive a closed form for $G_t$, say what it implies about the largest value the cache can reach, and use it to find the first step at which the cache is within 1 percent of $c$ when $\\rho = 0.9$.",
-      "kind": "derive",
-      "solution": "1. The recursion is $G_t = \\rho G_{t-1} + (1 - \\rho) c$.\n2. Subtract $c$ from both sides: $G_t - c = \\rho G_{t-1} - \\rho c = \\rho \\, (G_{t-1} - c)$. The gap to $c$ is multiplied by $\\rho$ at every step.\n3. The gap starts at $G_0 - c = -c$, so after $t$ steps it is $-c \\rho^t$, and $G_t = c \\, (1 - \\rho^t)$.\n4. Since $0 \\le \\rho < 1$, the factor $1 - \\rho^t$ lies between 0 and 1 and grows towards 1. The cache rises towards $c$ and never exceeds it: it is bounded by the squared gradient it is fed, where AdaGrad's sum $t \\, c$ grows without limit.\n5. The cache is within 1 percent of $c$ when $\\rho^t \\le 0.01$, that is $t \\ge \\ln 0.01 / \\ln \\rho$. For $\\rho = 0.9$ this is $t \\ge 4.605 / 0.1054 = 43.7$, so the first such step is $t = 44$ ($0.9^{43} = 0.0108$ and $0.9^{44} = 0.0097$).",
-      "rubric": [
-        {
-          "criterion": "Writes the recursion for a constant squared gradient and rearranges it into a statement about the gap $G_t - c$",
-          "points": 2
-        },
-        {
-          "criterion": "Obtains $G_t = c \\, (1 - \\rho^t)$ using the zero start",
-          "points": 2
-        },
-        {
-          "criterion": "States that the cache approaches $c$ from below and never exceeds it",
-          "points": 1
-        },
-        {
-          "criterion": "Turns the 1 percent condition into $\\rho^t \\le 0.01$ and solves for $t$ with a logarithm",
-          "points": 2
-        },
-        {
-          "criterion": "Gives $t = 44$ for $\\rho = 0.9$",
-          "points": 1
-        }
-      ],
-      "answer_length": "half a page",
-      "explanation": "Section 2 derives the gap argument and the closed form $G_t = c \\, (1 - \\rho^t)$, and section 3 checks it against a loop: for $c = 0.25$ and $\\rho = 0.9$ the cache is within 1 percent of 0.25 from step 44 on. The same form shows the cost of the zero start: early caches are too small by the factor $1 - \\rho^t$.",
-      "hints": [
-        "Look at the distance between the cache and $c$ rather than at the cache itself.",
-        "That distance is multiplied by $\\rho$ at each step, and it starts at $c$."
+        "It is one of the two pieces that Adam adds to RMSProp, and not the average of the gradient."
       ]
     },
     {
@@ -751,37 +750,33 @@
         "first-step"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "AdaGrad (post 25), RMSProp and Adam (post 27) all divide the step by the root of a cache of squared gradients. Adam keeps $m_t = \\beta_1 m_{t-1} + (1 - \\beta_1) g_t$ and $v_t = \\beta_2 v_{t-1} + (1 - \\beta_2) g_t^2$, both started at zero, divides them by $1 - \\beta_1^t$ and $1 - \\beta_2^t$, and steps by $\\alpha \\hat{m}_t / (\\sqrt{\\hat{v}_t} + \\epsilon)$. For a parameter whose gradient has the same value $g$ at every step, give the size of step $t$ under each of the three optimisers, ignoring $\\epsilon$ and learning-rate decay. Then say which defect of its predecessor each of the two later optimisers removes, and which property of Adam this constant-gradient example cannot show.",
+      "updated": "2026-12-23",
+      "prompt": "AdaGrad (post 25), RMSProp and Adam (post 27) all divide the step by the root of a cache of squared gradients. A parameter has the same gradient $g$ at every step. Ignore $\\epsilon$ and any decay of the learning rate. Then every step of Adam has exactly the length $\\alpha$, from the first one on. (a) How long is step $t$ under AdaGrad, and how long under RMSProp? (b) Which defect of its predecessor does RMSProp remove, and which one Adam? (c) Which property of Adam does this example not show?",
       "kind": "connect",
-      "solution": "1. AdaGrad: the cache is the sum $G_t = t g^2$, so step $t$ has size $\\alpha |g| / \\sqrt{t g^2} = \\alpha / \\sqrt{t}$. The first step is $\\alpha$ and the steps shrink towards zero without end.\n2. RMSProp: the cache is $G_t = g^2 (1 - \\rho^t)$, so step $t$ has size $\\alpha / \\sqrt{1 - \\rho^t}$. The first step is $\\alpha / \\sqrt{1 - \\rho}$, which is 3.16 $\\alpha$ for $\\rho = 0.9$ and 31.6 $\\alpha$ for $\\rho = 0.999$, and the steps settle at $\\alpha$.\n3. Adam: $m_t = g (1 - \\beta_1^t)$ and $v_t = g^2 (1 - \\beta_2^t)$, so the corrected values are $\\hat{m}_t = g$ and $\\hat{v}_t = g^2$ at every step, and every step has size $\\alpha$.\n4. RMSProp removes AdaGrad's defect: the cache no longer grows with $t$, so the step no longer decays to zero and settles at $\\alpha$.\n5. Adam removes RMSProp's defect: the bias correction cancels the factor $1 - \\rho^t$ that the zero start leaves in the cache, so the first steps are no longer inflated.\n6. What the example cannot show is Adam's memory of direction. With a constant gradient the average $\\hat{m}_t$ equals the gradient itself; the moving average of $g$ only matters when gradients change sign or size from step to step, which is the situation momentum was introduced for in post 24.",
+      "solution": "(a) AdaGrad: the cache is the sum $G_t = t g^2$, so step $t$ has the length $\\alpha |g| / \\sqrt{t g^2} = \\alpha / \\sqrt{t}$. RMSProp: the cache is $G_t = g^2 (1 - \\rho^t)$, so step $t$ has the length $\\alpha / \\sqrt{1 - \\rho^t}$. The first step is $\\alpha / \\sqrt{1 - \\rho}$, which is $3.16 \\alpha$ for $\\rho = 0.9$ and $31.6 \\alpha$ for $\\rho = 0.999$, and then the steps settle at $\\alpha$.\n\n(b) RMSProp removes the steps of AdaGrad that get shorter and shorter: its cache no longer grows with $t$, and its steps settle at $\\alpha$. Adam removes the long first steps of RMSProp: the correction cancels the factor $1 - \\rho^t$, which the start at zero leaves in the cache.\n\n(c) Adam's memory of direction. With a constant gradient, the corrected average of the gradients is the gradient itself. The average only matters when the gradients change from step to step, which is the case that momentum was introduced for in post 24.",
       "rubric": [
         {
-          "criterion": "AdaGrad: step size $\\alpha / \\sqrt{t}$, shrinking without end",
+          "criterion": "AdaGrad: the step has the length $\\alpha / \\sqrt{t}$ and keeps shrinking",
           "points": 2
         },
         {
-          "criterion": "RMSProp: step size $\\alpha / \\sqrt{1 - \\rho^t}$, first step $\\alpha / \\sqrt{1 - \\rho}$, settling at $\\alpha$",
+          "criterion": "RMSProp: the step has the length $\\alpha / \\sqrt{1 - \\rho^t}$. It starts at $\\alpha / \\sqrt{1 - \\rho}$ and settles at $\\alpha$",
           "points": 2
         },
         {
-          "criterion": "Adam: both corrected moments equal $g$ and $g^2$, so every step has size $\\alpha$",
+          "criterion": "Names the defect that RMSProp removes (steps that keep shrinking) and the one that Adam removes (long first steps after the empty start)",
           "points": 2
         },
         {
-          "criterion": "Names the defect RMSProp removes (the ever-shrinking step) and the one Adam removes (the inflated first steps from the zero start)",
-          "points": 2
-        },
-        {
-          "criterion": "States that the averaging of the gradient, Adam's memory of direction, is invisible when the gradient is constant",
+          "criterion": "Says that the average of the gradient, Adam's memory of direction, does not show when the gradient is constant",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Sections 3 and 9 give the two closed forms for AdaGrad and RMSProp, and section 9 states that Adam's correction divides the cache by $1 - \\beta_2^t$ and so cancels the factor the zero start leaves. Put side by side, the three step sizes $\\alpha / \\sqrt{t}$, $\\alpha / \\sqrt{1 - \\rho^t}$ and $\\alpha$ show the chain: each optimiser repairs the step size of the one before.",
+      "explanation": "Section 2 gives RMSProp's cache for a constant gradient, and Section 9 its first step and Adam's correction. Side by side, the three lengths $\\alpha / \\sqrt{t}$, $\\alpha / \\sqrt{1 - \\rho^t}$ and $\\alpha$ show how each optimiser repairs the step of the one before.",
       "hints": [
-        "For each optimiser write the cache after $t$ steps of a constant squared gradient first.",
-        "For Adam, apply the same closed form to both moving averages and then divide by the two correction terms."
+        "For each optimiser, first write down the cache after $t$ steps with a constant squared gradient.",
+        "For (b), compare the three lengths at the first step, and again after a very long time."
       ],
       "connects": [
         "nn-025",
@@ -796,44 +791,44 @@
       "outcomes": [
         "o2"
       ],
-      "section": "11",
+      "section": "9",
       "est_minutes": 12,
       "tags": [
         "hyperparameters",
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A network's weights are initialised at a scale of 0.01. A colleague proposes to train it with `Optimizer_RMSprop(learning_rate=0.5, rho=0.999, epsilon=0)`. Assess each of the three values, giving the size of the first step every parameter would take, and propose a setting that avoids the problems found.",
+      "updated": "2026-12-23",
+      "prompt": "The weights of a network start at a scale of 0.01. A colleague wants to train it with `Optimizer_RMSprop(learning_rate=0.5, rho=0.999, epsilon=0)`. Assess each of the three values. How long would the first step of a parameter be? Then propose a setting that avoids the problems.",
       "kind": "critique",
-      "solution": "**The learning rate.** Under RMSProp the rate is roughly the distance a parameter moves per update while its gradient is steady, so 0.5 means steps of about 0.5 for weights that start near 0.01. The first step is worse: the cache starts at zero and holds $(1 - \\rho) g^2$ after one update, so every parameter moves by $\\alpha / \\sqrt{1 - \\rho} = 0.5 / \\sqrt{0.001} \\approx 15.8$, about 1,600 times the initial scale, whatever its gradient. The post measured a rate of 1.0 on the spiral: the loss jumped to about 10 at epoch 1 and the runs were well behind a rate of 0.02 after 1,001 epochs in all five seeds.\n\n**Epsilon.** With `epsilon=0` a parameter whose gradient is exactly zero while its cache is zero is updated by $0 / 0$, which NumPy evaluates to `nan` with a warning; the `nan` then spreads through the next forward pass. The weights of a neuron that is dead from the start are such parameters. Epsilon must be positive.\n\n**Rho.** 0.999 is a legitimate choice and is the one the post's documented run uses, but it has two costs. It makes the first-step factor $1 / \\sqrt{1 - \\rho}$ equal to 31.6, against 3.16 for 0.9, and its memory of about 1,000 steps makes the cache slow to follow a gradient that grows; on the spiral it gave the larger late loss spikes in five of five seeds, together with the higher final accuracy.\n\n**A better setting.** `Optimizer_RMSprop(learning_rate=0.02, rho=0.999, epsilon=1e-7)`, the documented one, or the class defaults with `rho=0.9`: a rate of the order of the initial weight scale, a positive epsilon, and a value of rho chosen knowing the trade-off. With 0.02 and 0.999 the first step is 0.632, still large; a smaller rate or a smaller rho reduces it.",
+      "solution": "**The learning rate.** Under RMSProp, the rate is roughly the distance that a parameter moves per update, while its gradient keeps its size. So 0.5 means steps of about 0.5, for weights that start near 0.01. The first step is worse. After one update, the cache holds only $(1 - \\rho) g^2$, so every parameter with a gradient other than zero moves by $\\alpha / \\sqrt{1 - \\rho} = 0.5 / \\sqrt{0.001} \\approx 15.8$. That is about 1,600 times the scale of the weights. The post tried a rate of 1 on the spiral, and after 1,000 epochs these runs were behind those with 0.02 on all five seeds.\n\n**Epsilon.** With `epsilon=0`, a parameter whose first gradient is exactly zero gets the step $0/0$. NumPy only warns and writes `nan` into the weight, and the next forward pass spreads it. The weights of a neuron that is dead from the start are such parameters. Epsilon has to be positive.\n\n**Rho.** 0.999 is a possible choice, and the one of the post's main run. But it has a price. It makes the first step 31.6 times as long as the learning rate, against 3.16 times for 0.9. And its memory of about 1,000 steps is slow to notice a gradient that grows. On the spiral, it had the higher late spikes on five of five seeds, together with the higher final accuracy.\n\n**A better setting.** For example `Optimizer_RMSprop(learning_rate=0.02, rho=0.999, epsilon=1e-7)`, as in the post, or the same with `rho=0.9`. With 0.02 and 0.999, the first step is still 0.632. A smaller rate or a smaller rho makes it shorter.",
       "rubric": [
         {
-          "criterion": "States that under RMSProp the learning rate is about the distance moved per update, so 0.5 is far too large for weights near 0.01",
+          "criterion": "Says that the learning rate is about the distance moved per update, so that 0.5 is far too large for weights near 0.01",
           "points": 2
         },
         {
-          "criterion": "Computes the first step as $\\alpha / \\sqrt{1 - \\rho} \\approx 15.8$ and notes that it does not depend on the gradient",
+          "criterion": "Computes the first step as $\\alpha / \\sqrt{1 - \\rho} \\approx 15.8$, and notes that it does not depend on the size of the gradient",
           "points": 2
         },
         {
-          "criterion": "Explains that `epsilon=0` turns a zero gradient on a zero cache into `nan`",
+          "criterion": "Explains that with `epsilon=0`, a gradient of zero on an empty cache gives `nan`",
           "points": 2
         },
         {
-          "criterion": "Judges `rho=0.999` as usable, naming at least one cost (larger first step, slow cache, larger spikes)",
+          "criterion": "Judges `rho=0.999` as usable, and names at least one cost (longer first step, slow cache, higher spikes)",
           "points": 1
         },
         {
-          "criterion": "Proposes a small learning rate and a positive epsilon, with a stated choice of rho",
+          "criterion": "Proposes a small learning rate and a positive epsilon, and says which rho",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 4 shows that the step is about $\\alpha$ long while a gradient is steady, section 9 that the first step is $\\alpha / \\sqrt{1 - \\rho}$, and section 11 measures a rate of 1.0, `rho=1.0` and `epsilon=0`. Here the first step would be $0.5 \\cdot 31.6 \\approx 15.8$ per parameter, and any parameter with a zero gradient at its first update would become `nan`.",
+      "explanation": "Section 4: the step is about $\\alpha$ long while a gradient keeps its size. Section 9: the first step is $\\alpha / \\sqrt{1 - \\rho}$ long, here $0.5 \\cdot 31.6 \\approx 15.8$. Section 5 recalls the job of $\\epsilon$, and Section 8 compares two values of $\\rho$.",
       "hints": [
-        "Start with what the cache holds after the very first update, and what the step then divides by.",
-        "Then ask what the update computes for a parameter whose gradient is exactly zero when there is no epsilon."
+        "What does the cache hold after the very first update, and by what is the step divided then?",
+        "What does the update compute for a parameter whose first gradient is exactly zero, when there is no epsilon?"
       ]
     }
   ]

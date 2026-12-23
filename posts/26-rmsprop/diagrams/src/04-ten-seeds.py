@@ -60,13 +60,13 @@ A, R = RUNS["adagrad"], RUNS["rmsprop"]
 AHEAD = [s for s in SEEDS if R[s]["acc"] > A[s]["acc"]]
 assert len(AHEAD) == 7 and [s for s in SEEDS if s not in AHEAD] == [3, 5, 7]
 assert [s for s in SEEDS if R[s]["mean"] > A[s]["mean"]] == AHEAD
-assert "RMSProp is ahead in seven of the ten seeds and behind in seeds 3, 5 and 7" in INDEX
+assert "RMSProp is ahead on seven of the ten seeds, and behind on seeds 3, 5 and 7." in INDEX
 assert (min(R[s]["acc"] for s in SEEDS), max(R[s]["acc"] for s in SEEDS)) == (77.0, 95.0)
 assert (round(min(A[s]["acc"] for s in SEEDS), 2), round(max(A[s]["acc"] for s in SEEDS), 2)) == (75.67, 92.67)
 LOW = [s for s in SEEDS if R[s]["low"] < 70]
 HIGH = [s for s in SEEDS if R[s]["high"] > 1.5]
 assert len(LOW) == 8 and len(HIGH) == 8 and LOW != HIGH
-assert "In eight of the ten seeds its loss exceeds 1.5" in INDEX and "in eight, not the same eight" in INDEX
+assert "On eight of the ten seeds, the late loss passes 1.5" in INDEX and "On eight seeds, not the same eight" in INDEX
 assert all(A[s]["low"] >= 75 and A[s]["high"] < 0.6 for s in SEEDS)
 assert max(R[s]["high"] for s in SEEDS) == 4.7996 and min(R[s]["low"] for s in SEEDS) == 45.67
 

@@ -1,13 +1,13 @@
 id: nn-026
 slug: 26-rmsprop
 title: "26 - RMSProp"
-summary: "RMSProp replaces AdaGrad's ever-growing sum of squared gradients with an exponential moving average, so the cache can shrink again. The post builds the optimiser and measures it against AdaGrad on the spiral over ten seeds."
+summary: "RMSProp turns AdaGrad's sum of squared gradients into a moving average, so that the cache can shrink again. The post builds it, works out how long its steps are, and compares it with AdaGrad on ten seeds."
 date: 2026-05-29
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate
-reading_time: 24
+reading_time: 13
 tags: [neural-networks, from-scratch, optimisation, rmsprop, adaptive-rates, ema]
 hero: diagrams/01-sum-against-average.svg
 prerequisites: [nn-025]

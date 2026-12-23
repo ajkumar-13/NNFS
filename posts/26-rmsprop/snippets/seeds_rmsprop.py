@@ -1,7 +1,7 @@
-"""Post 26, section 7: the documented RMSProp setting on seeds 0 to 4.
+"""RMSProp with rho = 0.999 on seeds 0 to 4. Takes about 35 seconds.
 
-Needs NumPy and the nnfs package. The classes, train() and seed_table() are imported from
-rmsprop.py in the same directory. Five full runs of 10,001 epochs: about 35 seconds.
+The last three columns describe the last 1,000 epochs. Compare the lowest accuracy and the highest loss
+there with the final values: they show how much a run still moves at the end.
 """
 import sys
 

@@ -1,11 +1,9 @@
-"""Post 26, section 11: four ways to misuse Optimizer_RMSprop, measured.
+"""Four ways to get RMSProp wrong. None of them stops the program. Takes about 10 seconds.
 
-Contents: the learning rate of plain gradient descent given to RMSProp, on five seeds; rho = 1;
-epsilon = 0 on a parameter whose gradient is zero; and a cache left on a layer by another
-optimiser. The late spikes of the documented run are printed by rmsprop.py.
+A learning rate of 1, which suits gradient descent, on five seeds; rho = 1, which keeps the cache at zero;
+epsilon = 0, which turns a zero gradient into nan; and a cache that another optimiser left on the layer.
 
-Needs NumPy and the nnfs package. The classes and train() are imported from rmsprop.py in the same
-directory. Ten runs of 1,001 epochs and one of 11: about 10 seconds.
+In the last part, compare the two first steps, and see how long the old cache takes to fade.
 """
 import sys
 import warnings

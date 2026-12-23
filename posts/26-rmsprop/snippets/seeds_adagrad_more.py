@@ -1,8 +1,7 @@
-"""Post 26, section 7: post 25's AdaGrad setting on seeds 5 to 9, for the comparison with RMSProp.
+"""AdaGrad on seeds 5 to 9, for the comparison with RMSProp. Takes about 35 seconds.
 
-Needs NumPy and the nnfs package. The classes, train() and seed_table() are imported from
-rmsprop.py in the same directory. Five full runs of 10,001 epochs: about 35 seconds. The ten seeds
-are split over two files so that each stays well inside two minutes on a slow machine.
+The last three columns describe the last 1,000 epochs. Compare the lowest accuracy and the highest loss
+there with the final values: they show how much a run still moves at the end.
 """
 import sys
 

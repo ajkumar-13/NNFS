@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-026",
+  "questions": [
+    {
+      "id": "nn-026-q19",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o3"
+      ],
+      "section": "9",
+      "est_minutes": 15,
+      "tags": [
+        "implement",
+        "first-step"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "RMSProp's first step is $1 / \\sqrt{1 - \\rho}$ times as long as the learning rate, because the cache starts at zero. Here is another remedy than Adam's: a layer that has no caches yet gets its first squared gradients as caches. From its second update on, the caches follow the moving average as usual. Complete `update_params` of `Optimizer_RMSprop_Warm`. The caches are stored on the layer as `weight_cache` and `bias_cache`, and the gradients are in `dweights` and `dbiases`.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "import numpy as np\n\n\nclass Optimizer_RMSprop_Warm:\n\n    def __init__(self, learning_rate=0.02, decay=0.0, epsilon=1e-7, rho=0.9):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.decay = decay\n        self.epsilon = epsilon\n        self.rho = rho\n        self.iterations = 0\n\n    def pre_update_params(self):\n        if self.decay:\n            self.current_learning_rate = self.learning_rate / (1.0 + self.decay * self.iterations)\n\n    def update_params(self, layer):\n        \"\"\"One RMSProp update, in place. A layer without caches gets the first squared gradients as its caches.\"\"\"\n        # TODO: fill the caches or renew them, then take the step.\n        raise NotImplementedError\n\n    def post_update_params(self):\n        self.iterations += 1\n",
+      "solution": "import numpy as np\n\n\nclass Optimizer_RMSprop_Warm:\n\n    def __init__(self, learning_rate=0.02, decay=0.0, epsilon=1e-7, rho=0.9):\n        self.learning_rate = learning_rate\n        self.current_learning_rate = learning_rate\n        self.decay = decay\n        self.epsilon = epsilon\n        self.rho = rho\n        self.iterations = 0\n\n    def pre_update_params(self):\n        if self.decay:\n            self.current_learning_rate = self.learning_rate / (1.0 + self.decay * self.iterations)\n\n    def update_params(self, layer):\n        \"\"\"One RMSProp update, in place. A layer without caches gets the first squared gradients as its caches.\"\"\"\n        if not hasattr(layer, 'weight_cache'):\n            # Warm start: the first squared gradient is the best estimate that we have.\n            layer.weight_cache = layer.dweights ** 2\n            layer.bias_cache = layer.dbiases ** 2\n        else:\n            layer.weight_cache = self.rho * layer.weight_cache + (1 - self.rho) * layer.dweights ** 2\n            layer.bias_cache = self.rho * layer.bias_cache + (1 - self.rho) * layer.dbiases ** 2\n\n        layer.weights -= self.current_learning_rate * layer.dweights / (np.sqrt(layer.weight_cache) + self.epsilon)\n        layer.biases -= self.current_learning_rate * layer.dbiases / (np.sqrt(layer.bias_cache) + self.epsilon)\n\n    def post_update_params(self):\n        self.iterations += 1\n",
+      "tests": "import warnings\nfrom types import SimpleNamespace\n\n\ndef _layer(weights, biases):\n    return SimpleNamespace(weights=np.array(weights, dtype=float), biases=np.array(biases, dtype=float))\n\n\n# 1. The first step is as long as the learning rate, for a large and for a small gradient.\nlayer = _layer([[1.0, 1.0]], [[0.0]])\nlayer.dweights, layer.dbiases = np.array([[40.0, -0.02]]), np.array([[3.0]])\nkept = layer.dweights.copy()\noptimizer = Optimizer_RMSprop_Warm(learning_rate=0.1, rho=0.999)\noptimizer.pre_update_params()\noptimizer.update_params(layer)\noptimizer.post_update_params()\nassert np.allclose(layer.weight_cache, [[1600.0, 0.0004]]), \"the first cache is the squared gradient itself\"\nassert np.allclose(layer.weights, [[0.9, 1.1]], atol=1e-5), \"the first step of each weight is 0.1 long, against its gradient\"\nassert np.allclose(layer.biases, [[-0.1]], atol=1e-5), \"the biases need the same treatment\"\nassert np.array_equal(layer.dweights, kept), \"the gradients must not be changed\"\n\n# 2. The second update uses the moving average.\nlayer.dweights, layer.dbiases = np.array([[20.0, 0.0]]), np.array([[0.0]])\noptimizer.pre_update_params()\noptimizer.update_params(layer)\nassert np.allclose(layer.weight_cache, [[0.999 * 1600 + 0.001 * 400, 0.999 * 0.0004]]), \"from the second update on: rho * cache + (1 - rho) * gradient ** 2\"\nassert np.allclose(layer.bias_cache, [[0.999 * 9.0]]), \"a gradient of zero lets the cache fade\"\nassert np.allclose(layer.weights, [[0.9 - 0.1 * 20 / np.sqrt(1598.8), 1.1]], atol=1e-5), \"the step divides by the root of the new cache\"\n\n# 3. A second layer that joins later gets a warm start of its own, and the decayed rate is used.\nlate = _layer([[0.0]], [[0.0]])\nlate.dweights, late.dbiases = np.array([[5.0]]), np.array([[-5.0]])\noptimizer = Optimizer_RMSprop_Warm(learning_rate=0.1, decay=0.5)\noptimizer.iterations = 2\noptimizer.pre_update_params()\noptimizer.update_params(late)\nassert np.allclose(late.weights, [[-0.05]], atol=1e-6) and np.allclose(late.biases, [[0.05]], atol=1e-6), \"a new layer starts warm at any time, with current_learning_rate\"\n\n# 4. A first gradient of exactly zero is harmless.\nquiet = _layer([[0.7]], [[0.2]])\nquiet.dweights, quiet.dbiases = np.zeros((1, 1)), np.zeros((1, 1))\nwith warnings.catch_warnings():\n    warnings.simplefilter(\"error\")\n    Optimizer_RMSprop_Warm().update_params(quiet)\nassert np.array_equal(quiet.weights, [[0.7]]) and np.array_equal(quiet.biases, [[0.2]]), \"a zero gradient moves nothing\"\nprint(\"all Optimizer_RMSprop_Warm checks passed\")\n",
+      "expected_output": "all Optimizer_RMSprop_Warm checks passed\n",
+      "explanation": "Section 9: after an empty start, the cache holds only the share $1 - \\rho$ of the first squared gradient. With the warm start, it holds all of it. The root of the cache is then the size of the gradient, and the first step is as long as the learning rate. A gradient of zero still gives a cache of zero, so epsilon is needed as before.",
+      "hints": [
+        "The test with `hasattr` already separates the first update of a layer from all later ones. What belongs into each branch?",
+        "In the first branch, the cache is `gradient ** 2`. Do not apply the average to it in the same call.",
+        "The step is the same line after both branches, with `self.current_learning_rate` and with epsilon beside the root."
+      ]
+    }
+  ]
+}
