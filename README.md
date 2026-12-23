@@ -75,7 +75,7 @@ After this part you have six optimisers and can say what each one fixes in the o
 
 After this part you can measure the gap between training and test performance, choose hyperparameters without touching the test set, and add L1, L2, or dropout and measure what each does to the gap.
 
-28. [Generalization and testing](nn-028)
+28. [Generalisation and testing](nn-028)
 29. [Validation and hyperparameter tuning](nn-029)
 30. [L1 and L2 regularisation](nn-030)
 31. [Dropout](nn-031)

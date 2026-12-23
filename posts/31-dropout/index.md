@@ -25,7 +25,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 
 > **Before you start.**
 >
-> **Prerequisites:** [Post 28 - Generalization and testing](nn-028).
+> **Prerequisites:** [Post 28 - Generalisation and testing](nn-028).
 >
 > **Safe to skip?** Yes, if you can write an inverted-dropout layer with its backward pass from memory, and can say why a training accuracy measured through the mask should not be compared with a test accuracy.
 >
