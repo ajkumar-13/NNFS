@@ -439,7 +439,6 @@ A last look at the traps, each of which you have now met:
 - Hornik, K., *["Approximation Capabilities of Multilayer Feedforward Networks"](https://doi.org/10.1016/0893-6080%2891%2990009-T)* (Neural Networks, 1991).
 - Ivakhnenko, A. G., *["Polynomial Theory of Complex Systems"](https://doi.org/10.1109/TSMC.1971.4308320)* (IEEE Transactions on Systems, Man, and Cybernetics, 1971).
 - Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 3 (2020).
-- Nielsen, M., *[Neural Networks and Deep Learning](https://neuralnetworksanddeeplearning.com/chap1.html)*, chapter 1 (online, 2015).
 - Rumelhart, D., Hinton, G., and Williams, R., *["Learning Representations by Back-Propagating Errors"](https://doi.org/10.1038/323533a0)* (Nature, 1986).
 - Schmidhuber, J., *["Deep Learning in Neural Networks: An Overview"](https://arxiv.org/abs/1404.7828)* (Neural Networks, 2015). The history, from the first layered networks on.
 
