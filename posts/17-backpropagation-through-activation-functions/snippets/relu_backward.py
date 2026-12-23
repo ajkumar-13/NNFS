@@ -1,5 +1,8 @@
-"""ReLU's backward pass: the worked example of section 2 and three checks on it.
+"""ReLU's backward pass on three numbers, and two checks of it.
 
+First look at dinputs: the gradient is 0 where the input was negative and unchanged elsewhere, and the
+caller's dvalues is as it was. The second block builds the mask from the input and from the output, and
+counts the places where the two differ. The third compares backward with a measured slope.
 """
 import numpy as np
 

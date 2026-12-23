@@ -1,5 +1,8 @@
-"""Three ways an element-wise backward pass goes wrong, each reproduced on a small array.
+"""Two mistakes in an element-wise backward pass, and one neuron that no longer learns.
 
+1. Without the copy, the mask also changes the array of the caller. Compare dvalues after the call.
+2. The sigmoid slope is computed from the wrong array. The shape is right, and the numbers are not.
+3. One neuron is off for every sample. Follow its column of zeros into the gradients of the dense layer.
 """
 import numpy as np
 

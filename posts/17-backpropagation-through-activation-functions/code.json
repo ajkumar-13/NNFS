@@ -1,0 +1,65 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-017",
+  "questions": [
+    {
+      "id": "nn-017-q15",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "3.3",
+      "est_minutes": 15,
+      "tags": [
+        "leaky-relu",
+        "backward"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Complete `Activation_LeakyReLU.backward`. The activation returns $z$ for $z > 0$ and `slope * z` otherwise. Its derivative is 1 for $z > 0$ and `slope` otherwise, also at $z = 0$. Store the result in `self.dinputs`, and leave the caller's `dvalues` unchanged.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "import numpy as np\n\n\nclass Activation_LeakyReLU:\n    \"\"\"f(z) = z for z > 0 and slope * z otherwise.\"\"\"\n\n    def __init__(self, slope=0.01):\n        self.slope = slope\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.where(inputs > 0, inputs, self.slope * inputs)\n\n    def backward(self, dvalues):\n        # TODO: store the gradient with respect to the inputs in self.dinputs,\n        # using the element-wise pattern dinputs = dvalues * f_prime(Z)\n        self.dinputs = None\n",
+      "solution": "import numpy as np\n\n\nclass Activation_LeakyReLU:\n    \"\"\"f(z) = z for z > 0 and slope * z otherwise.\"\"\"\n\n    def __init__(self, slope=0.01):\n        self.slope = slope\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.where(inputs > 0, inputs, self.slope * inputs)\n\n    def backward(self, dvalues):\n        # f'(z) is 1 where the input was positive and self.slope elsewhere\n        self.dinputs = dvalues * np.where(self.inputs > 0, 1.0, self.slope)\n",
+      "tests": "import numpy as np\n\nact = Activation_LeakyReLU()\nZ = np.array([[1.0, -2.0, 3.0, 0.0]])\ndvalues = np.array([[5.0, 6.0, 7.0, 8.0]])\nkept = dvalues.copy()\nact.forward(Z)\nact.backward(dvalues)\nassert act.dinputs is not None, \"backward must store self.dinputs\"\nassert act.dinputs.shape == Z.shape, act.dinputs.shape\nassert np.allclose(act.dinputs, [[5.0, 0.06, 7.0, 0.08]]), act.dinputs\nassert np.array_equal(dvalues, kept), \"the caller's dvalues must not be modified\"\nassert act.dinputs is not dvalues, \"dinputs must be a new array\"\n\nsteep = Activation_LeakyReLU(slope=0.2)\nsteep.forward(Z)\nsteep.backward(dvalues)\nassert np.allclose(steep.dinputs, [[5.0, 1.2, 7.0, 1.6]]), \"use self.slope, not a fixed 0.01\"\n\nnp.random.seed(0)\nZ = np.random.randn(3, 4)\ndvalues = np.random.randn(3, 4)\nh = 1e-5\nnumerical = np.zeros_like(Z)\nfor index in np.ndindex(*Z.shape):\n    step = np.zeros_like(Z)\n    step[index] = h\n    act.forward(Z + step)\n    plus = np.sum(dvalues * act.output)\n    act.forward(Z - step)\n    minus = np.sum(dvalues * act.output)\n    numerical[index] = (plus - minus) / (2 * h)\nact.forward(Z)\nact.backward(dvalues)\nassert np.abs(act.dinputs - numerical).max() < 1e-8, \"backward disagrees with the central difference\"\nprint(\"leaky ReLU backward passed\")\n",
+      "expected_output": "leaky ReLU backward passed\n",
+      "explanation": "Section 3 gives the pattern `dinputs = dvalues * f_prime(Z)`, and section 3.3 the slope of a leaky ReLU: 1 where the cached input was positive, and the small slope elsewhere. `np.where(self.inputs > 0, 1.0, self.slope)` builds that array of slopes. The multiplication creates a new array, so `dvalues` stays as it is. The tests include a central difference with $h = 10^{-5}$, as in section 6.",
+      "hints": [
+        "The derivative takes one of two values, chosen by the sign of the cached input.",
+        "`np.where` builds an array that holds one of two values per entry, chosen by a test. The backward line does the rest."
+      ]
+    },
+    {
+      "id": "nn-017-q25",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "3",
+      "est_minutes": 10,
+      "tags": [
+        "element-wise",
+        "gradient-check",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The softsign activation is $f(z) = z / (1 + |z|)$, and its slope is $1 / (1 + |z|)^2$. The author of this class read the slope from the cached output, tested it on positive inputs, and found no gap to a central difference. On the inputs of a real batch it is wrong. Find the mistake in `backward` and repair it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import numpy as np\n\n\nclass Activation_Softsign:\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = inputs / (1 + np.abs(inputs))\n\n    def backward(self, dvalues):\n        self.dinputs = dvalues * (1 - self.output) ** 2\n",
+      "solution": "import numpy as np\n\n\nclass Activation_Softsign:\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = inputs / (1 + np.abs(inputs))\n\n    def backward(self, dvalues):\n        # 1 - |a| = 1 / (1 + |z|), so the slope is (1 - |a|) squared\n        self.dinputs = dvalues * (1 - np.abs(self.output)) ** 2\n",
+      "tests": "import numpy as np\n\nact = Activation_Softsign()\nZ = np.array([[0.0, 1.0, -2.0]])\ndvalues = np.array([[8.0, 4.0, 9.0]])\nact.forward(Z)\nact.backward(dvalues)\nassert act.dinputs.shape == Z.shape, act.dinputs.shape\nassert np.allclose(act.dinputs[0, :2], [8.0, 1.0]), \"the slopes at 0 and 1 are 1 and 0.25\"\nassert abs(act.dinputs[0, 2] - 1.0) < 1e-12, \"at z = -2 the slope is 1/9, so 9 becomes 1\"\n\nnp.random.seed(0)\nZ = np.random.randn(3, 4)\ndvalues = np.random.randn(3, 4)\nh = 1e-5\nnumerical = np.zeros_like(Z)\nfor index in np.ndindex(*Z.shape):\n    step = np.zeros_like(Z)\n    step[index] = h\n    act.forward(Z + step)\n    plus = np.sum(dvalues * act.output)\n    act.forward(Z - step)\n    minus = np.sum(dvalues * act.output)\n    numerical[index] = (plus - minus) / (2 * h)\nact.forward(Z)\nact.backward(dvalues)\ngap = np.abs(act.dinputs - numerical).max()\nassert gap < 1e-8, f\"backward disagrees with the central difference by {gap:.2f}\"\nprint(\"softsign backward passed\")\n",
+      "expected_output": "softsign backward passed\n",
+      "explanation": "For $z \\ge 0$ the output is $a = z / (1 + z)$, so $1 - a = 1 / (1 + z)$, and its square is the slope. For a negative input, $a$ is negative too, and $1 - a$ is larger than 1. At $z = -2$, the broken line gives $(5/3)^2 = 2.78$ instead of $1/9$. With $1 - |a|$, the line holds on both sides. As with the ReLU in section 6, a test on positive inputs could not show it.",
+      "hints": [
+        "Work out the slope and the line in `backward` by hand for $z = -2$.",
+        "Express $1 / (1 + |z|)$ by the output $a$, once for a positive and once for a negative input."
+      ]
+    }
+  ]
+}

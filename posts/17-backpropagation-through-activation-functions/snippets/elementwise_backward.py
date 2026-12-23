@@ -1,5 +1,9 @@
-"""The one-line element-wise backward for ReLU, sigmoid, and tanh, each checked numerically.
+"""One backward line for ReLU, sigmoid and tanh, each checked against a measured slope.
 
+The same three gradients, 5, 6 and 7, go back through all three activations. Compare how much of each
+one is left, and then how fast the slopes of sigmoid and tanh fall away from z = 0. The third block
+writes the sigmoid as a table of slopes, its Jacobian: only the diagonal is filled. The last block
+moves every input a little and measures the slope, which has to agree with what backward stored.
 """
 import numpy as np
 
@@ -11,7 +15,7 @@ class Activation_ReLU:
         self.output = np.maximum(0, inputs)
 
     def backward(self, dvalues):
-        self.dinputs = dvalues.copy()
+        self.dinputs = dvalues.copy()           # the slope is 0 or 1, so a mask replaces the product
         self.dinputs[self.inputs <= 0] = 0
 
 
@@ -38,7 +42,10 @@ class Activation_Tanh:
 
 
 def numerical_dinputs(activation, Z, dvalues, h=1e-5):
-    """Central difference of L = sum(dvalues * f(Z)) with respect to every entry of Z."""
+    """Central difference of L = sum(dvalues * f(Z)) for every entry of Z.
+
+    The gradient of this loss at the output f(Z) is dvalues itself, so the result is what backward should return.
+    """
     def loss(Z_moved):
         activation.forward(Z_moved)
         return float(np.sum(dvalues * activation.output))
@@ -62,7 +69,7 @@ print(f"{'':8} {'local slope f_prime(Z)':>31}   {'dinputs = dvalues * f_prime(Z)
 for name, activation in activations:
     activation.forward(Z)
     activation.backward(dvalues)
-    slope = activation.dinputs[0] / dvalues[0]
+    slope = activation.dinputs[0] / dvalues[0]  # what the backward line multiplied by
     print(f"{name:8} {np.array2string(slope, precision=6, floatmode='fixed'):>31}   "
           f"{np.array2string(activation.dinputs[0], precision=5, floatmode='fixed'):>31}")
 
@@ -72,7 +79,7 @@ sigmoid, tanh = Activation_Sigmoid(), Activation_Tanh()
 points = np.array([[0.0, 2.0, 5.0, 10.0]])
 sigmoid.forward(points)
 tanh.forward(points)
-sigmoid.backward(np.ones_like(points))
+sigmoid.backward(np.ones_like(points))          # a gradient of 1 comes back as the slope itself
 tanh.backward(np.ones_like(points))
 print("z             ", "".join(f"{z:>12.0f}" for z in points[0]))
 print("sigmoid slope ", "".join(f"{s:>12.2e}" for s in sigmoid.dinputs[0]))

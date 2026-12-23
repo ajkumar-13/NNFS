@@ -1,5 +1,8 @@
-"""Softmax is not element-wise: its Jacobian is full, and the one-line backward gets it wrong.
+"""Softmax is not element-wise: each input moves every output, and the one-line backward gets it wrong.
 
+One input is raised, and all three outputs change. The Jacobian, the table of the slopes of every output
+for every input, has no zero in it. The last block compares two backward passes with a measured slope:
+look at the signs of the element-wise line.
 """
 import numpy as np
 
