@@ -142,7 +142,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="553">Ten samples sit on a corner of a hidden ReLU</text>
-<text x="40" y="76" class="t-subtitle" data-w="621">The first check of section 11: seed 0, float64, the script's 0.01 weights and zero biases.</text>
+<text x="40" y="76" class="t-subtitle" data-w="579">Seed 0, float64, with the 0.01 weights and zero biases that the script starts from.</text>
 <text x="96" y="128" class="t-head" data-w="112">All 300 points</text>
 <g data-grid="skip">
 <path d="M96,488.36H440M96,410.18H440M96,332H440M96,253.82H440M96,175.64H440M111.64,160V504M189.82,160V504M268,160V504M346.18,160V504M424.36,160V504" class="gridline"/>

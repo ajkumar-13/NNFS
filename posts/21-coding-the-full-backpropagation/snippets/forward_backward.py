@@ -1,11 +1,10 @@
-"""Post 21, sections 2 to 8: one forward and one backward pass on the spiral data, as one script.
+"""One forward and one backward pass on the spiral data, as one short script.
 
-Contents: the classes of posts 16, 18 and 19, unchanged; the fifteen-line script (twelve
-statements under three comments) on a 2 -> 3 -> 3 network; and prints of the loss, the
-predictions, the four gradient arrays and their shapes.
+First come the classes of the earlier posts, unchanged. Then follow fifteen lines: three comments and
+twelve statements. The rest only prints what these lines leave behind. Look for three things: the first
+loss beside ln 3, the four gradient arrays, and the table that compares their shapes with the parameters.
 
-Needs NumPy and the nnfs helper package. nnfs.init() seeds NumPy with 0 and
-makes the arrays float32. Nothing is updated and nothing is trained: the script stops at the gradients.
+No parameter is updated here, so nothing is learned yet. The arrays are float32, because of nnfs.init().
 """
 import numpy as np
 import nnfs
@@ -142,12 +141,12 @@ dense2.backward(loss_activation.dinputs)              # stores (3, 3), (1, 3), (
 activation1.backward(dense2.dinputs)                  # stores (300, 3), masked
 dense1.backward(activation1.dinputs)                  # stores (2, 3), (1, 3), (300, 2)
 
-print("== Sections 2 and 4: the data and the network")
+print("== Section 2: the data and the network")
 print(f"X {X.shape} {X.dtype}   y {y.shape} {y.dtype}   samples per class {np.bincount(y)}")
 print(f"points at the origin: {int(np.sum(np.all(X == 0, axis=1)))}   largest distance from it: "
       f"{np.max(np.linalg.norm(X, axis=1)):.1f}")
 
-print("== Section 5: the forward pass")
+print("== Section 3: the first loss")
 np.set_printoptions(precision=7, suppress=True, floatmode="fixed")
 print(f"loss {loss:.7f}   ln 3 = {np.log(3):.7f}")
 print("loss_activation.output, first five rows:")
@@ -155,7 +154,7 @@ print(loss_activation.output[:5])
 print(f"farthest any of the {loss_activation.output.size} probabilities is from 1/3: "
       f"{np.max(np.abs(loss_activation.output - 1 / 3)):.1e}")
 
-print("== Section 6: the backward pass")
+print("== Section 4: the backward pass")
 print("gradient                 shape      read by")
 for name, array, reader in [
         ("loss_activation.dinputs", loss_activation.dinputs, "dense2.backward"),
@@ -167,7 +166,7 @@ closed = int(np.sum(dense1.output <= 0))
 print(f"closed ReLU gates: {closed} of {dense1.output.size};"
       f" zeros in activation1.dinputs: {int(np.sum(activation1.dinputs == 0))}")
 
-print("== Section 7: the four gradient arrays")
+print("== Section 4: the four gradient arrays")
 np.set_printoptions(precision=3, suppress=False, floatmode="fixed")
 print("dense1.dweights:")
 print(dense1.dweights)

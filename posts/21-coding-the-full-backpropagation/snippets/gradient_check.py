@@ -1,12 +1,12 @@
-"""Post 21, section 9: the backward pass of the whole network checked against central differences.
+"""The backward pass of the whole network, compared with a measurement.
 
-The same classes, the same spiral data and the same eight calls as forward_backward.py, in float64:
-this file does not call nnfs.init(), it seeds NumPy with np.random.seed. Every one of the 21
-parameters is moved by +h and -h with h = 1e-5, the loss is recomputed, and the measured slope is
-compared with the gradient that the backward pass stored. The parameters are redrawn at scale 1
-before the check; what_can_go_wrong.py runs it on the 0.01 initialisation and shows why.
+The central difference moves one of the 21 parameters up and down by h = 1e-5, runs the forward pass both
+times and takes the slope of the loss. It never calls a backward method, so it cannot repeat a mistake made
+there. The classes and the eight calls are those of forward_backward.py. Two things differ: the arrays are
+float64, because nnfs.init() is not called, and the weights and biases are drawn again at scale 1.
 
-Needs NumPy and the nnfs helper package, which supplies the spiral data.
+In the tables, read the last two columns together: a relative error above the pass mark with a gap near
+1e-11 is rounding on a tiny gradient. The last lines show six seeds on which that happens.
 """
 import numpy as np
 from nnfs.datasets import spiral_data

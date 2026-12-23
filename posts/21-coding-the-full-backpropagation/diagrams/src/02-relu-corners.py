@@ -1,4 +1,4 @@
-"""Post 21, section 11: the ten samples whose hidden pre-activations lie within h of zero on the 0.01 initialisation.
+"""Post 21, section 6: the ten samples whose hidden pre-activations lie within h of zero on the 0.01 initialisation.
 
 Run from anywhere:  python posts/21-coding-the-full-backpropagation/diagrams/src/02-relu-corners.py
 Writes posts/21-coding-the-full-backpropagation/diagrams/02-relu-corners.svg.
@@ -57,7 +57,7 @@ fig = Figure(
     "rings mark the ten samples with an entry of Z1 within h = 10 to the minus 5 of 0: three at the origin, one of "
     f"each class, and seven on the lines ({PER[0]} on neuron 1, {PER[1]} on neuron 2, {PER[2]} on neuron 3), "
     "between 0.02 and 0.71 from the origin. Only the one at 0.71 lies outside the enlarged square.",
-    subtitle="The first check of section 11: seed 0, float64, the script's 0.01 weights and zero biases.",
+    subtitle="Seed 0, float64, with the 0.01 weights and zero biases that the script starts from.",
     height=720, data_w=True)
 
 CLASS = [("class 0", "blue", "circle"), ("class 1", "orange", "square"), ("class 2", "green", "triangle")]

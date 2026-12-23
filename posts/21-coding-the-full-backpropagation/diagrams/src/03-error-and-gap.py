@@ -1,10 +1,10 @@
-"""Post 21, sections 9 and 11: each checked array as a point, its largest relative error against its largest absolute gap.
+"""Post 21, sections 5 and 6: each checked array as a point, its largest relative error against its largest absolute gap.
 
 Run from anywhere:  python posts/21-coding-the-full-backpropagation/diagrams/src/03-error-and-gap.py
 Writes posts/21-coding-the-full-backpropagation/diagrams/03-error-and-gap.svg.
 gradient_check.py and what_can_go_wrong.py are run here as subprocesses (each under a second):
 every point is a row of the check tables they print, read back from that printout, and each row the post shows
-is asserted to be the line in index.md. Four checks, four arrays each: the passing check of section 9 (seed 0,
+is asserted to be the line in index.md. Four checks, four arrays each: the passing check of section 5 (seed 0,
 parameters redrawn at scale 1); the check on the script's 0.01 initialisation; the same without the ten samples
 near a ReLU corner; and the backward pass without the division by the number of samples. The values are plotted
 as printed (two significant digits). The horizontal line is the largest absolute gap the correct code shows at
@@ -50,11 +50,12 @@ def rows(lines, start, shown=4):
 SCALE1, _ = rows(GC, 0)
 INIT, i = rows(WR, 0)
 LEFT_OUT, i = rows(WR, i)
-NO_DIV, _ = rows(WR, i, shown=1)                    # the post shows the first of the four rows
+NO_DIV, _ = rows(WR, i, shown=0)                    # the post gives the relative error of these rows in a sentence
 
 assert all(v[2] == "pass" for v in SCALE1.values()) and all(v[2] == "FAIL" for v in INIT.values())
 assert all(v[2] == "FAIL" for v in NO_DIV.values()) and all(v[0] == 1.0 for v in NO_DIV.values())
 assert "relative error of dense2.dweights to four decimals: 0.9967; 1 - 1/N = 0.9967" in WR
+assert "$0.9967 = 1 - 1/300$" in BODY
 assert (INIT["dense1.dweights"][1], INIT["dense1.dbiases"][1]) == (6.8e-8, 1.1e-5)
 assert (LEFT_OUT["dense1.dweights"][1], LEFT_OUT["dense1.dbiases"][1]) == (9.6e-12, 1.2e-11)
 
@@ -65,7 +66,7 @@ summary = next(l for l in GC if l.startswith("largest relative error") and "on s
 GAP_REST = float(summary.split()[-1])
 GAP_MAX = max(max(GAPS), GAP_REST)
 assert (max(GAPS), GAP_REST, GAP_MAX) == (6.0e-11, 5.6e-11, 6.0e-11)
-assert "no absolute gap exceeds $6.0 \\times 10^{-11}$" in BODY and "exceeds $5.6 \\times 10^{-11}$" in BODY
+assert "the largest absolute gap over all fifty seeds is $6.0 \\times 10^{-11}$" in BODY and "largest absolute gap 5.6e-11" in BODY
 PASS = 1e-7
 
 
@@ -96,7 +97,7 @@ fig = Figure(
     "03-error-and-gap", "A failed line is read together with its gap",
     "A scatter plot on two logarithmic axes: across, the largest relative error of a gradient array, from 10 to the "
     "minus 12 to 10; up, its largest absolute gap, from 10 to the minus 14 to 10 to the 4. Points are given as "
-    "relative error and gap. Blue circles, the passing check of section 9 at scale 1: "
+    "relative error and gap. Blue circles, the passing check at scale 1: "
     f"{listing(SCALE1)}. Orange triangles, the check on the script's 0.01 weights: {listing(INIT)}. Hollow orange "
     f"squares, the same without the ten samples near a ReLU corner: {listing(LEFT_OUT)}. Red diamonds, a backward pass "
     f"without the division by N: all four at a relative error of 1.0, with gaps {', '.join(say(NO_DIV[n][1]) for n in NAMES)}. "
@@ -104,7 +105,7 @@ fig = Figure(
     "horizontal line marks 6.0 times 10 to the minus 11, the largest gap of the correct code at scale 1 on seeds 0 "
     "to 49, labelled above: the two slopes disagree, and below: rounding. Dashed arrows take the two dense1 points of the 0.01 check down to the rounding level once the ten "
     "samples are left out, labelled without the 10 samples.",
-    subtitle="Each point is one gradient array of one check, as the check tables of sections 9 and 11 print it.",
+    subtitle="Each point is one gradient array of one check, as the scripts print it.",
     height=720, data_w=True)
 
 XR = (1e-12, 10, [1e-12, 1e-9, 1e-6, 1e-3, 1])

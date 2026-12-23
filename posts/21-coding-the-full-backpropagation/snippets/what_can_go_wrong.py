@@ -1,15 +1,14 @@
-"""Post 21, section 11: four ways in which the script or its gradient check misleads.
+"""A wrong backward pass that only the gradient check notices, and correct code that the check calls wrong.
 
-1. The check run on the script's own starting point, the 0.01 initialisation with zero biases:
-   correct code, and the check fails.
-2. A backward pass without the division by the number of samples: every shape is right, and the
-   check fails on all four arrays.
-3. The backward calls in the wrong order on fresh objects.
-4. The check run after nnfs.init(), in float32.
+1. The check on the script's own start, with weights at 0.01 and biases at zero. The code is right, and all
+   four arrays fail. Without the samples near a ReLU corner, the gaps fall to about 1e-11.
+2. A backward pass without the division by the number of samples. Every shape is right, and every value is
+   300 times too large.
+3. Two backward calls in the wrong order, on fresh objects.
+4. The check after nnfs.init(), in float32. It comes last, because nnfs.init() changes NumPy for the rest
+   of the program.
 
-The classes and the check are imported from gradient_check.py in the same directory.
-Needs NumPy and the nnfs helper package. Item 4 is last because nnfs.init()
-changes NumPy for the rest of the process.
+The classes and the check come from gradient_check.py.
 """
 import sys
 
