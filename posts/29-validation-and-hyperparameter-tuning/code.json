@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-029",
+  "questions": [
+    {
+      "id": "nn-029-q25",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "7",
+      "est_minutes": 15,
+      "tags": [
+        "k-fold",
+        "stratification"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Write `stratified_k_fold_indices(y, k=5, seed=0)`. It gets an array of integer class labels, in any order, and yields `(train_idx, val_idx)` for each of the $k$ folds. Every sample must be validated exactly once. For each class, the numbers of its samples in the $k$ validation parts may differ by at most one. The samples of a class must be assigned at random: the same seed gives the same folds, and another seed gives others. Leave `y` and NumPy's global random stream untouched.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef stratified_k_fold_indices(y, k=5, seed=0):\n    \"\"\"Yield (train_idx, val_idx) for each of the k folds, with every class shared out evenly.\"\"\"\n    # TODO: give every class its fair share in each fold\n    pass\n",
+      "solution": "import numpy as np\n\n\ndef stratified_k_fold_indices(y, k=5, seed=0):\n    \"\"\"Yield (train_idx, val_idx) for each of the k folds, with every class shared out evenly.\"\"\"\n    y = np.asarray(y)\n    rng = np.random.default_rng(seed)\n    fold_of = np.empty(len(y), dtype=int)           # the fold in which each sample is validated\n    for label in np.unique(y):\n        members = np.flatnonzero(y == label)\n        rng.shuffle(members)\n        fold_of[members] = np.arange(len(members)) % k\n    for i in range(k):\n        yield np.flatnonzero(fold_of != i), np.flatnonzero(fold_of == i)\n",
+      "tests": "import numpy as np\n\nrng = np.random.default_rng(42)\ncases = [\n    (np.repeat([0, 1, 2], 100), 5),\n    (np.repeat([0, 1, 2], [90, 7, 23]), 5),\n    (rng.permutation(np.repeat([0, 1], [83, 11])), 4),\n    (rng.permutation(np.repeat([2, 5, 9], [10, 31, 14])), 3),\n]\nfor number, (y, k) in enumerate(cases, start=1):\n    before = y.copy()\n    folds = [(np.asarray(t), np.asarray(v)) for t, v in stratified_k_fold_indices(y, k)]\n    assert np.array_equal(y, before), f\"case {number}: the labels must not be changed\"\n    assert len(folds) == k, f\"case {number}: expected {k} folds, got {len(folds)}\"\n    counts = np.bincount(np.concatenate([v for t, v in folds]), minlength=len(y))\n    assert len(counts) == len(y) and np.all(counts == 1), f\"case {number}: every sample must be validated exactly once\"\n    for t, v in folds:\n        assert np.array_equal(np.sort(np.concatenate([t, v])), np.arange(len(y))), \\\n            f\"case {number}: training and validation part must together hold every sample once\"\n    for label in np.unique(y):\n        shares = [int(np.sum(y[v] == label)) for t, v in folds]\n        assert max(shares) - min(shares) <= 1, f\"case {number}: class {label} is shared out as {shares}\"\n\ny = np.repeat([0, 1, 2], 100)\nfirst = [np.sort(v) for t, v in stratified_k_fold_indices(y, 5, seed=0)]\nagain = [np.sort(v) for t, v in stratified_k_fold_indices(y, 5, seed=0)]\nother = [np.sort(v) for t, v in stratified_k_fold_indices(y, 5, seed=1)]\nassert all(np.array_equal(a, b) for a, b in zip(first, again)), \"the same seed must give the same folds\"\nassert not all(np.array_equal(a, b) for a, b in zip(first, other)), \"another seed must give other folds\"\n\nstate = np.random.get_state()[1].copy()\nlist(stratified_k_fold_indices(y, 5))\nassert np.array_equal(state, np.random.get_state()[1]), \"NumPy's global random stream must stay untouched\"\nprint(\"all checks passed\")\n",
+      "expected_output": "all checks passed",
+      "explanation": "Section 7: stratified folds treat each class on its own. The solution shuffles the row numbers of one class with its own generator, and then deals them out like cards: fold 0, 1, 2 and so on, again and again. So the shares of a class differ by at most one. Because each sample gets exactly one fold number, it is validated once.",
+      "hints": [
+        "`np.flatnonzero(y == label)` gives the row numbers of one class.",
+        "Shuffle these, and deal them out to the folds in turn. Remember for each sample which fold it went to."
+      ]
+    }
+  ]
+}

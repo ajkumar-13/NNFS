@@ -1,13 +1,13 @@
 id: nn-029
 slug: 29-validation-and-hyperparameter-tuning
 title: "29 - Validation and hyperparameter tuning"
-summary: "The three-way split and k-fold cross-validation, measured on the spiral: what tuning on the test set does to the reported accuracy, how steady a 5-fold mean is, which settings a search can separate, and how a leak inflates a score."
+summary: "How to choose a learning rate or a width without fooling yourself: the three-way split, k-fold cross-validation and grid search, with measurements of what a reused test set, a missing shuffle and a leak do to the score."
 date: 2026-05-29
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part VII - Generalisation and regularisation"
 level: intermediate
-reading_time: 24
+reading_time: 14
 tags: [neural-networks, from-scratch, validation, hyperparameters, cross-validation, generalisation]
 hero: diagrams/01-kfold-and-test-set.svg
 prerequisites: [nn-028]

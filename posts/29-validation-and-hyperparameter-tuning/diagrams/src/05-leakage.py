@@ -33,7 +33,7 @@ for name in NAMES:
 assert all(len(v) == 10 for v, _ in ROWS.values())
 LEAKY, CLEAN, NEW = (ROWS[n] for n in NAMES)
 assert (min(LEAKY[0]), max(LEAKY[0]), LEAKY[1], CLEAN[1], NEW[1]) == (0.82, 0.92, "0.887", "0.523", "0.503")
-assert "100 rows, 2,000 random features" in MD and "keeps the 20 features whose class means differ most" in MD
+assert "100 rows, 2,000 random features" in MD and "keep the 20 features whose class means differ most" in MD
 folds = list(k_fold_indices(100, 5))
 assert {(len(t), len(v)) for t, v in folds} == {(80, 20)}
 

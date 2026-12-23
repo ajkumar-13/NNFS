@@ -1,7 +1,7 @@
-"""Post 29, sections 5 and 8: the learning-rate comparison and the grid for seeds 1 and 2.
+"""Both searches again, on seeds 1 and 2. Takes about 60 seconds.
 
-Each seed draws its own data, folds and initial weights. 72 trainings of 1,000 epochs:
-about 60 seconds. Needs NumPy and the nnfs package.
+Each seed draws its own points, folds and first weights. Look at which learning rate wins and by how much,
+and at whether the narrow networks ever come near the wide ones.
 """
 import nnfs
 

@@ -1,8 +1,7 @@
-"""Post 29, section 3: the spread of one validation split against the spread of a 5-fold mean.
+"""How much a score moves when only the shuffle changes. Takes about 25 seconds.
 
-The 300 points of seed 0, a learning rate of 0.1 and the same initial weights throughout; only the
-shuffle that makes the folds changes, eight times. 40 trainings of 1,000 epochs: about 25 seconds.
-Needs NumPy and the nnfs package.
+The data, the learning rate of 0.1 and the first weights stay the same, and the 300 points are shuffled and cut
+into five folds eight times. Compare the spread of the 40 single folds with the spread of the eight means.
 """
 import numpy as np
 import nnfs

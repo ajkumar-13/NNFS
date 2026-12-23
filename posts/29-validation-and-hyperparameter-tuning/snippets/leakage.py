@@ -1,9 +1,11 @@
-"""Post 29, section 6: a preprocessing step fitted before the split, and the same step fitted inside each fold.
+"""One preprocessing step, fitted in the wrong place and in the right one. Takes about 3 seconds.
 
-The data are pure noise: 100 rows, 2,000 standard-normal features, and labels that are a random
-half 0 and half 1, so no classifier can do better than 0.5 on new rows. The preprocessing step keeps
-the 20 features whose class means differ most. Ten seeds, no training loop: about 3 seconds.
-Needs NumPy and the nnfs package (kfold.py imports it, and the last block uses spiral_data).
+The data are pure noise: 100 rows, 2,000 random features, and labels that are half 0 and half 1 in random
+order. On average, no classifier can do better than 0.5 on new rows. The step keeps the 20 features whose class
+means differ most. It is fitted once on all rows, before the split, and once inside each fold, on the training
+rows only. Compare the first two lines, and then see in the third what the leaky model does on new rows.
+
+The last block shows a much smaller leak: how little the numbers for scaling the spiral change with the fold.
 """
 import numpy as np
 

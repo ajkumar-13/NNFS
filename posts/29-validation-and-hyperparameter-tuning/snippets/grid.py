@@ -1,7 +1,8 @@
-"""Post 29, section 8: a two-by-two grid scored by 5-fold cross-validation, and the test set opened once.
+"""A whole search on seed 0: four settings, one winner, one look at the test set. Takes about 20 seconds.
 
-21 trainings of 1,000 epochs: about 20 seconds. Needs NumPy and the nnfs package.
-seeds_1_2.py and seeds_3_4.py repeat the grid for four more seeds.
+Two learning rates and two widths make four candidates, each scored by 5-fold cross-validation. The winner is
+trained again on all 300 points, and only then is the test set used. Compare the last three numbers: the k-fold
+mean, the training accuracy and the test accuracy. The last one is the number to report.
 """
 import numpy as np
 import nnfs

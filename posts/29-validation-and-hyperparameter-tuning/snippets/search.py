@@ -1,7 +1,8 @@
-"""Post 29, section 5: five learning rates compared by 5-fold cross-validation, seed 0.
+"""Five learning rates, compared by 5-fold cross-validation on seed 0. Takes about 25 seconds.
 
-25 trainings of 1,000 epochs: about 25 seconds. Needs NumPy and the nnfs package.
-seeds_1_2.py and seeds_3_4.py repeat the comparison for four more seeds.
+Each line shows one learning rate: the mean of its five fold accuracies, their standard deviation, and the
+folds. Compare the lead of the best rate with that standard deviation. The last line shows which rate each
+fold would have chosen on its own.
 """
 import numpy as np
 import nnfs

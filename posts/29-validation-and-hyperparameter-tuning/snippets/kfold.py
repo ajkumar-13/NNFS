@@ -1,10 +1,11 @@
-"""Post 29, sections 4 and 10: k_fold_split, the training and scoring helpers, and checks of the split.
+"""The k-fold split, checked, and two faulty splits beside it. Takes about 10 seconds.
 
-Contents: the network classes of posts 16 and 19 and Optimizer_Adam of post 27, unchanged;
-k_fold_indices and k_fold_split; train(), accuracy(), k_fold_accuracies() and draw_data(), which the
-other snippets of this post import; checks that the folds partition the data; and two faulty splits, measured.
+First come the network classes and Adam from the earlier posts, unchanged. Then k_fold_indices and
+k_fold_split, and the helpers that train and score one network; the other scripts of this post import them.
 
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). Takes about 10 seconds.
+In the output, look first at the checks: every sample is validated once, and no sample is in both parts of
+a fold. Then compare two mistakes with the correct split: a fold size that forgets the remainder, and folds
+that are cut from data sorted by class without a shuffle.
 """
 import numpy as np
 import nnfs
@@ -224,7 +225,7 @@ def train(X, y, learning_rate, n_neurons=64, epochs=1000, seed=0):
 
 
 def accuracy(model, X, y):
-    """Forward only (post 28): the share of samples whose largest logit is the label."""
+    """Forward only, as in post 28: the share of samples whose largest logit belongs to the right class."""
     dense1, activation1, dense2, loss_activation = model
     dense1.forward(X)
     activation1.forward(dense1.output)
@@ -242,7 +243,7 @@ def k_fold_accuracies(X, y, learning_rate, n_neurons=64, k=5, seed=0):
 
 
 def draw_data(seed):
-    """The 300 points every search works on, and a test set drawn next from the same stream."""
+    """The 300 points that every search works on, and a test set, drawn next from the same stream."""
     np.random.seed(seed)
     X, y = spiral_data(samples=100, classes=3)              # (300, 2), (300,), sorted by class
     X_test, y_test = spiral_data(samples=100, classes=3)    # 300 further points, kept for the end
@@ -256,7 +257,7 @@ SETUP = ("setup: nnfs.init() (float32, float32 np.dot), spiral_data(samples=100,
 
 
 def floor_split_indices(n, k):
-    """The faulty split of section 10: a fold size of n // k, the remainder forgotten."""
+    """A faulty split: the fold size is n // k, and the remainder is forgotten."""
     idx = np.arange(n)
     np.random.default_rng(0).shuffle(idx)
     fold_size = n // k
@@ -294,14 +295,14 @@ if __name__ == "__main__":
           [np.bincount(val_y, minlength=3).tolist() for _, _, val_X, val_y in k_fold_split(X, y)])
     print()
 
-    print("== Section 10: a fold size of n // k")
+    print("== Section 4: a fold size of n // k")
     for n, k in ((300, 5), (300, 7)):
         validated = np.concatenate([val_idx for train_idx, val_idx in floor_split_indices(n, k)])
         print(f"n={n} k={k}  fold size {n // k}  samples validated {len(np.unique(validated))}  "
               f"never validated {n - len(np.unique(validated))}")
     print()
 
-    print("== Section 10: no shuffle on data sorted by class (learning rate 0.05)")
+    print("== Section 4: no shuffle on data sorted by class (learning rate 0.05)")
     for shuffle in (False, True):
         fold_accs = []
         counts = []

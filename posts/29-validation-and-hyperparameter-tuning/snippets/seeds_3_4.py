@@ -1,7 +1,4 @@
-"""Post 29, sections 5 and 8: the learning-rate comparison and the grid for seeds 3 and 4.
-
-The same runs as seeds_1_2.py for two more seeds: about 60 seconds. Needs NumPy and the nnfs package.
-"""
+"""Both searches again, on seeds 3 and 4: the runs of seeds_1_2.py with two more seeds. Takes about 60 seconds."""
 from seeds_1_2 import run
 
 if __name__ == "__main__":

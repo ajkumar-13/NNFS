@@ -1,10 +1,9 @@
-"""Post 29, section 2: what choosing a setting by its test accuracy does to the reported number.
+"""What happens to a reported accuracy when the test set has chosen the network. Takes about 35 seconds.
 
-For each of five seeds: eight learning rates are trained on the same 300 points, 200 test sets of
-300 points are drawn, and 30,000 further points stand in for unseen data. On every test set the
-setting with the highest test accuracy is chosen, and its test accuracy is compared with its
-accuracy on the further points. 40 trainings of 1,000 epochs: about 35 seconds.
-Needs NumPy and the nnfs package.
+For each of five seeds, eight networks with different learning rates train on the same 300 points. On each of
+200 test sets, the network with the best test accuracy is chosen, and that accuracy is compared with its
+accuracy on 30,000 further points, which stand in for the truth. A positive difference means that the report
+was too high. For comparison, the choice is made on one set and the report is taken from the next.
 """
 import numpy as np
 import nnfs

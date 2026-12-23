@@ -37,8 +37,9 @@ assert re.findall(r"^seed (\d)  ", OUT, re.M) == [str(s) for s in SEEDS]
 assert all(v > 0 for v in T300 + T60)                                   # too high on average in every seed
 assert (min(T300), max(T300), min(T60), max(T60)) == (0.0005, 0.0182, 0.0286, 0.0502)
 assert max(abs(v) for v in CLEAN) == 0.0021 and (min(NEG), max(NEG)) == (31, 96)
-assert "by 0.05 to 1.8 percentage points when the test set has 300 points, and by 2.9 to 5.0 points" in MD
-assert "that report is off by 0.21 points at most, in either direction" in MD
+assert "the report is too high by 0.05 to 1.8 points on average, and with 60 points by 2.9 to 5.0." in MD
+assert "31 to 96 of the 200 reports even came out below the truth" in MD
+assert "They miss the truth by 0.21 points at most, in either direction." in MD
 
 PP = lambda v: 100 * v                                                   # noqa: E731  percentage points
 F = lambda v: num(round(PP(v), 2), 2)                                    # noqa: E731
