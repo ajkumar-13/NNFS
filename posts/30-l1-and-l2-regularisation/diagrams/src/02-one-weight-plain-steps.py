@@ -25,8 +25,7 @@ from single_weight import one_weight, plain_steps  # noqa: E402
 
 INDEX = (POST / "index.md").read_text(encoding="utf-8")
 START, LAM, LR, STEPS = 0.0105, 0.01, 0.1, 1000
-assert ("takes one weight of 0.0105 and applies 1,000 plain gradient steps, `weights -= learning_rate * dweights`, "
-        "with a learning rate $\\alpha = 0.1$ and $\\lambda = 0.01$") in INDEX
+assert "starts it at 0.0105 and makes 1,000 plain gradient steps with $\\alpha = 0.1$ and $\\lambda = 0.01$" in INDEX
 
 L1 = np.concatenate([[START], plain_steps(one_weight(START, l1=LAM), LR, STEPS)])     # index = step
 L2 = np.concatenate([[START], plain_steps(one_weight(START, l2=LAM), LR, STEPS)])
@@ -40,13 +39,13 @@ FACTOR = 1 - 2 * LR * LAM
 assert np.isclose(FACTOR, 0.998) and np.allclose(L2, START * FACTOR ** np.arange(STEPS + 1))
 assert "start * factor^1000 = 0.001418" in INDEX and f"{L2[1000]:.6f}" == "0.001418"
 assert np.allclose(np.diff(L1[:11]), -LR * LAM)                  # L1 subtracts 0.001 per step up to step 10
-assert "the neighbourhood of zero in a finite number of steps, ten here" in INDEX
+assert "After ten steps, 0.0005 is left." in INDEX
 BAND = float(np.max(L1[10:]))                                    # +0.0005; the lowest is -0.0005
 assert np.isclose(BAND, 0.0005) and np.isclose(np.min(L1[10:]), -0.0005)
 
 w, alpha, lam, t = var("w"), var("α"), var("λ"), var("t")
 fig = Figure(
-    "02-one-weight-plain-steps", "L1 subtracts a fixed step, L2 shrinks by a fixed factor",
+    "02-one-weight-plain-steps", "The same weight under each penalty alone",
     "Two charts of one weight against the step, the weight axis from minus 0.002 to 0.012, under each penalty "
     "alone with plain gradient steps, learning rate 0.1 and lambda 0.01, from a start of 0.0105. Left, steps 0 to "
     "20, a mark at every step of L1: L1 falls by 0.001 per step to 0.0005 at step 10, then jumps to minus 0.0005 "
@@ -98,5 +97,5 @@ ax.text(1000, L2[1000], f"{L2[1000]:.6f}", "value", color="blue", dx=12, dy=15)
 ax.text(500, START * FACTOR ** 500, rich("0.0105 · ", sup("0.998", t, italic=False)), "note", color="blue",
         dx=8, dy=-12)
 
-fig.caption("L1 oversteps 0 on every step after the tenth; L2 is multiplied by 0.998 per step and never reaches 0.")
+fig.caption("Both charts show the same two paths. On the left, every step of L1 has a mark.")
 fig.write()

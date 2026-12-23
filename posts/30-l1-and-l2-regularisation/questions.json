@@ -1,10 +1,10 @@
 {
   "standard": "2.1.0",
   "post": "nn-030",
-  "next_ordinal": 21,
+  "next_ordinal": 37,
   "questions": [
     {
-      "id": "nn-030-q01",
+      "id": "nn-030-q21",
       "type": "mcq",
       "track": "intuition",
       "difficulty": 1,
@@ -14,48 +14,100 @@
       "section": "2",
       "est_minutes": 1,
       "tags": [
-        "l2",
-        "penalty"
+        "penalty",
+        "sign"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A layer has weights $w_m$ and a regularisation strength $\\lambda$. Which term does L2 regularisation add to the loss, in the convention of this series?",
+      "updated": "2026-12-23",
+      "prompt": "Every weight of a layer changes its sign: 0.4 becomes $-0.4$, $-2$ becomes 2, and so on. What happens to the L1 and the L2 penalty of the layer?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "$\\lambda \\sum_m |w_m|$",
-          "correct": false,
-          "feedback": "This is the L1 penalty, the sum of the absolute values. L2 squares each weight."
+          "text": "Both stay the same, because neither of them looks at the sign.",
+          "correct": true,
+          "feedback": "Right: $|-w| = |w|$ and $(-w)^2 = w^2$, so every term of both sums is unchanged."
         },
         {
           "key": "b",
-          "text": "$\\lambda \\sum_m w_m^2$",
-          "correct": true,
-          "feedback": "Right: the sum of the squared weights, multiplied by the strength."
+          "text": "Both change their sign, because every term of the sums does.",
+          "correct": false,
+          "feedback": "No term is ever negative: L1 takes the absolute value, and L2 the square."
         },
         {
           "key": "c",
-          "text": "$\\lambda \\sum_m w_m$",
+          "text": "Only L2 stays the same, because a square removes the sign.",
           "correct": false,
-          "feedback": "A plain sum lets negative weights cancel positive ones, so large weights of mixed sign would cost nothing. Neither penalty is a plain sum."
+          "feedback": "The absolute value removes the sign as well."
         },
         {
           "key": "d",
-          "text": "$2 \\lambda \\sum_m w_m$",
+          "text": "Only L1 stays the same, because L2 has the gradient $2 \\lambda w$.",
           "correct": false,
-          "feedback": "The factor 2 belongs to the gradient of the L2 penalty, $2 \\lambda w_m$, which is a derivative with respect to one weight and not a term of the loss."
+          "feedback": "That gradient does change its sign. But the question is about the penalty, $\\lambda w^2$."
         }
       ],
-      "explanation": "Section 2 defines the L2 penalty as $\\lambda$ times the sum of the squared weights. The sum of absolute values is the L1 penalty, and $2 \\lambda w_m$ is the gradient of the L2 penalty with respect to one weight, not the penalty.",
+      "explanation": "Section 2: L1 adds up absolute values, and L2 adds up squares. Neither depends on the sign of a weight. What does turn round is the direction of the pull, which always points towards zero.",
       "hints": [
-        "The name refers to the norm whose square is a sum of squares."
+        "Compute both penalties for a layer with the two weights 0.4 and $-2$, before and after."
       ]
     },
     {
-      "id": "nn-030-q02",
+      "id": "nn-030-q22",
       "type": "mcq",
-      "track": "intuition",
+      "track": "edge",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o2"
+      ],
+      "section": "2",
+      "est_minutes": 4,
+      "tags": [
+        "l1",
+        "l2",
+        "spread"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Two inputs of a neuron always carry the same value. So the weights $(2, 0)$ and $(1, 1)$ give the same output for every sample, and the same data loss. Which of the two has the lower total loss?",
+      "select": "single",
+      "options": [
+        {
+          "key": "a",
+          "text": "Under both penalties $(1, 1)$, because its largest weight is smaller.",
+          "correct": false,
+          "feedback": "For L1, only the sum of the absolute values counts, and that is 2 in both cases."
+        },
+        {
+          "key": "b",
+          "text": "Under both penalties $(2, 0)$, because one of its weights is zero.",
+          "correct": false,
+          "feedback": "Neither penalty rewards a zero as such. Add up what each pair costs."
+        },
+        {
+          "key": "c",
+          "text": "Under L2 $(1, 1)$, because the squares add up to less. L1 makes no difference between them.",
+          "correct": true,
+          "feedback": "Right: L2 charges $4 \\lambda$ for the first pair and $2 \\lambda$ for the second. L1 charges $2 \\lambda$ for both."
+        },
+        {
+          "key": "d",
+          "text": "Under L1 $(2, 0)$, because L1 favours zeros. L2 makes no difference between them.",
+          "correct": false,
+          "feedback": "L1 charges $2 \\lambda$ for each pair, so it has no preference. L2 has one: $4 \\lambda$ against $2 \\lambda$."
+        }
+      ],
+      "explanation": "The data loss is equal, so the penalty decides. By the formulas of Section 2, L1 costs $\\lambda (2 + 0)$ and $\\lambda (1 + 1)$, which is the same. L2 costs $\\lambda (4 + 0)$ and $\\lambda (1 + 1)$. So L2 prefers to share the work between equal inputs, and L1 does not care.",
+      "hints": [
+        "The data loss is the same, so only one term of the total loss can decide.",
+        "Compute $\\sum |w|$ and $\\sum w^2$ for both pairs."
+      ]
+    },
+    {
+      "id": "nn-030-q23",
+      "type": "mcq",
+      "track": "edge",
       "difficulty": 2,
       "outcomes": [
         "o2"
@@ -63,256 +115,100 @@
       "section": "3",
       "est_minutes": 3,
       "tags": [
-        "gradient-size",
         "l1",
-        "l2"
+        "learning-rate"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Two weights of one layer are 0.01 and 10. The data loss does not depend on either, so the penalty is the only gradient. One plain gradient step is taken with the same learning rate and the same $\\lambda$ under L1, and separately under L2. Which statement is correct?",
+      "updated": "2026-12-23",
+      "prompt": "A weight has no gradient from the data. Under an L1 penalty with $\\lambda = 0.05$ and plain gradient steps at a learning rate of 0.1, it has been jumping back and forth around zero for a long time. The learning rate now falls to 0.01, and many more steps follow. How far from zero can the weight be at the end?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Under L1 both weights move by the same amount; under L2 the weight of 10 moves 1,000 times as far as the weight of 0.01.",
-          "correct": true,
-          "feedback": "Right: a constant gradient gives equal steps, and a gradient proportional to $w$ gives steps in the ratio of the weights."
+          "text": "Up to 0.005, as before, because the pull $\\lambda$ has not changed.",
+          "correct": false,
+          "feedback": "The pull is the same, but the step is the learning rate times the pull, and the step has become shorter."
         },
         {
           "key": "b",
-          "text": "Under L2 both weights move by the same amount; under L1 the weight of 10 moves 1,000 times as far as the weight of 0.01.",
-          "correct": false,
-          "feedback": "This swaps the two penalties. The gradient that contains $w$ is the L2 gradient, $2 \\lambda w$."
-        },
-        {
-          "key": "c",
-          "text": "Under both penalties the larger weight moves further, because a larger weight always has a larger penalty.",
-          "correct": false,
-          "feedback": "The larger weight has the larger penalty under both, but the step depends on the slope of the penalty, and the slope of $\\lambda |w|$ is the same at 0.01 and at 10."
-        },
-        {
-          "key": "d",
-          "text": "Under L1 the weight of 0.01 becomes exactly zero in one step and the weight of 10 does not move.",
-          "correct": false,
-          "feedback": "Both weights move by $\\alpha \\lambda$. Whether the small one lands on zero depends on $\\alpha \\lambda$, and the large one feels the same pull as the small one."
-        }
-      ],
-      "explanation": "Section 3: the L1 gradient is $\\lambda \\, \\text{sign}(w)$, of the same size for every non-zero weight, so both weights move by $\\alpha \\lambda$. The L2 gradient is $2 \\lambda w$, so the step is proportional to the weight: the weight of 10 moves 1,000 times as far as the weight of 0.01, and both are multiplied by the same factor.",
-      "hints": [
-        "Write the gradient of each penalty for one weight and substitute the two values.",
-        "One of the two gradients does not contain the size of the weight at all."
-      ]
-    },
-    {
-      "id": "nn-030-q03",
-      "type": "mcq",
-      "track": "edge",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "3",
-      "est_minutes": 4,
-      "tags": [
-        "l1",
-        "exact-zero"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A single weight starts at 0.0105. Only an L1 penalty acts on it, and plain gradient steps `weights -= learning_rate * dweights` are taken with $\\alpha \\lambda = 0.001$, using the `Layer_Dense` of the post. Where is the weight after several hundred steps?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "At exactly zero, where it stays.",
-          "correct": false,
-          "feedback": "0.0105 is not a multiple of the step 0.001, so no step lands on zero, and a weight that did land there would be moved off again because the class uses a sign of $+1$ at zero."
-        },
-        {
-          "key": "b",
-          "text": "Alternating between $0.0005$ and $-0.0005$.",
+          "text": "Up to 0.0005, because the step has become ten times shorter.",
           "correct": true,
-          "feedback": "Right: a step of fixed size oversteps zero and the next one steps back."
+          "feedback": "Right: the step is now $0.01 \\cdot 0.05 = 0.0005$, and the weight can overshoot zero by at most one step."
         },
         {
           "key": "c",
-          "text": "At a small positive value that keeps shrinking by a constant factor per step.",
+          "text": "Up to 0.05, because the band around zero is as wide as $\\lambda$.",
           "correct": false,
-          "feedback": "Geometric shrinkage is what L2 does, where the step is proportional to the weight. The L1 step does not shrink with the weight."
+          "feedback": "The band is one step wide on each side, and a step is $\\alpha \\lambda$ and not $\\lambda$."
         },
         {
           "key": "d",
-          "text": "At $-0.001$, because the sign at zero is $+1$.",
+          "text": "It is exactly at zero, because the smaller steps no longer jump over it.",
           "correct": false,
-          "feedback": "The sign at zero matters only for a weight that is exactly zero, and this weight never is: it goes from 0.0005 to $-0.0005$ and back."
+          "feedback": "Every step still has a fixed length, so it lands on zero only if the weight is an exact multiple of it. And from zero, the class moves the weight away again."
         }
       ],
-      "explanation": "Section 3 runs this case. Every step moves the weight by $\\alpha \\lambda = 0.001$ towards zero, so after ten steps it is at 0.0005, and the next step of the same size carries it across zero to $-0.0005$. From then on it alternates between the two values. It is within $\\alpha \\lambda$ of zero and never equal to zero.",
+      "explanation": "Section 3: under L1, a plain step has the fixed length $\\alpha \\lambda$, so a weight without a data gradient stays within $\\alpha \\lambda$ of zero. With a rate of 0.01, that is 0.0005. A learning rate that falls during training therefore brings these weights closer to zero, and still not to zero.",
       "hints": [
-        "The step has a fixed size. Ask whether 0.0105 is a multiple of it.",
-        "Follow the weight for twelve steps and look at steps 10, 11 and 12."
+        "How long is one step, before and after the change?"
       ]
     },
     {
-      "id": "nn-030-q04",
+      "id": "nn-030-q25",
       "type": "mcq",
-      "track": "intuition",
+      "track": "run",
       "difficulty": 2,
       "outcomes": [
         "o3"
       ],
-      "section": "4",
-      "est_minutes": 2,
+      "section": "5",
+      "est_minutes": 3,
       "tags": [
-        "reported-loss",
-        "test-pass"
+        "backward",
+        "assignment"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A network is trained with L2 on its first layer. In the training loop, `loss = data_loss + regularization_loss`. Which loss is reported for a forward-only pass on the test set, and why?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "The data loss plus the penalty, so that it can be compared with the training loss the loop prints.",
-          "correct": false,
-          "feedback": "A fair comparison uses the data loss on both sides. Adding the penalty to the test loss mixes a score of predictions with a property of the weights."
-        },
-        {
-          "key": "b",
-          "text": "The data loss alone, because the penalty depends on the weights and not on the test points.",
-          "correct": true,
-          "feedback": "Right: the penalty is a training objective, and the test pass measures predictions."
-        },
-        {
-          "key": "c",
-          "text": "The data loss plus a penalty recomputed from the test inputs.",
-          "correct": false,
-          "feedback": "There is nothing to recompute. The penalty is a sum over weights; no input of any kind enters it."
-        },
-        {
-          "key": "d",
-          "text": "The penalty alone, because the data loss was already minimised in training.",
-          "correct": false,
-          "feedback": "The data loss on unseen points is exactly what a test pass exists to measure; training does not make it known."
-        }
-      ],
-      "explanation": "Section 4: the penalty is part of the objective the optimiser minimises, and it depends on the weights alone. A test pass scores predictions, so it reports the data loss. Adding the same weight-dependent constant to it would say nothing about the test points.",
-      "hints": [
-        "Ask what the penalty is a function of."
-      ]
-    },
-    {
-      "id": "nn-030-q05",
-      "type": "mcq",
-      "track": "edge",
-      "difficulty": 4,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "8",
-      "est_minutes": 6,
-      "tags": [
-        "sweep",
-        "seed-spread"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Five strengths of L2 are each trained on five seeds, and validation accuracy is recorded. Which conclusion do the ranges in the table support?",
+      "updated": "2026-12-23",
+      "prompt": "In `backward`, somebody types `=` in place of `+=` in the line of the L2 penalty, as shown. The layer has an L2 strength of 0.001 and no other penalty. What does training do to the weights of this layer?",
       "stimulus": {
-        "kind": "table",
-        "content": "| L2 strength | Training accuracy, percent | Validation accuracy, percent (mean) |\n|---|---|---|\n| 0 | 85 to 98 | 73 to 82 (78.5) |\n| 0.0001 | 95 to 99 | 78 to 88 (84.7) |\n| 0.0005 | 93 to 96 | 81 to 87 (84.4) |\n| 0.001 | 93 to 96 | 81 to 87 (83.5) |\n| 0.01 | 81 to 89 | 76 to 80 (77.3) |"
+        "kind": "code",
+        "language": "python",
+        "content": "self.dweights = np.dot(self.inputs.T, dvalues)\nif self.weight_regularizer_l2 > 0:\n    self.dweights = 2 * self.weight_regularizer_l2 * self.weights\n"
       },
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "0.0001 is the best strength, because its mean is the highest.",
+          "text": "Nothing unusual, because the two gradients are added in the optimiser.",
           "correct": false,
-          "feedback": "Its mean leads by 0.3 points while its range spans 10 points. The spread between seeds is far larger than that lead."
+          "feedback": "The optimiser reads one array, `dweights`. What `backward` does not put there is lost."
         },
         {
           "key": "b",
-          "text": "Strengths from 0.0001 to 0.001 beat no penalty but cannot be ranked among themselves, and 0.01 underfits.",
-          "correct": true,
-          "feedback": "Right: the middle rows overlap, all sit above the first row on average, and the last row loses training accuracy too."
+          "text": "They feel the penalty twice, because the line is executed in every epoch.",
+          "correct": false,
+          "feedback": "The first line writes the array afresh on every call, so nothing accumulates in either version."
         },
         {
           "key": "c",
-          "text": "0.01 is the best strength, because it gives the most reliable result: its range is the narrowest.",
+          "text": "They learn as without a penalty, because the new value is overwritten.",
           "correct": false,
-          "feedback": "A narrow range around a low value is reliably worse. Its validation mean is the lowest of the table and training accuracy has fallen with it."
+          "feedback": "It is the other way round: the penalty line comes later, so it overwrites the data gradient."
         },
         {
           "key": "d",
-          "text": "The penalty makes no difference at any strength, because the range of every row overlaps the range of at least one other row.",
-          "correct": false,
-          "feedback": "Overlapping ranges limit what can be said about neighbours. The middle rows are five to six points above the first on average, and the last row shows a clear loss of fit."
+          "text": "They only get pulled towards zero, because the gradient of the data is lost.",
+          "correct": true,
+          "feedback": "Right: the line replaces the data gradient, so the penalty is all that reaches the weights."
         }
       ],
-      "explanation": "Section 8 reads such a sweep. The three middle strengths have means within about one point and ranges that overlap almost entirely, so five seeds cannot rank them; all three lie above the run without a penalty, and the strongest penalty lowers training accuracy as well, which is underfitting. A choice inside the middle decade needs more seeds or a clearer difference.",
+      "explanation": "Section 5: the first line stores the gradient of the data, and the penalty is added to it. With `=`, the second assignment replaces the first. The loop still runs and the biases still learn, but the weights of this layer hear nothing about the data. A gradient check finds the mistake at once.",
       "hints": [
-        "Compare the difference between neighbouring rows with the width of each row's range.",
-        "Then look at what happens to training accuracy in the last row."
+        "Which value does `dweights` hold after the last line?"
       ]
     },
     {
-      "id": "nn-030-q06",
-      "type": "mcq",
-      "track": "workout",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "5",
-      "est_minutes": 4,
-      "tags": [
-        "class-extension"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The network of the post is to be trained with L2 on the weights of `dense1`, using an optimiser from Part VI, and its loop is to report the loss that is being minimised. Which of the following changes are needed? Select all that apply.",
-      "select": "multiple",
-      "options": [
-        {
-          "key": "a",
-          "text": "`Layer_Dense` stores `weight_regularizer_l2` in its constructor.",
-          "correct": true,
-          "feedback": "Needed: both the penalty method and `backward` read the strength from the layer."
-        },
-        {
-          "key": "b",
-          "text": "`Layer_Dense.backward` adds `2 * self.weight_regularizer_l2 * self.weights` to `dweights`.",
-          "correct": true,
-          "feedback": "Needed: without this term the weights never feel the penalty."
-        },
-        {
-          "key": "c",
-          "text": "`Layer_Dense.backward` adds a penalty term to `dinputs`.",
-          "correct": false,
-          "feedback": "The penalty is a function of the weights only, so its derivative with respect to the layer's inputs is zero."
-        },
-        {
-          "key": "d",
-          "text": "The training loop adds `regularization_loss(dense1)` to the data loss.",
-          "correct": true,
-          "feedback": "Needed for the reported loss to be the quantity that is being minimised."
-        },
-        {
-          "key": "e",
-          "text": "The optimiser's `update_params` subtracts an extra term from the weights.",
-          "correct": false,
-          "feedback": "The extra term is already inside `dweights`, so the optimiser's code stays as it was."
-        }
-      ],
-      "explanation": "Sections 4 and 5: the strength is stored on the layer, `backward` adds $2 \\lambda$ times the weights to `dweights`, and the loop adds `regularization_loss` to the data loss it reports. `dinputs` is unchanged because the penalty does not depend on the layer's inputs, and the optimiser is unchanged because it only reads `dweights` and `dbiases`, which now hold the gradient of the total loss.",
-      "hints": [
-        "List what the penalty depends on, then ask which stored gradients that touches.",
-        "The optimisers read two arrays per layer and nothing else."
-      ]
-    },
-    {
-      "id": "nn-030-q07",
+      "id": "nn-030-q26",
       "type": "mcq",
       "track": "edge",
       "difficulty": 3,
@@ -326,88 +222,88 @@
         "l1"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A central-difference gradient check with $h = 10^{-5}$ in float64 is run on a layer with `weight_regularizer_l1 = 0.01`, with the penalty included in the loss. Every entry passes with a relative error below $10^{-7}$ except one weight, where the stored gradient exceeds the measured slope by exactly 0.01. What is the most likely cause?",
+      "updated": "2026-12-23",
+      "prompt": "A layer has `weight_regularizer_l1 = 0.01`, and no weight is close to zero. A central-difference check in float64, with the penalty in its loss, finds this: at every positive weight, the stored gradient is right. At every negative weight, it is too large by 0.02. What is wrong in `backward`?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The L1 term is missing from `backward`, so the stored gradient is the data gradient alone.",
-          "correct": false,
-          "feedback": "A missing term would leave a gap of 0.01 on every non-zero weight, with the stored gradient too small at positive weights and too large at negative ones. It would not single out one weight."
+          "text": "The L1 term adds $+\\lambda$ everywhere, because the line that turns negative weights to $-1$ is missing.",
+          "correct": true,
+          "feedback": "Right: at a negative weight, the term should be $-0.01$ and is $+0.01$. The difference is 0.02."
         },
         {
           "key": "b",
-          "text": "That weight is exactly zero, where the penalty has a corner.",
-          "correct": true,
-          "feedback": "Right: the symmetric difference sees a slope of 0 at the corner and the class adds $+\\lambda$."
+          "text": "The L1 term is missing altogether, because the test of the strength failed.",
+          "correct": false,
+          "feedback": "Then the gap would be 0.01 in size at every weight, positive or negative."
         },
         {
           "key": "c",
-          "text": "The check ran in float32.",
+          "text": "The L1 term has an extra factor of 2, because it was copied from L2.",
           "correct": false,
-          "feedback": "Float32 arithmetic would raise the error of every entry to around $10^{-3}$ or worse. It would not single out one weight with a gap equal to $\\lambda$."
+          "feedback": "Then the gap would be 0.01 in size, and it would show at positive weights too."
         },
         {
           "key": "d",
-          "text": "The step $h$ is too small, so rounding dominates.",
+          "text": "The L1 term is right, because the check cannot measure a slope at the corner of the V.",
           "correct": false,
-          "feedback": "Rounding produces small irregular gaps on entries with tiny gradients. A gap of exactly $\\lambda$ on one entry has a structural cause."
+          "feedback": "The corner lies at a weight of zero, and no weight is close to it here."
         }
       ],
-      "explanation": "Section 6: at a weight of exactly zero the absolute value has a corner. The central difference compares $|h|$ with $|-h|$ and measures a slope of 0 for the penalty, while the class uses a sign of $+1$ and adds $\\lambda = 0.01$. The gap is exactly $\\lambda$ on that one weight and reports a function without a derivative there, not a wrong formula.",
+      "explanation": "Section 5: the L1 term is $\\lambda$ times the sign of the weight. If all signs count as $+1$, positive weights get the right term. Negative ones get $+0.01$ in place of $-0.01$, which is too large by $2 \\lambda = 0.02$.",
       "hints": [
-        "The size of the gap equals one of the numbers in the prompt.",
-        "Ask at which weight value the L1 penalty has no derivative, and what a symmetric difference measures there."
+        "Write down what the L1 term should be at a negative weight.",
+        "Which wrong value lies 0.02 above it, and is right for positive weights?"
       ]
     },
     {
-      "id": "nn-030-q08",
+      "id": "nn-030-q27",
       "type": "mcq",
       "track": "intuition",
-      "difficulty": 1,
+      "difficulty": 2,
       "outcomes": [
         "o4"
       ],
       "section": "8",
       "est_minutes": 2,
       "tags": [
-        "underfitting",
-        "strength"
+        "sweep",
+        "range"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A network is trained with an L2 strength that is far too large. Which reading is expected?",
+      "updated": "2026-12-23",
+      "prompt": "You sweep L2 over $10^{-5}$, $10^{-4}$, $10^{-3}$ and $10^{-2}$, with five seeds each. The mean validation accuracy rises at every step, by clearly more than the seeds differ. At $10^{-2}$, the training accuracy is still far above the validation accuracy. What do you do next?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Training accuracy stays high and validation accuracy collapses.",
+          "text": "Take $10^{-2}$, because it has the best validation accuracy of all candidates.",
           "correct": false,
-          "feedback": "High training accuracy with poor validation accuracy is overfitting, the sign of a penalty that is too weak."
+          "feedback": "It is the best so far. But it stands at the edge of the sweep, and the trend had not turned yet."
         },
         {
           "key": "b",
-          "text": "Training accuracy and validation accuracy are both low.",
-          "correct": true,
-          "feedback": "Right: the weights are too constrained to fit the training data, and the validation data fare no better."
+          "text": "Take $10^{-3}$, because the largest strength of a sweep usually underfits.",
+          "correct": false,
+          "feedback": "Underfitting shows in a low training accuracy, and here it is still far above that on the validation set."
         },
         {
           "key": "c",
-          "text": "Training diverges, with the loss growing without bound.",
-          "correct": false,
-          "feedback": "A large penalty pulls the weights towards zero. It makes the model too simple; it does not make the loss explode at a normal learning rate."
+          "text": "Try $10^{-1}$ as well, because the best strength may lie beyond the end of the sweep.",
+          "correct": true,
+          "feedback": "Right: the accuracy was still rising at the edge, and nothing points to underfitting yet."
         },
         {
           "key": "d",
-          "text": "Validation accuracy rises above training accuracy by a wide margin.",
+          "text": "Open the test set, because the four candidates have been compared with several seeds.",
           "correct": false,
-          "feedback": "Nothing in a weight penalty favours unseen points over training points. Both suffer from the lost capacity."
+          "feedback": "The test set is for the end, when the choice has been made. The search is not finished."
         }
       ],
-      "explanation": "Section 8: when the penalty outweighs the data loss, the weights are held too small to fit even the training data, so training accuracy falls and validation accuracy falls with it. That is underfitting. In the sweep of the post this happens at $\\lambda = 10^{-2}$.",
+      "explanation": "Section 8: a sweep should show both sides of the useful range. Too high a strength makes training and validation accuracy low. Here neither has happened at $10^{-2}$, so the range has to be extended before anything is chosen.",
       "hints": [
-        "Ask what the optimiser gives up when the penalty term dominates the sum."
+        "Where in the sweep does the best candidate stand, and what would you see if the strength were too high?"
       ]
     },
     {
@@ -425,17 +321,17 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A layer has the weights $\\begin{pmatrix} 1 & -3 \\\\ 0.5 & 2 \\end{pmatrix}$, with `weight_regularizer_l1 = 0.01`, `weight_regularizer_l2 = 0.001`, and both bias strengths at 0. What does `regularization_loss` return for this layer?",
       "answer": {
         "value": 0.07925,
         "tolerance": 0.0002,
         "unit": ""
       },
-      "precision_note": "Closed form of section 4, 0.01 * 6.5 + 0.001 * 14.25; confirmed by calling regularization_loss of snippets/network.py on this layer.",
-      "explanation": "Section 4: the method adds $\\lambda_1 \\sum |w|$ and $\\lambda_2 \\sum w^2$. Here $\\sum |w| = 1 + 3 + 0.5 + 2 = 6.5$ and $\\sum w^2 = 1 + 9 + 0.25 + 4 = 14.25$, so the penalty is $0.01 \\cdot 6.5 + 0.001 \\cdot 14.25 = 0.065 + 0.01425 = 0.07925$.",
+      "precision_note": "Closed form of Section 4, 0.01 * 6.5 + 0.001 * 14.25; confirmed by calling regularization_loss on this layer.",
+      "explanation": "Section 4: the method adds $\\lambda_1 \\sum |w|$ and $\\lambda_2 \\sum w^2$. Here $\\sum |w| = 1 + 3 + 0.5 + 2 = 6.5$ and $\\sum w^2 = 1 + 9 + 0.25 + 4 = 14.25$. So the penalty is $0.01 \\cdot 6.5 + 0.001 \\cdot 14.25 = 0.065 + 0.01425 = 0.07925$.",
       "hints": [
-        "Two sums over the four weights, each multiplied by its own strength.",
+        "You need two sums over the four weights, each multiplied by its own strength.",
         "The sign of a weight matters to neither sum."
       ]
     },
@@ -455,7 +351,7 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A `Layer_Dense` of the post has `weight_regularizer_l1 = 0.01` and `weight_regularizer_l2 = 0.05`. For two of its weights the data gradient, the entry of `np.dot(self.inputs.T, dvalues)`, is 0.3. The first weight is $-2$ and the second is exactly 0. Give the entry of `dweights` that `backward` stores for each.",
       "answer": {
         "parts": [
@@ -473,11 +369,11 @@
           }
         ]
       },
-      "precision_note": "Closed form of section 5; confirmed with Layer_Dense.backward of snippets/network.py on a 1 by 2 layer with these weights and a data gradient of 0.3.",
-      "explanation": "Section 5: `backward` adds $\\lambda_1$ times the sign and $2 \\lambda_2 w$ to the data gradient. For $w = -2$ the sign is $-1$, so the entry is $0.3 - 0.01 + 2 \\cdot 0.05 \\cdot (-2) = 0.09$. For $w = 0$ the class uses a sign of $+1$ and the L2 term vanishes, so the entry is $0.3 + 0.01 = 0.31$.",
+      "precision_note": "Closed form of Section 5; confirmed with Layer_Dense.backward on a 1 by 2 layer with these weights and a data gradient of 0.3.",
+      "explanation": "Section 5: `backward` adds $\\lambda_1$ times the sign and $2 \\lambda_2 w$ to the data gradient. For $w = -2$ the sign is $-1$, so the entry is $0.3 - 0.01 + 2 \\cdot 0.05 \\cdot (-2) = 0.09$. For $w = 0$ the class uses the sign $+1$, and the L2 term is zero, so the entry is $0.3 + 0.01 = 0.31$.",
       "hints": [
-        "Three contributions per entry: the data gradient and one term from each penalty.",
-        "For the second weight, recall how `dL1` is built: it starts as ones and only negative weights are flipped."
+        "Each entry has three parts: the data gradient, and one term from each penalty.",
+        "For the second weight, recall which sign the class uses at exactly zero."
       ]
     },
     {
@@ -495,7 +391,7 @@
         "decay"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "A weight of 2 feels no data gradient. Three plain gradient steps are taken with a learning rate of 0.5 and $\\lambda = 0.1$. Give the weight after the three steps under an L2 penalty, and under an L1 penalty.",
       "answer": {
         "parts": [
@@ -513,100 +409,154 @@
           }
         ]
       },
-      "precision_note": "Closed forms of section 3: 2 * 0.9**3 and 2 - 3 * 0.05; confirmed with plain_steps of snippets/single_weight.py.",
-      "explanation": "Section 3: under L2 each step multiplies the weight by $1 - 2 \\alpha \\lambda = 1 - 2 \\cdot 0.5 \\cdot 0.1 = 0.9$, so three steps give $2 \\cdot 0.9^3 = 1.458$. Under L1 each step subtracts $\\alpha \\lambda = 0.05$, so three steps give $2 - 0.15 = 1.85$.",
+      "precision_note": "Closed forms of Section 3: 2 * 0.9**3 and 2 - 3 * 0.05; confirmed with plain_steps of single_weight.py.",
+      "explanation": "Section 3: under L2, each step multiplies the weight by $1 - 2 \\alpha \\lambda = 1 - 2 \\cdot 0.5 \\cdot 0.1 = 0.9$, so three steps give $2 \\cdot 0.9^3 = 1.458$. Under L1, each step takes off $\\alpha \\lambda = 0.05$, so three steps give $2 - 0.15 = 1.85$.",
       "hints": [
-        "One penalty multiplies the weight by a fixed factor per step, the other subtracts a fixed amount per step.",
+        "One penalty multiplies the weight by a fixed factor at each step. The other takes off a fixed amount.",
         "Work out $2 \\alpha \\lambda$ and $\\alpha \\lambda$ first."
       ]
     },
     {
-      "id": "nn-030-q12",
-      "type": "short",
-      "track": "intuition",
-      "difficulty": 1,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "2",
-      "est_minutes": 1,
-      "tags": [
-        "l2",
-        "gradient"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "In the convention of this series the L2 penalty is $\\lambda \\sum_m w_m^2$. State its partial derivative with respect to one weight $w_m$.",
-      "answer": {
-        "model": "$2 \\lambda w_m$",
-        "accept": [
-          "^(?![\\s\\S]*\\b(?:not|isn't|never)\\s+(?:just\\s+)?(?:\\$|`)?\\s*(?:2|two|twice))[\\s\\S]*(?<![\\d./])(?<![-−+])(?<![-−+]\\s)(?:(?:2|two|twice)\\s*(?:\\*|\\\\cdot|\\\\,|·|x|times)?\\s*(?:\\\\?lambda|λ|lam|(?:self\\.)?weight_regularizer_l2)\\s*(?:\\*|\\\\cdot|\\\\,|·|x|times)?\\s*(?:(?:self\\.)?w(?:eights?)?(?:_m|_\\{m\\})?|the weight)(?![a-z_^²]|\\s*(?:\\^|\\*\\*|squared))|(?:2|two|twice)\\s*(?:\\*|\\\\cdot|\\\\,|·|x|times)?\\s*(?:(?:self\\.)?w(?:eights?)?(?:_m|_\\{m\\})?|the weight)(?![a-z_^²]|\\s*(?:\\^|\\*\\*|squared))\\s*(?:\\*|\\\\cdot|\\\\,|·|x|times)?\\s*(?:\\\\?lambda|λ|lam|(?:self\\.)?weight_regularizer_l2)|(?:\\\\?lambda|λ|lam|(?:self\\.)?weight_regularizer_l2)\\s*(?:\\*|\\\\cdot|\\\\,|·|x|times)?\\s*(?:2|two|twice)\\s*(?:\\*|\\\\cdot|\\\\,|·|x|times)?\\s*(?:(?:self\\.)?w(?:eights?)?(?:_m|_\\{m\\})?|the weight)(?![a-z_^²]|\\s*(?:\\^|\\*\\*|squared)))(?!\\s*/\\s*2)"
-        ]
-      },
-      "explanation": "Section 2: only the term $\\lambda w_m^2$ of the sum contains $w_m$, and the derivative of $w^2$ is $2w$, so the partial derivative is $2 \\lambda w_m$. The factor 2 is kept in this series and not absorbed into $\\lambda$.",
-      "hints": [
-        "Only one term of the sum contains the weight in question; differentiate that term with the power rule."
-      ]
-    },
-    {
-      "id": "nn-030-q13",
-      "type": "short",
-      "track": "intuition",
-      "difficulty": 1,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "4",
-      "est_minutes": 1,
-      "tags": [
-        "loss-class",
-        "attribute"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The combined class `Activation_Softmax_Loss_CategoricalCrossentropy` creates two objects in its constructor and keeps them as attributes. Through which attribute of `loss_activation` does the training loop of the post call `regularization_loss`?",
-      "answer": {
-        "model": "`loss`, as in `loss_activation.loss.regularization_loss(dense1)`.",
-        "accept": [
-          "^(?![\\s\\S]*\\b(?:not|never|isn't)\\s+(?:(?:the|its|through|via|called|named)\\s+)*`?(?:loss_activation\\s*\\.\\s*|self\\s*\\.\\s*|\\.)?loss\\b)(?![\\s\\S]*\\bor\\b)(?![\\s\\S]*loss_activation\\s*\\.\\s*(?:activation|output|dinputs))(?![\\s\\S]*\\bloss`?\\s*(?:,|and|/|&)\\s*`?(?:the\\s+)?activation\\b)(?:[\\s\\S]*(?:loss_activation|self)\\s*\\.\\s*loss\\b(?!_)|\\W*(?:(?:through|via|by|using|it\\s+is|it's|the\\s+attribute\\s+is|attribute:?)\\s+)?(?:the\\s+|its\\s+)?(?:attribute\\s+)?`?\\.?loss`?(?=\\s*(?:$|[.,;:(]|attribute|member|field))|[\\s\\S]*\\b(?:its|the|named|called|attribute)\\s+`?\\.?loss`?(?=\\s*(?:$|[.,;:(]|attribute|member|field)))"
-        ]
-      },
-      "explanation": "Section 4: `regularization_loss` is a method of the `Loss` base class, and the combined class of post 19 keeps a `Loss_CategoricalCrossentropy`, which inherits it, in its attribute `loss`. The loop therefore calls `loss_activation.loss.regularization_loss(dense1)`. The other attribute, `activation`, holds the softmax, which has no such method.",
-      "hints": [
-        "The method was added to a base class. Ask which of the two stored objects inherits from it."
-      ]
-    },
-    {
-      "id": "nn-030-q14",
-      "type": "short",
+      "id": "nn-030-q24",
+      "type": "numeric",
       "track": "workout",
-      "difficulty": 2,
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o2"
+      ],
+      "section": "3",
+      "est_minutes": 6,
+      "tags": [
+        "minimum",
+        "sparsity"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The data would like a single weight to be $a$, and the total loss is $\\frac{1}{2}(w - a)^2$ plus a penalty with $\\lambda = 0.3$. Under L1 the penalty is $\\lambda |w|$, and under L2 it is $\\lambda w^2$. At which $w$ is the total loss smallest? Give both answers for $a = 0.8$, and then for $a = 0.2$.",
+      "answer": {
+        "parts": [
+          {
+            "label": "a = 0.8, L1",
+            "value": 0.5,
+            "tolerance": 0.001,
+            "unit": ""
+          },
+          {
+            "label": "a = 0.8, L2",
+            "value": 0.5,
+            "tolerance": 0.001,
+            "unit": ""
+          },
+          {
+            "label": "a = 0.2, L1",
+            "value": 0.0,
+            "tolerance": 0.001,
+            "unit": ""
+          },
+          {
+            "label": "a = 0.2, L2",
+            "value": 0.125,
+            "tolerance": 0.001,
+            "unit": ""
+          }
+        ]
+      },
+      "precision_note": "Closed forms: a - 0.3 or 0 for L1, a / 1.6 for L2; confirmed on a grid of w with a step of 0.0001.",
+      "explanation": "For L2, set the slope $(w - a) + 2 \\lambda w$ to zero: $w = a / 1.6$, which is 0.5 and 0.125. For L1 and a positive $w$, the slope is $(w - a) + \\lambda$, which is zero at $w = a - 0.3$. For $a = 0.8$ that is 0.5. For $a = 0.2$ it would be negative, so no positive $w$ fits. As in Section 3, $|a| \\le \\lambda$ puts the minimum at exactly 0. The two penalties agree on the large weight and part company on the small one.",
+      "hints": [
+        "Set the derivative of the total loss to zero, separately for each penalty.",
+        "For L1, assume first that $w$ is positive, and check at the end whether it is."
+      ]
+    },
+    {
+      "id": "nn-030-q35",
+      "type": "numeric",
+      "track": "workout",
+      "difficulty": 3,
       "outcomes": [
         "o2"
       ],
       "section": "9",
-      "est_minutes": 2,
+      "est_minutes": 4,
       "tags": [
-        "weight-decay"
+        "weight-decay",
+        "half-life"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "With plain gradient descent at learning rate $\\alpha$ and an L2 penalty $\\lambda \\sum w^2$, one update can be written as: multiply each weight by a factor, then take the ordinary step on the data gradient. State the factor in terms of $\\alpha$ and $\\lambda$.",
+      "updated": "2026-12-23",
+      "prompt": "A weight feels only an L2 penalty, with $\\lambda = 0.001$, and plain gradient steps at a learning rate of 0.5. After how many steps has it fallen to half of its starting value or below for the first time?",
       "answer": {
-        "model": "$1 - 2 \\alpha \\lambda$",
-        "accept": [
-          "^(?![\\s\\S]*\\b(?:not|never|isn't)\\s+(?:\\$|`|\\()?\\s*1\\s*(?:-|−|minus)\\s*(?:2|two))[\\s\\S]*(?<![\\d.])1\\s*(?:-|−|minus)\\s*(?:2|two)\\s*(?:\\*|\\\\cdot|\\\\,|·|times)?\\s*(?:(?:\\\\?alpha|α|a|lr|learning[_ ]rate|\\\\?eta|η)\\s*(?:\\*|\\\\cdot|\\\\,|·|times)?\\s*(?:\\\\?lambda|λ|lam)|(?:\\\\?lambda|λ|lam)\\s*(?:\\*|\\\\cdot|\\\\,|·|times)?\\s*(?:\\\\?alpha|α|a|lr|learning[_ ]rate|\\\\?eta|η))(?![a-z])(?!\\s*(?:\\^|\\*\\*|²|/|squared))(?!\\s*(?:\\*|\\\\cdot|\\\\,|·|times)?\\s*(?:w|n)\\b)"
-        ]
+        "value": 693,
+        "tolerance": 1,
+        "unit": "steps"
       },
-      "explanation": "Section 9: $w \\leftarrow w - \\alpha (\\partial L_{\\text{data}} / \\partial w + 2 \\lambda w) = (1 - 2 \\alpha \\lambda) w - \\alpha \\, \\partial L_{\\text{data}} / \\partial w$. The factor is $1 - 2 \\alpha \\lambda$, slightly below 1, which is why L2 with plain gradient descent is called weight decay.",
+      "precision_note": "Closed form ln(0.5) / ln(0.999) = 692.8, rounded up; confirmed by a loop.",
+      "explanation": "Sections 3 and 9: each step multiplies the weight by $1 - 2 \\cdot 0.5 \\cdot 0.001 = 0.999$. We need $0.999^t \\le 0.5$, so $t \\ge \\ln 0.5 / \\ln 0.999 = 692.8$. The first whole number is 693. The starting value does not matter, because the factor is the same for every weight.",
       "hints": [
-        "Substitute the gradient of the total loss into the update and collect the terms that contain $w$."
+        "By which factor does one step multiply the weight?",
+        "Solve $f^t = 0.5$ for $t$ with a logarithm, and round up."
       ]
     },
     {
-      "id": "nn-030-q15",
-      "type": "match",
+      "id": "nn-030-q28",
+      "type": "short",
       "track": "intuition",
+      "difficulty": 1,
+      "outcomes": [
+        "o1",
+        "o4"
+      ],
+      "section": "2",
+      "est_minutes": 1,
+      "tags": [
+        "convention"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A paper writes its L2 penalty as $\\frac{\\lambda}{2} \\sum w^2$ and uses $\\lambda = 0.002$. Which $\\lambda$ gives the same penalty in the convention of this series?",
+      "answer": {
+        "model": "0.001",
+        "accept": [
+          "^(?![\\s\\S]*\\b(?:not|isn['’]?t|never)\\s+(?:be\\s+)?\\$?(?:0?[.,]0010*|1e-0?3|10\\s*\\^))(?![\\s\\S]*(?<!not )(?<!half of )(?<!instead of )(?<![\\d.,])0?[.,]00[02-9]\\d*\\s*[.!]?\\s*$)[\\s\\S]*(?<![\\d.,])(?:0?[.,]0010*(?!\\d)|1(?:[.,]0+)?\\s*e\\s*[-−]\\s*0?3(?!\\d)|(?:1\\s*(?:\\\\cdot|\\\\times|\\*|x|×|·)\\s*)?(?<!\\d)10\\s*(?:\\^|\\*\\*)\\s*[{(]?\\s*[-−]\\s*3(?!\\d)|10⁻³|1/1000(?!\\d)|one\\s+thousandth)"
+        ]
+      },
+      "explanation": "Section 2: our penalty is $\\lambda \\sum w^2$, without the half. The factor before the sum has to be the same, so our $\\lambda$ is $0.002 / 2 = 0.001$.",
+      "hints": [
+        "Which number stands before the sum in the paper?"
+      ]
+    },
+    {
+      "id": "nn-030-q29",
+      "type": "short",
+      "track": "intuition",
+      "difficulty": 2,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "2",
+      "est_minutes": 2,
+      "tags": [
+        "gradient-size"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Two weights of a layer are 0.3 and 0.7. At which of the two does an L2 penalty pull harder than an L1 penalty with the same $\\lambda$?",
+      "answer": {
+        "model": "At 0.7: there L2 pulls with 1.4 times lambda, and L1 with lambda.",
+        "accept": [
+          "^(?!.*\\b(?:both|neither|none)\\b)(?!.*(?:\\bnot|n['’]t|\\bnever)\\s+(?:at\\s+|the\\s+|for\\s+|be\\s+)*(?:weight\\s+)?(?:0?[.,]7|larger|bigger))(?!.*0?[.,]7\\s*(?:,\\s*)?(?:it\\s+|L2\\s+)?(?:is\\s+|pulls\\s+)?(?:weaker|less))(?:(?:(?!0?[.,]3(?!\\d)).)*?(?:(?<!\\d)0?[.,]7(?!\\d)|seven\\s+tenths|\\b(?:the\\s+)?(?:larger|bigger|higher|large|second)\\b)|.*0?[.,]3[^.;]*\\bL1\\b.*(?<!\\d)0?[.,]7(?!\\d)|.*\\b(?:not|isn['’]t)\\s+(?:at\\s+)?0?[.,]3\\s*,?\\s*(?:but|it\\s+is|it['’]s)\\s+(?:at\\s+)?0?[.,]7(?!\\d)|.*0?[.,]3\\s*(?:is\\s+below|<)\\s*0?[.,]5.*(?<!\\d)0?[.,]7(?!\\d))"
+        ]
+      },
+      "explanation": "Section 2: L1 pulls with $\\lambda$, and L2 with $2 \\lambda |w|$. At 0.3, L2 pulls with $0.6 \\lambda$, which is less than $\\lambda$. At 0.7 it pulls with $1.4 \\lambda$, which is more. The two are equal at $|w| = 0.5$.",
+      "hints": [
+        "Compare $2 \\lambda |w|$ with $\\lambda$ for each of the two weights."
+      ]
+    },
+    {
+      "id": "nn-030-q30",
+      "type": "match",
+      "track": "workout",
       "difficulty": 2,
       "outcomes": [
         "o1",
@@ -615,77 +565,78 @@
       "section": "3",
       "est_minutes": 4,
       "tags": [
-        "formulas"
+        "plain-steps",
+        "sign"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Match each quantity to its expression. $\\lambda$ is the strength, $\\alpha$ the learning rate, and the steps are plain gradient steps on the penalty alone.",
+      "updated": "2026-12-23",
+      "prompt": "A weight gets one plain gradient step, and the penalty is its only gradient. The learning rate is 0.5 and $\\lambda = 0.2$. Match each weight and penalty to the weight after the step. Two results are left over.",
       "left": [
         {
           "key": "a",
-          "text": "The L1 penalty of a layer"
+          "text": "2 under L1"
         },
         {
           "key": "b",
-          "text": "The gradient of the L1 penalty with respect to a non-zero weight $w$"
+          "text": "2 under L2"
         },
         {
           "key": "c",
-          "text": "The gradient of the L2 penalty with respect to a weight $w$"
+          "text": "$-2$ under L1"
         },
         {
           "key": "d",
-          "text": "A positive weight $w$ after one step under L1"
+          "text": "$-0.05$ under L1"
         },
         {
           "key": "e",
-          "text": "A weight $w$ after one step under L2"
+          "text": "$-0.05$ under L2"
         }
       ],
       "right": [
         {
           "key": "p",
-          "text": "$(1 - 2 \\alpha \\lambda) \\, w$"
+          "text": "$-0.04$"
         },
         {
           "key": "q",
-          "text": "$\\lambda \\, \\text{sign}(w)$"
+          "text": "1.6"
         },
         {
           "key": "r",
-          "text": "$w - \\alpha \\lambda$"
+          "text": "$-2.1$"
         },
         {
           "key": "s",
-          "text": "$\\lambda \\sum |w|$"
+          "text": "1.9"
         },
         {
           "key": "t",
-          "text": "$2 \\lambda w$"
+          "text": "0.05"
         },
         {
           "key": "u",
-          "text": "$\\lambda w$"
+          "text": "$-1.9$"
         },
         {
           "key": "v",
-          "text": "$(1 - \\alpha \\lambda) \\, w$"
+          "text": "1.8"
         }
       ],
       "answer": {
         "a": "s",
         "b": "q",
-        "c": "t",
-        "d": "r",
+        "c": "u",
+        "d": "t",
         "e": "p"
       },
-      "explanation": "Sections 2 and 3: the L1 penalty is $\\lambda \\sum |w|$ with gradient $\\lambda \\, \\text{sign}(w)$, so a plain step subtracts $\\alpha \\lambda$ from a positive weight. The L2 penalty is $\\lambda \\sum w^2$ with gradient $2 \\lambda w$, so a plain step turns $w$ into $(1 - 2 \\alpha \\lambda) w$. The two unused expressions are the L2 gradient of the other convention, $\\lambda w$, and a factor that lacks the 2.",
+      "explanation": "Section 3: under L1, the step takes $\\alpha \\lambda = 0.1$ towards zero, so 2 becomes 1.9, and $-2$ becomes $-1.9$. The weight $-0.05$ is closer to zero than one step, so it jumps over to 0.05. Under L2, the factor is $1 - 2 \\alpha \\lambda = 0.8$, which turns 2 into 1.6 and $-0.05$ into $-0.04$.",
       "hints": [
-        "Sort the five quantities into penalties, gradients and results of a step before pairing them."
+        "Work out $\\alpha \\lambda$ and $1 - 2 \\alpha \\lambda$ first, and mind the signs."
       ]
     },
     {
-      "id": "nn-030-q16",
+      "id": "nn-030-q31",
       "type": "order",
       "track": "workout",
       "difficulty": 3,
@@ -693,222 +644,197 @@
         "o1",
         "o2"
       ],
-      "section": "9",
-      "est_minutes": 5,
+      "section": "2",
+      "est_minutes": 4,
       "tags": [
-        "derivation",
-        "weight-decay"
+        "l2",
+        "large-weights"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Put the steps of the derivation that turns L2 regularisation under plain gradient descent into weight decay in their logical order.",
+      "updated": "2026-12-23",
+      "prompt": "Five layers have the same L2 strength and no other penalty. Order them by their penalty, from the lowest to the highest.",
       "items": [
         {
           "key": "a",
-          "text": "Collect the terms that contain $w$: $w \\leftarrow (1 - 2 \\alpha \\lambda) \\, w - \\alpha \\, \\partial L_{\\text{data}} / \\partial w$."
+          "text": "one weight of 3, all others 0"
         },
         {
           "key": "b",
-          "text": "Write the total loss, $L_{\\text{total}} = L_{\\text{data}} + \\lambda \\sum w^2$."
+          "text": "four weights of 1, all others 0"
         },
         {
           "key": "c",
-          "text": "Read the result: every step first shrinks each weight by a fixed factor below 1."
+          "text": "two weights of 2, all others 0"
         },
         {
           "key": "d",
-          "text": "Substitute into the update: $w \\leftarrow w - \\alpha (\\partial L_{\\text{data}} / \\partial w + 2 \\lambda w)$."
+          "text": "ten weights of 0.5"
         },
         {
           "key": "e",
-          "text": "Differentiate with respect to one weight: $\\partial L_{\\text{total}} / \\partial w = \\partial L_{\\text{data}} / \\partial w + 2 \\lambda w$."
+          "text": "a hundred weights of 0.25"
         }
       ],
       "answer": [
+        "d",
         "b",
         "e",
-        "d",
-        "a",
-        "c"
+        "c",
+        "a"
       ],
       "partial_credit": true,
-      "explanation": "Section 9: the derivation starts from the total loss, differentiates it, substitutes the gradient into the update rule, collects the terms in $w$, and only then reads off the factor. Each step uses the result of the one before it, so no other order is a derivation.",
+      "explanation": "By Section 2, only $\\sum w^2$ matters. The sums are $10 \\cdot 0.25 = 2.5$, then $4 \\cdot 1 = 4$, $100 \\cdot 0.0625 = 6.25$, $2 \\cdot 4 = 8$ and $9$. One weight of 3 costs more than a hundred weights of 0.25, although their absolute values add up to 25. L2 presses on the few large ones.",
       "hints": [
-        "The first step states what is being minimised, and the last step is an interpretation, not a calculation.",
-        "A gradient has to exist before it can be substituted into an update."
+        "The strength is the same everywhere, so compare the sums of the squares.",
+        "How much does a weight of 0.25 add to such a sum, and how many of them are there?"
       ]
     },
     {
-      "id": "nn-030-q17",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "5",
-      "est_minutes": 15,
-      "tags": [
-        "implement",
-        "backward"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "The starter is the `Layer_Dense` of post 16 with the four regulariser arguments already stored. Complete `backward` so that `dweights` and `dbiases` hold the gradient of the data loss plus the gradient of every penalty whose strength is above zero: L1 and L2, on the weights and on the biases. `dinputs` and the two existing lines must keep their meaning. The tests use weights and biases that are all non-zero.",
-      "kind": "complete",
-      "language": "python",
-      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons,\n                 weight_regularizer_l1=0.0, weight_regularizer_l2=0.0,\n                 bias_regularizer_l1=0.0, bias_regularizer_l2=0.0):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n        self.weight_regularizer_l1 = weight_regularizer_l1\n        self.weight_regularizer_l2 = weight_regularizer_l2\n        self.bias_regularizer_l1 = bias_regularizer_l1\n        self.bias_regularizer_l2 = bias_regularizer_l2\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        self.dweights = np.dot(self.inputs.T, dvalues)\n        self.dbiases = np.sum(dvalues, axis=0, keepdims=True)\n\n        # TODO: add the gradient of each penalty whose strength is above zero,\n        # for the weights and for the biases.\n\n        self.dinputs = np.dot(dvalues, self.weights.T)\n",
-      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons,\n                 weight_regularizer_l1=0.0, weight_regularizer_l2=0.0,\n                 bias_regularizer_l1=0.0, bias_regularizer_l2=0.0):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n        self.weight_regularizer_l1 = weight_regularizer_l1\n        self.weight_regularizer_l2 = weight_regularizer_l2\n        self.bias_regularizer_l1 = bias_regularizer_l1\n        self.bias_regularizer_l2 = bias_regularizer_l2\n\n    def forward(self, inputs):\n        self.inputs = inputs\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n    def backward(self, dvalues):\n        self.dweights = np.dot(self.inputs.T, dvalues)\n        self.dbiases = np.sum(dvalues, axis=0, keepdims=True)\n\n        if self.weight_regularizer_l1 > 0:\n            dL1 = np.ones_like(self.weights)\n            dL1[self.weights < 0] = -1\n            self.dweights += self.weight_regularizer_l1 * dL1\n        if self.weight_regularizer_l2 > 0:\n            self.dweights += 2 * self.weight_regularizer_l2 * self.weights\n        if self.bias_regularizer_l1 > 0:\n            dL1 = np.ones_like(self.biases)\n            dL1[self.biases < 0] = -1\n            self.dbiases += self.bias_regularizer_l1 * dL1\n        if self.bias_regularizer_l2 > 0:\n            self.dbiases += 2 * self.bias_regularizer_l2 * self.biases\n\n        self.dinputs = np.dot(dvalues, self.weights.T)\n",
-      "tests": "import numpy as np\n\nX = np.array([[1.0, -2.0], [0.5, 3.0], [-1.5, 0.25]])\ndvalues = np.array([[0.2, -0.1, 0.4], [-0.3, 0.5, 0.1], [0.6, 0.2, -0.7]])\nW = np.array([[0.5, -2.0, 1.5], [-0.25, 0.1, -3.0]])      # no weight is zero\nb = np.array([[0.4, -0.6, 2.0]])                           # no bias is zero\ndata_dW = X.T @ dvalues\ndata_db = dvalues.sum(axis=0, keepdims=True)\ndata_dX = dvalues @ W.T\n\n\ndef make(**strengths):\n    np.random.seed(0)\n    layer = Layer_Dense(2, 3, **strengths)\n    layer.weights = W.copy()\n    layer.biases = b.copy()\n    layer.forward(X)\n    layer.backward(dvalues)\n    return layer\n\n\n# With no strength set the class is the class of post 16.\nlayer = make()\nassert np.allclose(layer.dweights, data_dW) and np.allclose(layer.dbiases, data_db), \"defaults must leave the data gradient alone\"\n\n# Each penalty on its own.\nlayer = make(weight_regularizer_l2=0.1)\nassert np.allclose(layer.dweights, data_dW + 2 * 0.1 * W), \"L2 on weights: data gradient plus 2 * lambda * weights\"\nassert np.allclose(layer.dbiases, data_db), \"a weight strength must not touch dbiases\"\n\nlayer = make(weight_regularizer_l1=0.1)\nassert np.allclose(layer.dweights, data_dW + 0.1 * np.where(W < 0, -1.0, 1.0)), \"L1 on weights: data gradient plus lambda * sign\"\n\nlayer = make(bias_regularizer_l2=0.1)\nassert np.allclose(layer.dbiases, data_db + 2 * 0.1 * b), \"L2 on biases: data gradient plus 2 * lambda * biases\"\nassert np.allclose(layer.dweights, data_dW), \"a bias strength must not touch dweights\"\n\nlayer = make(bias_regularizer_l1=0.1)\nassert np.allclose(layer.dbiases, data_db + 0.1 * np.where(b < 0, -1.0, 1.0)), \"L1 on biases: data gradient plus lambda * sign\"\n\n# All four together, and a second backward call on the same object.\nlayer = make(weight_regularizer_l1=0.01, weight_regularizer_l2=0.05, bias_regularizer_l1=0.02, bias_regularizer_l2=0.03)\nwant_dW = data_dW + 0.01 * np.where(W < 0, -1.0, 1.0) + 2 * 0.05 * W\nwant_db = data_db + 0.02 * np.where(b < 0, -1.0, 1.0) + 2 * 0.03 * b\nassert np.allclose(layer.dweights, want_dW) and np.allclose(layer.dbiases, want_db), \"the four terms add\"\nlayer.backward(dvalues)\nassert np.allclose(layer.dweights, want_dW) and np.allclose(layer.dbiases, want_db), \"a second call must give the same gradients, not accumulate\"\n\n# The penalty does not depend on the inputs, and the parameters are not changed by backward.\nassert np.allclose(layer.dinputs, data_dX), \"dinputs gets no penalty term\"\nassert np.array_equal(layer.weights, W) and np.array_equal(layer.biases, b), \"backward must not change the parameters\"\nassert layer.dweights.shape == W.shape and layer.dbiases.shape == b.shape\n\n# A strength that is not above zero adds nothing, as in the class of the post.\nlayer = make(weight_regularizer_l1=-0.1, weight_regularizer_l2=-0.1, bias_regularizer_l1=-0.1, bias_regularizer_l2=-0.1)\nassert np.allclose(layer.dweights, data_dW) and np.allclose(layer.dbiases, data_db), \"a negative strength must add no term\"\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 5: the gradient of a sum is the sum of the gradients, so each penalty adds its own term to the array of the parameter it penalises: $\\lambda$ times the sign for L1 and $2 \\lambda$ times the parameter for L2. The data gradient is assigned first and the penalty terms are added to it within the same call, so nothing accumulates across calls, and `dinputs` is untouched because the penalty does not depend on the inputs.",
-      "hints": [
-        "Each of the four strengths guards one added term, and each term has the shape of the parameter array it belongs to.",
-        "The L1 term needs an array of $+1$ and $-1$ with the shape of the parameter; the L2 term needs the parameter itself and a factor."
-      ]
-    },
-    {
-      "id": "nn-030-q18",
+      "id": "nn-030-q32",
       "type": "long",
-      "track": "intuition",
-      "difficulty": 3,
+      "track": "workout",
+      "difficulty": 4,
       "outcomes": [
+        "o1",
         "o2"
       ],
       "section": "3",
-      "est_minutes": 12,
-      "tags": [
-        "sparsity",
-        "shrinkage"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "Explain, from the size of each penalty's gradient, why L1 is called sparsity-inducing and L2 is said to shrink weights. Then say what plain gradient steps actually leave behind under L1, and why that is not a set of weights equal to zero.",
-      "kind": "explain",
-      "solution": "The gradient of the L1 penalty with respect to a non-zero weight is $\\lambda \\, \\text{sign}(w)$. Its size is $\\lambda$ whatever the size of the weight, so a plain step moves every weight by the same amount, $\\alpha \\lambda$, towards zero. A weight that the data loss barely needs is therefore carried to the neighbourhood of zero in a finite number of steps, however small it already is. That is the sense in which L1 induces sparsity: it removes unneeded weights instead of merely reducing them.\n\nThe gradient of the L2 penalty is $2 \\lambda w$, proportional to the weight. A plain step multiplies the weight by $1 - 2 \\alpha \\lambda$. Large weights lose a lot and small weights lose little, so the weights shrink geometrically and the pull fades as a weight approaches zero. L2 makes weights small without singling any out for removal.\n\nUnder L1 a plain gradient step has the fixed size $\\alpha \\lambda$. Unless the weight is an exact multiple of that size, a step from just above zero lands just below it, and the next step comes back, so the weight oscillates within $\\alpha \\lambda$ of zero. Even a weight that is exactly zero is moved off, because the class uses a sign of $+1$ there. Exact zeros are a property of the minimiser of an L1-penalised loss, which methods that treat the corner explicitly can return; plain gradient steps do not. In the post's runs no weight ended at exactly zero, and sparsity had to be counted with a threshold.",
-      "rubric": [
-        {
-          "criterion": "States that the L1 gradient has constant size $\\lambda$ and the L2 gradient is proportional to the weight",
-          "points": 2
-        },
-        {
-          "criterion": "Concludes that L1 carries small weights to the neighbourhood of zero in finitely many steps, at the same rate as large ones",
-          "points": 2
-        },
-        {
-          "criterion": "Concludes that L2 shrinks weights by a factor per step, so the pull fades and the weight does not arrive at zero",
-          "points": 2
-        },
-        {
-          "criterion": "Explains that a plain L1 step of fixed size $\\alpha \\lambda$ oversteps zero, leaving weights near zero and not equal to it",
-          "points": 2
-        }
-      ],
-      "answer_length": "three short paragraphs",
-      "explanation": "Section 3: the L1 gradient has constant size $\\lambda$, so small weights are pulled to the neighbourhood of zero in finitely many steps, while the L2 gradient $2 \\lambda w$ fades with the weight and only shrinks it geometrically. A plain step of fixed size $\\alpha \\lambda$ oversteps zero, so L1 with gradient steps leaves weights within $\\alpha \\lambda$ of zero and not at zero.",
-      "hints": [
-        "Compare what each gradient does to a weight that is already small.",
-        "For the last part, follow a weight that is closer to zero than one L1 step."
-      ]
-    },
-    {
-      "id": "nn-030-q19",
-      "type": "long",
-      "track": "connect",
-      "difficulty": 4,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "9",
       "est_minutes": 15,
       "tags": [
-        "adam",
-        "weight-decay"
+        "derivation",
+        "sparsity"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "With plain gradient descent, an L2 penalty multiplies each weight by a fixed factor at every step. Using what post 27 says about how Adam turns a gradient into a step, explain why the same L2 term inside the gradient does not act as a fixed-factor decay under Adam. Consider a weight on which the penalty is the only gradient, and say how the size of its step depends on $\\lambda$.",
-      "kind": "connect",
-      "connects": [
-        "nn-027",
-        "nn-022"
-      ],
-      "solution": "1. Plain gradient descent (post 22) subtracts $\\alpha$ times the gradient. With the L2 term the update is $w \\leftarrow (1 - 2 \\alpha \\lambda) w - \\alpha \\, \\partial L_{\\text{data}} / \\partial w$, so each step shrinks the weight by the fixed factor $1 - 2 \\alpha \\lambda$, and a larger $\\lambda$ shrinks it faster.\n2. Adam (post 27) keeps a running mean of the gradient and a running mean of the squared gradient, and its step is the learning rate times the first divided by the square root of the second.\n3. The L2 term $2 \\lambda w$ is part of the gradient that enters both averages. For a weight on which it is the only gradient, the first average is close to $2 \\lambda w$ and the square root of the second is close to $|2 \\lambda w|$, so their ratio is close to the sign of $w$: the factor $2 \\lambda$ cancels.\n4. The step is therefore about the learning rate in size, whatever $\\lambda$ is, as long as the gradient is well above Adam's small constant $\\epsilon$. In the post, a weight of 1 under Adam with a learning rate of 0.001 ends at about 0.9018 after 100 steps for $\\lambda$ of 0.0001, 0.01 and 1 alike, while fixed-factor decay would give 0.99998, 0.998 and 0.819.\n5. When a data gradient is present as well, the penalty is one part of what is normalised, so the shrinkage of a weight depends on the history of its whole gradient and is not a fixed factor per step. That is why L2 in the gradient and weight decay are different methods under Adam, the point made by Loshchilov and Hutter (2019), who apply the decay to the weights directly.",
+      "updated": "2026-12-23",
+      "prompt": "One weight has the total loss $\\frac{1}{2}(w - a)^2 + \\lambda |w| + \\mu w^2$, with $a > 0$, $\\lambda > 0$ and $\\mu \\ge 0$. So it pays both penalties. (a) Find the $w$ at which the loss is smallest, for every $a > 0$. (b) For which $a$ is it exactly zero, and what part does $\\mu$ play in that? (c) Say in one sentence what each penalty does to the weight.",
+      "kind": "derive",
+      "solution": "1. **For $w > 0$**, the slope is $(w - a) + \\lambda + 2 \\mu w$. It is zero at $w^* = (a - \\lambda) / (1 + 2 \\mu)$. This point is positive only if $a > \\lambda$.\n2. **For $w < 0$**, the slope is $(w - a) - \\lambda + 2 \\mu w$. Every term is negative, so the loss falls all the way towards zero. The minimum is never on this side.\n3. **If $a > \\lambda$**, the slope just right of zero is $-a + \\lambda < 0$. The loss goes on falling there, and rises after $w^*$. So the minimum is at $w^* = (a - \\lambda) / (1 + 2 \\mu)$.\n4. **If $a \\le \\lambda$**, the slope for $w > 0$ is $(\\lambda - a) + (1 + 2 \\mu) w > 0$. The loss rises to the right of zero and also to the left, so the minimum is at exactly $w = 0$.\n5. **(b)** It is zero for $a \\le \\lambda$. The strength $\\mu$ does not appear in this condition: the pull of L2 is zero at $w = 0$, so L2 can neither create nor prevent the zero.\n6. **(c)** L1 takes the fixed amount $\\lambda$ off, and removes the weight if less than that is there. L2 divides what remains by the fixed factor $1 + 2 \\mu$.",
       "rubric": [
         {
-          "criterion": "States the fixed factor $1 - 2 \\alpha \\lambda$ for plain gradient descent",
+          "criterion": "Sets up the slope for positive w and solves it for (a - lambda) / (1 + 2 mu)",
+          "points": 2
+        },
+        {
+          "criterion": "Shows that the minimum cannot lie at a negative w",
           "points": 1
         },
         {
-          "criterion": "Describes Adam's step as the learning rate times a ratio of a running mean of the gradient to the root of a running mean of its square",
+          "criterion": "Shows that the minimum is at exactly 0 when a is at most lambda, from the slopes on both sides",
           "points": 2
         },
         {
-          "criterion": "Shows that a constant factor such as $2 \\lambda$ cancels in that ratio when the penalty is the only gradient",
+          "criterion": "States that mu plays no part in the condition, and why",
           "points": 2
         },
         {
-          "criterion": "Concludes that the step is about the learning rate in size and nearly independent of $\\lambda$, so it is not a fixed-factor decay",
-          "points": 2
-        },
-        {
-          "criterion": "Notes that with a data gradient present the shrinkage depends on the whole gradient history",
+          "criterion": "Describes L1 as taking off a fixed amount and L2 as dividing by a fixed factor",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 9: Adam divides the running mean of the gradient by the square root of the running mean of its square, so a gradient that is steadily $2 \\lambda w$ produces a step of about the learning rate, almost independent of $\\lambda$. The decay is then not a multiplication by $1 - 2 \\alpha \\lambda$. The post measures the same end weight, about 0.9018, for strengths of 0.0001, 0.01 and 1.",
+      "explanation": "Section 3 states the result for one penalty at a time. For a positive $w$, the slope of the total loss is $(w - a) + \\lambda + 2 \\mu w$, and it is zero at $(a - \\lambda) / (1 + 2 \\mu)$. This is a solution only if $a > \\lambda$. Otherwise the loss rises on both sides of zero, so the minimum lies at the corner.",
       "hints": [
-        "Write Adam's step as a ratio of two running averages and ask what a constant factor in the gradient does to that ratio.",
-        "Compare with the plain update, where the same constant factor multiplies the step directly."
+        "Treat $w > 0$, $w < 0$ and $w = 0$ separately, because the absolute value has another slope on each side.",
+        "If no point with slope zero exists on either side, look at the sign of the slope on both sides of the corner."
       ]
     },
     {
-      "id": "nn-030-q20",
+      "id": "nn-030-q33",
+      "type": "long",
+      "track": "connect",
+      "difficulty": 4,
+      "outcomes": [
+        "o1",
+        "o3"
+      ],
+      "section": "4",
+      "est_minutes": 15,
+      "tags": [
+        "relu",
+        "rescaling"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A network has a dense layer, a ReLU and a second dense layer. Let $S_1$ be the sum of the squared weights of the first layer, and $S_2$ that of the second. For some $c > 0$, multiply all weights and biases of the first layer by $c$, and divide the weights of the second by $c$. (a) Use the definition of ReLU from post 06 to show that the logits do not change. (b) Only the weights of the first layer carry an L2 penalty. What can this rescaling do to the penalty, and to the data loss? (c) Now both layers carry the same $\\lambda$ on their weights, with $S_1 = 4$ and $S_2 = 64$. Which $c$ makes the penalty smallest, and how large is it then? (d) A colleague concludes from the small weights of the first layer that the network computes a simple function. What do you answer?",
+      "kind": "connect",
+      "connects": [
+        "nn-006"
+      ],
+      "solution": "**(a)** The weighted sums of the first layer become $c z$. For $c > 0$, $\\max(0, c z) = c \\max(0, z)$, so every activation is multiplied by $c$. The second layer has its weights divided by $c$, so each product of weight and activation is as before. Its biases have not changed. The logits are the same for every input.\n\n**(b)** The data loss stays the same, because the logits do. The penalty is $\\lambda c^2 S_1$. With a small $c$, it becomes as small as you like. So the size can move to the second layer, which pays nothing. The penalty still changes how training goes, but it does not limit the function by itself.\n\n**(c)** The penalty is $\\lambda (c^2 S_1 + S_2 / c^2)$. Its derivative with respect to $c^2$ is $\\lambda (S_1 - S_2 / c^4)$, which is zero at $c^4 = S_2 / S_1 = 16$, so $c = 2$. The penalty is then $\\lambda (16 + 16) = 32 \\lambda$, where it was $68 \\lambda$ before. Both layers now cost the same.\n\n**(d)** The size of one layer says little. The same function can be written with small weights in the first layer and large ones in the second. Look at both layers together, and judge the network by its loss and accuracy on held-out data.",
+      "rubric": [
+        {
+          "criterion": "Shows that ReLU passes a positive factor through, and that it cancels in the second layer",
+          "points": 2
+        },
+        {
+          "criterion": "States that the data loss stays the same and that the penalty on one layer can be made as small as you like",
+          "points": 2
+        },
+        {
+          "criterion": "Finds c = 2 and a penalty of 32 lambda",
+          "points": 2
+        },
+        {
+          "criterion": "Answers that the size of one layer does not show how simple the function is",
+          "points": 1
+        }
+      ],
+      "answer_length": "half a page",
+      "explanation": "ReLU passes a positive factor through unchanged, so the factor $c$ in the first layer and $1/c$ in the second cancel. The penalty of Section 4 sees the weights and not the function. With a penalty on one layer only, the network can move its size to the untaxed layer. With both layers taxed, the cheapest split is the balanced one.",
+      "hints": [
+        "What is $\\max(0, c z)$ for $c > 0$?",
+        "For (c), write the penalty as a function of $c^2$ and set its derivative to zero."
+      ]
+    },
+    {
+      "id": "nn-030-q34",
       "type": "long",
       "track": "edge",
       "difficulty": 4,
       "outcomes": [
+        "o2",
         "o4"
       ],
       "section": "8",
       "est_minutes": 15,
       "tags": [
-        "procedure",
-        "seed-spread"
+        "report",
+        "seed-spread",
+        "sparsity"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "A colleague trains the spiral network once without a penalty and once with L2 at $\\lambda = 10^{-3}$, each on one seed, reads test accuracies of 82.3 and 81.0 percent, and concludes that L2 hurts on this problem and should be dropped. Critique the conclusion using what the post measured, and describe a procedure that would support a decision about $\\lambda$.",
+      "updated": "2026-12-23",
+      "prompt": "A report compares penalties on a small ReLU network, with five seeds for each setting. It makes three claims. (1) \"L2 at $10^{-3}$ reaches a mean validation accuracy of 88.1 percent, and L2 at $10^{-4}$ reaches 87.9. The seeds of each setting span about 5 points. So $10^{-3}$ is the better strength.\" (2) \"At the same strength of $10^{-3}$, L1 reaches 85.0 percent. So L2 is the better penalty for this problem.\" (3) \"Under L1, 30 percent of the weights end below 0.001 in size. So 30 percent of the connections have been found unnecessary.\" Assess each claim, and say what you would ask for.",
       "kind": "critique",
-      "solution": "The two numbers are single draws from two distributions that overlap. In the post, test accuracy over five seeds ranged from 73.0 to 82.3 percent without a penalty and from 81.0 to 86.7 percent with L2 at $10^{-3}$. The colleague's pair, 82.3 against 81.0, is the best run of the first range set against the worst of the second: it is a possible outcome and says nothing about which setting is better.\n\nThe comparison that the post's data support is paired: with the same seed, hence the same data and the same initial weights, L2 at $5 \\times 10^{-4}$ raised test accuracy on each of the five seeds, and at $10^{-3}$ the mean was 83.5 percent against 78.5 without a penalty. A difference of 1.3 points between single runs is several times smaller than the spread between seeds.\n\nThere is a second flaw. A decision about a hyperparameter read from the test set spends the test set (post 29): once $\\lambda$ has been chosen by test accuracy, that accuracy is no longer an estimate for unseen data.\n\nA sound procedure: fix a list of seeds; for each candidate strength, including zero, in powers of ten, train on every seed with data and initial weights paired across candidates; read validation accuracy and validation data loss, without the penalty in the loss; compare candidates seed by seed and by their ranges; treat candidates whose difference is smaller than the spread between seeds as tied, and add seeds or keep the simpler choice; watch training accuracy to recognise underfitting at large strengths; and read the test set once, for the chosen strength.",
+      "solution": "**Claim 1 does not follow.** The means differ by 0.2 points, and the seeds of one setting by about 5. Five seeds cannot separate the two strengths. Ask for the runs paired by seed, with the same data and starting weights for both settings, and for more seeds. Until then, treat the two as tied.\n\n**Claim 2 compares two settings, and not two penalties.** The same $\\lambda$ multiplies $\\sum |w|$ in one case and $\\sum w^2$ in the other, so it does not mean the same strength. L1 at $10^{-3}$ may be far too strong or too weak. Ask for a sweep of each penalty on its own, by powers of ten, and compare the best of each on validation data.\n\n**Claim 3 mixes two kinds of weight.** The weights of a dead neuron get no gradient from the data. A penalty wears them away, whatever they were worth. Ask how many of the small weights belong to neurons that still fire. The threshold of 0.001 is a choice as well, and near zero is not zero. To show that connections are unnecessary, set them to zero, and measure the validation accuracy again.\n\nWhen the choice has been made, the test set gives the final number, once.",
       "rubric": [
         {
-          "criterion": "Points out that each number is a single run and that the ranges over seeds of the two settings overlap, so the observed order can arise by chance",
+          "criterion": "Claim 1: compares the 0.2 points with the spread of the seeds, and calls the two tied",
           "points": 2
         },
         {
-          "criterion": "Uses the paired or multi-seed evidence of the post to show that the conclusion is not supported",
+          "criterion": "Claim 2: says that the same lambda is not the same strength, and asks for a separate sweep",
           "points": 2
         },
         {
-          "criterion": "Objects to choosing a hyperparameter on the test set",
+          "criterion": "Claim 3: separates the weights of dead neurons from those of live ones",
+          "points": 2
+        },
+        {
+          "criterion": "Claim 3: says that the threshold is a choice, or asks for a test with these weights removed",
           "points": 1
         },
         {
-          "criterion": "Proposes several seeds per candidate with data and initial weights paired across candidates",
-          "points": 2
-        },
-        {
-          "criterion": "Proposes comparing candidates on validation data, treating differences below the seed spread as ties, and reading the test set once",
-          "points": 2
+          "criterion": "Asks for paired seeds or more seeds, and keeps the test set for the end",
+          "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Sections 7 and 8: the spread between seeds was about nine points without a penalty and about six with it, so two single runs on unpaired seeds can show either order. Paired over five seeds, L2 at $5 \\times 10^{-4}$ raised test accuracy on every seed. A decision needs the same seeds for every candidate, several of them, validation data for the choice and the test set once at the end.",
+      "explanation": "Section 8: strengths that differ by less than the seeds are tied, and L1 and L2 have to be tuned separately. Section 7: weights near zero can belong to dead neurons, where any penalty wears them away. So none of the three claims follows from what the report shows.",
       "hints": [
-        "Compare the difference the colleague saw with the range of each setting over seeds in the post.",
-        "Then ask which data the comparison of candidates should be read on, and how often the test set may be used."
+        "Compare the difference in the first claim with the spread of the seeds.",
+        "Does the same $\\lambda$ mean the same strength under both penalties?",
+        "Which weights go towards zero without having been weighed against the data?"
       ]
     }
   ]

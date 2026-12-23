@@ -1,10 +1,9 @@
-"""Post 30, section 7: the same two networks with 1,000 samples per class instead of 100.
+"""The network without a penalty and with L2 at 5e-4, on ten times as much data.
 
-Ten runs of 10,001 full-batch epochs on 3,000 points: no penalty, then L2 at 5e-4 on dense1,
-for seeds 0 to 4. Everything else is the setup of network.py; the test set is a second draw of
-1,000 samples per class. Losses printed are data losses; the penalty has its own column.
+Both sets have 1,000 samples per class in place of 100. Everything else is as in the short scripts, with
+seeds 0 to 4 for each setting. Compare the gaps of the first table with those of seeds_none.py.
 
-Needs NumPy and the nnfs package. Takes about 15 to 20 minutes, which is why it is under jobs/.
+The ten runs took about 10 to 20 minutes on a laptop CPU.
 """
 import sys
 from pathlib import Path

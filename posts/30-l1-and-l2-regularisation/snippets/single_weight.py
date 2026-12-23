@@ -1,10 +1,11 @@
-"""Post 30, sections 3 and 9: what each penalty does to one weight when no data gradient acts on it.
+"""One weight that only the penalty moves, under plain gradient steps and under Adam.
 
-A Layer_Dense(1, 1) is given an input of zero, so its data gradient is zero and backward stores
-the penalty term alone. Part 1 applies plain gradient steps, weights -= learning_rate * dweights.
-Part 2 hands the same layer to Optimizer_Adam. float64: this file does not call nnfs.init().
+The layer has one weight and an input of zero, so the data gradient is zero, and backward stores the
+penalty term alone. The first part makes plain gradient steps. Look at the sign of the L1 weight from
+step 10 on. The second part hands the same layer to Optimizer_Adam. Compare the three rows of its first
+table: the strengths are far apart, and the final weights are not.
 
-Needs NumPy (network.py imports the nnfs package without calling it). Takes about a second.
+Everything runs in float64 and takes about a second.
 """
 import numpy as np
 

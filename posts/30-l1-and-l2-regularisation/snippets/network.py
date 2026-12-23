@@ -1,13 +1,12 @@
-"""Post 30: the classes with the two penalties, the training loop, and the shared setup.
+"""The dense layer with both penalties, the loss with a regularization_loss method, and the training loop.
 
-Contents: Layer_Dense of post 16 with four regulariser arguments and the extra terms in backward;
-Loss of post 19 with a regularization_loss method; Activation_ReLU, Activation_Softmax,
-Loss_CategoricalCrossentropy, the combined class and Optimizer_Adam (post 27), all unchanged;
-build(), train(), evaluate(), weight_figures() and spread(), which the other scripts import.
+Layer_Dense takes four strengths and adds the gradient of each penalty in backward. The method
+regularization_loss returns the penalty of one layer. The other classes come from posts 16, 19 and 27
+unchanged. build(), train(), evaluate() and spread() are used by the training scripts of this post.
 
-Run on its own, the script prints the gradient table of section 2 and the worked layer of
-sections 4 and 5, in float64 and without training.
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). Takes about a second.
+On its own, this file trains nothing. It prints the gradient of both penalties for six weights, and then
+the penalty and the gradient of one small layer. In the last matrix, look at the zero weight in the top
+right corner: it gets a gradient too. This takes about a second.
 """
 import sys
 
@@ -229,10 +228,9 @@ NEAR_ZERO = 1e-3
 
 
 def build(seed, l1=0.0, l2=0.0, samples=100):
-    """Training data, test data, the four objects and the optimiser. nnfs.init() must have been called.
+    """Training data, test data, the four objects of the network and the optimiser.
 
-    The draws from the global stream, in order: the training points, the test points, the weights
-    of dense1, the weights of dense2. Seed 0 is the seed nnfs.init() itself sets.
+    The draws come in this order: training points, test points, weights of dense1, weights of dense2.
     """
     np.random.seed(seed)
     X, y = spiral_data(samples=samples, classes=3)
@@ -249,10 +247,9 @@ def build(seed, l1=0.0, l2=0.0, samples=100):
 
 
 def train(X, y, dense1, activation1, dense2, loss_activation, optimizer, epochs=10001):
-    """The full-batch loop of Part VI with the penalty added to the reported loss.
+    """The training loop on the full batch, with the penalty added to the reported loss.
 
-    Returns the data loss, the penalty and the accuracy of the last epoch, measured before that
-    epoch's update. Draws no random numbers.
+    Returns the data loss, the penalty and the accuracy of the last epoch, measured before its update.
     """
     for epoch in range(epochs):
         dense1.forward(X)
@@ -318,7 +315,7 @@ def run(seed, l1=0.0, l2=0.0, samples=100):
 def spread(l1=0.0, l2=0.0, samples=100, seeds=None):
     """One row per seed and the ranges. Losses are data losses; the penalty has its own column.
 
-    The seeds are the argument, or else the integers on the command line, or else SEEDS.
+    Below the rows, the ranges and means follow, and the near-zero weights of dead and of live neurons.
     """
     if seeds is None:
         seeds = tuple(int(argument) for argument in sys.argv[1:]) or SEEDS

@@ -41,8 +41,7 @@ for n, label in (("seeds_none", "none"), ("seeds_l2", "L2, $5 \\times 10^{-4}$")
     assert all(int(r["exact"]) == 0 for r in rows)
 assert all(int(r["near"]) == 0 for r in ROWS["seeds_none"])
 assert all(r["near_live"] == 0 for r in ROWS["seeds_l2"])
-assert "Under L2 every near-zero weight belongs to a dead neuron, on all five seeds" in INDEX
-assert "among live neurons L2 leaves no weight below the threshold and L1 leaves 4 to 16" in INDEX
+assert "In the neurons that still fire, L2 leaves no weight near zero, and L1 leaves 4 to 16." in INDEX
 
 DEAD = {n: [r["near_dead"] for r in ROWS[n]] for n in NAMES}
 LIVE = {n: [r["near_live"] for r in ROWS[n]] for n in NAMES}
@@ -57,7 +56,7 @@ def say(n):
 
 
 fig = Figure(
-    "04-near-zero-weights", "Only L1 leaves near-zero weights in neurons that fire",
+    "04-near-zero-weights", "Nearly-zero weights in dead and in live neurons",
     "Two stacked bar charts of the number of the 128 weights of the first layer with |w| below 0.001 after "
     "training, one bar per seed, 0 to 4, on an axis from 0 to 24. Each bar splits into weights of dead neurons, "
     "grey, and of live neurons, in the weight colour. L2 at 5 times 10 to the minus 4, dead and live: "

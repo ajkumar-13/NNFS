@@ -58,7 +58,7 @@ for w, g1, g2 in TABLE:
     md = f"| {w:g} | {float(g1):g} | {float(g2):g} |"
     assert md in INDEX, md
 assert TABLE[2] == ("0.5", "0.01", "0.01")                       # the crossing: equal at |w| = 0.5
-assert "Below $|w| = 0.5$ the L1 gradient is the larger one, and above it the L2 gradient is." in INDEX
+assert "so at $|w| = 0.5$." in INDEX
 
 W = np.round(np.linspace(-1.5, 1.5, 301), 6)
 P1, P2 = LAM * np.abs(W), LAM * W ** 2
@@ -70,7 +70,7 @@ assert np.allclose(G1_NEG, -LAM) and np.allclose(G1_POS, LAM) and G1_ZERO == LAM
 assert np.allclose(G2, 2 * LAM * W)
 assert np.isclose(class_gradient([0.5], l2=LAM)[0], class_gradient([0.5], l1=LAM)[0])
 assert np.isclose(class_gradient([-0.5], l2=LAM)[0], class_gradient([-0.5], l1=LAM)[0])
-assert "a weight of exactly zero receives $+\\lambda$" in INDEX
+assert "Our class gives a weight of exactly zero $+\\lambda$" in INDEX
 
 w, lam = var("w"), var("λ")
 fig = Figure(

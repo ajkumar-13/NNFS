@@ -1,13 +1,12 @@
-"""Post 30, section 6: the penalty gradients checked against central differences, in float64.
+"""The gradients of both penalties, checked against central differences in float64.
 
-The classes are imported from network.py. This file does not call nnfs.init(), so np.dot is
-NumPy's own and every array is float64. The network is the small one of post 21's check (2 inputs,
-3 ReLU neurons, 3 classes, parameters redrawn at scale 1) on the spiral data; both dense layers
-carry penalties on weights and biases. Every one of the 21 parameters is moved by +h and -h with
-h = 1e-5, the loss with its penalty is recomputed, and the slope is compared with the gradient
-the backward pass stored.
+The network has 2 inputs, 3 ReLU neurons and 3 classes, and all four parameter arrays carry penalties.
+Each of the 21 parameters is moved by +h and by -h, and the loss is computed again, with its penalty. The
+slope between the two is compared with the gradient that the backward pass has stored.
 
-Needs NumPy and the nnfs package (spiral_data only). Takes about a second.
+One seed is above the pass mark. Look at its absolute gap before you suspect the formula. The last part
+sets one weight to exactly zero, where the L1 penalty has a corner and no derivative. The script takes
+about a second.
 """
 import numpy as np
 from nnfs.datasets import spiral_data

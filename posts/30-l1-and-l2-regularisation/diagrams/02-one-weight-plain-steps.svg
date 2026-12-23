@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-02-one-weight-plain-steps-title" aria-describedby="nn-02-one-weight-plain-steps-desc">
-<title id="nn-02-one-weight-plain-steps-title">L1 subtracts a fixed step, L2 shrinks by a fixed factor</title>
+<title id="nn-02-one-weight-plain-steps-title">The same weight under each penalty alone</title>
 <desc id="nn-02-one-weight-plain-steps-desc">Two charts of one weight against the step, the weight axis from minus 0.002 to 0.012, under each penalty alone with plain gradient steps, learning rate 0.1 and lambda 0.01, from a start of 0.0105. Left, steps 0 to 20, a mark at every step of L1: L1 falls by 0.001 per step to 0.0005 at step 10, then jumps to minus 0.0005 at step 11, 0.0005 at step 12, and so on, never 0; L2 falls slowly, to 0.010292 at step 10. Right, steps 0 to 1,000: L2 follows 0.0105 times 0.998 to the power t, 0.008595 at step 100 and 0.001418 at step 1,000, both marked; L1 stays in a band from minus 0.0005 to 0.0005 from step 10 on.</desc>
 <style>
   :root {
@@ -142,7 +142,7 @@
 <clipPath id="nn-02-one-weight-plain-steps-clip-2"><rect x="546" y="154" width="260" height="284"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="649">L1 subtracts a fixed step, L2 shrinks by a fixed factor</text>
+<text x="40" y="48" class="t-title" data-w="518">The same weight under each penalty alone</text>
 <text x="40" y="76" class="t-subtitle" data-w="599">One weight from 0.0105, its penalty the only gradient: plain steps, <tspan class="i">α</tspan> = 0.1, <tspan class="i">λ</tspan> = 0.01.</text>
 <text x="40" y="120" class="t-head" data-w="107">Steps 0 to 20</text>
 <g data-grid="skip">
@@ -245,5 +245,5 @@
 <g data-grid="skip">
 <text x="684" y="306.17" class="t-note f-blue-ink" data-w="100">0.0105 · 0.998<tspan class="sub" dy="-6"><tspan class="i">t</tspan></tspan><tspan dy="6">​</tspan></text>
 </g>
-<text x="40" y="504" class="t-note" data-w="666">L1 oversteps 0 on every step after the tenth; L2 is multiplied by 0.998 per step and never reaches 0.</text>
+<text x="40" y="504" class="t-note" data-w="528">Both charts show the same two paths. On the left, every step of L1 has a mark.</text>
 </svg>

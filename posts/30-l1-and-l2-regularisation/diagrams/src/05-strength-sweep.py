@@ -38,12 +38,12 @@ for n, md, _ in SWEEP:
     assert cells in INDEX, cells
     assert f"{sum(TEST[n]) / 5:.2f}" == MEAN[n], n                 # the dot is the printed mean
 MID = [float(MEAN[n]) for n in NAMES[1:4]]
-assert max(MID) - min(MID) <= 1.2 and "The three means lie within 1.2 points of each other" in INDEX
+assert max(MID) - min(MID) <= 1.2 and "Their means lie within 1.2 points" in INDEX
 LIFT = [m - float(MEAN["seeds_none"]) for m in MID]
 assert (f"{min(LIFT):.1f}", f"{max(LIFT):.1f}") == ("5.0", "6.1") and "by 5.0 to 6.1 points in the mean" in INDEX
 below = sum(a < b for a, b in zip(TEST["l2_too_strong"], TEST["seeds_none"]))
-assert below == 4 and "test accuracy is below that of the unpenalised run on four of the five seeds" in INDEX
-assert rng(TRAIN["l2_too_strong"]) == "81.00 to 89.00" and "Training accuracy falls to 81.00 to 89.00 percent" in INDEX
+assert below == 4 and "the test accuracy is below that of the untaxed network on four of the five seeds" in INDEX
+assert rng(TRAIN["l2_too_strong"]) == "81.00 to 89.00" and "The training accuracy falls to between 81.00 and 89.00 percent" in INDEX
 
 lam = var("λ")
 

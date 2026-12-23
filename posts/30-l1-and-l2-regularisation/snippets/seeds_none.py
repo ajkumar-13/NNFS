@@ -1,10 +1,13 @@
-"""Post 30, section 7: five seeds, no penalty: the baseline every other script of this post is compared with.
+"""Five training runs without a penalty, seeds 0 to 4.
 
-One row per seed, measured forward-only after the last update. Both loss columns are data losses
-(cross-entropy alone); the penalty of dense1 is printed in its own column. The last four columns
-describe the 128 weights of dense1.
+Each row is one seed, measured on the finished network.
+All other scripts with several seeds are compared with this one.
+Both loss columns are data losses, and the penalty has a column of its own. The last four columns
+describe the 128 weights of the first layer.
+The summary below the table separates the weights of dead neurons, which output 0 for every training
+point, from those of live ones.
 
-Needs NumPy and the nnfs package. Takes 30 to 50 seconds.
+The five runs take 30 to 50 seconds.
 """
 import nnfs
 

@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-030",
+  "questions": [
+    {
+      "id": "nn-030-q36",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o3"
+      ],
+      "section": "3",
+      "est_minutes": 15,
+      "tags": [
+        "implement",
+        "l1",
+        "exact-zero"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Plain gradient steps on an L1 penalty jump over zero. Write a step that stops there. `l1_step(weights, dweights, learning_rate, strength)` gets the weights and the gradient of the *data* loss alone. First it makes the ordinary step on that gradient. Then it moves every weight towards zero by the learning rate times the strength. A weight that would cross zero in this second move becomes exactly zero. The function returns a new array and leaves its arguments as they are.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "import numpy as np\n\n\ndef l1_step(weights, dweights, learning_rate, strength):\n    \"\"\"Return the new weights: a step on the data gradient, then the L1 pull, which stops at zero.\"\"\"\n    # your code here\n",
+      "solution": "import numpy as np\n\n\ndef l1_step(weights, dweights, learning_rate, strength):\n    \"\"\"Return the new weights: a step on the data gradient, then the L1 pull, which stops at zero.\"\"\"\n    moved = weights - learning_rate * dweights\n    pull = learning_rate * strength\n    # What is left of each size after the pull, and 0 where the pull is larger than the weight.\n    return np.sign(moved) * np.maximum(np.abs(moved) - pull, 0.0)\n",
+      "tests": "import numpy as np\n\nw = np.array([[0.5, -2.0, 0.004], [-0.004, 0.0, 0.01]])\nzero = np.zeros_like(w)\nbefore = w.copy()\n\nout = l1_step(w, zero, 0.1, 0.1)\nassert np.allclose(out, [[0.49, -1.99, 0.0], [0.0, 0.0, 0.0]]), \"each weight moves 0.01 towards zero and stops there\"\nassert out[0, 2] == 0 and out[1, 0] == 0 and out[1, 1] == 0, \"the small weights must be exactly zero\"\nassert np.array_equal(w, before), \"the input array must not be changed\"\nassert out.shape == w.shape\n\ngrad = np.array([[1.0, -1.0, 0.0], [0.0, 0.05, 0.5]])\nassert np.allclose(l1_step(w, grad, 0.1, 0.0), w - 0.1 * grad), \"with a strength of 0, only the data step remains\"\nassert np.allclose(l1_step(w, grad, 0.1, 0.1), [[0.39, -1.89, 0.0], [0.0, 0.0, -0.03]]), \"first the data step, then the pull\"\n\n# A weight without a data gradient reaches zero and stays there.\none = np.array([[0.0105]])\nfor _ in range(12):\n    one = l1_step(one, np.zeros((1, 1)), 0.1, 0.01)\nassert one[0, 0] == 0, \"after twelve steps the weight must be exactly zero\"\n\n# The steps must settle at the minimum of the total loss.\na = np.array([[0.9, 0.1, -0.9]])\nv = np.zeros((1, 3))\nfor _ in range(500):\n    v = l1_step(v, v - a, 0.1, 0.4)\nassert np.allclose(v, [[0.5, 0.0, -0.5]]) and v[0, 1] == 0, \"the steps must settle at the minimum of the total loss\"\nprint(\"all l1_step checks passed\")\n",
+      "expected_output": "all l1_step checks passed\n",
+      "explanation": "Section 3 says that methods with exact zeros treat the corner of the V specially. This is the usual way to do it. The size of each weight is reduced by $\\alpha \\lambda$, and cut off at zero, and the sign is put back. In the last test, the steps settle at the minimum of the total loss, which is exactly zero wherever $|a| \\le \\lambda$.",
+      "hints": [
+        "Treat the size and the sign of a weight separately.",
+        "What should the new size be if the pull is larger than the weight?"
+      ]
+    }
+  ]
+}

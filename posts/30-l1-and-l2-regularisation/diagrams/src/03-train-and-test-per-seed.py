@@ -46,13 +46,10 @@ for n, rise, narrow in (("seeds_l2", "3.33 to 12.67", "3.00 to 5.67"), ("seeds_l
     assert min(up) > 0 and min(down) > 0, n                           # on each of the five seeds
     assert rng(up) == rise and rng(down) == narrow, (n, rng(up), rng(down))
 assert "test accuracy rose by 3.33 to 12.67 points, the gap narrowed by 3.00 to 5.67 points" in INDEX
-assert "Test accuracy rose by 1.00 to 13.67 points and the gap narrowed by 0.67 to 3.33 points" in INDEX
+assert "The test accuracy rose by 1.00 to 13.67 points, and the gap narrowed by 0.67 to 3.33 points" in INDEX
 assert (f"{TRAIN['seeds_none'][0]:.2f}", f"{TRAIN['seeds_l2'][0]:.2f}", f"{TEST['seeds_none'][0]:.2f}",
         f"{TEST['seeds_l2'][0]:.2f}") == ("95.33", "95.33", "78.67", "84.00")
-assert "On seed 0 the figures are 95.33 percent in training with and without the penalty, and 78.67 against 84.00" \
-       in INDEX
 assert all(t1 > t2 for t1, t2 in zip(TRAIN["seeds_l1"], TRAIN["seeds_l2"]))  # L1 kept the higher training accuracy
-assert "because L1 kept the higher training accuracy on all five seeds" in INDEX
 
 STRENGTH = rich("5 × ", sup("10", num(-4), italic=False))
 SET = [("seeds_none", "none", "ink-muted", "circle"), ("seeds_l2", "L2", "blue", "diamond"),

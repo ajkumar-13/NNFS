@@ -1,10 +1,11 @@
-"""Post 30, section 11: three mistakes with the penalty, each measured.
+"""Three mistakes with the penalty, and how each one shows.
 
-The network, the data and the check are those of gradient_check.py (float64, no nnfs.init()),
-with L2 = 0.01 on all four parameter arrays, seed 0. The first two mistakes are subclasses of
-Layer_Dense with one thing wrong in backward; the third is a strength with the wrong sign.
+The first two are subclasses of Layer_Dense with one thing wrong in backward: the penalty term is missing,
+or its factor of 2. Both run without an error, and only the gradient check of gradient_check.py finds them.
+Compare the absolute gaps in brackets: the second mistake leaves half the gap of the first. The third
+mistake is a negative strength, which the class skips without a word.
 
-Needs NumPy and the nnfs package (spiral_data only). Takes about a second.
+The script takes about a second.
 """
 import numpy as np
 
