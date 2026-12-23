@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="nn-01-spiral-data-title" aria-describedby="nn-01-spiral-data-desc">
 <title id="nn-01-spiral-data-title">Three spiral arms that no straight cut separates</title>
-<desc id="nn-01-spiral-data-desc">A scatter plot of all 300 points that spiral_data(samples=100, classes=3) returns after nnfs.init(), the first feature X[:, 0] across and the second X[:, 1] up, both from minus 1 to 1. Class 0 is drawn as blue circles, class 1 as orange squares and class 2 as green triangles, 100 points each, each class an arm that winds out from the origin. The background is split by straight edges into three tinted regions, where a trained Layer_Dense(2, 3) answers each class: blue for class 0, orange for class 1, green for class 2, as the key beside the plot shows. The arms cross every edge: the layer gets 118 of 300 points right, 39.3 percent, against 100 of 300, 33.3 percent, for always giving one answer. A side panel lists X: (300, 2) float32 and y: (300,) uint8.</desc>
+<desc id="nn-01-spiral-data-desc">A scatter plot of all 300 points that spiral_data(samples=100, classes=3) returns after nnfs.init(), the first feature X[:, 0] across and the second X[:, 1] up, both from minus 1 to 1. Class 0 is drawn as blue circles, class 1 as orange squares and class 2 as green triangles, 100 points each, each class an arm that winds out from the origin, and the arms wrap around one another. A side panel lists X: (300, 2) float32 and y: (300,) uint8.</desc>
 <style>
   :root {
     --nn-bg: #FAFAF7;
@@ -132,29 +132,21 @@
   .f-blue-soft { fill: var(--nn-blue-soft); }
   .f-green { fill: var(--nn-green); }
   .f-green-soft { fill: var(--nn-green-soft); }
-  .f-ink { fill: var(--nn-ink); }
   .f-orange { fill: var(--nn-orange); }
   .f-orange-soft { fill: var(--nn-orange-soft); }
   .s-blue-line { stroke: var(--nn-blue-line); }
   .s-green-line { stroke: var(--nn-green-line); }
-  .s-ink-muted { stroke: var(--nn-ink-muted); }
   .s-orange-line { stroke: var(--nn-orange-line); }
   .s-surface { stroke: var(--nn-surface); }
 </style>
 <defs>
 <marker id="nn-01-spiral-data-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
-<clipPath id="nn-01-spiral-data-clip-1"><rect x="104" y="128" width="464" height="464"/></clipPath>
-<clipPath id="nn-01-spiral-data-clip-2"><rect x="96" y="120" width="480" height="480"/></clipPath>
+<clipPath id="nn-01-spiral-data-clip-1"><rect x="96" y="120" width="480" height="480"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title">Three spiral arms that no straight cut separates</text>
 <text x="40" y="76" class="t-subtitle">spiral_data(samples=100, classes=3) after nnfs.init(): all 300 points.</text>
 <g data-grid="skip">
-<g clip-path="url(#nn-01-spiral-data-clip-1)">
-<path d="M284.59,592 L568,592 L568,273.2 L333.4,361.15 Z" class="f-blue-soft"/>
-<path d="M568,273.2 L568,128 L104,128 L104,312.81 L333.4,361.15 Z" class="f-orange-soft"/>
-<path d="M104,592 L284.59,592 L333.4,361.15 L104,312.81 Z" class="f-green-soft"/>
-</g>
 <path d="M104,570.91H568M104,465.45H568M104,360H568M104,254.55H568M104,149.09H568M125.09,128V592M230.55,128V592M336,128V592M441.45,128V592M546.91,128V592" class="gridline"/>
 <text x="96" y="574.91" text-anchor="end" class="t-tick">−1</text>
 <text x="96" y="469.45" text-anchor="end" class="t-tick">−0.5</text>
@@ -167,20 +159,11 @@
 <text x="441.45" y="612" text-anchor="middle" class="t-tick">0.5</text>
 <text x="546.91" y="612" text-anchor="middle" class="t-tick">1</text>
 <path d="M104,128V592H568" class="axis"/>
-<g clip-path="url(#nn-01-spiral-data-clip-2)">
+<g clip-path="url(#nn-01-spiral-data-clip-1)">
 </g>
 </g>
 <text x="104" y="116" class="t-note">X[:, 1], second feature</text>
 <text x="336" y="636" text-anchor="middle" class="t-note">X[:, 0], first feature</text>
-<g data-grid="skip">
-<path d="M568,273.2 L333.4,361.15" class="s-ink-muted w1 nofill"/>
-</g>
-<g data-grid="skip">
-<path d="M333.4,361.15 L284.59,592" class="s-ink-muted w1 nofill"/>
-</g>
-<g data-grid="skip">
-<path d="M104,312.81 L333.4,361.15" class="s-ink-muted w1 nofill"/>
-</g>
 <g data-grid="skip">
 <circle cx="336" cy="360" r="4" class="f-blue s-surface w1"/>
 </g>
@@ -1097,10 +1080,5 @@
 <text x="624" y="328" class="t-head">The arrays</text>
 <text x="624" y="360" class="t-code">X: (300, 2) float32</text>
 <text x="624" y="384" class="t-code">y: (300,) uint8</text>
-<text x="624" y="460" class="t-head">Tints: a trained Layer_Dense(2, 3)</text>
-<text x="624" y="492" class="t-note">Each tint, as in the key, is where</text>
-<text x="624" y="512" class="t-note">the layer answers that class.</text>
-<text x="624" y="560" class="t-value f-ink b">118 of 300 correct, 39.3 percent</text>
-<text x="624" y="588" class="t-note">one fixed answer: 100 of 300, 33.3 percent</text>
-<text x="40" y="684" class="t-note">Straight edges cut every arm into pieces; the layer does only a little better than chance.</text>
+<text x="40" y="684" class="t-note">Each arm turns through a little more than one and a half full turns.</text>
 </svg>

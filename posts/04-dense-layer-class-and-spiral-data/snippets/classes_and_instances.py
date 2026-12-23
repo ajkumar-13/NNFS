@@ -1,5 +1,7 @@
-"""Post 04, section 3: a class, two instances, and what self refers to.
+"""One class, two instances, and what self refers to.
 
+Both dogs come from the same class. Look at the second line of the output: one dog has a new name, and
+the other one keeps its own.
 """
 
 

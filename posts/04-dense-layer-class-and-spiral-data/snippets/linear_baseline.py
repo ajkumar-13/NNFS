@@ -1,10 +1,9 @@
-"""Post 04, section 2.1: how many spiral points can a straight-line model get right?
+"""How many spiral points does a straight-line model get right?
 
-A single Layer_Dense(2, 3) with nothing after it but softmax is a linear classifier. It is
-trained here to convergence with tools that later posts build (softmax in post 06, the loss in
-post 08, the gradient in post 19, the update in post 22). The training loop is not the subject
-of post 04; it is here only to put a number on "hard". A least-squares fit, a second and
-unrelated way to fit a linear model, is the cross-check.
+A single Layer_Dense(2, 3) followed by softmax is a linear classifier. It is trained here until it stops
+improving, with tools that later posts build: the softmax of post 06, the loss of post 08, the gradient of
+post 19 and the update of post 22. You need not follow the loop yet. Look at the number of correct answers,
+which stands still after step 100. A least-squares fit, a second and unrelated method, checks the result.
 """
 import numpy as np
 import nnfs
@@ -47,7 +46,7 @@ for step in range(1001):
     dense.weights = dense.weights - np.dot(X.T, dvalues)
     dense.biases = dense.biases - np.sum(dvalues, axis=0, keepdims=True)
 
-# 2. Least squares: the best straight-line fit to one-hot targets, no training loop.
+# 2. Least squares: a direct fit without a training loop. The targets are one-hot: a 1 for the right class, else 0.
 A = np.c_[X, np.ones(N)]                   # a column of ones gives the fit a bias
 targets = np.eye(3)[y]                     # row i has a 1 in the column of sample i's class
 coefficients = np.linalg.lstsq(A, targets, rcond=None)[0]

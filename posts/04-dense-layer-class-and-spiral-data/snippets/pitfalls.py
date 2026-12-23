@@ -1,6 +1,7 @@
-"""Post 04, section 8: each failure the post warns about, triggered on purpose.
+"""Mistakes with a layer class, made on purpose.
 
-Every block prints the error message or the wrong result that the section quotes.
+Every block prints the error message or the wrong result. Look for the ones without an error message, such
+as the square layer in block 2: nothing stops you there.
 """
 import numpy as np
 import nnfs

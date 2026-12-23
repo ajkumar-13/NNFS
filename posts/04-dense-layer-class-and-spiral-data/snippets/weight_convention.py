@@ -1,6 +1,7 @@
-"""Post 04, section 4: one layer stored in both weight layouts gives the same numbers.
+"""One layer stored in both weight layouts gives the same numbers.
 
-The batch, the weights and the biases are those of the first layer in post 03.
+The batch, the weights and the biases are those of the first layer in post 03. The old layout needs a
+transpose in the forward call, and the new one does not.
 """
 import numpy as np
 

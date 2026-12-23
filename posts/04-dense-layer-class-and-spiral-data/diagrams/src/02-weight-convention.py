@@ -24,7 +24,7 @@ OLD, NEW, Y = s["weights_old"], s["weights_new"], s["output_new"]
 assert OLD.shape == (3, 4) and NEW.shape == (4, 3) and np.array_equal(NEW, OLD.T)
 assert np.array_equal(s["output_old"], Y) and "outputs identical: True" in out.getvalue()
 ROW = [f"{v:g}" for v in Y[0]]
-assert ROW == ["4.8", "1.21", "2.385"]                      # section 4: "whose first row is 4.8, 1.21, 2.385"
+assert ROW == ["4.8", "1.21", "2.385"]                      # section 4, caption: "whose first row is 4.8, 1.21, 2.385"
 
 
 def say(v):

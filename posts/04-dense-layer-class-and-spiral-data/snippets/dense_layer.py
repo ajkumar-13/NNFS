@@ -1,6 +1,7 @@
-"""Post 04, sections 5 and 6: the Layer_Dense class, one layer on the spiral data, then two.
+"""The Layer_Dense class: one layer on the spiral data, then a second one that reads its output.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+The first row of each printed block is zero, because the first point is the origin and the biases are zero.
+Compare the two "largest |entry|" lines: the second layer makes the numbers smaller again.
 """
 import numpy as np
 import nnfs
@@ -27,7 +28,7 @@ dense1.forward(X)
 
 print(dense1.output[:5])
 
-# Shape trace of section 6.1.
+# The shape of every array, and the number of parameters.
 print("X              ", X.shape)
 print("dense1.weights ", dense1.weights.shape)
 print("dense1.biases  ", dense1.biases.shape)

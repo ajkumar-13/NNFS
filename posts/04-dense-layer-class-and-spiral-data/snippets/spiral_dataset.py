@@ -1,6 +1,7 @@
-"""Post 04, section 2: generate the spiral dataset and look at what comes back.
+"""The spiral dataset: generate it and look at what comes back.
 
-Needs NumPy and the nnfs helper package (pip install nnfs).
+X holds one point per row and y holds the class of each row. The rows are sorted by class, so the label
+changes from 0 to 1 between rows 99 and 100.
 """
 import numpy as np
 import nnfs

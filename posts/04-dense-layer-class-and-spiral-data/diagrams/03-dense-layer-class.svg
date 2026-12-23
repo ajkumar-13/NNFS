@@ -141,7 +141,7 @@
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title">One class, two instances, each with its own weights</text>
 <text x="40" y="76" class="t-subtitle">The class of section 5 and the two layers section 6 builds from it on the spiral data.</text>
-<text x="40" y="128" class="t-head">The class: a blueprint</text>
+<text x="40" y="128" class="t-head">The class: one plan</text>
 <rect x="40" y="144" width="880" height="168" rx="8" class="card"/>
 <text x="64" y="176" class="t-code">class Layer_Dense:</text>
 <text x="96" y="200" class="t-code">def __init__(self, n_inputs, n_neurons):</text>

@@ -1,9 +1,32 @@
 # 04 - The Dense layer class and spiral data
 
-> **TL;DR.** Hand-writing `np.dot` calls for every layer is tractable for two layers and unmaintainable for fifty. This post packages the forward pass into a reusable `Layer_Dense` class, switches the weight matrix to one column per neuron so that the transpose leaves the forward call, and introduces the spiral dataset, a deliberately non-linear three-class benchmark that the series works on up to [post 31](nn-031).
+> **TL;DR.** Our layers have been loose arrays so far, and loose arrays get lost. In this post we pack a layer into a small class of six lines, `Layer_Dense`, and meet the data that the series works on up to [post 31](nn-031): three spiral arms that defeat every straight line. On the way we ask what a harmless-looking 0.01 in the code is for. The answer depends on how many layers you stack.
+
+![Scatter plot of all 300 spiral points, first feature across and second feature up, both from minus 1 to 1. Class 0 is drawn as blue circles, class 1 as orange squares and class 2 as green triangles, 100 points each. Each class is one arm that winds out from the origin, and the three arms wrap around one another. A side panel gives the arrays: X, shape (300, 2), float32, and y, shape (300,), uint8.](diagrams/01-spiral-data.svg)
+
+*The spiral data: 300 points in the plane, in three classes. A network gets the two coordinates of a point and has to name its class.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **A class keeps a layer's numbers together.** Each `Layer_Dense(n_inputs, n_neurons)` owns its weights, its biases and its last output, and shares them with no other layer.
+- **Weights now have one column per neuron.** Their shape is $(n_\text{inputs}, n_\text{neurons})$, so the forward call is `np.dot(X, W) + b`, without a transpose.
+- **`spiral_data(samples=100, classes=3)` returns two arrays.** `X` has shape $(300, 2)$, one point per row, and `y` has shape $(300,)$, one class label per row.
+- **Straight lines fail on it.** A fitted straight-line model gets 118 of the 300 points right. Always giving the same answer gets 100.
+- **The weight scale compounds with depth.** Through six layers of 64 neurons, unscaled weights took the spread of the outputs to 21,510. With the factor 0.01 it fell to $2.2 \times 10^{-8}$.
+- **The scale that keeps the spread level depends on the width.** For 64 inputs per neuron it is $1/\sqrt{64} = 0.125$.
+
+**Have ten minutes?** Read [Section 5](#5-the-layer_dense-class) for the class and its scale, and [Section 2.1](#21-how-well-does-a-fitted-straight-line-model-do) for the reason why the data are hard.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 03 - Stacking layers and the forward pass](nn-003).
-> **Safe to skip?** Skip it if the reader can already write `Layer_Dense` with its `(n_inputs, n_neurons)` weights from memory, knows the shapes that `spiral_data(samples=100, classes=3)` returns, and can say why a linear model fails on that data.
+>
+> **Safe to skip?** Yes, if you can write `Layer_Dense` with its `(n_inputs, n_neurons)` weights from memory, know the shapes that `spiral_data(samples=100, classes=3)` returns, and can say why a linear model fails on that data.
 >
 > **After reading, you will be able to:**
 >
@@ -13,32 +36,28 @@
 > - Convert a layer between the two weight-matrix conventions and name the one the series uses from this post on.
 > - Trace the shape of every array as a batch passes through one or two Layer_Dense instances.
 
-![Scatter of all 300 spiral points, class 0 as blue circles, class 1 as orange squares and class 2 as green triangles, each class an arm winding out from the origin, over three straight-edged regions, each tinted in the colour of the class a trained Layer_Dense(2, 3) answers there. Every arm crosses the edges, and the layer gets 118 of 300 points right, 39.3 percent, against 100 of 300 for one fixed answer.](diagrams/01-spiral-data.svg)
-
-*The series' standard benchmark, all 300 points that `spiral_data(samples=100, classes=3)` returns. The tints are the regions of the straight-line model of [section 2.1](#21-how-well-does-a-fitted-straight-line-model-do); the rest of the series builds a network whose boundary bends around the arms.*
-
 ---
 
 ## 1. The question: how is a layer packaged, and what is it pointed at?
 
-Up to now the forward pass has been hand-coded for each layer. That worked for a two-layer demo. It would not survive a fifty-layer network or any experiment that re-arranges layers across runs. The same code repeated five times is a smell; repeated fifty times is a bug factory.
+A small workshop builds bicycles, all from one plan. The plan hangs on the wall, and nobody can ride it. Every bicycle that leaves the bench gets a card of its own: the height of the saddle, the pressure in the tyres, the day the chain was changed. If you raise the saddle of one bicycle, its card changes. The others never hear about it.
 
-Two additions make the rest of the series possible:
+In [post 03](nn-003) we worked without cards. The weights and biases of both layers lay side by side in the script, and only their names told us what belonged together. With two layers that is fine. With fifty, we would sooner or later add the biases of one layer to the output of another.
 
-1. **A `Layer_Dense` class.** One object per layer, holding its own weights and biases. The forward pass becomes a single method call. The class is the smallest possible mirror of what every production framework calls a module or a layer: PyTorch's `nn.Module`, Keras's `Layer`, Flax's `nn.Module`, whose dense layers are `nn.Linear`, `Dense` and `nn.Dense`. The pattern travels.
-2. **A standard dataset to point the network at.** The spiral dataset is hard enough to require a real network and small enough to train on a laptop in seconds. Its generator comes from the neural-network case study in the Stanford CS231n course notes, and the `nnfs` helper package that accompanies the book of Kinsley and Kukieła (2020) ships a version of it as `spiral_data`. This post generates it; [post 06](nn-006) passes it through the first activation functions, and the training loop that learns it is written in [post 22](nn-022).
+So we draw a plan, a Python **class** named `Layer_Dense`, and build every layer from it. Two plain functions, one to create the arrays and one for the forward pass, would do for a single layer. A class is better for two reasons:
 
-Together they are the smallest amount of scaffolding needed before training can begin.
+- **The numbers need a home.** Each layer carries its own weights and biases, as each bicycle has its card.
+- **More numbers are coming.** For training, every layer also has to store its gradients, the numbers that say how the error changes with each weight and bias. Without a class, we would hand them from function to function.
 
-Two plain functions, one that creates the arrays and one that runs the forward pass, would also work for a single layer. A class is preferred for two reasons. First, the layer's state (its weights and biases) needs a home that travels with the layer; a class instance is the natural one. Second, when the backward pass arrives, every layer will need to store its own gradients too. Without a class, those gradients would have to be threaded through every function call.
+The large frameworks do the same. PyTorch's `nn.Linear`, Keras's `Dense` and Flax's `nn.Dense` are all dense layers written as classes.
 
----
+A finished bicycle also needs a road, and a straight one proves little. We want data that a simple model cannot handle, and that a laptop can learn in seconds. So this post has two questions: **how do we package a layer, and what do we point it at?** We take the road first.
 
 ## 2. The spiral dataset
 
-A glance at the hero figure explains the problem: three intertwined spiral arms, each one a different class. No straight line separates any pair of classes. Each arm starts at the origin, ends at distance 1 from it, and turns through about 10 radians on the way, a little more than one and a half full turns, so the three arms wrap around one another.
+The figure at the top shows our road. Three arms wind outwards from the origin, and each is a class of its own. On its way to distance 1, an arm turns through about 10 radians, a little more than one and a half full turns. A bit of random noise shakes the points off the perfect curve.
 
-In code, the dataset comes from the `nnfs` helper package, which exists for exactly this purpose:
+The generator comes from the course notes of Stanford's CS231n. The `nnfs` package, which accompanies the book of Kinsley and Kukieła (2020), ships a version of it:
 
 ```python
 import numpy as np
@@ -48,16 +67,9 @@ from nnfs.datasets import spiral_data
 nnfs.init()                                 # seed 0, float32 arrays, a patched np.dot
 
 X, y = spiral_data(samples=100, classes=3)
-# X.shape = (300, 2)   : 100 samples per class, 3 classes, two coordinates per sample
-# y.shape = (300,)     : class label (0, 1, or 2) for each row
-
-print("X:", X.shape, X.dtype)
-print("y:", y.shape, y.dtype)
-print("samples per class:", np.bincount(y))
-print("first three rows of X:")
-print(X[:3])
-print("labels of rows 98 to 101:", y[98:102])
 ```
+
+[`spiral_dataset.py`](codebox) then prints what came back:
 
 ```text
 X: (300, 2) float32
@@ -70,36 +82,76 @@ first three rows of X:
 labels of rows 98 to 101: [0 0 1 1]
 ```
 
-`X` is a `(300, 2)` matrix: each row is a single 2-D point in the plane. `y` is a 1-D array of class labels, one per row. Each row of `X` is one **sample** (one example) and each column is one **feature** (one input dimension), so the spiral data has 300 samples and 2 features. The pair `(X, y)` is the universal supervised-learning format: inputs and the labels they should predict.
+Each row of `X` is one **sample**, here a point, and each column is one **feature**, here a coordinate. `y` holds one **label** per row, the class 0, 1 or 2. Inputs together with the answers that they should lead to are the usual format of **supervised learning**.
 
-The rows are ordered by class: rows 0 to 99 belong to class 0, rows 100 to 199 to class 1, and rows 200 to 299 to class 2. Within a class the points run outwards along the arm, so the first row of every class is the origin itself. The arguments set the size and nothing else. `X` always has `samples * classes` rows and 2 columns: `samples=100, classes=5` gives the shape `(500, 2)`, and `samples=1000, classes=3` gives `(3000, 2)`.
+The rows are sorted. Rows 0 to 99 are class 0, rows 100 to 199 class 1, and rows 200 to 299 class 2. Within a class the points run outwards, so the first row of each class is the origin itself. `X` always has `samples * classes` rows and 2 columns.
 
-`nnfs.init()` does three things. It seeds NumPy's random generator with 0, so every run draws the same numbers. It wraps `np.zeros`, `np.random.randn` and `np.eye` so that they return `float32` arrays, the default precision of deep-learning frameworks, in place of NumPy's `float64`. And it replaces `np.dot` with a version that computes in `float64` and returns `float32`, which the package does to keep results consistent from one machine to the next. Arrays made in any other way, with `np.array` or `np.ones` for instance, stay `float64`.
+`nnfs.init()` does three things, so that you get the same numbers as we do:
+
+- It sets the seed of NumPy's random generator to 0, so every run draws the same numbers.
+- It makes `np.zeros`, `np.random.randn` and `np.eye` return `float32`, the usual precision in deep learning, in place of NumPy's `float64`. Arrays made in other ways, for example with `np.array` or `np.ones`, stay `float64`.
+- It replaces `np.dot` with a version that computes in `float64` and returns `float32`, to keep results consistent from one machine to the next.
+
+> **Watch out.** Call `nnfs.init()` at the top, before you create any array. If you add it to an older script, `np.dot` on plain lists, as in [post 01](nn-001), stops working: the new `np.dot` answers with `AttributeError: 'list' object has no attribute 'astype'`, and `np.array` around each list cures that. If you leave it out and set the seed yourself, you get `float64` arrays. The layer output of Section 6 then differs from ours by at most $1.6 \times 10^{-9}$.
 
 ### 2.1. How well does a fitted straight-line model do?
 
-A linear classifier for three classes computes three scores, each a weighted sum of the two coordinates plus a bias, and answers with the class whose score is largest. That cuts the plane into at most three regions with straight edges, and no arrangement of straight cuts can follow three arms that wrap around one another. A linear model, no matter how its inputs are weighted, therefore cannot separate the classes, and in practice it does only a little better than chance, which for three equally frequent classes is one in three, 33.3 percent.
+A **linear classifier** for three classes computes three scores. Each is a weighted sum of the two coordinates plus a bias, and the largest score wins. That is one dense layer with 2 inputs and 3 neurons, which we will write `Layer_Dense(2, 3)`. The places where two scores are equal lie on a straight line, so the model cuts the plane into at most three regions with straight edges.
 
-The script [`linear_baseline.py`](codebox) puts a number on it. One `Layer_Dense(2, 3)` followed by softmax is exactly such a linear classifier; trained until it stops improving on the 300 points, it gets 118 of them right, 39.3 percent; the tints of the figure at the top of the post are its three regions. A least-squares fit, an unrelated way of fitting a straight-line model, also gets 118. Always answering the same class gets 100. Both fits minimise a smooth loss and not the number of wrong answers, so 118 is what a fitted linear model scores here, not the most that three straight-edged regions could get right. The script borrows its training loop from later posts (the softmax of [post 06](nn-006), the loss of [post 08](nn-008), the gradient of [post 19](nn-019), the update of [post 22](nn-022)) and nothing else in this post depends on it; it is there to turn "hard" into a number.
+> **Predict first.** We train such a layer on all 300 points until it stops improving, and test it on the same points. Look at the figure at the top. How many does it get right?
+>
+> - **A.** About 270, because three classes need only three regions
+> - **B.** About 120
+> - **C.** About 200, because the outer ends of the arms are far apart
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** It gets 118 of 300, or 39.3 percent. Always giving the same answer gets 100. Each arm goes all the way round the origin, so any slice large enough to hold most of one arm also holds long pieces of the other two. Answer A counts the classes and forgets their shape.
+
+</details>
+
+![The 300 spiral points of the first figure over three tinted regions with straight edges, one for each class that a trained Layer_Dense(2, 3) answers there. Every arm passes through all three regions. The layer gets 118 of 300 points right, 39.3 percent, against 100 of 300, 33.3 percent, for one fixed answer.](diagrams/05-straight-line-regions.svg)
+
+*The best that training found for the straight-line model. Each region holds points of all three classes.*
+
+After step 100 of the training, the score no longer changes. A quite different method, a least-squares fit, which solves for the weights directly instead of training them, also gets 118.
+
+One caveat: both methods minimise a smooth measure of error, and not the number of wrong answers. So 118 is what a *fitted* linear model scores here. Three straight-edged regions, placed by hand, can get more. But no weights and biases can separate the classes, because no straight cut follows an arm that bends around the others. What we need is a network whose boundary can bend. We train one in [post 22](nn-022).
+
+<details>
+<summary>Show the script's output</summary>
+
+[`linear_baseline.py`](codebox) borrows its training loop from later posts: the softmax of [post 06](nn-006), the loss of [post 08](nn-008), the gradient of [post 19](nn-019) and the update of [post 22](nn-022). Nothing else in this post depends on it.
+
+```text
+always answering one class: 100 of 300 correct, 33.3%
+step    0: loss 1.0985, 101 of 300 correct, 33.7%
+step   10: loss 1.0882, 117 of 300 correct, 39.0%
+step  100: loss 1.0830, 118 of 300 correct, 39.3%
+step 1000: loss 1.0830, 118 of 300 correct, 39.3%
+least squares: 118 of 300 correct, 39.3%
+least-squares predictions per class: [100 129  71]
+```
+
+</details>
 
 ### 2.2. Why this dataset and not MNIST
 
-MNIST is the canonical first dataset for deep learning, but for a from-scratch series it gets in the way: each image is 784 features, the training set is 60,000 samples, and the visualisations require a grid of greyscale tiles. The spiral dataset has 2 features and 300 samples, which means the data, and later the boundary a network draws through it, fit on a single chart and can be inspected by eye, as the figure at the top of the post shows. MNIST arrives in the [MNIST from scratch project](nn-p01); for now, two features and three classes are the right scale.
-
----
+MNIST, 60,000 small images of handwritten digits for training, is the classic first dataset. Each image has 784 features, and nobody can draw a chart with 784 axes. The spiral has two, so the data and the boundary that a network draws through them fit on one chart. MNIST gets its turn in the [MNIST project](nn-p01).
 
 ## 3. A short Python OOP refresher
 
-Four terms appear in every Python class and confuse first-time readers consistently.
+Before we draw the plan, here are the four Python words that it uses. OOP stands for object-oriented programming.
 
-| Term | What it is | The Python neural-network code that uses it |
+| Term | What it is | In our code |
 |---|---|---|
-| Class | A blueprint that defines what attributes and methods an object will have. | `class Layer_Dense:` |
-| Instance | A specific object created from the blueprint. Each instance has its own data. | `dense1 = Layer_Dense(2, 3)` |
-| `self` | A name that refers to "this particular instance" inside a method. | `self.weights = ...` |
-| `__init__` | A method that runs automatically when an instance is created. | `def __init__(self, n_inputs, n_neurons): ...` |
+| Class | the plan: which data an object holds, and what it can do | `class Layer_Dense:` |
+| Instance | one object built from the plan, with its own data | `dense1 = Layer_Dense(2, 3)` |
+| `self` | the name, inside the class, for "this particular instance" | `self.weights = ...` |
+| `__init__` | the **constructor**, which runs by itself when an instance is created | `def __init__(self, n_inputs, n_neurons):` |
 
-A short example makes the relationships concrete:
+A function that belongs to a class is a **method**, and data stored on an instance is an **attribute**. The smallest useful example swaps the bicycles for dogs:
 
 ```python
 class Dog:
@@ -114,64 +166,36 @@ a.name = "Rex"          # change one instance
 print(a.name, b.name)   # "Rex Lucy": b is untouched
 ```
 
-`a` and `b` are independent instances. Each has its own `name`. Nothing about `a` leaks into `b`: renaming `a` leaves `b.name` at `"Lucy"`. The same independence will hold for `dense1` and `dense2` once they are layers.
-
-For a deeper Python refresher the standard reference is Ramalho's *Fluent Python* (Ramalho, 2022); for the specific pattern of "module-style" classes in deep learning, the PyTorch `nn.Module` documentation is the canonical source.
-
----
+`a` has a new name, and `b` never hears about it. In the same way, `dense1` and `dense2` will have separate weights. For more, read the chapters on classes in Ramalho's *Fluent Python* (2022).
 
 ## 4. The weight-matrix convention, revisited
 
-Posts 01 to 03 stored weights with one row per neuron: $\mathbf{W}$ of shape $(n_\text{neurons}, n_\text{inputs})$, which [post 03](nn-003) wrote as $(m, n)$ for $m$ neurons of $n$ inputs each. Every batch forward pass needed a transpose: `np.dot(X, W.T) + b`.
+Posts 01 to 03 stored one **row** of weights per neuron, and every batch needed a `.T`. [Post 02](nn-002), in its Section 7, showed the other choice, one **column** per neuron. Our layer class makes that switch, for the rest of the series:
 
-This post switches conventions. From now on, weights are stored with one **column** per neuron: $\mathbf{W}$ of shape $(n_\text{inputs}, n_\text{neurons})$. The transpose disappears, and a layer computes
+| Convention | Shape of $\mathbf{W}$ | Forward pass |
+|---|---|---|
+| Posts 01 to 03 | $(n_\text{neurons}, n_\text{inputs})$, rows are neurons | `np.dot(X, W.T) + b` |
+| `Layer_Dense`, from this post on | $(n_\text{inputs}, n_\text{neurons})$, columns are neurons | `np.dot(X, W) + b` |
+
+A layer now computes
 
 $$\mathbf{Z} = \mathbf{X}\mathbf{W} + \mathbf{b}$$
 
-| Convention | $\mathbf{W}$ shape | Forward pass |
-|---|---|---|
-| Old (posts 01 to 03) | $(n_\text{neurons}, n_\text{inputs})$, rows are neurons | `np.dot(X, W.T) + b` |
-| New ([post 04](index.md) onward) | $(n_\text{inputs}, n_\text{neurons})$, columns are neurons | `np.dot(X, W) + b` |
-
-The arithmetic is identical. The numbers come out the same. Only the layout of `W` in memory and the call site change, and converting a layer from one convention to the other is a single transpose. The script [`weight_convention.py`](codebox) checks this on the first layer of [post 03](nn-003), 3 neurons over 4 inputs, written out in both layouts:
-
-```python
-# Old layout (posts 01 to 03): one ROW per neuron, shape (n_neurons, n_inputs) = (3, 4).
-weights_old = np.array([[ 0.2,   0.8,  -0.5,   1.0 ],
-                        [ 0.5,  -0.91,  0.26, -0.5 ],
-                        [-0.26, -0.27,  0.17,  0.87]])
-output_old = np.dot(inputs, weights_old.T) + biases
-
-# New layout (post 04 onward): one COLUMN per neuron, shape (n_inputs, n_neurons) = (4, 3).
-weights_new = np.array([[ 0.2,   0.5,  -0.26],
-                        [ 0.8,  -0.91, -0.27],
-                        [-0.5,   0.26,  0.17],
-                        [ 1.0,  -0.5,   0.87]])
-output_new = np.dot(inputs, weights_new) + biases
-```
-
-The first row of `weights_old` is the first column of `weights_new`: the same four weights of the same neuron, stored along the other axis. Both calls print the output of [post 03](nn-003), whose first row is 4.8, 1.21, 2.385, and the script ends with `outputs identical: True`. The figure below shades that neuron in both layouts.
+To convert a layer from one layout to the other, transpose its weights once. The script [`weight_convention.py`](codebox) does this for the first layer of [post 03](nn-003). Both calls return the same numbers.
 
 ![Two grids of the same twelve weights from post 03. On the left weights_old, shape (3, 4), a row per neuron, used as np.dot(inputs, weights_old.T) + biases; on the right weights_new, shape (4, 3), a column per neuron, used as np.dot(inputs, weights_new) + biases. Neuron 1's weights 0.20, 0.80, minus 0.50 and 1.00 are shaded as a row on the left and as a column on the right, and an arrow labelled transpose joins the two grids.](diagrams/02-weight-convention.svg)
 
-*One transpose turns either layout into the other, and both calls return the same output, whose first row is 4.8, 1.21, 2.385.*
-
-The new layout is the one the `nnfs` book uses (Kinsley & Kukieła, 2020), and it is the one this series uses in every remaining post. Frameworks are split on the choice: Keras stores the kernel of a `Dense` layer as (inputs, units), the layout adopted here, while PyTorch's `nn.Linear` stores its weight as `(out_features, in_features)`, the layout of posts 01 to 03, and applies the transpose inside its own forward call. Neither is more correct; what matters is knowing which one a given piece of code uses.
+*Neuron 1 is a row on the left and a column on the right. Both calls return the same output, whose first row is 4.8, 1.21, 2.385.*
 
 ### 4.1. Why bother switching
 
-Two reasons, both practical.
+There is no transpose to forget, and `np.dot(X, W) + b` reads like the formula. The price is a new habit: the number of *rows* of $\mathbf{W}$ is now the number of inputs. Neither layout is more correct.
 
-- **No transpose in the call site.** `np.dot(X, W) + b` reads more naturally than `np.dot(X, W.T) + b`, and there is one fewer place for a missing `.T` to break the code.
-- **Weight initialisation matches the call shape.** When the new layer is created, the weights are allocated as `np.random.randn(n_inputs, n_neurons)`. This is the same shape that will be passed to `np.dot`. The two operations stay consistent.
-
-The cost is a one-time mental adjustment: the row count of $\mathbf{W}$ is now the input size, not the neuron count. The bias changes shape at the same time, from the $(n_\text{neurons},)$ array of [post 03](nn-003) to a $(1, n_\text{neurons})$ row; [section 5.1](#51-__init__-allocates-the-state) gives the reason.
-
----
+> **Watch out.** Weights from older code may still be in the old layout. For 3 neurons with 2 inputs, NumPy notices: `shapes (300,2) and (3,2) not aligned: 2 (dim 1) != 3 (dim 0)`. For a layer with as many neurons as inputs it does not, and you get wrong numbers in the right shape, the silent failure of post 02.
 
 ## 5. The `Layer_Dense` class
 
-A **dense layer** is a layer in which every input feeds every neuron, which is what the matrix product of the last three posts computes. The class that implements it has two methods and, counting the `class` line, six lines of code.
+Here is the whole plan:
 
 ```python
 class Layer_Dense:
@@ -185,140 +209,49 @@ class Layer_Dense:
         self.output = np.dot(inputs, self.weights) + self.biases
 ```
 
-The figure below draws the class as a blueprint and, under it, the two instances that [section 6](#6-using-the-class) creates from it.
-
 ![A card with the six lines of the Layer_Dense class, the constructor marked as running once when an instance is made and the forward method as running on every call, joined by dashed lines to two instance cards below. X, shape (300, 2), flows into dense1 = Layer_Dense(2, 3), with weights (2, 3) and biases (1, 3); its output, (300, 3), flows into dense2 = Layer_Dense(3, 3), with weights (3, 3) and biases (1, 3), which gives dense2.output, (300, 3). dense1 holds 9 parameters, 6 weights and 3 biases, and dense2 12, 9 weights and 3 biases.](diagrams/03-dense-layer-class.svg)
 
-*One blueprint, two instances. Each instance owns its own weights, biases and output; the only thing that passes from one to the other is `dense1.output`.*
+*One plan, and the two layers that [Section 6](#6-using-the-class) builds from it. Each has its own weights, biases and output.*
 
-Each line does one thing, and each thing has a reason.
+Here our workshop stops being a good picture. Its bicycles all come in one size, while this plan takes two numbers and builds a layer of any size. And nobody rides a bicycle through another one.
 
 ### 5.1. `__init__` allocates the state
 
-The constructor takes two integers: how many inputs each neuron consumes (`n_inputs`) and how many neurons live in this layer (`n_neurons`). It uses those to allocate the two arrays the layer will own. Choosing their starting values is called **initialisation**.
+The constructor takes the number of inputs per neuron and the number of neurons. From these it creates the two arrays that the layer will own. Choosing their first values is called **initialisation**.
 
-**`self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)`** draws each weight independently from a standard normal distribution and scales the result by 0.01. `np.random.normal(0, 1, (n_inputs, n_neurons))` draws from the same distribution; `randn` is the shorter form, and `normal` is preferred when the distribution's parameters are not 0 and 1. The reason for the scaling is to keep the layer outputs small at the start of training. Pure $\mathcal{N}(0, 1)$ weights are too large once layers are stacked: each layer multiplies the typical size of its input by roughly the weight scale times the square root of the number of inputs per neuron, so the outputs grow exponentially with depth.
+**The weights are small random numbers.** `np.random.randn(n_inputs, n_neurons)` draws each one from the standard normal distribution, with mean 0 and standard deviation 1. The **standard deviation** measures spread: how far the numbers typically lie from their mean. Then each weight is multiplied by 0.01.
 
-The script [`init_scale.py`](codebox) measures this on six stacked layers of 64 neurons fed with the spiral data. With a scale of 1.0 the standard deviation of the outputs is 0.57 after the first layer and 21,510 after the sixth, about 8 times larger per layer ($1.0 \times \sqrt{64} = 8$). With 0.01 the same stack runs the other way, from 0.0057 down to $2.2 \times 10^{-8}$, about 12 times smaller per layer ($0.01 \times \sqrt{64} = 0.08$). A multiplier of 0.01 is therefore a deliberately conservative default: it works for the shallow networks of this series, and in a deep one it fades the signal out instead of blowing it up. The scale that does neither depends on the width of the layer. For 64 inputs per neuron it is $1/\sqrt{64} = 0.125$, and with that scale the script's third column stays between 0.07 and 0.09 through all six layers. Choosing the scale per layer in this way is what Xavier/Glorot initialisation (Glorot & Bengio, 2010) and He initialisation (He et al., 2015) do; they are the subject of [post 33](nn-033), and neither is needed yet.
+Why random? If all weights started equal, with the biases at zero, all neurons of a layer would compute the same output. In a hidden layer they would also receive the same update in training, and so remain copies of one another. Random weights prevent this, which is called **symmetry breaking**.
 
-The figure below plots the three columns of the script's table on a log scale.
+And why 0.01? Let's leave it out and see. We stack six layers of 64 neurons on the spiral data, with nothing between them, and measure the spread of each layer's output.
+
+> **Predict first.** With plain `randn` weights, the outputs of the first layer have a standard deviation of 0.57. What is it after the sixth layer?
+>
+> - **A.** About 0.6, because positive and negative weights cancel out
+> - **B.** About 3.4, six times as much
+> - **C.** About 20,000
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** It is 21,510. From the second layer on, each output is a sum of 64 terms, positive and negative. They do cancel in part, but not completely: such a sum is typically about $\sqrt{64} = 8$ times as large as one term. So every layer multiplies the spread by about 8, and five more layers multiply it by about $8^5$. That predicts about 18,700, close to the measured value. Answer B adds where the layers multiply.
+
+</details>
+
+Here is the rule. **Each layer multiplies the typical size of its input by about the weight scale times the square root of the number of inputs per neuron.** This holds for random weights like ours, with zero biases and no activation in between. For our stack:
+
+- **Scale 1.0:** $1.0 \times \sqrt{64} = 8$. The outputs explode.
+- **Scale 0.01:** $0.01 \times \sqrt{64} = 0.08$. They shrink about 12 times per layer, from 0.0057 after the first to $2.2 \times 10^{-8}$ after the sixth.
+- **Scale 0.125:** $0.125 \times \sqrt{64} = 1$. They keep their size, between 0.07 and 0.09 through all six layers.
 
 ![Line chart on a log scale of the standard deviation of each layer's output through six 64-neuron layers. With scale 1.0 it climbs from 0.5651 to 21,510, times 8.243 per layer; with scale 0.125 it stays between 0.07063 and 0.08204, times 1.030 per layer; with scale 0.01 it falls from 0.005651 to 2.151 times 10 to the minus 8, times 0.082 per layer.](diagrams/04-init-scale.svg)
 
-*Each layer multiplies the spread by about the scale times $\sqrt{64}$, so only $0.125 = 1/\sqrt{64}$ holds it level.*
+*Each step on the vertical axis is a factor of 100. Of the three scales, $0.125 = 1/\sqrt{64}$ holds the spread level.*
 
-**`self.biases = np.zeros((1, n_neurons))`** starts every bias at zero. Asymmetry between neurons comes from the random weights: if every weight started at the same value, all the neurons of a layer would compute the same output and, once training begins, receive the same update, so they would stay copies of one another. Random weights rule that out, which is known as symmetry breaking; adding random biases on top does not help and complicates debugging. The shape is `(1, n_neurons)` and not `(n_neurons,)`. Both work in the forward pass, because NumPy broadcasts the bias across the batch either way ([post 05](nn-005) gives the rule), but the `(1, n_neurons)` shape makes the intent ("this is a row vector that gets added to each row of the output") explicit, which helps when reading the code months later.
+<details>
+<summary>Show the script's output</summary>
 
-### 5.2. `forward` runs the computation
-
-`forward` takes the layer's input (either the original data or the previous layer's output), runs the matrix multiplication, adds the bias, and stores the result on the instance as `self.output`. The method returns nothing. Storing the result on the instance is the convention that every component in this series follows: the next layer reads `dense1.output`, and a script can print or check any intermediate array after the call. The backward pass will need one more stored array, the layer's input, and [post 16](nn-016) adds it.
-
-### 5.3. What `Layer_Dense` is *not*
-
-A boundary section, because the class is intentionally minimal and the next several posts will extend it.
-
-- **It is not non-linear.** There is no activation function in `forward`. Stacking these layers alone produces the same problem as in [post 03](nn-003): a stack of linear layers is itself linear. Activations enter in [post 06](nn-006).
-- **It is not a model.** A trained model is a stack of layers plus a loss plus a training loop. This class is just one layer's forward pass.
-- **It does not train itself.** The weights are random and stay random. Updating them requires gradients (posts 12 to 21) and an optimiser (posts 22 to 27).
-- **It does not yet remember its input.** Calling `forward` overwrites `self.output` and keeps no reference to `inputs`. For the backward pass to work, `self.inputs = inputs` must also be stored; this is added in [post 16](nn-016). It is left out here to keep this version minimal.
-
----
-
-## 6. Using the class
-
-A single layer with spiral data:
-
-```python
-nnfs.init()
-
-X, y = spiral_data(samples=100, classes=3)
-
-dense1 = Layer_Dense(2, 3)   # 2 input features, 3 neurons
-dense1.forward(X)
-
-print(dense1.output[:5])
-```
-
-**Output (deterministic, because `nnfs.init()` fixes the RNG seed):**
-
-```text
-[[ 0.0000000e+00  0.0000000e+00  0.0000000e+00]
- [-1.0475188e-04  1.1395361e-04 -4.7983500e-05]
- [-2.7414842e-04  3.1729150e-04 -8.6921798e-05]
- [-4.2188365e-04  5.2666257e-04 -5.5912682e-05]
- [-5.7707680e-04  7.1401405e-04 -8.9430439e-05]]
-```
-
-The first row is exactly zero: the first sample of class 0 is the origin, a zero input times any weights is zero, and the biases are zero. The other four rows are tiny for two reasons. The weights were multiplied by 0.01, and these four samples are the next points along the arm, all within 0.05 of the origin. Over all 300 rows the largest entry in absolute value is 0.0175, which is the expected scale for a first layer at initialisation: weights near 0.01 times inputs no larger than 1.
-
-### 6.1. Shape trace
-
-| Symbol | Shape | Where it comes from |
-|---|---|---|
-| `X` | $(300, 2)$ | 300 spiral points, 2 features each |
-| `dense1.weights` | $(2, 3)$ | `n_inputs=2`, `n_neurons=3` |
-| `dense1.biases` | $(1, 3)$ | one bias per neuron, row-vector form |
-| `np.dot(X, dense1.weights)` | $(300, 3)$ | $(300, 2) \cdot (2, 3)$ |
-| `dense1.output` | $(300, 3)$ | bias broadcast across all 300 rows |
-
-The layer owns $2 \times 3 = 6$ weights and 3 biases, 9 numbers in all. In general a `Layer_Dense(n_inputs, n_neurons)` has $n_\text{inputs} \cdot n_\text{neurons} + n_\text{neurons}$ parameters, and the size of the batch never enters the count.
-
-### 6.2. Two stacked layers
-
-The script continues with a second layer that reads the output of the first:
-
-```python
-dense2 = Layer_Dense(3, 3)    # 3 inputs (the three outputs of dense1), 3 neurons
-dense2.forward(dense1.output)
-
-print(dense2.output[:5])
-```
-
-```text
-[[0.0000000e+00 0.0000000e+00 0.0000000e+00]
- [1.7565117e-06 1.6089588e-06 6.8606624e-07]
- [4.1309927e-06 3.9028992e-06 1.8521655e-06]
- [5.4186435e-06 5.3859658e-06 2.9643538e-06]
- [7.5680446e-06 7.4703939e-06 4.0358373e-06]]
-```
-
-`dense2` is created with `n_inputs=3` because that is what `dense1` produces. The shape-continuity rule from [post 03](nn-003) is still in force; the class does not relax it. Its output has shape $(300, 3)$, from $(300, 3) \cdot (3, 3)$ plus a $(1, 3)$ bias. The two layers happen to have the same number of neurons here, but nothing requires that: layer widths are hyperparameters, making them all equal is a default and not a rule, and common topologies taper down towards the output. Only the `n_inputs` of each layer is fixed, by the data for the first layer and by the layer before it for every other one.
-
-The two instances do not share weights. `dense1.weights` is a different array, with different random numbers, from `dense2.weights`. Their forward passes do not interfere with one another. This is what object orientation buys: state encapsulated in instances and not smeared across the script. `dense2` owns $3 \times 3 + 3 = 12$ numbers, so the two-layer stack has $9 + 12 = 21$ parameters.
-
-The outputs of the second layer are smaller again, at most 0.00021 in absolute value against 0.0175 for the first: every layer with 0.01-scaled weights shrinks the signal, the effect that [section 5.1](#51-__init__-allocates-the-state) measured on a deeper stack.
-
----
-
-## 7. Make it run: seven short scripts
-
-Every printed block in this post comes from a script in the [code panel](codebox), and so does every number the post reports from a run. Each one runs in under a second on a CPU. Five of them need the `nnfs` package besides NumPy; `weight_convention.py` needs NumPy alone and `classes_and_instances.py` nothing at all.
-
-| Script | Section | What it prints |
-|---|---|---|
-| `spiral_dataset.py` | 2 | the shapes, types and first rows shown in [section 2](#2-the-spiral-dataset), each arm running from distance 0.00 to 1.00, and the shapes `(30, 2)`, `(3000, 2)` and `(500, 2)` for other arguments |
-| `linear_baseline.py` | 2.1 | the block below: 100 of 300 for one fixed answer, 118 of 300 for a trained linear layer and for least squares |
-| `classes_and_instances.py` | 3 | `Buddy Lucy`, then `Rex Lucy` |
-| `weight_convention.py` | 4 | the same $(3, 3)$ output from both layouts, then `outputs identical: True` |
-| `dense_layer.py` | 5 and 6 | the two five-row blocks of [section 6](#6-using-the-class), the shapes of [section 6.1](#61-shape-trace), the parameter counts 9 and 12, and the largest absolute outputs 0.017456729 and 0.00020713627 |
-| `init_scale.py` | 5.1 | the table below |
-| `pitfalls.py` | 8 | every error message and comparison quoted in [section 8](#8-what-can-go-wrong) |
-
-`linear_baseline.py` prints:
-
-```text
-always answering one class: 100 of 300 correct, 33.3%
-step    0: loss 1.0985, 101 of 300 correct, 33.7%
-step   10: loss 1.0882, 117 of 300 correct, 39.0%
-step  100: loss 1.0830, 118 of 300 correct, 39.3%
-step 1000: loss 1.0830, 118 of 300 correct, 39.3%
-least squares: 118 of 300 correct, 39.3%
-least-squares predictions per class: [100 129  71]
-```
-
-Between step 100 and step 1,000 neither the loss, to four decimals, nor the number of correct answers changes: the fit has converged, and more training does not move it past 118. The loss column is explained in [post 08](nn-008).
-
-`init_scale.py` prints:
+[`init_scale.py`](codebox) uses the same random draws for all three columns. With no activation and zero biases, weights that are 100 times as large make the output of layer $L$ larger by a factor of $100^L$. You can see that by comparing the first two columns.
 
 ```text
 standard deviation of each layer's output, 64 neurons per layer
@@ -335,61 +268,188 @@ average change per extra layer (layer 6 over layer 1, fifth root):
   scale 0.125: x 1.030   (scale * sqrt(64) = 1.00)
 ```
 
-The script uses the same random draws for all three columns, so every entry of the middle column is $100^L$ times the entry to its left, where $L$ is the layer number: with no activation and zero biases, multiplying every weight by 100 multiplies the output of layer $L$ by $100^L$.
+</details>
 
----
+So 0.01 is a cautious default. It keeps the outputs small, and it works for the shallow networks of this series. In a deep network it lets the signal fade away, and no error tells you.
 
-## 8. What can go wrong?
+> **Good to know.** Choosing the scale for each layer from its size is the idea of Xavier or Glorot initialisation (Glorot and Bengio, 2010) and He initialisation (He et al., 2015). [Post 33](nn-033) builds both, and shows what a faded signal does to training.
 
-Each failure below is triggered on purpose by [`pitfalls.py`](codebox), which prints the messages quoted here.
+**The biases start at zero.** The random weights already make the neurons different, so random biases would only make debugging harder. The shape is $(1, n_\text{neurons})$, where [post 03](nn-003) used $(n_\text{neurons},)$. NumPy adds either one to every row of the batch, by the rule of [post 05](nn-005). We write the 1 because it says what we mean: a single row.
 
-- **The batch size is passed as `n_inputs`.** `n_inputs` is the number of features, 2 for the spiral data however many samples `X` holds. `Layer_Dense(300, 3)` builds a $(300, 3)$ weight matrix, and the forward pass stops with `ValueError: shapes (300,2) and (300,3) not aligned: 2 (dim 1) != 300 (dim 0)`.
-- **The weights are left in the old layout.** With a $(3, 2)$ matrix, one row per neuron, `np.dot(X, W)` fails loudly: `ValueError: shapes (300,2) and (3,2) not aligned: 2 (dim 1) != 3 (dim 0)`. The dangerous case is a layer with as many neurons as inputs. Both layouts are then $(3, 3)$, no error is raised, and the output has the right shape and the wrong numbers.
-- **The return value of `forward` is used.** The method stores its result and returns `None`, so `result = dense1.forward(X)` followed by `result[:5]` raises `TypeError: 'NoneType' object is not subscriptable`. The output is read from `dense1.output`.
-- **The numbers do not match the ones printed here.** The weights of a layer are the next numbers in the random stream, so they depend on everything drawn before them. In [section 6](#6-using-the-class) `spiral_data` draws 300 numbers first, the noise on each point's angle, and `dense1` receives the six after those; its first weight row is `[-0.01306527  0.01658131 -0.00118164]`. Created before the data, the same layer receives the first six numbers of the stream, and its first row is `[0.01764052 0.00400157 0.00978738]`. Without any seed the weights change on every run. Two instances created in one run always differ, and setting the seed again replays the same weights.
-- **`nnfs.init()` is left out, or added to an older script.** Without it, the same seed gives `float64` arrays. The outputs of [section 6](#6-using-the-class) then agree with the printed ones to within $1.6 \times 10^{-9}$, but they print with one more digit, and the memory footprint doubles. With it, `np.dot` accepts arrays only: the plain Python lists that [post 01](nn-001) handed to `np.dot` now raise `AttributeError: 'list' object has no attribute 'astype'`, and wrapping them in `np.array` is the fix. The call belongs at the top of the script, before any array or layer is created.
-- **The 0.01 scale is carried into a deep network.** Nothing raises an error. The outputs just shrink layer after layer, to a standard deviation of $2.2 \times 10^{-8}$ after six 64-neuron layers in [section 7](#7-make-it-run-seven-short-scripts). [Post 33](nn-033) shows what that does to training and replaces the fixed 0.01 with a scale computed from the layer's width.
+### 5.2. `forward` runs the computation
 
----
+`forward` takes a batch, either the data or the output of the layer before. It multiplies, adds the biases, and stores the result as `self.output`. The activation functions of [post 06](nn-006) will do the same. The next layer reads `dense1.output`, and you can print it at any time.
 
-## 9. Summary
+> **Watch out.** `forward` stores its result and returns nothing. After `result = dense1.forward(X)`, the name `result` holds `None`, and `result[:5]` stops with `TypeError: 'NoneType' object is not subscriptable`. Read `dense1.output` instead.
 
-| Concept | Takeaway |
-|---|---|
-| Spiral data | Three intertwined non-linear classes, 300 samples and 2 features; the series' standard benchmark |
-| Linear baseline | 118 of 300 correct, 39.3 percent, against 33.3 percent for one fixed answer |
-| Class | A blueprint that defines what attributes and methods an object has |
-| Instance | A specific object with its own data, created from a class |
-| `self` | A reference to "this particular instance" inside a method |
-| `__init__` | Runs automatically when an instance is created; allocates weights and biases |
-| `forward` | Runs the dot product, adds the bias, stores the output on `self` |
-| Weight convention | This post switches to $\mathbf{W}$ of shape $(n_\text{inputs}, n_\text{neurons})$; the transpose disappears from the forward call |
-| Parameters | $n_\text{inputs} \cdot n_\text{neurons} + n_\text{neurons}$ per layer: 9 for `Layer_Dense(2, 3)`, 21 for the two-layer stack |
+### 5.3. What `Layer_Dense` is *not*
 
----
+Our plan is a minimal one, and later posts add to it.
+
+- **It is not non-linear.** `forward` has no activation function, so a stack of these layers is still one linear layer, as [post 03](nn-003) showed. On the spiral, two of them can do no better than one. Activations come in [post 06](nn-006).
+- **It is not a model.** A model that learns also needs a loss and a training loop.
+- **It does not train itself.** The weights stay as they were drawn. Changing them takes gradients (posts 12 to 21) and an optimiser (posts 22 to 27).
+- **It does not remember its input.** The backward pass will need it, and [post 16](nn-016) adds the line `self.inputs = inputs`.
+
+## 6. Using the class
+
+Now the first bicycle goes on the road:
+
+```python
+nnfs.init()
+
+X, y = spiral_data(samples=100, classes=3)
+
+dense1 = Layer_Dense(2, 3)   # 2 input features, 3 neurons
+dense1.forward(X)
+
+print(dense1.output[:5])
+```
+
+> **Predict first.** The weights are random, and nothing has been trained. What is the first row of `dense1.output`?
+>
+> - **A.** Three zeros
+> - **B.** Three small random numbers, different from one another
+> - **C.** One small random number, three times
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The first sample is the origin, $(0, 0)$. Zero times any weight is zero, and the biases are zero too. Answer B is right for nearly all other rows. Only the first point of each class is at the origin.
+
+</details>
+
+[`dense_layer.py`](codebox) prints:
+
+```text
+[[ 0.0000000e+00  0.0000000e+00  0.0000000e+00]
+ [-1.0475188e-04  1.1395361e-04 -4.7983500e-05]
+ [-2.7414842e-04  3.1729150e-04 -8.6921798e-05]
+ [-4.2188365e-04  5.2666257e-04 -5.5912682e-05]
+ [-5.7707680e-04  7.1401405e-04 -8.9430439e-05]]
+```
+
+Rows two to five are tiny, because their points lie within 0.05 of the origin and the weights carry the factor 0.01. Over all 300 rows, no entry is larger than 0.0175 in absolute value.
+
+> **Watch out.** A layer takes the next numbers from the random generator, so the order of your lines matters. Here `spiral_data` uses 300 random numbers for its noise, and `dense1` gets the six after them. Its first weight row is `[-0.01306527  0.01658131 -0.00118164]`. If you create the layer before the data, that row is `[0.01764052 0.00400157 0.00978738]`. Both are fine, but only the first reproduces our output. Without a seed, the weights change on every run.
+
+### 6.1. Shape trace
+
+| Symbol | Shape | Where it comes from |
+|---|---|---|
+| `X` | $(300, 2)$ | 300 spiral points, 2 features each |
+| `dense1.weights` | $(2, 3)$ | `n_inputs=2`, `n_neurons=3` |
+| `dense1.biases` | $(1, 3)$ | one bias per neuron, as a row |
+| `dense1.output` | $(300, 3)$ | $(300, 2) \cdot (2, 3)$, with the bias row added to all 300 rows |
+
+The number of parameters is $n_\text{inputs} \cdot n_\text{neurons} + n_\text{neurons}$, here 9. The size of the batch does not appear in it.
+
+> **Find the mistake.** A colleague reasons that 300 points go into the layer, and writes `Layer_Dense(300, 3)`. NumPy objects: `shapes (300,2) and (300,3) not aligned: 2 (dim 1) != 300 (dim 0)`. So the colleague calls `forward(X.T)`. The error is gone, and the output has shape $(2, 3)$. "Fixed," says the colleague. Is it?
+
+<details>
+<summary>Show the mistake</summary>
+
+**`n_inputs` is the number of features, not the number of samples.** The output should have one row per point, and this one has one row per *coordinate*. Each neuron now mixes 300 different points into one number, and a batch of 200 points would no longer fit. The right layer is `Layer_Dense(2, 3)`, however many points there are. NumPy's complaint was correct, and the transpose only silenced it.
+
+</details>
+
+### 6.2. Two stacked layers
+
+The second layer reads what the first one stored:
+
+```python
+dense2 = Layer_Dense(3, 3)    # 3 inputs (the three outputs of dense1), 3 neurons
+dense2.forward(dense1.output)
+```
+
+It has 3 inputs because `dense1` has 3 neurons. That is the rule of [post 03](nn-003), and the class does not change it. The data fix `n_inputs` for the first layer, and the layer before fixes it for every other one. The number of neurons is yours to choose, apart from the last layer, which needs one output per class.
+
+The output has shape $(300, 3)$ again, and no entry is larger than 0.00021 in absolute value, against 0.0175 one layer earlier. The fading of [Section 5.1](#51-__init__-allocates-the-state) has begun. `dense2` owns $3 \times 3 + 3 = 12$ parameters, and the stack $9 + 12 = 21$.
+
+> **Watch out.** Give every place in a stack its own instance. The constructor runs once for each `Layer_Dense(...)` that you write, and that is when the weights are drawn. If you use one instance in two places, both places share one set of weights, and the second call to `forward` overwrites the output of the first. NumPy raises no error.
+
+## 7. Make it run: seven short scripts
+
+Each of these scripts runs in about a second or less on a CPU.
+
+- The data and the straight-line model: [`spiral_dataset.py`](codebox) and [`linear_baseline.py`](codebox).
+- The two dogs: [`classes_and_instances.py`](codebox).
+- The layer: [`weight_convention.py`](codebox), [`dense_layer.py`](codebox) and [`init_scale.py`](codebox).
+- The mistakes of this post, made on purpose, with their error messages: [`pitfalls.py`](codebox).
+
+## Case file: nine layers and a silent needle
+
+The earthquake station below is invented, and so is its code. The rules that you need come from this post.
+
+A station on a hillside records every shake of the ground. Some shakes are earthquakes, some are blasts in the quarry, and some are lorries. A colleague wants a network to tell them apart, and sends you this code for review. `X` holds 800 shakes with 25 measurements each, scaled so that typical values are around 1:
+
+```python
+hidden = [Layer_Dense(25, 25)] * 8      # eight hidden layers
+out = Layer_Dense(25, 3)
+
+values = X
+for layer in hidden:
+    layer.forward(values)
+    values = layer.output
+out.forward(values)
+```
+
+"Nine layers, no errors, and the output is $(800, 3)$," says the note. In Python, `[item] * 8` makes a list that holds the same item eight times.
+
+> **Case question 1.** How many parameters does this network own?
+>
+> - **A.** 5,278
+> - **B.** 5,075
+> - **C.** 728
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** `Layer_Dense(25, 25)` is written once, so the constructor runs once, and one layer stands in the list eight times. It has $25 \times 25 + 25 = 650$ parameters, and the last layer has $25 \times 3 + 3 = 78$. Answer A is what the colleague wanted: $8 \times 650 + 78$. Answer B counts only the weights of that wish.
+
+</details>
+
+> **Case question 2.** The colleague now creates eight separate layers and prints the output. Every number is smaller than a billionth. "The needle is not moving," says the technician, "so the cable must be loose." What do you say?
+>
+> - **A.** The technician is right: with typical inputs around 1, outputs this small mean that no signal arrives
+> - **B.** The cable can be fine: nine layers with this scale make the signal fade that much
+> - **C.** The biases are to blame: they are all zero, and that wipes out the signal
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** Each neuron has 25 inputs, so a layer multiplies the typical size by about $0.01 \times \sqrt{25} = 0.05$. Nine layers give $0.05^9$, about $2 \times 10^{-12}$. Answer A would be a fair guess for one layer, whose outputs would be around 0.05. A dead cable would send zeros, and with zero biases the output would then be exactly 0. As for C, a bias of zero adds nothing and takes nothing away.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+You send the code back with three comments. Create eight separate layers. Replace 0.01 by a scale that fits the width, here about $1/\sqrt{25} = 0.2$. And ask what the eight layers are for: with nothing between them, all nine do the work of a single linear layer. Until activations are added, one `Layer_Dense(25, 3)` can do as much. The cable stays where it is.
+
+</details>
 
 ## Common pitfalls
 
-1. **Reusing the same `Layer_Dense` instance for different roles.** Each layer in a stack should be its own instance. Sharing an instance means sharing weights, which is rarely what is wanted.
-2. **Forgetting that weights are random at creation time.** Two different runs of the script will produce two different sets of weights unless `nnfs.init()` (or `np.random.seed(...)`) is called first.
-3. **Setting `n_inputs` to the batch size by mistake.** `n_inputs` is the feature count, not the sample count. For spiral data, `n_inputs=2` regardless of how many samples are in `X`.
-4. **Storing weights with shape `(n_neurons, n_inputs)` after the switch.** The new convention is `(n_inputs, n_neurons)`. Reversing it raises a shape error for most layers and silently computes the wrong numbers for a square one.
-5. **Calling `forward` and then expecting the return value.** The method writes to `self.output` and returns `None`. Always read `dense1.output`, not `result = dense1.forward(X)`.
+A last look at the traps, each of which you have now met:
 
----
+1. Setting `n_inputs` to the batch size. It is the number of features.
+2. Using one `Layer_Dense` instance in two places, so that both share their weights.
+3. Loading weights with one row per neuron into a class that expects one column per neuron.
+4. Reading the return value of `forward`, which is `None`, instead of `dense1.output`.
+5. Creating the layers before the data, and wondering why the numbers differ.
+6. Carrying the scale 0.01 into a deep network, where the signal fades without an error.
 
 ## Further reading
 
 - Glorot, X. and Bengio, Y., *["Understanding the Difficulty of Training Deep Feedforward Neural Networks"](https://proceedings.mlr.press/v9/glorot10a.html)* (AISTATS, 2010).
 - He, K., Zhang, X., Ren, S., and Sun, J., *["Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification"](https://arxiv.org/abs/1502.01852)* (ICCV, 2015).
 - Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 3 (2020), and the `nnfs` package that ships `spiral_data`.
-- Paszke, A., et al., *["PyTorch: An Imperative Style, High-Performance Deep Learning Library"](https://arxiv.org/abs/1912.01703)* (NeurIPS, 2019).
+- Paszke, A., et al., *["PyTorch: An Imperative Style, High-Performance Deep Learning Library"](https://arxiv.org/abs/1912.01703)* (NeurIPS, 2019). The design behind `nn.Module`, PyTorch's class for layers and models.
 - Ramalho, L., *[Fluent Python](https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/)*, the chapters on classes and protocols (O'Reilly, 2nd edition, 2022).
 - Stanford CS231n, *Convolutional Neural Networks for Visual Recognition*, course notes, ["Putting it together: Minimal Neural Network Case Study"](https://cs231n.github.io/neural-networks-case-study/). The source of the spiral generator.
 
----
-
 ## What to read next
 
-- **[Post 05 - Array summation, keepdims, and broadcasting](nn-005):** the shape rules that make the bias addition above work, and the patterns that come up again in loss and softmax.
-- **[Post 16 - Coding backpropagation](nn-016):** the version of `Layer_Dense` that also stores its inputs, ready to run the backward pass.
+- **[Post 05 - Array summation, keepdims, and broadcasting](nn-005):** the rule that adds one row of biases to all 300 rows, and the sums that the softmax and the loss need.
+- **[Post 16 - Coding backpropagation](nn-016):** the version of `Layer_Dense` that also stores its inputs and can run backwards.

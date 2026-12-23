@@ -1,4 +1,4 @@
-"""Post 04 sections 5 and 6: the Layer_Dense class as a blueprint, and the two instances section 6 makes from it.
+"""Post 04 sections 5 and 6: the Layer_Dense class as a plan, and the two instances section 6 makes from it.
 
 Run from anywhere:  python posts/04-dense-layer-class-and-spiral-data/diagrams/src/03-dense-layer-class.py
 Writes posts/04-dense-layer-class-and-spiral-data/diagrams/03-dense-layer-class.svg.
@@ -58,8 +58,8 @@ fig = Figure(
     subtitle="The class of section 5 and the two layers section 6 builds from it on the spiral data.",
     height=720)
 
-# -- the blueprint
-fig.text(40, 128, "The class: a blueprint", "head")
+# -- the plan
+fig.text(40, 128, "The class: one plan", "head")
 card = Box(40, 144, 880, 168)
 fig.panel(card, None, card=True)
 for k, (ind, line) in enumerate(CODE):

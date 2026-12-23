@@ -1,8 +1,9 @@
-"""Post 04, section 5.1: what the number in front of randn does as layers are stacked.
+"""What the number in front of randn does when layers are stacked.
 
-Six Layer_Dense layers of 64 neurons each are stacked on the spiral data with nothing between
-them, once for each weight scale, and the spread (standard deviation) of every layer's output
-is printed. The random draws are the same for every scale, so only the scale differs.
+Six Layer_Dense layers of 64 neurons each are stacked on the spiral data with nothing between them, once
+for each weight scale. The table shows the standard deviation, the spread, of every layer's output. The
+random draws are the same for every scale, so only the scale differs. Read each column from top to bottom:
+the first one fades, the second one explodes, and the third one stays level.
 """
 import numpy as np
 import nnfs

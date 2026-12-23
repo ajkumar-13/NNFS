@@ -18,7 +18,7 @@
         "shapes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "After `X, y = spiral_data(samples=100, classes=3)`, what do the two arrays hold?",
       "select": "single",
       "options": [
@@ -47,7 +47,7 @@
           "feedback": "The classes are not a separate axis. The three arms are stacked row after row in one $(300, 2)$ matrix, and `y` says which arm each row belongs to."
         }
       ],
-      "explanation": "Section 2 runs the call and prints `X: (300, 2) float32` and `y: (300,) uint8`: `samples * classes` rows, two feature columns, and one label per row in a separate array. The pair is the supervised-learning format of inputs and the labels they should predict.",
+      "explanation": "Section 2 runs the call and prints `X: (300, 2) float32` and `y: (300,) uint8`: `samples * classes` rows, two feature columns, and one label per row in a separate array. Inputs together with the labels that they should lead to are the usual format of supervised learning.",
       "hints": [
         "Count the points first: how many per class, and how many classes?"
       ]
@@ -68,7 +68,7 @@
         "labels"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "The call is changed to `X, y = spiral_data(samples=100, classes=5)`. Give the number of rows of `X`, the number of columns of `X`, the label stored in `y[250]`, and the index of the first row that belongs to class 4. Rows and classes are numbered from 0.",
       "answer": {
         "parts": [
@@ -99,7 +99,7 @@
         ]
       },
       "precision_note": "Closed form of section 2: samples * classes rows, 2 columns, rows in blocks of `samples`, one block per class. snippets/spiral_dataset.py prints X (500, 2), y (500,) for these arguments; y[250] = 2 and first index of label 4 = 400 checked by running the call.",
-      "explanation": "`X` has $100 \\times 5 = 500$ rows and, as always, 2 columns. Section 2 states that the rows are ordered by class in blocks of `samples`: rows 0 to 99 are class 0, rows 100 to 199 class 1, rows 200 to 299 class 2, so row 250 carries the label 2, and class 4 starts at row $4 \\times 100 = 400$.",
+      "explanation": "`X` has $100 \\times 5 = 500$ rows and, as always, 2 columns. Section 2 says that the rows are sorted by class, so each class fills a block of `samples` rows. Rows 200 to 299 are class 2, so row 250 carries the label 2. Class 4 starts at row $4 \\times 100 = 400$.",
       "hints": [
         "The two arguments multiply to give the number of rows; the number of features does not depend on them.",
         "The rows come in blocks of `samples`, one block per class, in class order."
@@ -120,7 +120,7 @@
         "linear-model"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "State in one sentence why a linear classifier cannot separate the three classes of the spiral dataset.",
       "answer": {
         "model": "A linear classifier can only cut the plane with straight boundaries, and the three spiral arms wrap around one another, so no straight cut keeps one class on one side.",
@@ -128,7 +128,7 @@
           "^(?![\\s\\S]*(\\b(not enough|too few|too many|too small|too little|more (data|samples|points|training|epochs|steps)|train(ed|ing)? (for )?long(er)?( enough)?|nois[ey]|learning rate|random weights|weights? (are|were|is|start) random|bias(es)? (are|is|start|were) (at )?zero|float(32|64)?|precis(e|ion)|parameters|three of them|(only|just) (\\w+ ){0,5}two|two (groups|classes|categories|parts))\\b))(?![\\s\\S]*(\\b(not true|untrue|false|incorrect|not the case)\\b))(?![\\s\\S]*(\\b(arms?|classes|spirals?|points|data) (do(es)? ?n[o']t|do not|does not|never|are not|aren't) (really |actually )?(wrap|wind|intertwin|interleav|curl|coil|twist|curv|bend|overlap|spiral)))(?![\\s\\S]*(\\b(not|never|cannot|can't|doesn't|don't) fail))(?![\\s\\S]*(\\b((a|the|one|any|every) (single )?(straight |linear )?(line|boundary|cut|hyperplane|model|classifier|layer)|(straight|linear) (lines|boundaries|cuts|models|classifiers)|so|and|it|they|this|thus|therefore|hence) (can|could|does|do|will) (easily |always |still |indeed |therefore |thus )?(separate|split|divide|solve)\\b))(?![\\s\\S]*(\\b(arms?|classes|spirals?|data) (are|is|lie on|form) (a )?straight))(?!\\W*\\w+(\\W*[,;/|]\\W*\\w+)+\\W*$)(?=[\\s\\S]*\\b(straight|lines?|flat|hyperplanes?|half-?planes?|convex|linearly separa\\w+)\\b)(?=[\\s\\S]*(spiral|wrap|\\bwind|\\bwound\\b|intertwin|interleav|interlock|interlac|\\bcurl|\\bcoil|twist|curv|\\bbend|\\bbent\\b|entangl|tangl|swirl|a?round (each|one an)other))(?=[\\s\\S]*(\\b(straight|lines?|flat|hyperplanes?|boundar(y|ies)|edges?|cuts?|regions?|linear (model|classifier|layer|function|map)s?)\\b[^.;,]{0,80}\\b(cannot|can ?not|can't|could ?n[o']t|never|unable|fails?|impossible|won't|will not|no way)|\\b(cannot|can ?not|can't|could ?n[o']t|never|unable|fails?|impossible|won't|will not|no way)\\b[^.;,]{0,80}\\b(straight|lines?|flat|hyperplanes?|boundar(y|ies)|edges?|cuts?|regions?|linear (model|classifier|layer|function|map)s?)\\b|\\bno (\\w+ ){0,3}(lines?|cuts?|boundar(y|ies)|hyperplanes?|split|edges?)\\b|\\bnot (be )?(linearly )?separa|\\bonly\\b[^.;,]{0,50}\\b(straight|lines?|flat|linear)\\b|\\b(every|any|each|all) (\\w+ ){0,2}(lines?|cuts?|boundar(y|ies)|hyperplanes?)\\b[^.;,]{0,60}\\b(cuts?|cross(es)?|slices?|pass(es)?|intersects?|hits?)\\b|\\b(straight|lines?|flat|hyperplanes?|boundar(y|ies)|edges?|cuts?|regions?|linear (model|classifier|layer|function|map)s?)\\b[^.;,]{0,40}\\b(always|inevitably|necessarily|must|has to)\\b[^.;,]{0,30}\\b(cuts?|cross(es)?|slices?|pass(es)?|intersects?|hits?)\\b|\\b(is|are|draws?|makes?|has|have|gives?|produces?|uses?)\\b[^.;,]{0,40}\\b(straight|flat)\\b))"
         ]
       },
-      "explanation": "Section 2.1: a linear classifier for three classes compares three weighted sums of the two coordinates, which cuts the plane into at most three regions with straight edges. The arms of the spiral wrap around one another, so no arrangement of straight cuts can follow them; a fitted linear model gets only 118 of the 300 points right.",
+      "explanation": "Section 2.1: a linear classifier for three classes compares three weighted sums of the two coordinates, which cuts the plane into at most three regions with straight edges. The arms of the spiral wrap around one another, so no arrangement of straight cuts can follow them. A fitted linear model gets only 118 of the 300 points right.",
       "hints": [
         "Describe the shape of the boundary a linear model can draw, then the shape of the classes."
       ]
@@ -148,7 +148,7 @@
         "non-linearity"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "prompt": "One `Layer_Dense(2, 3)` followed by softmax, trained until it stops improving, gets 118 of the 300 spiral points right. Which single change removes the cause of that ceiling?",
       "select": "single",
       "options": [
@@ -177,7 +177,7 @@
           "feedback": "Right. The ceiling comes from linearity, not from training or data. With a non-linearity between two layers the boundary is no longer forced to be straight; post 06 introduces it."
         }
       ],
-      "explanation": "Section 2.1 traces the score to the model's shape: a linear classifier draws straight boundaries, and section 7 shows that it has converged. Training longer, adding data, or stacking a second `Layer_Dense` directly (section 5.3) all leave the model linear. Only a non-linear activation between layers changes what boundaries it can draw; how well the result then does depends on its width and training.",
+      "explanation": "Section 2.1 traces the score to the model's shape. A linear classifier draws straight boundaries, and the fit had settled by step 100. Training longer, adding data, or stacking a second `Layer_Dense` directly (section 5.3) all leave the model linear. Of the four changes, only a non-linear activation between two layers lets the boundary bend. How well the result then does depends on its width and training.",
       "hints": [
         "Decide first whether the limit comes from the optimisation, from the data, or from the kind of function the model is.",
         "For each option, ask whether the model is still a weighted sum of the two coordinates afterwards."
@@ -300,14 +300,14 @@
       "outcomes": [
         "o4"
       ],
-      "section": "8",
+      "section": "4",
       "est_minutes": 3,
       "tags": [
         "weight-convention",
         "silent-bug"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "prompt": "A layer has 3 inputs and 3 neurons. Its weight matrix was copied from code written in the convention of posts 01 to 03 and never transposed, and the forward pass `np.dot(inputs, self.weights) + self.biases` runs on a batch of shape $(300, 3)$. What happens?",
       "select": "single",
       "options": [
@@ -336,7 +336,7 @@
           "feedback": "Right. A square matrix has the same shape in both layouts, so nothing fails, but each output column now mixes one weight from every neuron."
         }
       ],
-      "explanation": "Section 8 separates the two cases. For a layer that is not square the old layout has a different shape and `np.dot` raises a `ValueError`. For a square layer both layouts are $(3, 3)$: no error is raised, and the output has the right shape and the wrong numbers, which `pitfalls.py` confirms with `same shape: True | same numbers: False`.",
+      "explanation": "Section 4 warns of both cases. If a layer is not square, the old layout has a different shape and `np.dot` raises a `ValueError`. For this square layer, both layouts are $(3, 3)$. No error is raised, and the output has the right shape and the wrong numbers. `pitfalls.py` confirms it with `same shape: True | same numbers: False`.",
       "hints": [
         "Compare the shape of the weight matrix in the two layouts when the number of inputs equals the number of neurons.",
         "Ask whether a random square matrix is equal to its own transpose."
@@ -407,8 +407,8 @@
         "symmetry-breaking"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
-      "prompt": "`Layer_Dense` starts every bias at zero but draws every weight at random. Why can the biases all start at the same value when the weights cannot?",
+      "updated": "2026-12-23",
+      "prompt": "In a network with hidden layers, `Layer_Dense` starts every bias at zero but draws every weight at random. Why can the biases all start at the same value when the weights cannot?",
       "select": "single",
       "options": [
         {
@@ -425,9 +425,9 @@
         },
         {
           "key": "c",
-          "text": "Random weights already make the neurons differ; equal ones would leave them as copies.",
+          "text": "Random weights already make the neurons differ; equal ones would leave hidden neurons as copies.",
           "correct": true,
-          "feedback": "Right. With identical weights every neuron of a layer computes the same output and, in training, receives the same update. Random weights break that symmetry, so the biases can all be zero."
+          "feedback": "Right. With identical weights every neuron of a hidden layer computes the same output and, in training, receives the same update. Random weights break that symmetry, so the biases can all be zero."
         },
         {
           "key": "d",
@@ -436,7 +436,7 @@
           "feedback": "The bias is added after the product and never enters `np.dot`. Random biases would run; they would only make the outputs harder to check."
         }
       ],
-      "explanation": "Section 5.1 calls this symmetry breaking: if every weight started at the same value, the neurons of a layer would stay copies of one another. The random weights provide the asymmetry, so random biases add nothing and only complicate debugging.",
+      "explanation": "Section 5.1 calls this symmetry breaking: if every weight started at the same value, the neurons of a hidden layer would stay copies of one another. The random weights already make the neurons different, so random biases add nothing and only make debugging harder.",
       "hints": [
         "Imagine two neurons of one layer that start with exactly the same weights and bias. What does each of them compute?"
       ]
@@ -497,7 +497,7 @@
         "return-value"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "After `result = dense1.forward(X)`, what value does `result` hold, and where is the output of the layer found?",
       "answer": {
         "model": "`result` is `None`, because `forward` returns nothing; the output is stored on the instance and is read from `dense1.output`.",
@@ -505,7 +505,7 @@
           "^(?![\\s\\S]*(\\b(not|isn'?t|never) (a |the )?none\\b))(?![\\s\\S]*(output\\W+(is|holds|=|contains|stays|becomes|returns|will be|would be)\\W+(still |also )?none))(?![\\s\\S]*(\\bnone\\b (is |gets |was )?(stored|saved|kept|found|placed|put|written)))(?![\\s\\S]*(result\\.output|\\b(result|it) (holds|is|contains|has|=|equals|stores|gets) (the |an? |that )?(layer'?s? )?(\\(\\d+, ?\\d+\\) )?(output|array|matrix)))(?![\\s\\S]*(\\b(not|never|isn't|is not) (stored|saved|kept)\\b|\\blost\\b|\\bdiscarded\\b))(?=[\\s\\S]*(\\bnone(type)?\\b|\\breturns? nothing\\b|\\bno (return )?value\\b|\\bnothing is returned\\b))(?=[\\s\\S]*(\\.output\\b|\\boutput attribute\\b|\\battribute\\b[^.;]{0,25}\\boutput\\b|\\boutput\\b[^.;]{0,40}\\b(on|in|of) (the |its |that )?(instance|object|layer|self)\\b|\\b(instance|object|layer|self)('s)? output\\b))"
         ]
       },
-      "explanation": "Section 5.2: `forward` stores its result on the instance as `self.output` and returns nothing, so the assignment binds `result` to `None`. Section 8 shows the consequence, `TypeError: 'NoneType' object is not subscriptable` on `result[:5]`. The output is read from `dense1.output`.",
+      "explanation": "Section 5.2: `forward` stores its result on the instance as `self.output` and returns nothing, so the assignment binds `result` to `None`. The same section shows the consequence: `result[:5]` stops with `TypeError: 'NoneType' object is not subscriptable`. The output is read from `dense1.output`.",
       "hints": [
         "Look for a `return` statement in the body of `forward`."
       ]
@@ -526,7 +526,7 @@
         "random-stream"
       ],
       "status": "reviewed",
-      "updated": "2026-10-05",
+      "updated": "2026-12-23",
       "prompt": "Put the steps of this post's two-layer script in the order that reproduces its printed output, from the first call to the last.",
       "items": [
         {
@@ -558,7 +558,7 @@
         "e"
       ],
       "partial_credit": true,
-      "explanation": "The seed comes first, so that the stream of random numbers is fixed. `spiral_data` then uses the first 300 numbers and `dense1` the six after them; section 8 shows that creating the layer before the data gives it different weights. `dense1.forward(X)` needs both `X` and the layer, and `dense2.forward` needs `dense1.output`.",
+      "explanation": "The seed comes first, so that the stream of random numbers is fixed. `spiral_data` then uses the first 300 numbers and `dense1` the six after them. Section 6 shows that creating the layer before the data gives it different weights. `dense1.forward(X)` needs both `X` and the layer, and `dense2.forward` needs `dense1.output`.",
       "hints": [
         "Two of the steps consume random numbers. The printed weights depend on which of them runs first."
       ]
@@ -614,65 +614,6 @@
       "hints": [
         "The inner sizes of the product must match and disappear; the outer sizes are the shape of the output.",
         "For the second number, count one weight per input per neuron, then one bias per neuron."
-      ]
-    },
-    {
-      "id": "nn-004-q14",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "5",
-      "est_minutes": 15,
-      "tags": [
-        "implementation",
-        "layer-dense",
-        "numpy"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "implement",
-      "language": "python",
-      "prompt": "Implement `Layer_Dense` so that `Layer_Dense(n_inputs, n_neurons, weight_scale=0.01)` allocates `weights` of shape $(n_\\text{inputs}, n_\\text{neurons})$, drawn as `weight_scale` times standard-normal numbers, and `biases` of shape $(1, n_\\text{neurons})$ filled with zeros, and so that `forward(inputs)` stores $\\mathbf{X}\\mathbf{W} + \\mathbf{b}$ in `self.output` for a batch of any size and returns nothing.",
-      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons, weight_scale=0.01):\n        # Allocate self.weights and self.biases here.\n        raise NotImplementedError\n\n    def forward(self, inputs):\n        # Store the output of the layer in self.output.\n        raise NotImplementedError\n",
-      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons, weight_scale=0.01):\n        # One column of weights per neuron; one bias per neuron, stored as a row.\n        self.weights = weight_scale * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n",
-      "tests": "import numpy as np\n\nnp.random.seed(0)\n\n# 1. Shapes and starting values.\nlayer = Layer_Dense(4, 3)\nassert layer.weights.shape == (4, 3), layer.weights.shape\nassert layer.biases.shape == (1, 3), layer.biases.shape\nassert np.all(layer.biases == 0), \"biases must start at zero\"\nassert len(np.unique(layer.weights)) == layer.weights.size, \"weights must be random, not constant\"\n\n# 2. The weights are standard-normal numbers times weight_scale.\nwide = Layer_Dense(200, 300)\nassert 0.009 < wide.weights.std() < 0.011, wide.weights.std()\nassert abs(wide.weights.mean()) < 0.001, wide.weights.mean()\nbig = Layer_Dense(200, 300, weight_scale=1.0)\nassert 0.9 < big.weights.std() < 1.1, big.weights.std()\nassert abs(big.weights.mean()) < 0.1, big.weights.mean()\n\n# 3. forward stores X W + b for any batch size and returns nothing.\nlayer.weights = np.arange(12, dtype=float).reshape(4, 3)\nlayer.biases = np.array([[1.0, -1.0, 0.5]])\nX = np.array([[1.0, 0.0, 2.0, -1.0], [0.5, 0.5, 0.5, 0.5]])\nreturned = layer.forward(X)\nassert returned is None, \"forward stores its result and returns nothing\"\nassert layer.output.shape == (2, 3), layer.output.shape\nexpected = np.array([[4.0, 4.0, 7.5], [10.0, 10.0, 13.5]])\nassert np.allclose(layer.output, expected), layer.output\nlayer.forward(np.ones((7, 4)))\nassert layer.output.shape == (7, 3), layer.output.shape\n\n# 4. Two instances own separate arrays.\na, b = Layer_Dense(2, 3), Layer_Dense(2, 3)\nassert a.weights is not b.weights, \"each instance needs its own weight array\"\nassert not np.array_equal(a.weights, b.weights), \"two instances must draw different weights\"\nprint(\"all tests passed\")\n",
-      "explanation": "Section 5 gives the class: `__init__` allocates `weights` as a scaled `np.random.randn(n_inputs, n_neurons)`, one column per neuron, and `biases` as `np.zeros((1, n_neurons))`; `forward` stores `np.dot(inputs, self.weights) + self.biases` on the instance. The only change here is that the scale is an argument. The tests check both shapes, the zero biases, the spread and mean of the weights for two scales, a hand-computed output, the `None` return value, and that two instances do not share weights.",
-      "hints": [
-        "The constructor needs two lines, one per array; the order of the two arguments of `randn` is the shape of the weight matrix.",
-        "`forward` is one assignment to `self.output`: a matrix product of the inputs with the weights, plus the biases. It has no `return`."
-      ]
-    },
-    {
-      "id": "nn-004-q15",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o5",
-        "o1"
-      ],
-      "section": "6.2",
-      "est_minutes": 20,
-      "tags": [
-        "stacking",
-        "shape-continuity",
-        "debugging"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-05",
-      "kind": "fix",
-      "language": "python",
-      "prompt": "`build_stack(sizes)` should return one `Layer_Dense` per consecutive pair of sizes, so that `build_stack([2, 64, 32, 3])` is a stack that takes a batch with 2 features to 3 outputs, and `forward_stack(layers, X)` should pass a batch through the layers in order and return the output of the last one. The starter contains two mistakes, each of which breaks the chain of shapes from one layer to the next. Find and fix both.",
-      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n\ndef build_stack(sizes):\n    \"\"\"One layer per consecutive pair: sizes [2, 64, 32, 3] gives three layers.\"\"\"\n    layers = []\n    for i in range(len(sizes) - 1):\n        layers.append(Layer_Dense(sizes[i + 1], sizes[i]))\n    return layers\n\n\ndef forward_stack(layers, X):\n    \"\"\"Pass X through every layer in order and return the output of the last one.\"\"\"\n    for layer in layers:\n        layer.forward(X)\n    return layers[-1].output\n",
-      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n\ndef build_stack(sizes):\n    \"\"\"One layer per consecutive pair: sizes [2, 64, 32, 3] gives three layers.\"\"\"\n    layers = []\n    for i in range(len(sizes) - 1):\n        # n_inputs is what feeds the layer, n_neurons is what it produces.\n        layers.append(Layer_Dense(sizes[i], sizes[i + 1]))\n    return layers\n\n\ndef forward_stack(layers, X):\n    \"\"\"Pass X through every layer in order and return the output of the last one.\"\"\"\n    values = X\n    for layer in layers:\n        layer.forward(values)\n        values = layer.output          # the next layer reads this layer's output\n    return values\n",
-      "tests": "import numpy as np\n\nnp.random.seed(0)\n\n# 1. The weight shapes chain: each layer's n_inputs is the n_neurons of the layer before it.\nlayers = build_stack([2, 64, 32, 3])\nassert len(layers) == 3, len(layers)\nshapes = [layer.weights.shape for layer in layers]\nassert shapes == [(2, 64), (64, 32), (32, 3)], shapes\nassert [layer.biases.shape for layer in layers] == [(1, 64), (1, 32), (1, 3)]\n\n# 2. A batch of 10 goes (10, 2) -> (10, 64) -> (10, 32) -> (10, 3).\nX = np.random.randn(10, 2)\nout = forward_stack(layers, X)\nassert out.shape == (10, 3), out.shape\nassert layers[0].output.shape == (10, 64), layers[0].output.shape\nassert layers[1].output.shape == (10, 32), layers[1].output.shape\nexpected = X\nfor layer in layers:\n    expected = np.dot(expected, layer.weights) + layer.biases\nassert np.allclose(out, expected), \"the output is not the chain of the three layers\"\n\n# 3. Equal sizes hide a shape error, so check the numbers there as well.\nsquare = build_stack([3, 3, 3])\nX3 = np.random.randn(5, 3)\nout3 = forward_stack(square, X3)\nfirst = np.dot(X3, square[0].weights) + square[0].biases\nchain = np.dot(first, square[1].weights) + square[1].biases\nassert np.allclose(out3, chain), \"every layer must read the output of the layer before it\"\nprint(\"all tests passed\")\n",
-      "explanation": "Section 6.2: the `n_inputs` of a layer is fixed by what feeds it, the data for the first layer and the `n_neurons` of the previous layer for every other one, so layer $i$ is `Layer_Dense(sizes[i], sizes[i + 1])`, not the reverse. And a layer in a stack reads the `output` of the layer before it, not the original batch. For sizes $[2, 64, 32, 3]$ the weight shapes are $(2, 64)$, $(64, 32)$ and $(32, 3)$, and a batch of 10 goes $(10, 2) \\to (10, 64) \\to (10, 32) \\to (10, 3)$.",
-      "hints": [
-        "Write down the shape every weight matrix should have for sizes $[2, 64, 32, 3]$ and compare with what the starter builds.",
-        "Then follow one batch through `forward_stack` by hand: what does the second layer receive?"
       ]
     },
     {
@@ -738,7 +679,7 @@
         "o1",
         "o2"
       ],
-      "section": "8",
+      "section": "6",
       "est_minutes": 12,
       "tags": [
         "reproducibility",
@@ -746,7 +687,7 @@
         "debugging"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "kind": "explain",
       "prompt": "A reader copies the class of this post, calls `nnfs.init()`, and prints `dense1.weights[0]` for `dense1 = Layer_Dense(2, 3)`. The script of this post gives `[-0.01306527  0.01658131 -0.00118164]`; the reader's gives `[0.01764052 0.00400157 0.00978738]`, and gives it again on every run. Diagnose the difference: say what the two scripts must be doing differently, why rerunning does not change the reader's result, whether either set of weights is wrong, and how to make the two agree.",
       "answer_length": "one or two paragraphs",
@@ -773,7 +714,7 @@
           "points": 2
         }
       ],
-      "explanation": "Section 8 gives both rows: created after the data, `dense1` receives the six numbers that follow the 300 used by `spiral_data`; created before it, the first six of the stream. `pitfalls.py` prints both, and shows that setting the seed again replays the same weights while two instances in one run differ.",
+      "explanation": "Section 6 gives both rows. Created after the data, `dense1` receives the six numbers that follow the 300 used by `spiral_data`; created before it, it receives the first six of the stream. `pitfalls.py` prints both, and also shows that setting the seed again replays the same weights while two instances in one run differ.",
       "hints": [
         "Both scripts start from the same seed. Ask which random numbers each script has already used when the layer is created.",
         "`spiral_data` adds random noise to every point. Count how many numbers that takes."

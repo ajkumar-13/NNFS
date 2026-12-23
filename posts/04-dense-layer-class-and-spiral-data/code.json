@@ -1,0 +1,65 @@
+{
+  "standard": "2.1.0",
+  "post": "nn-004",
+  "questions": [
+    {
+      "id": "nn-004-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "5",
+      "est_minutes": 15,
+      "tags": [
+        "implementation",
+        "layer-dense",
+        "numpy"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `Layer_Dense` so that `Layer_Dense(n_inputs, n_neurons, weight_scale=0.01)` allocates `weights` of shape $(n_\\text{inputs}, n_\\text{neurons})$, drawn as `weight_scale` times standard-normal numbers, and `biases` of shape $(1, n_\\text{neurons})$ filled with zeros, and so that `forward(inputs)` stores $\\mathbf{X}\\mathbf{W} + \\mathbf{b}$ in `self.output` for a batch of any size and returns nothing.",
+      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons, weight_scale=0.01):\n        # Allocate self.weights and self.biases here.\n        raise NotImplementedError\n\n    def forward(self, inputs):\n        # Store the output of the layer in self.output.\n        raise NotImplementedError\n",
+      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons, weight_scale=0.01):\n        # One column of weights per neuron; one bias per neuron, stored as a row.\n        self.weights = weight_scale * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n",
+      "tests": "import numpy as np\n\nnp.random.seed(0)\n\n# 1. Shapes and starting values.\nlayer = Layer_Dense(4, 3)\nassert layer.weights.shape == (4, 3), layer.weights.shape\nassert layer.biases.shape == (1, 3), layer.biases.shape\nassert np.all(layer.biases == 0), \"biases must start at zero\"\nassert len(np.unique(layer.weights)) == layer.weights.size, \"weights must be random, not constant\"\n\n# 2. The weights are standard-normal numbers times weight_scale.\nwide = Layer_Dense(200, 300)\nassert 0.009 < wide.weights.std() < 0.011, wide.weights.std()\nassert abs(wide.weights.mean()) < 0.001, wide.weights.mean()\nbig = Layer_Dense(200, 300, weight_scale=1.0)\nassert 0.9 < big.weights.std() < 1.1, big.weights.std()\nassert abs(big.weights.mean()) < 0.1, big.weights.mean()\n\n# 3. forward stores X W + b for any batch size and returns nothing.\nlayer.weights = np.arange(12, dtype=float).reshape(4, 3)\nlayer.biases = np.array([[1.0, -1.0, 0.5]])\nX = np.array([[1.0, 0.0, 2.0, -1.0], [0.5, 0.5, 0.5, 0.5]])\nreturned = layer.forward(X)\nassert returned is None, \"forward stores its result and returns nothing\"\nassert layer.output.shape == (2, 3), layer.output.shape\nexpected = np.array([[4.0, 4.0, 7.5], [10.0, 10.0, 13.5]])\nassert np.allclose(layer.output, expected), layer.output\nlayer.forward(np.ones((7, 4)))\nassert layer.output.shape == (7, 3), layer.output.shape\n\n# 4. Two instances own separate arrays.\na, b = Layer_Dense(2, 3), Layer_Dense(2, 3)\nassert a.weights is not b.weights, \"each instance needs its own weight array\"\nassert not np.array_equal(a.weights, b.weights), \"two instances must draw different weights\"\nprint(\"all tests passed\")\n",
+      "explanation": "Section 5 gives the class: `__init__` allocates `weights` as a scaled `np.random.randn(n_inputs, n_neurons)`, one column per neuron, and `biases` as `np.zeros((1, n_neurons))`; `forward` stores `np.dot(inputs, self.weights) + self.biases` on the instance. The only change here is that the scale is an argument. The tests check both shapes, the zero biases, the spread and mean of the weights for two scales, a hand-computed output, the `None` return value, and that two instances do not share weights.",
+      "hints": [
+        "The constructor needs two lines, one per array; the order of the two arguments of `randn` is the shape of the weight matrix.",
+        "`forward` is one assignment to `self.output`: a matrix product of the inputs with the weights, plus the biases. It has no `return`."
+      ]
+    },
+    {
+      "id": "nn-004-q15",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5",
+        "o1"
+      ],
+      "section": "6.2",
+      "est_minutes": 20,
+      "tags": [
+        "stacking",
+        "shape-continuity",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-10-05",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`build_stack(sizes)` should return one `Layer_Dense` per consecutive pair of sizes, so that `build_stack([2, 64, 32, 3])` is a stack that takes a batch with 2 features to 3 outputs, and `forward_stack(layers, X)` should pass a batch through the layers in order and return the output of the last one. The starter contains two mistakes, each of which breaks the chain of shapes from one layer to the next. Find and fix both.",
+      "starter": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n\ndef build_stack(sizes):\n    \"\"\"One layer per consecutive pair: sizes [2, 64, 32, 3] gives three layers.\"\"\"\n    layers = []\n    for i in range(len(sizes) - 1):\n        layers.append(Layer_Dense(sizes[i + 1], sizes[i]))\n    return layers\n\n\ndef forward_stack(layers, X):\n    \"\"\"Pass X through every layer in order and return the output of the last one.\"\"\"\n    for layer in layers:\n        layer.forward(X)\n    return layers[-1].output\n",
+      "solution": "import numpy as np\n\n\nclass Layer_Dense:\n\n    def __init__(self, n_inputs, n_neurons):\n        self.weights = 0.01 * np.random.randn(n_inputs, n_neurons)\n        self.biases = np.zeros((1, n_neurons))\n\n    def forward(self, inputs):\n        self.output = np.dot(inputs, self.weights) + self.biases\n\n\ndef build_stack(sizes):\n    \"\"\"One layer per consecutive pair: sizes [2, 64, 32, 3] gives three layers.\"\"\"\n    layers = []\n    for i in range(len(sizes) - 1):\n        # n_inputs is what feeds the layer, n_neurons is what it produces.\n        layers.append(Layer_Dense(sizes[i], sizes[i + 1]))\n    return layers\n\n\ndef forward_stack(layers, X):\n    \"\"\"Pass X through every layer in order and return the output of the last one.\"\"\"\n    values = X\n    for layer in layers:\n        layer.forward(values)\n        values = layer.output          # the next layer reads this layer's output\n    return values\n",
+      "tests": "import numpy as np\n\nnp.random.seed(0)\n\n# 1. The weight shapes chain: each layer's n_inputs is the n_neurons of the layer before it.\nlayers = build_stack([2, 64, 32, 3])\nassert len(layers) == 3, len(layers)\nshapes = [layer.weights.shape for layer in layers]\nassert shapes == [(2, 64), (64, 32), (32, 3)], shapes\nassert [layer.biases.shape for layer in layers] == [(1, 64), (1, 32), (1, 3)]\n\n# 2. A batch of 10 goes (10, 2) -> (10, 64) -> (10, 32) -> (10, 3).\nX = np.random.randn(10, 2)\nout = forward_stack(layers, X)\nassert out.shape == (10, 3), out.shape\nassert layers[0].output.shape == (10, 64), layers[0].output.shape\nassert layers[1].output.shape == (10, 32), layers[1].output.shape\nexpected = X\nfor layer in layers:\n    expected = np.dot(expected, layer.weights) + layer.biases\nassert np.allclose(out, expected), \"the output is not the chain of the three layers\"\n\n# 3. Equal sizes hide a shape error, so check the numbers there as well.\nsquare = build_stack([3, 3, 3])\nX3 = np.random.randn(5, 3)\nout3 = forward_stack(square, X3)\nfirst = np.dot(X3, square[0].weights) + square[0].biases\nchain = np.dot(first, square[1].weights) + square[1].biases\nassert np.allclose(out3, chain), \"every layer must read the output of the layer before it\"\nprint(\"all tests passed\")\n",
+      "explanation": "Section 6.2: the `n_inputs` of a layer is fixed by what feeds it, the data for the first layer and the `n_neurons` of the previous layer for every other one, so layer $i$ is `Layer_Dense(sizes[i], sizes[i + 1])`, not the reverse. And a layer in a stack reads the `output` of the layer before it, not the original batch. For sizes $[2, 64, 32, 3]$ the weight shapes are $(2, 64)$, $(64, 32)$ and $(32, 3)$, and a batch of 10 goes $(10, 2) \\to (10, 64) \\to (10, 32) \\to (10, 3)$.",
+      "hints": [
+        "Write down the shape every weight matrix should have for sizes $[2, 64, 32, 3]$ and compare with what the starter builds.",
+        "Then follow one batch through `forward_stack` by hand: what does the second layer receive?"
+      ]
+    }
+  ]
+}
