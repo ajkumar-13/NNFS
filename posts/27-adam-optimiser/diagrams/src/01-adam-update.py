@@ -4,8 +4,8 @@ Run from anywhere:  python posts/27-adam-optimiser/diagrams/src/01-adam-update.p
 Writes posts/27-adam-optimiser/diagrams/01-adam-update.svg.
 The five lines are those of section 2 of index.md (asserted). The numbers under them are the first update, t = 1,
 of the constant gradient g = 0.5 that bias_correction.py traces through both averages (run here; its row
-t = 1 is parsed and asserted), and the caption's 3.162 is that script's uncorrected step at t = 1, which index.md
-quotes. The defaults beta_1 = 0.9, beta_2 = 0.999 and epsilon = 1e-7 are read from Optimizer_Adam in adam.py.
+t = 1 is parsed and asserted). That script's uncorrected step at t = 1, 3.162, is asserted against index.md too;
+the figure does not show it, because section 3.2 asks the reader for it. The defaults beta_1 = 0.9, beta_2 = 0.999 and epsilon = 1e-7 are read from Optimizer_Adam in adam.py.
 
 Layout: the gradient on the left, two lanes (first moment, second moment), each an average and its correction,
 joined in the update on the right; a legend for the role colours underneath.
@@ -83,7 +83,7 @@ fig = Figure(
     "theta t minus 1 minus alpha times m hat t over (root of v hat t plus epsilon), epsilon = 10 to the minus 7. "
     "For the first update of a constant gradient 0.5: m 1 = 0.05 and v 1 = 0.00025; the corrections divide by "
     "0.1 and 0.001 and give m hat 1 = 0.5 and v hat 1 = 0.25, so the step is alpha times 0.5 over (0.5 plus "
-    "epsilon), one learning rate. Without the corrections it would be 3.162 learning rates.",
+    "epsilon), one learning rate.",
     subtitle=rich("One parameter, ", var("t"), " counted from 1. The numbers: the first update of a constant gradient ",
                   var("g"), " = 0.5."),
     data_w=True)
@@ -159,5 +159,5 @@ for color, label in (("gradient", "gradient"), (None, "optimiser state, kept bet
     fig.card(LX, 444, 32, 20, radius=4, color=color)
     fig.text(LX + 44, 460, label, "label")
     LX += 44 + 8 * math.ceil(text_width(label, 14, weight=400) / 8) + 32
-fig.caption(rich("Without the corrections the first step would be 0.05 / √0.00025 = ", unc, " learning rates."))
+fig.caption(rich(EP, " keeps the denominator above zero."))
 fig.write()

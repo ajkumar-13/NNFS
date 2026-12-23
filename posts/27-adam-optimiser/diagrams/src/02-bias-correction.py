@@ -4,8 +4,8 @@ Run from anywhere:  python posts/27-adam-optimiser/diagrams/src/02-bias-correcti
 Writes posts/27-adam-optimiser/diagrams/02-bias-correction.svg.
 The curves are the formulas of section 3: the factor 1 / (1 - beta^t) for beta_1 = 0.9 and beta_2 = 0.999, and the
 uncorrected step (1 - beta_1^t) / sqrt(1 - beta_2^t) in learning rates (constant gradient, epsilon left out). The
-dots are the rows of the two listings of section 3 in index.md, parsed here and asserted against the formulas;
-bias_correction.py is run here for the largest step (6.569 at t = 12) and the last t above 1.1 (1,750).
+dots are rows that bias_correction.py prints: it is run here, and its rows are asserted against the formulas. It also
+gives the largest step (6.569 at t = 12) and the last t above 1.1 (1,750).
 
 Layout: two charts side by side on one log axis of t, the factors left (log scale) and the step right.
 """
@@ -24,23 +24,24 @@ POST = Path(__file__).resolve().parents[2]
 ROOT = POST.parents[1]
 INDEX = (POST / "index.md").read_text(encoding="utf-8")
 B1, B2 = 0.9, 0.999
+out = subprocess.run([sys.executable, str(POST / "snippets" / "bias_correction.py")], cwd=ROOT,
+                     capture_output=True, text=True, check=True).stdout
 
-# -- section 3.1's listing: t, beta_1^t, factor for m, beta_2^t, factor for v
+# -- section 3.1, five of the printed rows: t, beta_1^t, factor for m, beta_2^t, factor for v
 FAC = {int(t): (float(fm), float(fv)) for t, fm, fv in
-       re.findall(r"^\s+(\d+)\s+\d\.\d{5}\s+(\d+\.\d{3})\s+\d\.\d{5}\s+(\d+\.\d{3})$", INDEX, re.M)}
+       re.findall(r"^\s+(\d+)\s+\d\.\d{5}\s+(\d+\.\d{3})\s+\d\.\d{5}\s+(\d+\.\d{3})$", out, re.M) if int(t) in (1, 10, 100, 1000, 5000)}
 assert sorted(FAC) == [1, 10, 100, 1000, 5000], FAC
 for t, (fm, fv) in FAC.items():
     assert f"{1 / (1 - B1 ** t):.3f}" == f"{fm:.3f}" and f"{1 / (1 - B2 ** t):.3f}" == f"{fv:.3f}", t
 
-# -- section 3.2's listing: t, corrected, uncorrected
-UNC = {int(t): float(u) for t, u in re.findall(r"^\s+(\d+)\s+1\.000\s+(\d\.\d{3})$", INDEX, re.M)}
+# -- section 3.2, four of the printed rows: t, corrected, uncorrected
+UNC = {int(t): float(u) for t, u in re.findall(r"^\s+(\d+)\s+1\.000\s+(\d\.\d{3})$", out, re.M)
+       if int(t) in (1, 10, 100, 1000)}
 assert sorted(UNC) == [1, 10, 100, 1000], UNC
 step = lambda t: (1 - B1 ** t) / np.sqrt(1 - B2 ** t)            # noqa: E731
 for t, u in UNC.items():
     assert f"{step(t):.3f}" == f"{u:.3f}", t
 
-out = subprocess.run([sys.executable, str(POST / "snippets" / "bias_correction.py")], cwd=ROOT,
-                     capture_output=True, text=True, check=True).stdout
 peak = re.search(r"largest uncorrected step: (\d\.\d{3}) learning rates at t = (\d+)", out).groups()
 last = int(re.search(r"above 1\.1 learning rates until t = (\d+)", out).group(1))
 TS = np.arange(1, 10001)
@@ -48,7 +49,7 @@ assert peak == (f"{step(TS).max():.3f}", f"{TS[step(TS).argmax()]}") == ("6.569"
 assert last == TS[step(TS) > 1.1].max() == 1750
 for s in ("largest uncorrected step: 6.569 learning rates at t = 12",
           "uncorrected step still above 1.1 learning rates until t = 1750"):
-    assert s in INDEX, s
+    assert s in out, s
 assert "it is still 10.5 at step 100 and 1.58 at step 1,000" in INDEX
 
 T = np.unique(np.round(np.logspace(0, 4, 321)).astype(int))

@@ -1,8 +1,7 @@
-"""Post 27, section 3.2: Adam without bias correction at a learning rate of 0.1, over five seeds.
+"""Adam without its two correction lines, at a learning rate of 0.1, from five seeds.
 
-Compare with the output of rate_high.py: same setup, seeds, learning rate and decay, with the correction.
-
-Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.
+Setup, seeds, learning rate and decay are those of rate_high.py, so compare the two tables row by row.
+Five full runs take about 40 seconds.
 """
 from all_six import spread
 from no_bias_correction import Optimizer_Adam_Uncorrected

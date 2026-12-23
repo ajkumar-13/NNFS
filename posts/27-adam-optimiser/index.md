@@ -1,9 +1,32 @@
 # 27 - Adam
 
-> **TL;DR.** Adam keeps two exponential moving averages per parameter, one of the gradient (the idea of momentum) and one of the squared gradient (the cache of RMSProp), divides each by $1 - \beta^t$ to undo its start at zero, and steps by $\alpha \, \hat{m} / (\sqrt{\hat{v}} + \epsilon)$. On the documented spiral run, `Optimizer_Adam(learning_rate=0.02, decay=1e-5)` ends at a loss of 0.0806 and a training accuracy of 96.33 percent, the best of the six optimisers of Part VI on that seed. Over five seeds it ends between 81.3 and 96.3 percent and is the best of the six on one seed only, so the single run is a result about seed 0 and not a ranking.
+> **TL;DR.** Adam joins two memories: the direction of the last gradients, as in momentum, and their usual size, as in RMSProp. Both start at zero, so at first both are far too small, and Adam corrects them with two divisions. In this post we build it, take the correction out to see what it does, and run all six optimisers of Part VI. On the first seed, Adam looks like the clear winner, so we try some more.
+
+![A flow diagram of the Adam update for one parameter. The gradient g t forks into two lanes. Top, the first moment with beta 1 = 0.9, m t = beta 1 m t minus 1 plus (1 minus beta 1) g t, then its correction, m hat t = m t over (1 minus beta 1 to the t). Bottom, the second moment with beta 2 = 0.999, v t = beta 2 v t minus 1 plus (1 minus beta 2) g t squared, then its correction v hat t = v t over (1 minus beta 2 to the t). Both feed the update theta t = theta t minus 1 minus alpha times m hat t over (root of v hat t plus epsilon). Under each line, the first update of a constant gradient 0.5: m 1 = 0.05 and v 1 = 0.00025, corrected to 0.5 and 0.25, a step of one learning rate.](diagrams/01-adam-update.svg)
+
+*One gradient feeds two moving averages, called **moments**. The blue boxes are new in this post.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **Adam averages the gradient and its square.** The first average gives the direction of the step, and the root of the second one its scale.
+- **Both averages start at zero.** After $t$ updates, they have collected only $1 - \beta^t$ of their weight, so Adam divides by exactly that.
+- **The correction is a brake.** Without it, the first step is 3.2 times as long as the learning rate, and the twelfth 6.6 times.
+- **Taking the brake off helped at one rate and ruined training at another.** At 0.02, all five seeds ended higher. At 0.1, all five ended far lower.
+- **Adam won on seed 0, and on no other seed of five.** Over ten seeds, Adam and RMSProp are level.
+- **Its strength is that the learning rate means something.** It is about the length of a step, whatever the size of the gradient, so rates of 0.001, 0.02 and 0.1 all trained our network.
+
+**Have ten minutes?** Read [Section 3](#3-bias-correction) for the correction, and [Section 7](#7-six-optimisers-five-seeds) for the comparison.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 24 - Momentum](nn-024), [Post 26 - RMSProp](nn-026).
-> **Safe to skip?** Skip it if the reader can already write the five lines of the Adam update from memory, say why $t$ starts at 1, and give the size of the first step.
+>
+> **Safe to skip?** Yes, if you can write the five lines of the Adam update from memory, say why $t$ starts at 1, and give the size of the first step.
 >
 > **After reading, you will be able to:**
 >
@@ -11,36 +34,21 @@
 > - Implement Optimizer_Adam with two buffers per parameter array and reproduce the documented spiral run.
 > - Reason about when Adam is the wrong default, from the measured seed spread and the published cases.
 
-![A flow diagram of the Adam update for one parameter. The gradient g t forks into two lanes. Top, the first moment with beta 1 = 0.9, m t = beta 1 m t minus 1 plus (1 minus beta 1) g t, the averaging of momentum from post 24, then its correction, m hat t = m t over (1 minus beta 1 to the t). Bottom, the second moment with beta 2 = 0.999, the cache of RMSProp from post 26, then its correction v hat t = v t over (1 minus beta 2 to the t). Both feed the update theta t = theta t minus 1 minus alpha times m hat t over (root of v hat t plus epsilon), with epsilon = 10 to the minus 7. Under each line, the first update of a constant gradient 0.5: m 1 = 0.05 and v 1 = 0.00025, corrected to 0.5 and 0.25, a step of one learning rate, against 3.162 learning rates without the corrections.](diagrams/01-adam-update.svg)
-
-*Two averages, two corrections, one update, with the numbers of the first update for a constant gradient of 0.5 ([section 3](#3-bias-correction)).*
-
 ---
 
 ## 1. The question: can momentum and the RMSProp cache be used together?
 
-Part VI has changed the update $\theta \leftarrow \theta - \alpha g$ of [post 22](nn-022) four times, where $\theta$ is one parameter, $g$ its gradient and $\alpha$ the learning rate.
+Two friends open a tea stall at a railway station, and adjust their blend a little every evening. One notes what the guests said, with plus for too strong and minus for too weak. Each entry is nine tenths of the last one plus a tenth of today's verdict. The other notes how far off the blend usually is, and mixes more slowly: 999 parts of the old entry, one part of today. The first number divided by the second decides how much to change.
 
-| Post | Idea | What it changes in the update |
-|---|---|---|
-| [post 22](nn-022) | Gradient descent | nothing: the baseline |
-| [post 23](nn-023) | Learning-rate decay | $\alpha$ shrinks as training proceeds |
-| [post 24](nn-024) | Momentum | $g$ is replaced by a velocity that remembers earlier gradients |
-| [post 25](nn-025) | AdaGrad | each parameter's step is divided by the root of its summed squared gradients |
-| [post 26](nn-026) | RMSProp | the sum becomes an exponential moving average, so the divisor stops growing |
+On the first evening, both notebooks are empty, and they count that as zero. So most of each entry comes from days on which there was no stall. Both numbers are far too small, and one is divided by the other. Will the friends change too little, or too much?
 
-Two of these act on different parts of the update.
+Momentum ([post 24](nn-024)) is the first friend: it changes what stands on top of the update, and replaces the newest gradient by a mix of recent ones. RMSProp ([post 26](nn-026)) is the second: it changes what stands below, the root of a moving average of the squares.
 
-- **Momentum** changes the numerator: in place of the current gradient it uses a running combination of recent ones.
-- **RMSProp** changes the denominator: in place of one $\alpha$ for every parameter it uses $\alpha / (\sqrt{G} + \epsilon)$, where $G$ is that parameter's cache.
-
-Neither interferes with the other, so the question is: **what happens when both are kept, one average for the numerator and one for the denominator, and what else does the combination need?** The answer is Adam, introduced by Kingma and Ba (posted in 2014, published at ICLR 2015). The name stands for adaptive moment estimation: the average of $g$ estimates its first moment, its mean, and the average of $g^2$ estimates its second moment. The one new ingredient is a correction for the fact that both averages start at zero.
-
----
+**What do we get if we keep both, and what else does the combination need?** The answer is Adam, by Kingma and Ba (posted in 2014, published in 2015). The name stands for *adaptive moment estimation*. The first moment is the mean of the gradient, and the second that of its square.
 
 ## 2. The Adam update rule
 
-For one parameter, with $g_t$ its gradient at update $t$, $t$ counting from 1, and $m_0 = v_0 = 0$:
+Take one parameter $\theta$ with the gradient $g_t$ at update $t$, counted from 1. Both moments start at zero, $m_0 = v_0 = 0$:
 
 $$\begin{aligned}
 m_t &= \beta_1 \, m_{t-1} + (1 - \beta_1) \, g_t \quad &\text{(first moment)}\\
@@ -50,186 +58,158 @@ v_t &= \beta_2 \, v_{t-1} + (1 - \beta_2) \, g_t^2 \quad &\text{(second moment)}
 \theta_t &= \theta_{t-1} - \alpha \cdot \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} \quad &\text{(parameter update)}
 \end{aligned}$$
 
-Five lines, all applied element by element to a whole weight or bias array; the figure at the top of the post draws them as two lanes that meet in the update. The second line is the cache of [post 26](nn-026) with $\rho$ renamed $\beta_2$; here $v$ is the second moment, not the velocity that [post 24](nn-024) called $v$. The last line has the form of the RMSProp update, $\alpha$ divided by $\sqrt{\cdot} + \epsilon$, with $\hat{m}_t$ where RMSProp has the raw gradient.
+The second line is the cache of post 26, with $\rho$ now called $\beta_2$. (So the second friend, to be exact, notes squares, and takes the root before dividing.) The last one is the RMSProp step, with $\hat{m}_t$ in place of the raw gradient. The first line differs from the velocity of post 24, $v \leftarrow \beta v - \alpha g$, in two ways. The factor $1 - \beta_1$ makes $m$ an average and not a growing sum. And the learning rate enters only in the last line.
 
-The first line is not the velocity of [post 24](nn-024). That velocity was $v \leftarrow \beta v - \alpha g$, and the parameter moved by it. Adam's $m$ carries the factor $(1 - \beta_1)$ and no learning rate, so it is an exponential moving average (EMA) of the gradient: a weighted mean, in the units of $g$, whose weights sum to $1 - \beta_1^t$. The learning rate enters once, in the last line.
-
----
+> **Watch out.** The letter $v$ has changed its job. In post 24, it was the velocity. Here it is the average of the *squared* gradient.
 
 ## 3. Bias correction
 
 ### 3.1. What the zero start does to the averages
 
-Both averages start at zero, so the first values are $m_1 = (1 - \beta_1) g_1$ and $v_1 = (1 - \beta_2) g_1^2$: a tenth of the gradient for $\beta_1 = 0.9$, and a thousandth of its square for $\beta_2 = 0.999$. Both are estimates of a mean, and both are far too small.
-
-The size of the error is exact for a constant gradient $g$:
+After the first update, $m$ holds a tenth of the gradient, and $v$ a thousandth of its square. As estimates of a mean, both are far too small. For a constant gradient $g$, put the first line into itself again and again, and add up the geometric series:
 
 $$m_t = (1 - \beta_1) \sum_{k=0}^{t-1} \beta_1^k \, g = (1 - \beta_1^t) \, g$$
 
-The geometric sum leaves $m_t$ short by the factor $1 - \beta_1^t$, and dividing by that factor returns $g$. The same holds for $v_t$ with $\beta_2$ and $g^2$. [`bias_correction.py`](codebox) traces $g = 0.5$ and prints $\hat{m}_t = 0.50000$ and $\hat{v}_t = 0.25000$ at each of the first five steps. When the gradient varies but its mean does not, the expectation is linear, so the mean of $m_t$ is $(1 - \beta_1^t)$ times the mean of $g$. Over 200,000 random sequences with mean 1 the script measures a mean $\hat{m}_t$ of 1.0003, 1.0033 and 1.0020 at $t = 1$, 3 and 10. When the mean itself drifts, the correction is approximate.
+So $m_t$ has collected the share $1 - \beta_1^t$ of its full weight. Divide by the share, and you get $g$ back. The same holds for $v_t$, with $\beta_2$ and $g^2$.
 
-```text
-     t   beta_1^t  factor for m   beta_2^t  factor for v
-     1    0.90000        10.000    0.99900      1000.000
-    10    0.34868         1.535    0.99004       100.451
-   100    0.00003         1.000    0.90479        10.503
-  1000    0.00000         1.000    0.36770         1.582
-  5000    0.00000         1.000    0.00672         1.007
-```
+If the gradient varies around a mean that stays the same, the expected value of $\hat{m}_t$ is that mean. If the mean itself drifts, the correction is approximate.
 
-The correction of $m$ is gone after about 50 steps (the factor is 1.005 there). The correction of $v$ lasts a hundred times longer: it is still 10.5 at step 100 and 1.58 at step 1,000. These are factors on $v$; the step divides by $\sqrt{\hat{v}}$ and feels their square roots, 3.24 and 1.26. No schedule switches either of them off; $\beta^t$ goes to zero by itself.
+The two corrections fade at different speeds. The one for $m$ is a factor of 10 at the first update and 1.005 at the fiftieth. The one for $v$ starts at 1,000, it is still 10.5 at step 100 and 1.58 at step 1,000. Both switch themselves off, because $\beta^t$ goes to zero.
 
 ### 3.2. What the correction does to the step
 
-The step divides $\hat{m}_t$ by $\sqrt{\hat{v}_t}$, so the two corrections act against each other. Leaving $\epsilon$ aside, and for any sequence of gradients,
+At the first update, the corrected moments are $\hat{m}_1 = g_1$ and $\hat{v}_1 = g_1^2$. The step is $\alpha \, g_1 / (|g_1| + \epsilon)$: one learning rate, against the sign of the gradient. Whether a gradient has the size $10^4$ or $10^{-4}$, its weight moves by about 0.001, the default rate. Only gradients about as tiny as $\epsilon$, or smaller, move it clearly less.
+
+> **Predict first.** Now we delete the two correction lines, and keep $\beta_1 = 0.9$ and $\beta_2 = 0.999$. How long is the first step?
+>
+> - **A.** About 32 learning rates, like the first step of RMSProp with $\rho = 0.999$
+> - **B.** About a tenth of a learning rate, because $m_1$ is only a tenth of the gradient
+> - **C.** About 3 learning rates, because both moments are too small and the root is hit harder
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** At $t = 1$ the factor is $0.1 / \sqrt{0.001} = 3.162$. The numerator is 10 times too small, and the denominator $\sqrt{1000} \approx 32$ times. Answer A looks only at the denominator, and B only at the numerator. The friends at the tea stall change too much.
+
+</details>
+
+And later? For any gradients, and with $\epsilon$ left aside, the uncorrected step is the corrected one times a factor that depends on $t$ alone:
 
 $$\frac{m_t}{\sqrt{v_t}} = \frac{1 - \beta_1^t}{\sqrt{1 - \beta_2^t}} \cdot \frac{\hat{m}_t}{\sqrt{\hat{v}_t}}$$
 
-At $t = 1$ the factor is $0.1 / \sqrt{0.001} = 3.162$. The denominator is short by more than the numerator, so an optimiser without the correction takes steps that are too large, not too small:
-
-```text
-     t  corrected  uncorrected = (1-b1^t) / sqrt(1-b2^t)
-     1      1.000        3.162
-    10      1.000        6.528
-   100      1.000        3.241
-  1000      1.000        1.258
-largest uncorrected step: 6.569 learning rates at t = 12
-uncorrected step still above 1.1 learning rates until t = 1750
-```
-
-The table is in units of $\alpha$ for a constant gradient, where the corrected step is exactly $\alpha$. Bias correction is therefore a brake on the early updates: compared with the uncorrected rule it multiplies the step by 0.316 at the first update and by as little as $1/6.569 = 0.152$ at the twelfth, and it releases the brake over the first two thousand updates. Kingma and Ba describe it the same way: the two averages are biased towards zero by their start, and with $\beta_2$ close to 1 a missing correction leads to initial steps that are much larger. Their paper also writes the corrected rule as the uncorrected one run at the rate $\alpha \sqrt{1 - \beta_2^t} / (1 - \beta_1^t)$, the reciprocal of the factor above. The figure draws the two tables of this section as curves over the first 10,000 updates.
+The right half of the figure draws this factor. It climbs to 6.569 at the twelfth update, because $m$ fills up long before $v$ does. Then it falls slowly, and stays above 1.1 until $t = 1750$.
 
 ![Two charts against the update t on a log axis from 1 to 10,000, for beta 1 = 0.9 and beta 2 = 0.999. Left, the correction factor 1 over (1 minus beta to the t) on a log scale: for m it falls from 10 to 1.535 at t = 10 and 1.000 at t = 100; for v from 1,000 to 100.451 at t = 10, 10.503 at t = 100, 1.582 at t = 1,000 and 1.007 at t = 5,000. Right, the step for a constant gradient in learning rates: 1 at every t with the correction; without it 3.162 at t = 1, 6.528 at t = 10, 3.241 at t = 100 and 1.258 at t = 1,000, largest at 6.569 at t = 12 and above 1.1 until t = 1,750.](diagrams/02-bias-correction.svg)
 
-*The two corrections fade by themselves; without them the early steps rise to 6.569 learning rates before they settle.*
+*Left, the two correction factors. Right, the length of the step under a constant gradient, with the correction in blue and without it in black.*
 
-The first corrected update is the cleanest case. $\hat{m}_1 = g_1$ and $\hat{v}_1 = g_1^2$, so the step is $\alpha \, g_1 / (|g_1| + \epsilon)$: the learning rate, in the direction against the gradient, whatever the size of the gradient. The script hands `Optimizer_Adam()` four weight gradients and one bias gradient:
+So with the default decay rates, the correction is a brake on the early updates. Thanks to it, the first step is one learning rate long whatever the two decay rates are. Without it, $\beta_2 = 0.9999$ would make it 10 times as long.
 
-```text
-gradients        [-1.e+04 -1.e+00  1.e-04  3.e+00] [1.e-08]
-weights after    [ 0.001     0.001    -0.000999 -0.001   ]
-bias after       [-9.09090909e-05]  = -0.001 * 1e-8 / (1e-8 + 1e-7)
-```
+Does it matter in training? We ran the spiral of [Section 6](#6-what-happens-when-it-runs) with and without the two lines, at a learning rate of 0.02. Without them, the final accuracy is higher on every one of five seeds. The means are 96.1 and 89.0 percent.
 
-Gradients eight orders of magnitude apart all move their weight by 0.001. Only a gradient as small as $\epsilon$ itself moves less: the bias, with a gradient of $10^{-8}$, moves by an eleventh of the learning rate.
+<details>
+<summary>Show both versions for each seed</summary>
 
-[`no_bias_correction.py`](codebox) removes the two correction lines from the class and trains on the setup of [section 6](#6-what-happens-when-it-runs), with the same learning rate and decay, for five seeds. Final training accuracy, in percent:
+Final training accuracy in percent:
 
 | Seed | 0 | 1 | 2 | 3 | 4 | mean |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | Adam (`seeds_adam.py`) | 96.3 | 82.3 | 81.3 | 88.7 | 96.3 | 89.0 |
 | Adam, uncorrected | 96.7 | 97.0 | 96.3 | 93.3 | 97.3 | 96.1 |
 
-The uncorrected optimiser is not slower to start. Its loss at epoch 100 is between 0.4487 and 0.6775, against 0.7692 to 0.9988 with the correction, and it ends with the lower loss and the higher accuracy in every one of the five runs. At this learning rate the problem rewards larger early steps, and [section 7](#7-six-optimisers-five-seeds) finds the same by raising the rate of the corrected optimiser. At a larger rate it does not. [`no_bias_correction_high.py`](codebox) runs the uncorrected optimiser at 0.1, where the corrected one ends between 89.3 and 98.7 percent ([section 7](#7-six-optimisers-five-seeds)): it ends between 41.7 and 52.0 percent, behind on all five seeds. Removing the correction multiplies the early steps by up to 6.6, and whether that helps depends on how far $\alpha$ lies below the largest rate the problem tolerates. Kingma and Ba report the failure on a variational autoencoder, where training without the correction was unstable in its first epochs when $\beta_2$ was close to 1. What the correction buys is that $\alpha$ is the size of the step from the first update, whatever $\beta_1$ and $\beta_2$ are. Without it, the early steps depend on the two decay rates: with $\beta_2 = 0.9999$ the first step would be $0.1 / \sqrt{0.0001} = 10$ learning rates.
+</details>
+
+> **Find the mistake.** "Five seeds out of five," says a colleague. "The correction does harm. Let's delete it from the class." What else could explain the result, and which run would you ask for?
+
+<details>
+<summary>Show the mistake</summary>
+
+**The runs differ in the length of the early steps.** Without the correction, they are up to 6.6 times as long. Perhaps 0.02 is just low for this problem. So ask for a run at a higher rate.
+
+At 0.1, the corrected Adam reaches 89.3 to 98.7 percent. The uncorrected one collapses: it ends between 41.7 and 52.0 percent, behind on all five seeds. Kingma and Ba report something similar: without the correction, their variational autoencoder was unstable in the first epochs when $\beta_2$ was close to 1.
+
+</details>
 
 ### 3.3. What the defaults mean
 
-The class defaults are $\alpha = 0.001$, $\beta_1 = 0.9$, $\beta_2 = 0.999$ and $\epsilon = 10^{-7}$. The first three are the values Kingma and Ba suggest; their $\epsilon$ is $10^{-8}$, and the series keeps the $10^{-7}$ of its other optimisers and of Kinsley and Kukieła.
+The class starts with $\alpha = 0.001$, $\beta_1 = 0.9$, $\beta_2 = 0.999$ and $\epsilon = 10^{-7}$. By the rule of thumb of post 26, the direction then follows about the last 10 gradients, and the scale about the last 1,000. The long memory is meant for sparse gradients, say Kingma and Ba. If most gradients of a parameter are zero, a good estimate of their usual size has to look back over many updates.
 
-An EMA with decay $\beta$ remembers about $1 / (1 - \beta)$ steps: the script prints that the last 10 steps carry 0.651 of the weight for $\beta_1 = 0.9$, and the last 1,000 carry 0.632 for $\beta_2 = 0.999$. The direction of the step therefore follows the last ten gradients, and its scale follows the last thousand. Kingma and Ba give sparse gradients as the reason for the long window: where a parameter's gradient is zero at most updates, a reliable estimate of its second moment has to average over many of them. A shorter window makes each parameter's rate follow recent gradients more closely; this post does not measure that setting.
-
-The default $\alpha = 0.001$ is a starting point, not a constant of nature. Because the step is about $\alpha$ per parameter whatever the gradient's size, the same value is a sensible first try on very different problems, which is not true of gradient descent.
-
----
+> **Good to know.** The paper suggests the same values, except for an $\epsilon$ of $10^{-8}$. We keep the $10^{-7}$ of our other optimisers.
 
 ## 4. The optimiser class
+
+The methods `pre_update_params` and `post_update_params` are those of [post 23](nn-023). What is new is in `update_params`:
 
 ```python
 class Optimizer_Adam:
 
     def __init__(self, learning_rate=0.001, decay=0.0,
                  epsilon=1e-7, beta_1=0.9, beta_2=0.999):
-        self.learning_rate         = learning_rate
-        self.current_learning_rate = learning_rate
-        self.decay                 = decay
-        self.epsilon               = epsilon
-        self.beta_1                = beta_1
-        self.beta_2                = beta_2
-        self.iterations            = 0
-
-    def pre_update_params(self):
-        if self.decay:
-            self.current_learning_rate = self.learning_rate / \
-                (1.0 + self.decay * self.iterations)
+        ...                                    # stores them, as in post 26
 
     def update_params(self, layer):
-        # Lazy buffer creation: one momentum and one cache per parameter array.
         if not hasattr(layer, 'weight_cache'):
             layer.weight_momentums = np.zeros_like(layer.weights)
             layer.weight_cache     = np.zeros_like(layer.weights)
             layer.bias_momentums   = np.zeros_like(layer.biases)
             layer.bias_cache       = np.zeros_like(layer.biases)
 
+        # The same five steps follow for the biases.
         # 1) First moment: moving average of the gradient.
         layer.weight_momentums = self.beta_1 * layer.weight_momentums + \
                                  (1 - self.beta_1) * layer.dweights
-        layer.bias_momentums   = self.beta_1 * layer.bias_momentums + \
-                                 (1 - self.beta_1) * layer.dbiases
 
-        # 2) Bias correction of the first moment. The step counter is
-        #    incremented in post_update_params, after this call, hence the + 1.
+        # 2) Its bias correction. The counter is raised after this call, hence the + 1.
         t = self.iterations + 1
         weight_m_hat = layer.weight_momentums / (1 - self.beta_1 ** t)
-        bias_m_hat   = layer.bias_momentums   / (1 - self.beta_1 ** t)
 
         # 3) Second moment: moving average of the squared gradient.
         layer.weight_cache = self.beta_2 * layer.weight_cache + \
                              (1 - self.beta_2) * layer.dweights ** 2
-        layer.bias_cache   = self.beta_2 * layer.bias_cache + \
-                             (1 - self.beta_2) * layer.dbiases ** 2
 
-        # 4) Bias correction of the second moment.
+        # 4) Its bias correction.
         weight_v_hat = layer.weight_cache / (1 - self.beta_2 ** t)
-        bias_v_hat   = layer.bias_cache   / (1 - self.beta_2 ** t)
 
         # 5) Parameter update.
         layer.weights -= self.current_learning_rate * weight_m_hat / \
                          (np.sqrt(weight_v_hat) + self.epsilon)
-        layer.biases  -= self.current_learning_rate * bias_m_hat / \
-                         (np.sqrt(bias_v_hat)   + self.epsilon)
-
-    def post_update_params(self):
-        self.iterations += 1
 ```
 
-**The contract is unchanged.** `pre_update_params` once, `update_params` once per layer, `post_update_params` once: the three methods of [post 23](nn-023). The constructor and the first and last methods are those of `Optimizer_RMSprop` with `rho` renamed `beta_2` and its default raised from 0.9 to 0.999, `beta_1` added, and a default learning rate of 0.001 in place of 0.02. Everything new is inside `update_params`.
+The whole class is in [`adam.py`](codebox). Every parameter now has two buffers, which makes 774 extra numbers for the 387 parameters of our network.
 
-**Two buffers per parameter array.** Momentum stored `weight_momentums` and RMSProp stored `weight_cache`; Adam stores both under the same names. The corrected values `weight_m_hat` and `weight_v_hat` are temporary: the buffers keep the uncorrected $m$ and $v$, because the next update must continue from those. For the network of this post the two layers hold 387 parameters and the optimiser 774 further numbers.
+> **Watch out.** Forget the `+ 1`, and the first update divides by $1 - \beta^0 = 0$. NumPy warns and carries on. After one call, all 128 weights of the first layer are `nan`.
 
-**$t$ is `self.iterations + 1`.** The counter starts at 0 and is raised after the layers have been updated, so the first call must use $t = 1$. With $t = 0$ both denominators are $1 - \beta^0 = 0$ ([section 12](#12-what-can-go-wrong)).
+If you forget to call `post_update_params`, $t$ stays at 1, and the moments are divided by 0.1 and 0.001 for ever. Under a constant gradient, the steps first get too long, and in the end settle at $10 / \sqrt{1000} = 0.316$ of the learning rate. The decay never acts, and no error appears.
 
-**$\epsilon$ is outside the square root**, as in the classes of posts [25](nn-025) and [26](nn-026).
+> **Find the mistake.** "The corrected value is the better estimate, so it belongs in the buffer," says a colleague, and writes `weight_m_hat` back into `layer.weight_momentums`, and `weight_v_hat` into `layer.weight_cache`. The first update comes out as before. What about the second?
 
-The released projects [MNIST](nn-p01) to [California housing](nn-p04) all train with this class. Their copies have the same arguments, defaults and arithmetic; those of [MNIST](nn-p01), [Fashion-MNIST](nn-p03) and [California housing](nn-p04) also refuse, when the optimiser is built, a learning rate or an epsilon that is not positive, a negative decay, and a $\beta$ outside $[0, 1)$.
+<details>
+<summary>Show the mistake</summary>
 
----
+**The averages are corrected twice.** After the first update, the buffers hold the full $g$ and $g^2$. If the same gradient comes again, nothing is missing, and the class still divides by 0.19 and 0.002. The first moment becomes 5.3 times too large, and the second 500 times. The step shrinks to 0.24 learning rates, the third one to 0.04, and soon the network stands still.
+
+</details>
+
+> **Watch out.** A layer trained by AdaGrad or RMSProp already has a `weight_cache`, so Adam creates no buffers and stops with an `AttributeError`. Use new layers, or delete the old cache.
 
 ## 5. The training loop
 
-The loop is that of every post of Part VI. Only the object changes:
+Only one line differs from posts 23 to 26:
 
 ```python
     optimizer = Optimizer_Adam(learning_rate=0.02, decay=1e-5)
-    result = train(optimizer)
 ```
 
-and inside `train`, after the backward pass:
+This rate is twenty times the default of the class.
 
-```python
-        # Update: the same three kinds of call as for every optimiser of Part VI.
-        optimizer.pre_update_params()
-        optimizer.update_params(dense1)
-        optimizer.update_params(dense2)
-        optimizer.post_update_params()
-```
-
-A learning rate of 0.02 is twenty times the class default. It is the documented setting of this run, not a tuned one; [section 7](#7-six-optimisers-five-seeds) tries 0.001 and 0.1 as well. The decay of $10^{-5}$ does little in 10,001 epochs: the script prints a learning rate of 0.018182 at the last epoch, $0.02 / 1.1$.
-
----
+> **Watch out.** Do not hand Adam the learning rate of 1 that served gradient descent. On our five seeds, the loss is above 4 after one update. After 1,000, the accuracy is between 33 and 52 percent, where guessing gives 33.
 
 ## 6. What happens when it runs
 
-The setup is the shared one of Part VI, printed by [`adam.py`](codebox): `nnfs.init()`, called once, which sets seed 0, makes float32 the default and makes `np.dot` return float32; `spiral_data(samples=100, classes=3)`; `Layer_Dense(2, 64)`, ReLU, `Layer_Dense(64, 3)`, softmax and cross-entropy; weights of `0.01 * randn`; 10,001 full-batch epochs. Loss and accuracy are measured on the 300 training points, in the forward pass of each epoch and so before that epoch's update.
+Data, network and seed 0 are those of [post 22](nn-022), with 10,001 epochs, and we measure on the 300 training points. The loss falls from $\ln 3 = 1.0986$ to 0.0806, and 289 of the 300 points are right, which is 96.3 percent.
+
+<details>
+<summary>Show the log</summary>
 
 ```text
 epoch     0  loss 1.0986  acc 0.3600
@@ -244,24 +224,14 @@ peak accuracy 0.9767 first reached at epoch 9309
 first epoch with accuracy of 0.9 or more: 722
 ```
 
-The loss starts at $\ln 3 = 1.0986$, the loss of a uniform guess, and ends at 0.0806 with 289 of the 300 points classified correctly. The accuracy is not monotone: it touches 97.67 percent at epoch 9,309 and is back at 96.33 at the end, a difference of four points out of 300. This is the 96.3 percent the series quotes for Adam, and it is the result of this seed.
-
----
+</details>
 
 ## 7. Six optimisers, five seeds
 
-[`all_six.py`](codebox) runs every optimiser of Part VI on the same setup and seed, each with the settings its own post documents:
+Now all six optimisers of Part VI run from the same start, each with the settings of its own post. On seed 0, there is no contest. Adam has the lowest loss at epochs 100, 1,000 and 10,000, and the highest accuracy at the end.
 
-```python
-OPTIMISERS = {
-    "SGD (post 22)":          lambda: Optimizer_SGD(learning_rate=1.0),
-    "SGD, decay (post 23)":   lambda: Optimizer_SGD(learning_rate=1.0, decay=1e-3),
-    "SGD, momentum (post 24)": lambda: Optimizer_SGD(learning_rate=1.0, decay=1e-3, momentum=0.9),
-    "AdaGrad (post 25)":      lambda: Optimizer_Adagrad(learning_rate=1.0, decay=1e-4),
-    "RMSProp (post 26)":      lambda: Optimizer_RMSprop(learning_rate=0.02, decay=1e-5, rho=0.999),
-    "Adam (post 27)":         lambda: Optimizer_Adam(learning_rate=0.02, decay=1e-5),
-}
-```
+<details>
+<summary>Show all six runs on seed 0</summary>
 
 ```text
 optimiser                seed  loss@100  loss@1000  final loss  accuracy  peak acc  epoch of 90%
@@ -273,7 +243,22 @@ RMSProp (post 26)           0    1.0134     0.6373      0.2379    0.9000    0.91
 Adam (post 27)              0    0.7692     0.2382      0.0806    0.9633    0.9767           722
 ```
 
-On seed 0 Adam has the lowest loss at every checkpoint and the highest final accuracy, and it passes 90 percent at epoch 722, where momentum needs 1,526 and RMSProp 6,503. One seed is one draw of the data and of the initial weights. `seeds_adam.py` and `seeds_rmsprop.py` repeat the last two rows for seeds 0 to 4, set with `np.random.seed` after a single `nnfs.init()`, so that both the data and the weights change. The first four rows of the table below are the five-seed runs of posts 22 to 25, made with the same setup and seeds; seed 0 of every row is the run above. Final training accuracy, in percent:
+</details>
+
+One seed is one draw of the points and of the first weights. Here are seeds 0 to 4:
+
+![A chart of the final training accuracy on the spiral after 10,001 epochs for the six optimisers of Part VI, one row each, a band from the lowest to the highest of seeds 0 to 4 with a tick per seed and a dot for seed 0, on an axis from 50 to 100 percent. Gradient descent, post 22: seed 0 64.7, mean 71.7, best on no seed. Learning-rate decay, post 23: 64.7, mean 64.5, none. Momentum, post 24: 95.7, mean 83.4, best on seed 4. AdaGrad, post 25: 84.0, mean 82.7, best on seed 3. RMSProp, post 26: 90.0, mean 90.6, best on seeds 1 and 2. Adam, this post, in blue: 96.3, mean 89.0, best on seed 0.](diagrams/04-six-optimisers.svg)
+
+*Read the dots alone, and Adam wins. Then read the bands.*
+
+**Adam is the best of the six on seed 0 and on no other seed.** It comes second on two seeds and third on two. Against momentum, it is ahead on four of the five.
+
+**On these seeds, it is quicker and steadier than RMSProp.** After 1,000 epochs, its loss is the lower one on all five seeds. In the last 1,000, its accuracy never falls more than 4.7 points below the final value, while RMSProp's drops to 70 percent or less on every seed.
+
+<details>
+<summary>Show the final accuracy for each seed</summary>
+
+In percent. The first four rows are the runs of posts 22 to 25. The best figure of each seed is in bold, and four different optimisers hold one.
 
 | Optimiser | seed 0 | seed 1 | seed 2 | seed 3 | seed 4 | mean |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -284,25 +269,29 @@ On seed 0 Adam has the lowest loss at every checkpoint and the highest final acc
 | RMSProp | 90.0 | **89.0** | **87.3** | 91.7 | 95.0 | 90.6 |
 | Adam | **96.3** | 82.3 | 81.3 | 88.7 | 96.3 | 89.0 |
 
-The best figure of each seed is in bold, and four different optimisers hold one. The figure draws each row as a band over the five seeds.
+</details>
 
-![A chart of the final training accuracy on the spiral after 10,001 epochs for the six optimisers of Part VI, one row each, a band from the lowest to the highest of seeds 0 to 4 with a tick per seed and a dot for seed 0, on an axis from 50 to 100 percent. Gradient descent, post 22: seed 0 64.7, mean 71.7, best on no seed. Learning-rate decay, post 23: 64.7, mean 64.5, none. Momentum, post 24: 95.7, mean 83.4, best on seed 4. AdaGrad, post 25: 84.0, mean 82.7, best on seed 3. RMSProp, post 26: 90.0, mean 90.6, best on seeds 1 and 2. Adam, this post, in blue: 96.3, mean 89.0, best on seed 0.](diagrams/04-six-optimisers.svg)
+> **Predict first.** On these five seeds, RMSProp has the higher mean, 90.6 against 89.0 percent. We run both on five more. How do their means over all ten compare?
+>
+> - **A.** RMSProp still leads by a point or two
+> - **B.** The two are less than one point apart
+> - **C.** Adam leads by more than three points
 
-*The seed-0 dots alone put Adam first; the bands overlap, and the best of each seed is four different optimisers.*
+<details>
+<summary>Check your prediction</summary>
 
-What the five seeds support:
+**B.** The means are 87.3 percent for Adam and 86.7 for RMSProp, and each ends above the other on five seeds. RMSProp now runs from 77.0 to 95.0 percent, and Adam from 79.7 to 96.3. When the runs of one optimiser lie up to 18 points apart, a lead of 1.6 points over five seeds means little.
 
-- **Adam is the best of the six on seed 0 and on no other seed.** It is second on seeds 1 and 4 and third on seeds 2 and 3. Its final accuracy runs from 81.3 to 96.3 percent and its final loss from 0.0806 to 0.4722.
-- **On these five seeds RMSProp has the highest mean and the narrowest range**, 87.3 to 95.0 percent, and it ends above Adam on three. Five more seeds undo both leads. On seeds 5 to 9 [post 26](nn-026) measures 77.3, 89.0, 77.0, 85.7 and 85.3 percent for RMSProp, and `seeds_adam_more.py` 84.0, 79.7, 86.7, 82.0 and 95.7 for Adam. Over the ten seeds RMSProp runs from 77.0 to 95.0 percent with a mean of 86.7 and Adam from 79.7 to 96.3 with a mean of 87.3, and each ends above the other on five.
-- **The last epoch is a steadier reading for Adam than for RMSProp.** [Post 22](nn-022) warned that a final epoch is one draw from the end of a jumpy run. In epochs 9,001 to 10,000 Adam's accuracy is never more than 4.7 points under its final figure on seeds 0 to 4, while RMSProp's falls to between 52.0 and 70.0 percent somewhere in that window on every one of them, the late spikes of [post 26](nn-026). The means over the window, which both scripts print, are within 1.6 points of the final figures for Adam and within 0.9 for RMSProp, and they put the two optimisers in the same order as the final figures on all five seeds.
-- **Adam ends above momentum on four of the five seeds.** Momentum's range, 68.7 to 98.0 percent, is about twice as wide as Adam's.
-- **Adam passes 90 percent on two of the five seeds**, at epochs 722 and 1,057. RMSProp passes it on four, and never before epoch 3,518.
-- **Adam is ahead of RMSProp early.** Its loss at epoch 1,000 is the lower of the two on all five seeds, 0.2382 to 0.6623 against 0.5399 to 0.7692.
-- **In final accuracy, no optimiser of Part VI improves on its predecessor on every seed.** Decay ends below the constant rate on three of the five, and AdaGrad below momentum on two. Momentum comes closest: it ends below decay on seed 1 only, by two of the 300 points, and [post 24](nn-024) shows its loss is the lower one on all five.
+</details>
 
-The ranking on seed 0 is therefore a property of that seed. With these settings and five seeds, the claim that Adam is the best optimiser on the spiral does not hold, and neither does any other ordering of the top four.
+> **Tip.** Before you compare two optimisers, look at how far apart the seeds of *one* of them lie.
 
-The learning rate was not tuned either. `rate_low.py` and `rate_high.py` rerun Adam on the same five seeds at 0.001, the class default, and at 0.1:
+### What a different learning rate does
+
+None of the six settings was chosen as the best of a search. For Adam, we tried two more rates on seeds 0 to 4. All fifteen runs train, although the rates differ by a factor of 100. The highest one does best on four of the five seeds.
+
+<details>
+<summary>Show the three rates in numbers</summary>
 
 | Learning rate | Final accuracy, five seeds | mean | Final loss | Seeds that pass 90 percent |
 |---|:---:|:---:|:---:|:---:|
@@ -310,151 +299,134 @@ The learning rate was not tuned either. `rate_low.py` and `rate_high.py` rerun A
 | 0.02 (documented) | 81.3 to 96.3 | 89.0 | 0.0806 to 0.4722 | 2 |
 | 0.1 | 89.3 to 98.7 | 94.8 | 0.0390 to 0.2655 | 5 |
 
-Across a factor of 100 in the learning rate every one of the fifteen runs trains, to between 81.3 and 98.7 percent. The largest rate does best on four of the five seeds, which agrees with the uncorrected runs of [section 3.2](#32-what-the-correction-does-to-the-step): this network on this data wants larger steps than 0.02 gives it. At a rate of 1.0, the setting of [post 22](nn-022), Adam fails on all five seeds ([section 12](#12-what-can-go-wrong)). The figure puts the fifteen runs beside the ten uncorrected ones of [section 3.2](#32-what-the-correction-does-to-the-step).
+</details>
 
 ![A chart of Adam's final training accuracy on the spiral after 10,001 epochs, one row per setting, each a band from the lowest to the highest of seeds 0 to 4 with a tick per seed and a dot for seed 0, on an axis from 40 to 100 percent, with the mean and the number of seeds past 90 percent at the right. In blue, with the correction: learning rate 0.001, 88.0 to 93.3, mean 90.6, 3 of 5; 0.02, 81.3 to 96.3, mean 89.0, 2 of 5; 0.1, 89.3 to 98.7, mean 94.8, 5 of 5. In grey, without the correction: 0.02, 93.3 to 97.3, mean 96.1, 5 of 5; 0.1, 41.7 to 52.0, mean 46.7, 0 of 5.](diagrams/03-rates-and-correction.svg)
 
-*Every corrected rate trains; the uncorrected optimiser is ahead at 0.02 on every seed and behind at 0.1 on every seed.*
+*Blue is Adam as we built it, and grey the version without the correction from [Section 3.2](#32-what-the-correction-does-to-the-step).*
 
----
+Changing one number moved Adam's mean from 89.0 to 94.8 percent, more than what separates it from RMSProp. So these runs do not rank the top four.
 
 ## 8. Why Adam became the default
 
-Adam is the optimiser most code reaches for first, and the four projects of this series do the same: [MNIST](nn-p01) and [Fashion-MNIST](nn-p03) train with the default learning rate of 0.001, [two moons](nn-p02) and [California housing](nn-p04) with 0.01, all with the default $\beta_1$, $\beta_2$ and $\epsilon$. The reasons are in the update rule and not in a table of final accuracies.
+Many people reach for Adam first. So do the four projects of this series: [MNIST](nn-p01) and [Fashion-MNIST](nn-p03) at the default rate of 0.001, [two moons](nn-p02) and [California housing](nn-p04) at 0.01.
 
-**The learning rate has a meaning.** The step of each parameter is about $\alpha$ when its recent gradients agree in sign, and smaller when they disagree, because $m$ then averages towards zero while $v$ does not: for a gradient that flips between $+1$ and $-1$ at every update, `bias_correction.py` prints a step of 0.0526 learning rates. It can also be larger than $\alpha$: for a parameter whose gradient was zero for a long time and then appears, the step approaches $(1 - \beta_1) / \sqrt{1 - \beta_2} = 3.16$ learning rates, the upper bound Kingma and Ba give. The step does not grow with the size of the gradient ([section 3.2](#32-what-the-correction-does-to-the-step)). A rate chosen for one layer, or one problem, is therefore a reasonable guess for another. In gradient descent the step is $\alpha g$, and $g$ can differ by orders of magnitude between layers.
+**The learning rate has a meaning.** It is about the length of a step while the recent gradients agree, however large they are. So a rate that worked for one problem is a sensible first guess for the next.
 
-**The usable range is wide.** [Section 7](#7-six-optimisers-five-seeds) measured it on this problem: rates from 0.001 to 0.1 all train.
+> **Predict first.** The gradient of a parameter flips between 1 and −1 at every update, a thousand times. How long are Adam's steps in the end?
+>
+> - **A.** About a twentieth of the learning rate
+> - **B.** About one learning rate
+> - **C.** Exactly zero
 
-**Each parameter gets its own rate, and the rate does not die.** This is inherited from posts [25](nn-025) and [26](nn-026).
+<details>
+<summary>Check your prediction</summary>
 
-**The start is controlled.** The bias correction keeps the first steps at $\alpha$ for any $\beta_1$ and $\beta_2$, so changing a decay rate does not silently change the early step size.
+**A.** The squares are all 1, so their average is 1. In the average of the gradients, most of it cancels, but the newest one counts a little more than the one before. What remains is $(1 - \beta_1)/(1 + \beta_1) = 0.0526$. Where gradients contradict each other, Adam steps carefully.
 
----
+</details>
+
+A step can also be longer. When a gradient arrives after a long time of zeros, the step is close to $(1 - \beta_1) / \sqrt{1 - \beta_2} = 3.16$ learning rates. Kingma and Ba call this an upper bound. But if the gradient stays, the next steps are longer still, as in the black curve of Section 3.2.
+
+**Every parameter has a rate of its own.** And unlike AdaGrad's, that rate can rise again.
 
 ## 9. When Adam is the wrong default
 
-**When a tuned alternative generalises better.** Wilson et al. (2017) compared adaptive methods with gradient descent and momentum on several deep-learning tasks and found that the adaptive methods, Adam among them, often generalised worse on held-out data, even where their training performance was better. This post measures training accuracy only; held-out data starts in [post 28](nn-028).
+**When a tuned alternative does better on new data.** Wilson and co-authors (2017) compared adaptive methods, Adam among them, with gradient descent and momentum on several deep-learning tasks. The adaptive ones often did worse on held-out data, even where they did better in training. So far, we have only looked at training points.
 
-**When memory is the constraint.** Adam keeps two extra numbers per parameter, momentum one, plain gradient descent none. For a model of 100 million float32 parameters the two buffers are $2 \cdot 10^8 \cdot 4$ bytes, 800 MB of optimiser state.
-
-**When the comparison has been run and says otherwise.** On the spiral, Adam and RMSProp each end above the other on five of ten seeds, and momentum ends above both on seed 4. The practical advice is to start with Adam and to compare it with momentum, over more than one seed, when the result matters.
-
----
+**When memory is short.** Adam keeps two extra numbers per parameter, and momentum one. For 100 million parameters in float32, Adam's buffers take 800 MB.
 
 ## 10. Variants worth knowing
 
-The variants keep the skeleton and change one line.
+Each variant changes one part of the rule.
 
-- **AdamW** (Loshchilov and Hutter, 2019). When an L2 penalty ([post 30](nn-030)) is added to the gradient, Adam divides it by $\sqrt{\hat{v}}$ like the rest of the gradient, so parameters with a large gradient history are decayed less. AdamW takes the decay out of the gradient and applies it to the weights directly.
-- **AMSGrad** (Reddi, Kale and Kumar, 2018). The authors gave examples on which Adam does not converge, and a repair: divide by the largest second-moment estimate seen so far, so that a parameter's rate cannot rise again.
-- **NAdam** (Dozat, 2016). Adam with Nesterov momentum in the first moment.
-- **Lion** (Chen et al., 2023). No second moment: the step is the sign of a momentum term, so one buffer per parameter is enough.
-
----
+- **AdamW** (Loshchilov and Hutter, 2019). An L2 penalty ([post 30](nn-030)) in the gradient is divided by $\sqrt{\hat{v}}$ too, so weights with a history of large gradients shrink less. AdamW shrinks the weights directly instead.
+- **AMSGrad** (Reddi, Kale and Kumar, 2018). On some examples of the authors, Adam does not converge. Their repair divides by the largest second moment so far, so that a rate cannot rise again.
+- **NAdam** (Dozat, 2016). Adam with Nesterov's momentum in the first moment.
+- **Lion** (Chen et al., 2023). The step is the sign of a momentum term, and one buffer per parameter is enough.
 
 ## 11. Make it run: Adam, its checks and the comparison
 
-Every code block and every number of this post comes from these scripts, in the [code panel](codebox):
+| Script | What it shows | Time |
+|---|---|:---:|
+| [`bias_correction.py`](codebox) | the factors and the first update of Section 3 | 1 s |
+| [`what_can_go_wrong.py`](codebox) | four mistakes with the class | 5 s |
+| [`adam.py`](codebox), [`all_six.py`](codebox) | Adam, and all six optimisers, on seed 0 | 10 s, 45 s |
+| [`seeds_adam.py`](codebox), [`seeds_adam_more.py`](codebox), [`seeds_rmsprop.py`](codebox), [`rate_low.py`](codebox), [`rate_high.py`](codebox), [`no_bias_correction.py`](codebox), [`no_bias_correction_high.py`](codebox) | five seeds for one setting | 40 s each |
 
-| Script | What it runs | Time |
-|---|---|---|
-| [`adam.py`](codebox) | the classes, `Optimizer_Adam`, `train`, the documented run | about 10 s |
-| [`bias_correction.py`](codebox) | the factors, the traces and the first update of [section 3](#3-bias-correction) | 1 s |
-| [`all_six.py`](codebox) | six optimisers on seed 0 | about 45 s |
-| [`seeds_adam.py`](codebox), [`seeds_rmsprop.py`](codebox) | one optimiser each, seeds 0 to 4 | about 40 s each |
-| [`seeds_adam_more.py`](codebox) | Adam, seeds 5 to 9 | about 40 s |
-| [`no_bias_correction.py`](codebox), [`rate_low.py`](codebox), [`rate_high.py`](codebox) | Adam uncorrected, at 0.001 and at 0.1, seeds 0 to 4 | about 40 s each |
-| [`no_bias_correction_high.py`](codebox) | Adam uncorrected at 0.1, seeds 0 to 4 | about 40 s |
-| [`what_can_go_wrong.py`](codebox) | the mistakes of [section 12](#12-what-can-go-wrong) | about 5 s |
+RMSProp on seeds 5 to 9 comes from [post 26](nn-026).
 
-All need NumPy and the `nnfs` package. The network classes are those of posts [16](nn-016) and [19](nn-019), unchanged; `all_six.py` holds the optimiser classes of posts 22 to 26. Each spread covers five seeds, which is enough to show that an ordering is not stable and too few to rank optimisers that are close.
+## Case file: quiet hours at the parrot rescue
 
----
+The rescue centre below is invented. The numbers come from small training runs on bird calls that we made up.
 
-## 12. What can go wrong?
+A parrot rescue wants to know from a call whether a bird is hungry, frightened or bored. A small network learns it from 210 recordings, with Adam at a rate of 0.01 and no decay.
 
-**The counter read without the `+ 1`.** With `t = self.iterations` the first update divides both moments by zero. NumPy warns and carries on:
+The laptop may only run while the birds are outside, because one of them has learned to imitate its fan, and nobody can bear two of them. So the script saves a file after 5,000 updates, and the next session goes on from there. After every break the loss jumps. You print the updates around the first one:
 
-```text
-warnings: ['divide by zero encountered in divide', 'invalid value encountered in divide']
-1 - beta_1 ** 0 = 0.0   NaN weights in dense1: 128 of 128
-```
+| | Before the break | 1st after | 2nd after | 3rd after |
+|---|:---:|:---:|:---:|:---:|
+| Loss, measured before the update | 0.1621 | 0.1621 | 0.3702 | 0.2185 |
+| Typical step of an output weight, in learning rates | 0.04 | 3.14 | 3.14 | 1.87 |
 
-No exception is raised. Every weight of the layer is NaN after one call, and so is the loss of the next forward pass.
+A volunteer suspects a bad recording. But the first loss after the break is the old one, so the recordings and the weights are as before.
 
-**The learning rate of gradient descent.** `Optimizer_Adam(learning_rate=1.0)` moves every parameter by about 1.0 in the first update, a hundred times the scale of the initial weights. Over five seeds and 1,001 epochs (not the 10,001 of the documented run):
+> **Case question 1.** The optimiser remembers two things: the counter `iterations`, and the averages on the layers. What did the new session start without?
+>
+> - **A.** Without the counter, but with the averages
+> - **B.** Without the averages, but with the counter
+> - **C.** Without either of them
 
-```text
-seed  loss@1  loss@1000  accuracy@1000  largest loss
-   0   6.261     1.0724         0.3567        10.745
-   2   6.390     0.8460         0.5167        10.567
-   3   6.735     1.0986         0.3333         9.585
-```
+<details>
+<summary>Check your answer</summary>
 
-The loss jumps from 1.0986 to between 4.205 and 6.735 after one update, peaks near 10, and after 1,000 epochs the accuracy is between 33.3 and 51.7 percent on the five seeds.
+**B.** The averages start at zero, but the counter stands at 5,000, so the class takes them for full and corrects almost nothing. That gives the uncorrected first step of Section 3.2. If both were missing, $t$ would be 1, and the correction would hold the first step at one learning rate. And if only the counter were missing, the step would be too short, as in Section 4.
 
-**`post_update_params` left out.** The counter stays at 0, so $t$ is 1 for ever and the decay never acts. With a constant gradient, a rate of 0.02 and a decay of $10^{-3}$:
+</details>
 
-```text
-update  step, loop complete  rate    step, call missing  rate
-    10              0.01982  0.0198             0.04129  0.0200
- 10000              0.00182  0.0018             0.00632  0.0200
-```
+The script will be repaired. But the birds go out in five minutes, and today you only have the old file.
 
-The moments keep being divided by 0.1 and 0.001 after they have warmed up. The step is first too large and then settles at $10 / \sqrt{1000} = 0.316$ of the learning rate, and nothing is raised.
+> **Case question 2.** Which plan disturbs the network least?
+>
+> - **A.** Load the file as before, and take the two correction lines out of the class
+> - **B.** Load the file as before, and let the loss come back down by itself
+> - **C.** Load only the weights and biases, into new layers with a new optimiser
 
-**A layer another optimiser has already updated.** The buffers of posts 24 to 26 share Adam's names. A layer that carries a `weight_cache` from AdaGrad or RMSProp skips the creation of the buffers, and the first-moment line fails:
+<details>
+<summary>Check your answer</summary>
 
-```text
-AttributeError: 'Layer_Dense' object has no attribute 'weight_momentums'
-```
+**C.** Now both the averages and the counter start from nothing, which is what the correction was made for. Plan A changes next to nothing, because after 5,000 updates the correction has faded. Plan B is right that the loss comes back, but the jump comes first.
 
-A change of optimiser needs fresh layers, or the old buffers deleted.
+</details>
 
-**The correction removed.** Nothing is raised. At the documented rate of 0.02 the spiral runs are better; at 0.1 all five end between 41.7 and 52.0 percent, where the corrected optimiser reaches 89.3 to 98.7 ([section 3.2](#32-what-the-correction-does-to-the-step)). The early steps are up to 6.6 times the learning rate that was asked for, and the multiple depends on $\beta_1$ and $\beta_2$.
+<details>
+<summary>Close the case</summary>
 
----
+We tried it from twelve starts. With the old file, the loss jumped to between 1.4 and 9.2 times its value, and needed 27 to 81 updates to come back to within 1 percent. With plan C, it rose by 3 to 41 percent. With the averages and the counter both saved, it rose by at most 0.2 percent. So the new file holds the weights, the biases, four buffers for each layer and the counter. The parrot has moved on, and now does the sound of the laptop starting up.
 
-## 13. Summary
-
-| Concept | Takeaway |
-|---|---|
-| First moment | $m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$, an EMA of the gradient over about 10 steps |
-| Second moment | $v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$, an EMA of its square over about 1,000 steps |
-| Bias correction | $\hat{m}_t = m_t / (1 - \beta_1^t)$, $\hat{v}_t = v_t / (1 - \beta_2^t)$, with $t$ from 1 |
-| Update | $\theta \leftarrow \theta - \alpha \, \hat{m}_t / (\sqrt{\hat{v}_t} + \epsilon)$; the first step is $\alpha$ for any gradient much larger than $\epsilon$ |
-| Effect of the correction | holds the early steps at $\alpha$; without it they are up to 6.569 times larger |
-| Defaults | $\alpha = 0.001$, $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-7}$ |
-| Documented run | loss 0.0806, accuracy 96.33 percent, seed 0, rate 0.02, decay $10^{-5}$ |
-| Five seeds | 81.3 to 96.3 percent, mean 89.0; best of the six on one seed. Ten seeds: 79.7 to 96.3, mean 87.3 |
-
----
+</details>
 
 ## Common pitfalls
 
-1. **Counting $t$ from 0.** `self.iterations + 1` in the two denominators, or the first update turns every parameter into NaN without an exception.
-2. **Giving Adam the learning rate of `Optimizer_SGD`.** Its step is about $\alpha$ per parameter, not $\alpha g$; a rate of 1.0 wrecks the first update.
-3. **Reading the correction as a speed-up.** It makes the early steps smaller than the uncorrected rule would, and it lasts about two thousand updates for $\beta_2 = 0.999$, not a few dozen.
-4. **Ranking optimisers from one seed.** The order of Adam, RMSProp, momentum and AdaGrad on the spiral changes with the seed.
-5. **Handing over a layer that still carries another optimiser's buffers.** The names are shared; the check for existing buffers is on `weight_cache`.
+A last look at the traps, each of which you have now met:
 
----
+1. Counting $t$ from 0, which turns the weights into `nan` without an exception.
+2. Taking the correction for a boost. With the defaults, it shortens the early steps.
+3. Writing the corrected moments back into the buffers.
+4. Giving Adam the learning rate of gradient descent.
+5. Ranking optimisers by one seed.
 
 ## Further reading
 
 - Chen, X., et al., *["Symbolic Discovery of Optimization Algorithms"](https://arxiv.org/abs/2302.06675)* (NeurIPS, 2023). Lion.
 - Dozat, T., *["Incorporating Nesterov Momentum into Adam"](https://openreview.net/forum?id=OM0jvwB8jIp57ZJjtNEZ)* (ICLR Workshop, 2016). NAdam.
-- Goodfellow, I., Bengio, Y., and Courville, A., *[Deep Learning](https://www.deeplearningbook.org/contents/optimization.html)*, chapter 8 (MIT Press, 2016).
 - Kingma, D. P. and Ba, J., *["Adam: A Method for Stochastic Optimization"](https://arxiv.org/abs/1412.6980)* (ICLR, 2015). The original paper.
 - Kinsley, H. and Kukieła, D., *[Neural Networks from Scratch in Python](https://nnfs.io/)*, chapter 10 (2020).
 - Loshchilov, I. and Hutter, F., *["Decoupled Weight Decay Regularization"](https://arxiv.org/abs/1711.05101)* (ICLR, 2019). AdamW.
 - Reddi, S. J., Kale, S., and Kumar, S., *["On the Convergence of Adam and Beyond"](https://openreview.net/forum?id=ryQu7f-RZ)* (ICLR, 2018). AMSGrad.
 - Wilson, A. C., Roelofs, R., Stern, M., Srebro, N., and Recht, B., *["The Marginal Value of Adaptive Gradient Methods in Machine Learning"](https://arxiv.org/abs/1705.08292)* (NeurIPS, 2017).
 
----
-
 ## What to read next
 
-- **[Post 28 - Generalization and testing](nn-028):** the network trained here is run on spiral points it has never seen, and training accuracy stops being the whole story.
-- **[Post 32 - Mini-batching](nn-032):** the same `Optimizer_Adam` updating once per batch instead of once per epoch, as the projects [MNIST](nn-p01), [Fashion-MNIST](nn-p03) and [California housing](nn-p04) use it.
+- **[Post 28 - Generalisation and testing](nn-028):** the network trained here meets spiral points that it has never seen.
+- **[Post 32 - Mini-batching](nn-032):** the same `Optimizer_Adam` with one update per batch, as [MNIST](nn-p01), [Fashion-MNIST](nn-p03) and [California housing](nn-p04) use it.

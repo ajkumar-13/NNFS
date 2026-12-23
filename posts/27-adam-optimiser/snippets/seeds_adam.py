@@ -1,6 +1,7 @@
-"""Post 27, section 7: Adam over five seeds, with the settings of all_six.py.
+"""Adam with the settings of adam.py, on the spiral from seeds 0 to 4.
 
-Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.
+The seed sets both the data and the starting weights, and seed 0 repeats the run of adam.py. Look at how
+far apart the accuracies lie. Five full runs take about 40 seconds.
 """
 from all_six import spread
 

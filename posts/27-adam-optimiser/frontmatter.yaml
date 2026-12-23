@@ -1,13 +1,13 @@
 id: nn-027
 slug: 27-adam-optimiser
 title: "27 - Adam"
-summary: "Adam keeps a moving average of the gradient and one of its square, corrects both for their zero start, and steps by their ratio. The post builds the class, measures the bias correction, and runs all six optimisers over five seeds."
+summary: "Adam keeps a moving average of the gradient and one of its square, and corrects both for their zero start. We build the class, measure what the correction does, and run all six optimisers of Part VI over five seeds."
 date: 2026-05-29
-updated: 2026-10-05
+updated: 2026-12-23
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate
-reading_time: 24
+reading_time: 14
 tags: [neural-networks, from-scratch, optimisation, adam, bias-correction]
 hero: diagrams/01-adam-update.svg
 prerequisites: [nn-024, nn-026]

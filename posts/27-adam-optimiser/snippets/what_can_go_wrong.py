@@ -1,10 +1,10 @@
-"""Post 27, section 12: four mistakes with Optimizer_Adam, each run.
+"""Four mistakes with Optimizer_Adam, and how each one shows itself.
 
-Contents: the step counter read without the + 1; the learning rate of Optimizer_SGD given to Adam;
-post_update_params left out of the loop; and a layer that an earlier optimiser has already touched.
+The first counts the updates from 0 and not from 1. The second gives Adam the learning rate of gradient
+descent. The third never calls post_update_params. The fourth hands Adam a layer that another optimiser
+has trained before. Only the last one raises an error, so look at what gives the others away.
 
-Needs NumPy and the nnfs package. The second part trains five times for 1,001 epochs,
-not the 10,001 of the documented run. Takes about 5 seconds.
+The second part trains five times for 1,001 epochs, and the whole script takes about 5 seconds.
 """
 import warnings
 

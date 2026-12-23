@@ -1,13 +1,11 @@
-"""Post 27, section 7: the six optimisers of Part VI on the documented run.
+"""The six optimisers of Part VI, each with the settings of its own post, on the spiral from seed 0.
 
-Contents: Optimizer_SGD as post 24 leaves it (posts 22 and 23 are the same class with the
-later arguments at their defaults), Optimizer_Adagrad of post 25, Optimizer_RMSprop of post 26,
-the settings each post documents, and one run of each on the shared setup, seed 0.
-The network classes, Optimizer_Adam and train() come from adam.py. seeds_adam.py, seeds_adam_more.py,
-seeds_rmsprop.py, no_bias_correction.py, no_bias_correction_high.py, rate_low.py and rate_high.py
-import spread() from here and repeat one optimiser each over five seeds. nnfs.init() is called once per script and each run reseeds.
+Optimizer_SGD is the class of post 24. Without momentum, and without decay, it is also that of posts
+23 and 22. Optimizer_Adagrad comes from post 25 and Optimizer_RMSprop from post 26. The network,
+train() and Optimizer_Adam come from adam.py. spread() repeats one optimiser over several seeds, and
+the scripts for the seeds and the learning rates use it.
 
-Needs NumPy and the nnfs package. Six full runs: about 45 seconds.
+Compare the rows, and keep in mind that they show one seed. Six full runs take about 45 seconds.
 """
 import numpy as np
 import nnfs

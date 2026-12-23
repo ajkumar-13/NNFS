@@ -1,8 +1,7 @@
-"""Post 27, section 3.2: Adam with the two bias-correction lines removed, over five seeds.
+"""Adam without its two correction lines, on the spiral from five seeds.
 
-Compare with the output of seeds_adam.py: same setup, same seeds, same learning rate and decay.
-
-Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.
+Setup, seeds, learning rate and decay are those of seeds_adam.py, so compare the two tables row by row.
+Five full runs take about 40 seconds.
 """
 import numpy as np
 

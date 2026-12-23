@@ -1,9 +1,11 @@
-"""Post 27, sections 4 to 6: Optimizer_Adam, the training loop, and the documented run.
+"""Optimizer_Adam, and the spiral network trained with it from seed 0.
 
-Contents: the network classes of posts 16 and 19, unchanged; Optimizer_Adam; train(), one
-full-batch run of the shared setup of Part VI; and the documented run of this post.
+The network classes are those of posts 16 and 19. Optimizer_Adam keeps two moving averages for every
+parameter array, one of the gradient and one of its square, and corrects both for their zero start.
+train() makes one run on the full batch and is used by all the other training scripts of this post.
 
-Needs NumPy and the nnfs package (spiral_data and nnfs.init). Takes about 10 seconds.
+In the log, compare the loss at epoch 100 with the 1.0986 at the start, and note that the highest
+accuracy is not the last one. It takes about 10 seconds.
 """
 import numpy as np
 import nnfs
@@ -149,8 +151,8 @@ class Optimizer_Adam:
         layer.bias_momentums   = self.beta_1 * layer.bias_momentums + \
                                  (1 - self.beta_1) * layer.dbiases
 
-        # 2) Bias correction of the first moment. The step counter is
-        #    incremented in post_update_params, after this call, hence the + 1.
+        # 2) Its bias correction. The counter is raised after this call, in
+        #    post_update_params, hence the + 1.
         t = self.iterations + 1
         weight_m_hat = layer.weight_momentums / (1 - self.beta_1 ** t)
         bias_m_hat   = layer.bias_momentums   / (1 - self.beta_1 ** t)

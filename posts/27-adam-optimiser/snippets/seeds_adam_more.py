@@ -1,8 +1,6 @@
-"""Post 27, section 7: Adam on five further seeds, 5 to 9, with the settings of all_six.py.
+"""Adam with the settings of adam.py, on five further seeds, 5 to 9.
 
-Post 26 runs RMSProp on the same five seeds.
-
-Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.
+Post 26 trains RMSProp on the same five seeds. Five full runs take about 40 seconds.
 """
 from all_six import spread
 

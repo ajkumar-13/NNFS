@@ -1,11 +1,11 @@
-"""Post 27, section 3: what the zero start does to the two moving averages, and what the correction does.
+"""What the zero start does to Adam's two moving averages, and what the correction does about it.
 
-Contents: the correction factors 1 / (1 - beta^t); a constant gradient traced through both
-averages; the mean of the first moment for a gradient that varies; the size of the step with and
-without the correction, and for a gradient that flips sign; the first update of Optimizer_Adam on
-gradients of very different sizes; and the horizon of each default decay rate.
+First come the correction factors 1 / (1 - beta^t). Then a constant gradient goes through both averages,
+and a varying one through the first. Then the length of the step follows, with and without the
+correction, and for a gradient that flips its sign. At the end, Optimizer_Adam makes its first update on
+gradients of very different sizes, and the memory of each default decay rate is worked out.
 
-Arithmetic in float64. Imports Optimizer_Adam from adam.py. Takes about a second.
+Look for the update at which the uncorrected step is longest. It takes about a second.
 """
 import numpy as np
 

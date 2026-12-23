@@ -1,8 +1,6 @@
-"""Post 27, section 7: Adam at a learning rate of 0.1, five times above the documented run.
+"""Adam at a learning rate of 0.1, five times that of adam.py, from five seeds.
 
-Same setup, seeds and decay as seeds_adam.py; only the learning rate differs.
-
-Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.
+Setup, seeds and decay are those of seeds_adam.py. Five full runs take about 40 seconds.
 """
 from adam import Optimizer_Adam
 from all_six import spread

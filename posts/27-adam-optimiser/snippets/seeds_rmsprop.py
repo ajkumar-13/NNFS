@@ -1,6 +1,6 @@
-"""Post 27, section 7: RMSProp over five seeds, with the settings of all_six.py.
+"""RMSProp with the settings of post 26, on the spiral from seeds 0 to 4.
 
-Five full runs of the shared setup: about 40 seconds. Needs NumPy and the nnfs package.
+Compare the table with that of seeds_adam.py, seed by seed. Five full runs take about 40 seconds.
 """
 from all_six import spread
 
