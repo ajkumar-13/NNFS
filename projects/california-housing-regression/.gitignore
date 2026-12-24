@@ -16,5 +16,5 @@ cal_housing_cache/
 *.npz
 *.pkl
 
-# The test fixture is a few hundred bytes of synthetic data in the dataset's own format
-!tests/fixtures/*.tgz
+# scripts/make_test_fixture.py writes the test data here when it is run by hand
+tests/fixtures/

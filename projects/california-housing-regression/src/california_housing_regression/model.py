@@ -18,8 +18,11 @@ from __future__ import annotations
 
 import hashlib
 import os
+import struct
+import tokenize
 import zipfile
 import zlib
+from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +40,21 @@ N_INPUTS = 8
 N_HIDDEN = 64
 N_OUTPUTS = 1
 L2_STRENGTH = 1e-4
+ROUNDED_DECIMALS = 8
+# Limits for one array in a weights file: the widest floating-point type NumPy has, and a header.
+MAX_BYTES_PER_VALUE = 16
+MAX_HEADER_BYTES = 16_384
+# What Python's archive reader and NumPy raise on a damaged or crafted file.
+UNREADABLE = (
+    zipfile.BadZipFile,
+    zlib.error,
+    struct.error,
+    EOFError,
+    MemoryError,
+    OSError,
+    RuntimeError,
+    ValueError,
+)
 
 WEIGHT_KEYS = (
     "dense1_weights",
@@ -50,7 +68,7 @@ FEATURE_KEYS = ("x_mean", "x_std")
 SCALER_KEYS = (*FEATURE_KEYS, "y_mean", "y_std")
 FILE_KEYS = WEIGHT_KEYS + SCALER_KEYS
 
-TRAIN_COMMAND = "uv run python -m california_housing_regression.train"
+TRAIN_COMMAND = "uv run --no-dev python -m california_housing_regression.train"
 
 
 class WeightsError(Exception):
@@ -147,10 +165,17 @@ class Network:
         which the weights file itself cannot show because the archive stores a timestamp. The
         scaling statistics are not part of it: they follow from the data and the seed.
         """
-        digest = hashlib.sha256()
-        for array in self.weights().values():
-            digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
-        return digest.hexdigest()
+        return _digest(self.weights().values())
+
+    def rounded_fingerprint(self) -> str:
+        """The same after rounding every parameter to :data:`ROUNDED_DECIMALS` decimals.
+
+        With another number of threads or another processor, a matrix product is computed in
+        slightly different steps, and the last binary digits of the weights then differ. This
+        fingerprint ignores such differences, so it can be compared between computers.
+        """
+        # Adding zero turns -0.0 into 0.0, which are equal numbers with different bytes.
+        return _digest(np.round(a, ROUNDED_DECIMALS) + 0.0 for a in self.weights().values())
 
     def save(self, path: str | Path, scaler: Scaler) -> None:
         """Write the parameters and the scaler to an ``.npz`` archive.
@@ -203,9 +228,11 @@ class Network:
                         f"{path} does not hold exactly the arrays {', '.join(FILE_KEYS)}; "
                         f"it holds {', '.join(found) or 'nothing'}"
                     )
-                # Shapes and types come from the headers, before any array data is read, so a
-                # file cannot make the loader allocate more than the network's own size.
+                # Sizes, shapes and types are checked before any array data is read, so a file
+                # cannot make the loader allocate much more than the network's own size.
                 for key in FILE_KEYS:
+                    n_values = int(np.prod(shapes[key], dtype=np.int64))
+                    _check_member(archive.getinfo(f"{key}.npy"), n_values)
                     shape, dtype = _array_header(archive, f"{key}.npy")
                     if shape != shapes[key]:
                         raise WeightsError(
@@ -215,14 +242,16 @@ class Network:
                         raise WeightsError(
                             f"{path}: {key} has type {dtype}, expected a floating-point type"
                         )
-            # The feature statistics go back to float32, the type they scale the data in; a value
-            # too large for it becomes infinite here and is refused below.
-            with np.load(path, allow_pickle=False) as archive, np.errstate(over="ignore"):
-                loaded = {
-                    key: archive[key].astype(np.float32 if key in FEATURE_KEYS else np.float64)
-                    for key in FILE_KEYS
-                }
-        except (zipfile.BadZipFile, zlib.error, ValueError, OSError, EOFError) as error:
+                # The feature statistics go back to float32, the type they scale the data in; a
+                # value too large for it becomes infinite here and is refused below.
+                with np.errstate(over="ignore"):
+                    loaded = {
+                        key: _read_array(archive, f"{key}.npy").astype(
+                            np.float32 if key in FEATURE_KEYS else np.float64
+                        )
+                        for key in FILE_KEYS
+                    }
+        except UNREADABLE as error:
             raise WeightsError(f"{path} is not a readable weights file: {error}") from error
 
         for key in FILE_KEYS:
@@ -245,14 +274,51 @@ class Network:
         )
 
 
+def _digest(arrays: Iterable[np.ndarray]) -> str:
+    digest = hashlib.sha256()
+    for array in arrays:
+        digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
+    return digest.hexdigest()
+
+
+def _check_member(info: zipfile.ZipInfo, n_values: int) -> None:
+    """Refuse an archive member that ``numpy.savez`` would not have written for this many values."""
+    if info.flag_bits & 0x1:
+        raise ValueError(f"{info.filename} is encrypted")
+    if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+        raise ValueError(f"{info.filename} uses the unsupported compression {info.compress_type}")
+    if info.file_size > n_values * MAX_BYTES_PER_VALUE + MAX_HEADER_BYTES:
+        raise ValueError(f"{info.filename} is too large for its array: {info.file_size} bytes")
+
+
+def _read_array(archive: zipfile.ZipFile, member: str) -> np.ndarray:
+    """One array, from the archive that was checked.
+
+    ``numpy.load`` is not used, because it decides by the first bytes of the file what the file is.
+    Something placed in front of the archive would make it read that, and not what was checked.
+    """
+    with archive.open(member) as handle:
+        return npy_format.read_array(handle, allow_pickle=False)
+
+
 def _array_header(archive: zipfile.ZipFile, member: str) -> tuple[tuple[int, ...], np.dtype]:
     """The shape and type that one ``.npy`` member of an archive declares, without its data."""
     with archive.open(member) as handle:
         version = npy_format.read_magic(handle)
-        if version == (1, 0):
-            shape, _, dtype = npy_format.read_array_header_1_0(handle)
-        elif version == (2, 0):
-            shape, _, dtype = npy_format.read_array_header_2_0(handle)
-        else:
+        if version not in ((1, 0), (2, 0)):
             raise ValueError(f"{member} uses the unsupported .npy format version {version}")
+        read = (
+            npy_format.read_array_header_1_0
+            if version == (1, 0)
+            else npy_format.read_array_header_2_0
+        )
+        try:
+            shape, _, dtype = read(handle)
+        # NumPy parses the header as Python text, and a crafted one makes the parser fail in
+        # ways that NumPy does not turn into a ValueError.
+        except (TypeError, RecursionError, MemoryError, SyntaxError, tokenize.TokenError) as error:
+            raise ValueError(f"{member} has an unreadable header") from error
+    # True and False count as whole numbers in Python, and so pass NumPy's own check.
+    if any(type(length) is not int for length in shape):
+        raise ValueError(f"{member} has an unreadable header")
     return shape, dtype

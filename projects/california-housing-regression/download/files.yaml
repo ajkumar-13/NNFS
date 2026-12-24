@@ -1,0 +1,31 @@
+# What a reader gets, file by file. Built by series-standard/tools/readerzip.py, which refuses names, email addresses,
+# computer paths, keys and notes about our own work. The design notes, the evaluation report and the changelog stay in
+# the repository. The data and the weights are never included.
+files:
+  - README.md: download/README.md
+  - LICENSE
+  - pyproject.toml
+  - uv.lock
+  - .gitignore
+  - .python-version
+  - src/california_housing_regression/__init__.py
+  - src/california_housing_regression/data.py
+  - src/california_housing_regression/download.py
+  - src/california_housing_regression/evaluate.py
+  - src/california_housing_regression/model.py
+  - src/california_housing_regression/nn.py
+  - src/california_housing_regression/train.py
+  - scripts/download_california_housing.py
+  - scripts/make_test_fixture.py
+  - scripts/how_wrong.py
+  - scripts/new_places.py
+  - tests/conftest.py
+  - tests/helpers.py
+  - tests/test_data.py
+  - tests/test_download.py
+  - tests/test_evaluate.py
+  - tests/test_model.py
+  - tests/test_how_wrong.py
+  - tests/test_new_places.py
+  - tests/test_nn.py
+  - tests/test_train.py

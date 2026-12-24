@@ -2,6 +2,34 @@
 
 All notable changes to this project are recorded here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semantic versioning: a change that alters the weights of the documented seed 0 run is a major version.
 
+## [1.1.0] - 2026-12-24
+
+The first version with a page and a download for readers. The model and the weights of the documented run are the same.
+
+### Added
+
+- `scripts/new_places.py`, which tests the network by five-fold cross-validation twice, with the block groups dealt singly and in whole squares of the map, beside three rivals: the training mean, a least-squares line, and the mean of the five nearest block groups. `--side` and `--shift` cut the map in other ways.
+- `scripts/how_wrong.py`, which prints the errors in price bands, by published and by predicted value.
+- `rounded sha256`, a second fingerprint of the weights after rounding to 8 decimals, printed by both commands.
+- The page (`index.md`, `frontmatter.yaml`, `diagrams/`) and the download (`download/`).
+- 56 more tests, 295 in all.
+
+### Changed
+
+- The documented check asks for 0.77 and no longer for 0.82, which only one of ten seeds reaches: the documented one.
+- The test dataset is generated when the tests start, and is no longer committed.
+- The weights loader refuses arrays that are encrypted, compressed in a way NumPy does not write, or larger than their place in the network allows.
+- The download continues where it stopped after an interruption, and gives up only after five attempts in a row that bring nothing new.
+
+### Removed
+
+- `docs/diagrams/01-predicted-vs-actual.svg`, a schematic with six figures that no run had printed. `diagrams/01-predicted-and-published.svg`, drawn from the documented run, takes its place.
+
+### Fixed
+
+- Some crafted weights files ended in a traceback, and a small one could make the loader take hundreds of megabytes. All are now refused with `error:` and a sentence.
+- The documents promised that the locked environment repeats the run bit for bit, without saying that this holds on one computer.
+
 ## [1.0.0] - 2026-10-05
 
 The first release under the series' project contract. The four loose scripts became a tested package with a pinned environment, a checked dataset and a documented, repeatable result. The model and its training configuration did not change: from seed 0 the package produces, bit for bit, the folds and the weights the earlier scripts produced.

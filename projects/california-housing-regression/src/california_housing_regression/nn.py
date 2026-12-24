@@ -1,11 +1,10 @@
 """The from-scratch classes, in the form the series "Neural Networks from Scratch" derives them.
 
-Each class computes what the final version in the post named in its docstring computes, and keeps
-the series' names (``Layer_Dense``, ``dvalues``, ``dinputs``) so that a reader can hold the post
-and the code side by side. One class has no post: ``Loss_MSE``, the mean squared error, which the
-series meets in this project and nowhere else. The penalty is a function here where the post makes
-it a method of the loss; it gives the same number. The only additions are the argument checks,
-which reject values the mathematics does not allow.
+Each class computes what the final version in the series computes, and keeps the series' names
+(``Layer_Dense``, ``dvalues``, ``dinputs``) so that a reader can hold post and code side by side.
+One class is new: ``Loss_MSE``, the mean squared error, which the series meets in this project. The
+penalty is a function here where the post makes it a method of the loss; it gives the same number.
+The only additions are the argument checks, which reject values the mathematics does not allow.
 
 Random numbers come from NumPy's global generator (``np.random.randn``), as in the posts. A run is
 therefore reproducible when ``np.random.seed`` is called once before the first layer is built, and
@@ -20,7 +19,6 @@ import numpy as np
 class Layer_Dense:
     """A fully connected layer, ``output = inputs @ weights + biases``.
 
-    Forward and backward pass from ``nn-016``; the L1 and L2 penalty terms from ``nn-030``.
     ``weights`` has shape ``(n_inputs, n_neurons)`` and starts at ``0.01 * randn``; ``biases`` has
     shape ``(1, n_neurons)`` and starts at zero.
     """
@@ -81,7 +79,7 @@ class Layer_Dense:
 
 
 class Activation_ReLU:
-    """ReLU, ``output = max(0, inputs)``. The backward pass (``nn-016``) zeroes the gradient
+    """ReLU, ``output = max(0, inputs)``. The backward pass zeroes the gradient
     wherever the input was not positive."""
 
     def forward(self, inputs):
@@ -94,7 +92,7 @@ class Activation_ReLU:
 
 
 class Loss_MSE:
-    """Mean squared error, the loss of a regression. The one class here that no post derives.
+    """Mean squared error, the loss of a regression. The one class here that is new.
 
     ``forward`` returns $L = \\frac{1}{NK} \\sum (\\hat{y} - y)^2$ for predictions of shape
     ``(N, K)``, the mean over every sample and every output. ``backward`` is its gradient with
@@ -129,7 +127,7 @@ class Loss_MSE:
 
 
 class Optimizer_Adam:
-    """Adam with bias correction and inverse-time learning-rate decay (``nn-027``).
+    """Adam with bias correction and inverse-time learning-rate decay.
 
     The three-call contract of the series' optimisers: ``pre_update_params`` once per step,
     ``update_params`` once per layer, ``post_update_params`` once per step.
@@ -195,7 +193,7 @@ class Optimizer_Adam:
 
 
 def regularization_loss(layer):
-    """The L1 and L2 penalty of one dense layer (``nn-030``); zero when no strength is set."""
+    """The L1 and L2 penalty of one dense layer; zero when no strength is set."""
     loss = 0.0
     if layer.weight_regularizer_l1 > 0:
         loss += layer.weight_regularizer_l1 * np.sum(np.abs(layer.weights))

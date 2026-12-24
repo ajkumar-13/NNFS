@@ -100,7 +100,7 @@ uv run python -m mnist_from_scratch.train
 uv run python -m mnist_from_scratch.evaluate
 ```
 
-With `scripts/moved_digits.py` the trained network is scored on moved test digits. The project has a page and a download since version 1.1.0; `fashion-mnist` has them too (below), and the other two will follow.
+With `scripts/moved_digits.py` the trained network is scored on moved test digits. The project has a page and a download since version 1.1.0; `fashion-mnist` and `california-housing-regression` have them too (below), and `binary-classifier` will follow.
 
 **The page (for the axonn.in team).** It follows the project-page rules of the other series, described in Section 9 of the `SETUP.md` of AI Security. To check it after the import:
 
@@ -144,6 +144,8 @@ uv run python scripts/download_california_housing.py
 uv run python -m california_housing_regression.train
 uv run python -m california_housing_regression.evaluate
 ```
+
+With `scripts/how_wrong.py` the errors are printed by price, and with `scripts/new_places.py` the network is tested on whole squares of the map (about five minutes). The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and seven questions; its place is after post 32; `[text](nn-p04)` in posts 08, 12, 27, 30, 34 and 35 opens it; there are seven code files; the downloaded file is `california-housing-regression-1.1.0.zip`.
 
 ### Project checks
 

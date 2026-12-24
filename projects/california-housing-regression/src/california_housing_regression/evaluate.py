@@ -1,14 +1,15 @@
 """Score saved weights on both folds of the California housing data, in dollars.
 
-    uv run python -m california_housing_regression.evaluate
-    uv run python -m california_housing_regression.evaluate --min-r2 0.82
+    uv run --no-dev python -m california_housing_regression.evaluate
+    uv run --no-dev python -m california_housing_regression.evaluate --min-r2 0.77
 
-Prints the parameter count, the fingerprint of the weights, and for each fold the mean squared
+Prints the parameter count, the two fingerprints of the weights, and for each fold the mean squared
 error in standardised units and the RMSE, the MAE and R squared in dollars. The test fold is then
 split into the block groups at the census cap and those below it, and two baselines fitted on the
 training fold are scored on the test fold: the training mean and a linear least-squares fit. With
 ``--min-r2`` the command exits with status 1 when the test R squared is below the given value,
-which turns the documented claim into a check that can fail.
+which turns the documented claim into a check that can fail. Leave a margin, because the R squared
+of ten seeds lies between 0.788 and 0.823.
 
 ``--seed`` must be the seed the weights were trained with, because the seed fixes the split. The
 weights file carries the scaling statistics of its training fold; if they are not the ones this
@@ -64,6 +65,7 @@ class Report:
 
     parameters: int
     fingerprint: str
+    rounded_fingerprint: str
     seed: int
     train_mse: float
     train: Metrics
@@ -142,6 +144,7 @@ def score(network: Network, housing: Housing) -> Report:
     return Report(
         parameters=network.parameter_count(),
         fingerprint=network.fingerprint(),
+        rounded_fingerprint=network.rounded_fingerprint(),
         seed=housing.seed,
         train_mse=train_mse,
         train=regression_metrics(housing.value_train, train_pred),
@@ -201,6 +204,7 @@ def format_report(report: Report) -> str:
     lines = [
         f"  parameters {report.parameters:,}",
         f"  weights    sha256 {report.fingerprint}",
+        f"  rounded    sha256 {report.rounded_fingerprint}",
         f"  split      seed {report.seed}: {report.train.n:,} training and {report.test.n:,} test "
         "block groups",
     ]
@@ -277,8 +281,8 @@ def evaluate(
             f"{weights_path} was not trained on the split that seed {seed} gives: the scaling "
             "statistics stored in it are not those of this training fold. Scoring it here would "
             "test it on rows it was trained on. Pass the seed the weights were trained with:\n"
-            "    uv run python -m california_housing_regression.evaluate --seed SEED --weights "
-            f"{weights_path}"
+            "    uv run --no-dev python -m california_housing_regression.evaluate --seed SEED "
+            f"--weights {weights_path}"
         )
 
     report = score(network, housing)

@@ -1,4 +1,4 @@
-"""The data path: the archive check, the parser, the split, and the no-leakage rule of nn-029."""
+"""The data path: the archive check, the parser, the split, and the no-leakage rule."""
 
 import numpy as np
 import pytest

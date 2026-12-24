@@ -5,9 +5,9 @@ from Scratch" derives post by post, with a mean squared error in place of the so
 cross-entropy. This package assembles them into one model, trains it on four fifths of the 20,640
 California block groups and scores it, in dollars, on the fifth it never saw.
 
-    uv run python scripts/download_california_housing.py           fetch the archive, check it
-    uv run python -m california_housing_regression.train           train from the fixed seed
-    uv run python -m california_housing_regression.evaluate        score the saved weights
+    uv run --no-dev python scripts/download_california_housing.py    fetch and check the data
+    uv run --no-dev python -m california_housing_regression.train    train from the fixed seed
+    uv run --no-dev python -m california_housing_regression.evaluate score the saved weights
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

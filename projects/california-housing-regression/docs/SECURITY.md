@@ -1,6 +1,6 @@
 # Security
 
-Audited: 2026-10-05.
+Audited: 2026-12-24.
 
 ## What the project touches
 
@@ -8,7 +8,7 @@ It reads one dataset archive and one weights file from the local disk, writes th
 
 ## Threat notes
 
-- **A weights file is data, not a program.** Weights are stored as ten arrays in an `.npz` archive, six of parameters and four of scaling statistics, and read with `allow_pickle=False`, so loading a file someone else produced cannot execute code from it. An archive that contains an object array is refused, not unpickled. Before any array data is read, the loader checks that the archive holds exactly the ten expected names and that every array's header declares the shape this network needs and a floating-point type, so a crafted file cannot make it allocate more memory than the network itself occupies. After reading, it rejects values that are not finite and standard deviations that are not positive. A path that does not end in `.npz`, including a pickle checkpoint from before version 1.0.0, is refused without being opened. The reasons are in [record 0002](adr/0002-weights-as-npz.md).
+- **A weights file is data, not a program.** Weights are stored as ten arrays in an `.npz` archive, six of parameters and four of scaling statistics, and read with `allow_pickle=False`, so loading a file someone else produced cannot execute code from it. An archive that contains an object array is refused, not unpickled. Before any array data is read, the loader checks that the archive holds exactly the ten expected names, that no array is encrypted, compressed in an unusual way or larger than its place in the network allows, and that every header declares the shape this network needs and a floating-point type, so a crafted file cannot make it allocate much more memory than the network itself occupies. After reading, it rejects values that are not finite and standard deviations that are not positive. A path that does not end in `.npz`, including a pickle checkpoint from before version 1.0.0, is refused without being opened. The reasons are in [record 0002](adr/0002-weights-as-npz.md).
 - **Residual risk of a weights file.** A file that passes every check is still someone's numbers. The evaluation will report whatever those numbers score; it cannot tell you where they came from. The fingerprint printed by both commands lets you confirm that a file holds the weights of a run you made. The scaling statistics in the file are compared with the ones recomputed from the data, and the recomputed ones are used for scoring, so a file cannot move the folds or the dollar scale.
 - **The dataset is pinned by content.** The archive has its size and SHA-256 recorded in `data.py`. The downloader keeps a file only if both match, and the loader checks the SHA-256 again on every load before it opens the archive, so a mirror, a proxy or a later edit on disk cannot substitute other data unnoticed.
 - **The archive is never extracted.** The loader reads one member, `CaliforniaHousing/cal_housing.data`, by its exact name into memory and writes nothing to disk, so a path inside the archive cannot point a write anywhere. A member that is not a regular file, or that declares more than 16,777,216 bytes, is refused. The parser then checks that the table is nine columns of finite numbers.
@@ -26,7 +26,7 @@ None. The project needs no credentials and reads no configuration from the envir
 - Runtime: NumPy 2.3.5, pinned exactly because the documented result depends on its build and on its random generators ([record 0003](adr/0003-pin-numpy-for-bit-reproducibility.md)).
 - Development: pytest 9.1.1, pytest-cov 7.1.0 and ruff 0.16.10, with the packages they bring in (coverage 7.16.2, colorama, iniconfig, packaging, pluggy, pygments).
 - All ten are locked with their hashes in `uv.lock`, and `uv sync --frozen` installs exactly those files.
-- Audit on 2026-10-05: `uv audit --frozen` reported no known vulnerabilities and no adverse project statuses in the 10 locked packages.
+- Audit on 2026-12-24: `uv audit --frozen` reported no known vulnerabilities and no adverse project statuses in the 10 locked packages.
 - scikit-learn, which the project used to read the data before version 1.0.0, is no longer a dependency ([record 0004](adr/0004-statlib-archive-with-checksum.md)).
 - The exact pin means a security fix in a later NumPy does not arrive by itself. The audit is repeated at each yearly maintenance check; if it reports NumPy, the pin moves and the evaluation is redone as record 0003 describes.
 

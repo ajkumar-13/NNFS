@@ -242,7 +242,8 @@ def test_format_report_prints_every_figure():
     lines = text.splitlines()
     assert lines[0] == "  parameters 15"
     assert lines[1] == f"  weights    sha256 {report.fingerprint}"
-    assert lines[2] == "  split      seed 0: 5 training and 4 test block groups"
+    assert lines[2] == f"  rounded    sha256 {report.rounded_fingerprint}"
+    assert lines[3] == "  split      seed 0: 5 training and 4 test block groups"
     assert "[train]  n=5" in lines
     assert "  MSE (standardised units)  2.0000" in lines
     assert "  RMSE (dollars)            $70,711" in lines
@@ -419,11 +420,11 @@ def test_main_reports_missing_weights_and_missing_data(as_housing, trained, tmp_
     assert main(arguments(as_housing, tmp_path / "absent.npz")) == 1
     error = capsys.readouterr().err
     assert error.startswith("error: the weights file")
-    assert "uv run python -m california_housing_regression.train" in error
+    assert "uv run --no-dev python -m california_housing_regression.train" in error
 
     assert main(arguments(tmp_path / "no-data", trained)) == 1
     error = capsys.readouterr().err
-    assert "uv run python scripts/download_california_housing.py" in error
+    assert "uv run --no-dev python scripts/download_california_housing.py" in error
 
 
 def test_main_refuses_a_pickle_checkpoint(as_housing, tmp_path, capsys):

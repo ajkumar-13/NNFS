@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="nn-01-predicted-and-published-title" aria-describedby="nn-01-predicted-and-published-desc">
+<title id="nn-01-predicted-and-published-title">Every dot is a neighbourhood</title>
+<desc id="nn-01-predicted-and-published-desc">A scatter chart of 1,032 test neighbourhoods. Horizontally the published median value, vertically the network's prediction, both from 0 to 600,000 dollars. The points form a broad band along the diagonal, which gets wider to the right. 51 of the points stand in one vertical line at 500,001 dollars.</desc>
+<style>
+  :root {
+    --nn-bg: #FAFAF7;
+    --nn-surface: #FFFFFF;
+    --nn-ink: #1A1A1A;
+    --nn-ink-muted: #5C5C5C;
+    --nn-ink-subtle: #9A9A9A;
+    --nn-border: #D9D9D4;
+    --nn-primary: #5B7FBF;
+    --nn-accent: #D98E5F;
+    --nn-success: #5C9E78;
+    --nn-warn: #B8895A;
+    --nn-alert: #C66B5E;
+    --nn-neutral-1: #EAEAE4;
+    --nn-neutral-2: #CFCFC8;
+    --nn-neutral-3: #8E8E88;
+    --nn-on-fill: #FFFDF9;
+    --nn-on-accent: #1A1A1A;
+    --nn-grid: rgba(26, 26, 26, 0.06);
+    --nn-contour: rgba(91, 127, 191, 0.10);
+    --nn-contour-line: rgba(91, 127, 191, 0.35);
+    --nn-rule: #8E8E88;
+    --nn-arrow: #6E6E68;
+    --nn-neutral-soft: #F2F2EE;
+    --nn-blue: #0072B2;
+    --nn-blue-ink: #005A8C;
+    --nn-blue-soft: #E3F0F8;
+    --nn-blue-line: #9CC6E0;
+    --nn-orange: #C98500;
+    --nn-orange-ink: #8A5B00;
+    --nn-orange-soft: #FBF0D9;
+    --nn-orange-line: #E5C27A;
+    --nn-green: #008F68;
+    --nn-green-ink: #006B4E;
+    --nn-green-soft: #DFF3EC;
+    --nn-green-line: #8FCDB8;
+    --nn-red: #A8322A;
+    --nn-red-ink: #8F2A23;
+    --nn-red-soft: #F8E3E1;
+    --nn-red-line: #DDA49F;
+    --nn-purple: #A14D8C;
+    --nn-purple-ink: #833E72;
+    --nn-purple-soft: #F4E4EF;
+    --nn-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --nn-bg: #0E0F12;
+      --nn-surface: #16181C;
+      --nn-ink: #F2F2EE;
+      --nn-ink-muted: #B4B4AE;
+      --nn-ink-subtle: #6E6E68;
+      --nn-border: #2A2D33;
+      --nn-primary: #8BA8E0;
+      --nn-accent: #E8B088;
+      --nn-success: #7FBF9B;
+      --nn-warn: #D4B58A;
+      --nn-alert: #D88880;
+      --nn-neutral-1: #1F2229;
+      --nn-neutral-2: #2C3038;
+      --nn-neutral-3: #6E6E68;
+      --nn-on-fill: #14161A;
+      --nn-on-accent: #1A1A1A;
+      --nn-grid: rgba(241, 238, 232, 0.08);
+      --nn-contour: rgba(139, 168, 224, 0.10);
+      --nn-contour-line: rgba(139, 168, 224, 0.35);
+      --nn-rule: #6A6D74;
+      --nn-arrow: #9A9A94;
+      --nn-neutral-soft: #1C1E23;
+      --nn-blue: #5AA8E0;
+      --nn-blue-ink: #7DBBE8;
+      --nn-blue-soft: #14283A;
+      --nn-blue-line: #2E5878;
+      --nn-orange: #E8B040;
+      --nn-orange-ink: #F0C060;
+      --nn-orange-soft: #33260F;
+      --nn-orange-line: #6E5222;
+      --nn-green: #3CC497;
+      --nn-green-ink: #62D1AC;
+      --nn-green-soft: #10302A;
+      --nn-green-line: #2A6A55;
+      --nn-red: #E8796E;
+      --nn-red-ink: #F09A90;
+      --nn-red-soft: #3A1A18;
+      --nn-red-line: #7A3A34;
+      --nn-purple: #D58CC4;
+      --nn-purple-ink: #E2A6D3;
+      --nn-purple-soft: #331F2E;
+      --nn-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--nn-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--nn-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--nn-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--nn-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--nn-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--nn-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--nn-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--nn-surface); stroke: var(--nn-rule); stroke-width: 1; }
+  .card { fill: var(--nn-neutral-soft); stroke: var(--nn-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--nn-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--nn-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--nn-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--nn-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--nn-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--nn-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue { fill: var(--nn-blue); }
+  .f-orange { fill: var(--nn-orange); }
+  .f-orange-ink { fill: var(--nn-orange-ink); }
+  .s-ink-muted { stroke: var(--nn-ink-muted); }
+</style>
+<defs>
+<marker id="nn-01-predicted-and-published-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
+<text x="40" y="48" class="t-title">Every dot is a neighbourhood</text>
+<text x="40" y="76" class="t-subtitle">A quarter of the 4,128 neighbourhoods in the test. On the dashed line, the prediction is exactly right.</text>
+<g data-grid="skip">
+<path d="M140,612H760" class="gridline"/>
+<text x="132" y="616" text-anchor="end" class="t-tick">0</text>
+<text x="140" y="632" text-anchor="middle" class="t-tick">0</text>
+<path d="M140,528.667H760" class="gridline"/>
+<text x="132" y="532.67" text-anchor="end" class="t-tick">100,000</text>
+<text x="243.33" y="632" text-anchor="middle" class="t-tick">100,000</text>
+<path d="M140,445.333H760" class="gridline"/>
+<text x="132" y="449.33" text-anchor="end" class="t-tick">200,000</text>
+<text x="346.67" y="632" text-anchor="middle" class="t-tick">200,000</text>
+<path d="M140,362H760" class="gridline"/>
+<text x="132" y="366" text-anchor="end" class="t-tick">300,000</text>
+<text x="450" y="632" text-anchor="middle" class="t-tick">300,000</text>
+<path d="M140,278.667H760" class="gridline"/>
+<text x="132" y="282.67" text-anchor="end" class="t-tick">400,000</text>
+<text x="553.33" y="632" text-anchor="middle" class="t-tick">400,000</text>
+<path d="M140,195.333H760" class="gridline"/>
+<text x="132" y="199.33" text-anchor="end" class="t-tick">500,000</text>
+<text x="656.67" y="632" text-anchor="middle" class="t-tick">500,000</text>
+<path d="M140,112H760" class="gridline"/>
+<text x="132" y="116" text-anchor="end" class="t-tick">600,000</text>
+<text x="760" y="632" text-anchor="middle" class="t-tick">600,000</text>
+<path d="M140,612 L760,112" class="s-ink-muted w1 nofill d-proj"/>
+<path d="M266.4 512.3h3v3h-3zM359.4 377.6h3v3h-3zM188.0 539.6h3v3h-3zM316.1 413.7h3v3h-3zM216.0 539.6h3v3h-3zM326.7 490.9h3v3h-3zM198.9 560.4h3v3h-3zM232.1 523.9h3v3h-3zM232.0 535.9h3v3h-3zM318.8 358.8h3v3h-3zM238.3 453.3h3v3h-3zM300.2 466.4h3v3h-3zM368.2 454.1h3v3h-3zM324.3 482.0h3v3h-3zM198.7 544.7h3v3h-3zM184.0 562.7h3v3h-3zM611.0 327.0h3v3h-3zM370.4 400.6h3v3h-3zM513.4 306.4h3v3h-3zM464.3 340.4h3v3h-3zM575.4 287.3h3v3h-3zM319.3 500.3h3v3h-3zM231.5 525.2h3v3h-3zM336.9 460.8h3v3h-3zM265.0 548.0h3v3h-3zM234.9 497.3h3v3h-3zM294.2 487.2h3v3h-3zM363.2 430.8h3v3h-3zM321.9 443.4h3v3h-3zM369.0 431.0h3v3h-3zM274.2 469.9h3v3h-3zM303.4 433.5h3v3h-3zM293.5 480.7h3v3h-3zM422.7 416.7h3v3h-3zM389.0 429.9h3v3h-3zM273.8 503.5h3v3h-3zM191.0 556.1h3v3h-3zM293.3 450.6h3v3h-3zM272.9 472.3h3v3h-3zM413.6 388.6h3v3h-3zM314.8 478.8h3v3h-3zM295.6 493.8h3v3h-3zM265.8 506.4h3v3h-3zM267.7 425.0h3v3h-3zM443.0 389.1h3v3h-3zM457.6 362.4h3v3h-3zM271.6 503.7h3v3h-3zM390.2 422.1h3v3h-3zM325.6 431.8h3v3h-3zM226.8 524.7h3v3h-3zM516.6 229.3h3v3h-3zM381.0 392.9h3v3h-3zM448.5 416.0h3v3h-3zM240.6 501.8h3v3h-3zM286.1 463.8h3v3h-3zM357.7 446.8h3v3h-3zM504.4 319.7h3v3h-3zM449.2 339.0h3v3h-3zM300.0 434.5h3v3h-3zM336.8 451.3h3v3h-3zM241.0 526.7h3v3h-3zM252.7 507.0h3v3h-3zM422.3 352.8h3v3h-3zM283.3 489.4h3v3h-3zM513.6 254.3h3v3h-3zM384.3 383.3h3v3h-3zM237.5 494.3h3v3h-3zM344.2 445.9h3v3h-3zM268.6 495.5h3v3h-3zM417.5 345.2h3v3h-3zM193.5 556.0h3v3h-3zM489.2 383.9h3v3h-3zM206.5 537.5h3v3h-3zM610.9 234.2h3v3h-3zM371.0 322.3h3v3h-3zM429.8 392.7h3v3h-3zM278.4 429.4h3v3h-3zM359.5 412.2h3v3h-3zM368.8 439.4h3v3h-3zM532.0 327.6h3v3h-3zM235.2 523.7h3v3h-3zM224.8 509.6h3v3h-3zM370.2 421.3h3v3h-3zM387.7 371.0h3v3h-3zM340.3 443.0h3v3h-3zM401.1 372.2h3v3h-3zM361.0 379.8h3v3h-3zM225.8 533.8h3v3h-3zM294.5 480.0h3v3h-3zM301.5 420.2h3v3h-3zM257.3 499.4h3v3h-3zM208.6 538.4h3v3h-3zM237.0 530.0h3v3h-3zM300.6 485.5h3v3h-3zM409.3 299.7h3v3h-3zM202.1 546.3h3v3h-3zM313.4 480.4h3v3h-3zM409.3 424.9h3v3h-3zM316.6 449.1h3v3h-3zM373.9 430.1h3v3h-3zM479.5 344.0h3v3h-3zM383.9 399.5h3v3h-3zM208.0 550.0h3v3h-3zM470.8 273.1h3v3h-3zM256.5 456.8h3v3h-3zM418.9 411.0h3v3h-3zM387.2 374.7h3v3h-3zM430.2 332.2h3v3h-3zM569.3 350.7h3v3h-3zM307.2 458.9h3v3h-3zM237.9 529.3h3v3h-3zM383.9 398.8h3v3h-3zM500.2 433.8h3v3h-3zM300.0 436.1h3v3h-3zM482.1 353.4h3v3h-3zM302.1 448.2h3v3h-3zM206.5 543.5h3v3h-3zM326.6 430.6h3v3h-3zM490.2 392.1h3v3h-3zM628.9 252.4h3v3h-3zM650.5 280.4h3v3h-3zM405.4 417.7h3v3h-3zM286.0 501.2h3v3h-3zM240.2 543.6h3v3h-3zM270.0 496.6h3v3h-3zM289.2 445.5h3v3h-3zM368.0 419.2h3v3h-3zM285.5 488.2h3v3h-3zM469.8 356.4h3v3h-3zM530.2 300.9h3v3h-3zM362.4 434.8h3v3h-3zM214.0 545.3h3v3h-3zM243.1 519.1h3v3h-3zM183.9 539.6h3v3h-3zM196.3 538.9h3v3h-3zM570.2 272.2h3v3h-3zM241.8 456.9h3v3h-3zM403.7 483.7h3v3h-3zM243.6 515.1h3v3h-3zM420.2 386.0h3v3h-3zM246.4 523.4h3v3h-3zM233.2 485.4h3v3h-3zM384.3 405.7h3v3h-3zM231.4 535.7h3v3h-3zM653.9 224.0h3v3h-3zM241.3 513.7h3v3h-3zM641.5 375.9h3v3h-3zM195.5 541.5h3v3h-3zM227.1 533.5h3v3h-3zM537.3 276.1h3v3h-3zM362.3 368.2h3v3h-3zM328.4 394.1h3v3h-3zM411.7 419.5h3v3h-3zM340.8 456.6h3v3h-3zM395.5 423.0h3v3h-3zM193.3 535.5h3v3h-3zM212.9 549.4h3v3h-3zM569.9 384.8h3v3h-3zM409.8 459.4h3v3h-3zM291.7 466.2h3v3h-3zM365.6 385.5h3v3h-3zM420.1 364.1h3v3h-3zM212.1 532.8h3v3h-3zM321.1 501.8h3v3h-3zM456.7 377.7h3v3h-3zM314.8 473.7h3v3h-3zM212.2 539.5h3v3h-3zM235.0 536.0h3v3h-3zM183.8 548.8h3v3h-3zM385.1 337.6h3v3h-3zM199.5 556.8h3v3h-3zM219.3 550.5h3v3h-3zM546.0 340.8h3v3h-3zM399.5 378.1h3v3h-3zM330.3 472.4h3v3h-3zM320.9 439.4h3v3h-3zM292.5 508.8h3v3h-3zM350.7 460.9h3v3h-3zM479.0 381.6h3v3h-3zM240.9 507.7h3v3h-3zM183.0 563.5h3v3h-3zM331.3 419.9h3v3h-3zM373.2 402.3h3v3h-3zM340.0 440.4h3v3h-3zM369.2 391.3h3v3h-3zM512.5 320.2h3v3h-3zM276.9 478.1h3v3h-3zM315.3 448.1h3v3h-3zM284.5 436.7h3v3h-3zM245.2 517.9h3v3h-3zM194.9 558.9h3v3h-3zM503.4 319.4h3v3h-3zM467.7 368.9h3v3h-3zM372.1 454.3h3v3h-3zM486.0 348.2h3v3h-3zM354.6 444.7h3v3h-3zM566.4 271.4h3v3h-3zM500.2 402.8h3v3h-3zM595.1 275.5h3v3h-3zM496.1 343.6h3v3h-3zM293.5 509.4h3v3h-3zM371.0 414.5h3v3h-3zM310.8 470.8h3v3h-3zM226.5 509.9h3v3h-3zM372.8 444.1h3v3h-3zM274.7 482.8h3v3h-3zM290.8 485.9h3v3h-3zM341.2 433.9h3v3h-3zM336.6 456.7h3v3h-3zM360.1 418.8h3v3h-3zM388.6 350.6h3v3h-3zM267.4 496.8h3v3h-3zM371.7 445.5h3v3h-3zM424.7 343.6h3v3h-3zM274.2 513.0h3v3h-3zM211.8 530.2h3v3h-3zM275.4 461.9h3v3h-3zM299.8 498.4h3v3h-3zM402.1 453.2h3v3h-3zM332.2 475.6h3v3h-3zM258.2 498.5h3v3h-3zM442.4 294.9h3v3h-3zM281.5 521.5h3v3h-3zM349.6 437.3h3v3h-3zM445.0 403.2h3v3h-3zM236.6 518.5h3v3h-3zM231.1 524.1h3v3h-3zM495.6 279.8h3v3h-3zM285.3 460.1h3v3h-3zM226.7 522.3h3v3h-3zM464.2 358.8h3v3h-3zM211.3 543.0h3v3h-3zM367.6 426.3h3v3h-3zM421.6 415.3h3v3h-3zM301.0 466.5h3v3h-3zM450.2 351.7h3v3h-3zM351.4 454.2h3v3h-3zM291.5 469.2h3v3h-3zM265.1 505.3h3v3h-3zM261.9 472.8h3v3h-3zM387.7 402.7h3v3h-3zM406.8 392.1h3v3h-3zM275.5 448.2h3v3h-3zM292.2 483.2h3v3h-3zM320.5 481.5h3v3h-3zM193.3 541.4h3v3h-3zM261.7 504.5h3v3h-3zM194.9 550.7h3v3h-3zM313.8 479.4h3v3h-3zM450.8 301.6h3v3h-3zM296.0 470.4h3v3h-3zM387.3 422.8h3v3h-3zM547.0 280.8h3v3h-3zM250.0 494.5h3v3h-3zM209.3 537.6h3v3h-3zM341.4 360.7h3v3h-3zM321.9 435.4h3v3h-3zM277.8 486.4h3v3h-3zM212.2 543.5h3v3h-3zM284.2 510.4h3v3h-3zM203.3 542.8h3v3h-3zM447.1 373.0h3v3h-3zM309.8 446.3h3v3h-3zM394.8 352.6h3v3h-3zM296.1 476.7h3v3h-3zM596.2 267.9h3v3h-3zM253.5 515.5h3v3h-3zM358.4 467.4h3v3h-3zM353.7 430.7h3v3h-3zM309.6 491.1h3v3h-3zM324.3 420.7h3v3h-3zM619.0 313.2h3v3h-3zM304.7 457.6h3v3h-3zM258.5 494.8h3v3h-3zM296.6 486.2h3v3h-3zM371.9 452.1h3v3h-3zM456.6 353.0h3v3h-3zM420.0 422.8h3v3h-3zM483.4 325.5h3v3h-3zM444.3 344.0h3v3h-3zM281.6 511.9h3v3h-3zM359.4 465.3h3v3h-3zM434.6 359.4h3v3h-3zM546.0 323.7h3v3h-3zM421.1 356.0h3v3h-3zM432.5 363.4h3v3h-3zM230.3 479.4h3v3h-3zM193.5 544.6h3v3h-3zM310.3 491.9h3v3h-3zM335.5 427.8h3v3h-3zM421.2 431.1h3v3h-3zM586.2 328.4h3v3h-3zM290.5 490.8h3v3h-3zM240.6 534.3h3v3h-3zM200.0 539.4h3v3h-3zM375.2 379.8h3v3h-3zM515.6 332.1h3v3h-3zM232.9 526.9h3v3h-3zM241.4 520.2h3v3h-3zM338.1 425.1h3v3h-3zM310.3 431.0h3v3h-3zM266.9 482.8h3v3h-3zM389.6 392.0h3v3h-3zM264.5 509.5h3v3h-3zM266.3 483.6h3v3h-3zM357.8 433.3h3v3h-3zM266.6 503.3h3v3h-3zM331.0 439.2h3v3h-3zM435.2 378.9h3v3h-3zM600.8 331.9h3v3h-3zM193.6 560.1h3v3h-3zM241.4 514.9h3v3h-3zM186.8 567.5h3v3h-3zM309.3 428.6h3v3h-3zM411.5 317.9h3v3h-3zM197.1 554.1h3v3h-3zM353.7 445.7h3v3h-3zM438.9 401.4h3v3h-3zM597.4 194.5h3v3h-3zM218.5 523.6h3v3h-3zM650.9 262.2h3v3h-3zM207.6 546.9h3v3h-3zM345.5 461.7h3v3h-3zM374.8 348.1h3v3h-3zM225.5 541.5h3v3h-3zM499.1 275.3h3v3h-3zM512.8 395.2h3v3h-3zM280.6 478.7h3v3h-3zM217.1 534.2h3v3h-3zM239.7 548.9h3v3h-3zM198.4 533.4h3v3h-3zM537.8 230.4h3v3h-3zM206.1 549.6h3v3h-3zM531.0 242.8h3v3h-3zM258.0 502.8h3v3h-3zM308.1 489.3h3v3h-3zM336.9 453.2h3v3h-3zM255.9 490.1h3v3h-3zM476.7 390.7h3v3h-3zM414.3 426.4h3v3h-3zM254.2 508.6h3v3h-3zM265.8 487.9h3v3h-3zM362.7 450.5h3v3h-3zM370.7 378.8h3v3h-3zM526.0 374.8h3v3h-3zM439.7 464.0h3v3h-3zM210.2 529.2h3v3h-3zM424.3 405.5h3v3h-3zM208.2 548.4h3v3h-3zM365.8 418.1h3v3h-3zM224.6 513.1h3v3h-3zM246.2 514.4h3v3h-3zM263.7 503.1h3v3h-3zM329.0 446.6h3v3h-3zM271.7 510.8h3v3h-3zM210.0 539.0h3v3h-3zM343.6 395.0h3v3h-3zM199.9 538.3h3v3h-3zM549.9 303.2h3v3h-3zM506.7 278.7h3v3h-3zM274.5 486.6h3v3h-3zM499.8 365.6h3v3h-3zM224.2 525.8h3v3h-3zM331.5 480.2h3v3h-3zM305.6 465.2h3v3h-3zM276.6 486.1h3v3h-3zM447.5 392.2h3v3h-3zM240.3 508.4h3v3h-3zM320.7 467.5h3v3h-3zM230.5 549.3h3v3h-3zM309.1 477.0h3v3h-3zM344.0 457.6h3v3h-3zM254.8 523.1h3v3h-3zM243.1 504.2h3v3h-3zM476.1 351.6h3v3h-3zM395.4 402.6h3v3h-3zM270.9 492.9h3v3h-3zM296.9 491.1h3v3h-3zM476.7 312.0h3v3h-3zM406.3 402.1h3v3h-3zM431.6 409.5h3v3h-3zM227.2 464.9h3v3h-3zM218.2 526.8h3v3h-3zM548.0 316.0h3v3h-3zM422.0 439.3h3v3h-3zM360.7 435.2h3v3h-3zM336.3 477.3h3v3h-3zM161.8 511.4h3v3h-3zM432.1 390.4h3v3h-3zM321.4 454.6h3v3h-3zM214.2 532.5h3v3h-3zM226.8 550.2h3v3h-3zM301.6 476.6h3v3h-3zM251.3 477.6h3v3h-3zM302.7 469.0h3v3h-3zM335.5 492.2h3v3h-3zM487.9 340.4h3v3h-3zM295.2 479.6h3v3h-3zM374.9 390.4h3v3h-3zM582.1 234.1h3v3h-3zM251.0 520.5h3v3h-3zM335.6 443.8h3v3h-3zM413.0 429.0h3v3h-3zM202.4 541.8h3v3h-3zM217.9 539.4h3v3h-3zM269.5 506.9h3v3h-3zM343.7 480.4h3v3h-3zM336.6 475.7h3v3h-3zM375.1 412.9h3v3h-3zM241.8 522.8h3v3h-3zM518.7 321.0h3v3h-3zM330.3 434.7h3v3h-3zM385.9 355.3h3v3h-3zM230.7 539.5h3v3h-3zM425.0 410.0h3v3h-3zM249.0 482.2h3v3h-3zM314.7 471.7h3v3h-3zM216.8 533.2h3v3h-3zM302.0 482.7h3v3h-3zM374.3 347.3h3v3h-3zM289.2 452.1h3v3h-3zM211.0 510.9h3v3h-3zM275.9 468.8h3v3h-3zM351.4 444.3h3v3h-3zM333.4 465.5h3v3h-3zM247.0 519.5h3v3h-3zM349.5 454.1h3v3h-3zM309.6 446.4h3v3h-3zM357.4 472.2h3v3h-3zM443.0 349.6h3v3h-3zM243.4 526.5h3v3h-3zM483.0 350.9h3v3h-3zM302.1 474.5h3v3h-3zM234.0 533.3h3v3h-3zM352.4 410.8h3v3h-3zM336.3 438.5h3v3h-3zM394.1 453.8h3v3h-3zM505.3 272.8h3v3h-3zM284.9 385.1h3v3h-3zM250.9 524.1h3v3h-3zM255.6 491.5h3v3h-3zM267.7 487.3h3v3h-3zM224.1 541.8h3v3h-3zM243.3 506.0h3v3h-3zM319.3 354.2h3v3h-3zM306.4 415.5h3v3h-3zM485.3 335.9h3v3h-3zM247.5 520.8h3v3h-3zM378.8 350.4h3v3h-3zM280.6 362.0h3v3h-3zM265.7 484.6h3v3h-3zM302.1 496.9h3v3h-3zM240.0 523.8h3v3h-3zM264.8 434.3h3v3h-3zM290.0 466.6h3v3h-3zM254.2 506.8h3v3h-3zM213.1 534.2h3v3h-3zM362.4 471.2h3v3h-3zM449.3 379.1h3v3h-3zM528.7 301.5h3v3h-3zM196.3 554.9h3v3h-3zM429.6 402.2h3v3h-3zM202.3 554.2h3v3h-3zM356.2 461.8h3v3h-3zM259.7 482.2h3v3h-3zM405.0 322.2h3v3h-3zM346.3 464.0h3v3h-3zM195.0 564.8h3v3h-3zM189.4 562.6h3v3h-3zM250.4 500.8h3v3h-3zM410.2 395.7h3v3h-3zM255.9 514.5h3v3h-3zM382.0 422.1h3v3h-3zM457.3 371.7h3v3h-3zM375.3 397.5h3v3h-3zM386.5 379.2h3v3h-3zM234.7 526.4h3v3h-3zM503.7 366.9h3v3h-3zM377.4 350.0h3v3h-3zM475.2 340.1h3v3h-3zM236.3 526.0h3v3h-3zM480.4 338.0h3v3h-3zM340.3 401.0h3v3h-3zM201.5 544.9h3v3h-3zM287.7 484.8h3v3h-3zM193.8 551.5h3v3h-3zM278.0 498.2h3v3h-3zM275.4 493.8h3v3h-3zM260.2 511.7h3v3h-3zM384.4 401.0h3v3h-3zM257.7 493.7h3v3h-3zM195.3 545.8h3v3h-3zM340.5 462.8h3v3h-3zM303.8 455.7h3v3h-3zM293.5 382.1h3v3h-3zM336.6 463.4h3v3h-3zM269.7 483.6h3v3h-3zM199.2 538.3h3v3h-3zM459.1 321.8h3v3h-3zM339.3 412.6h3v3h-3zM309.0 478.4h3v3h-3zM334.5 489.3h3v3h-3zM328.3 437.4h3v3h-3zM265.4 489.0h3v3h-3zM428.0 297.6h3v3h-3zM319.0 449.9h3v3h-3zM198.3 556.7h3v3h-3zM399.6 465.1h3v3h-3zM300.8 467.1h3v3h-3zM442.6 322.0h3v3h-3zM283.6 458.9h3v3h-3zM227.0 548.2h3v3h-3zM340.7 430.1h3v3h-3zM365.9 467.0h3v3h-3zM240.0 539.2h3v3h-3zM316.1 479.3h3v3h-3zM423.0 471.0h3v3h-3zM302.0 458.6h3v3h-3zM281.8 455.7h3v3h-3zM358.4 423.4h3v3h-3zM296.3 482.1h3v3h-3zM257.2 512.2h3v3h-3zM332.2 448.3h3v3h-3zM449.1 468.3h3v3h-3zM321.8 382.1h3v3h-3zM396.8 299.8h3v3h-3zM300.5 467.9h3v3h-3zM538.1 269.6h3v3h-3zM234.3 544.4h3v3h-3zM225.4 541.4h3v3h-3zM325.8 412.0h3v3h-3zM493.4 306.2h3v3h-3zM174.3 566.4h3v3h-3zM300.6 471.8h3v3h-3zM358.6 409.7h3v3h-3zM293.5 464.5h3v3h-3zM384.4 426.0h3v3h-3zM308.7 466.5h3v3h-3zM213.4 527.6h3v3h-3zM292.4 486.6h3v3h-3zM316.9 446.4h3v3h-3zM336.7 441.8h3v3h-3zM237.9 547.3h3v3h-3zM234.5 515.9h3v3h-3zM576.6 187.6h3v3h-3zM558.2 265.6h3v3h-3zM268.0 486.2h3v3h-3zM413.8 392.9h3v3h-3zM213.9 548.6h3v3h-3zM380.8 458.5h3v3h-3zM493.3 301.8h3v3h-3zM387.2 428.9h3v3h-3zM331.6 437.2h3v3h-3zM251.0 472.6h3v3h-3zM322.1 470.1h3v3h-3zM408.7 371.9h3v3h-3zM407.5 380.8h3v3h-3zM438.7 323.3h3v3h-3zM462.7 371.3h3v3h-3zM223.4 544.0h3v3h-3zM385.4 361.2h3v3h-3zM313.6 471.4h3v3h-3zM305.8 465.2h3v3h-3zM336.3 408.1h3v3h-3zM302.6 504.0h3v3h-3zM476.7 310.2h3v3h-3zM342.3 455.9h3v3h-3zM474.3 395.9h3v3h-3zM340.2 455.4h3v3h-3zM414.8 378.5h3v3h-3zM246.6 521.1h3v3h-3zM302.0 491.6h3v3h-3zM358.1 450.9h3v3h-3zM428.0 415.9h3v3h-3zM292.4 476.2h3v3h-3zM358.6 451.2h3v3h-3zM225.9 544.0h3v3h-3zM297.3 458.5h3v3h-3zM328.4 470.0h3v3h-3zM266.1 495.1h3v3h-3zM480.9 284.9h3v3h-3zM387.7 417.8h3v3h-3zM469.2 375.3h3v3h-3zM359.6 432.9h3v3h-3zM318.9 463.4h3v3h-3zM310.1 525.2h3v3h-3zM214.6 527.1h3v3h-3zM358.1 374.3h3v3h-3zM495.9 285.9h3v3h-3zM366.5 411.3h3v3h-3zM314.8 410.0h3v3h-3zM401.5 385.6h3v3h-3zM201.1 556.3h3v3h-3zM489.1 401.1h3v3h-3zM278.6 511.0h3v3h-3zM378.2 444.0h3v3h-3zM414.5 411.7h3v3h-3zM363.9 460.3h3v3h-3zM378.3 483.9h3v3h-3zM396.8 320.4h3v3h-3zM312.9 498.7h3v3h-3zM501.3 332.8h3v3h-3zM309.3 493.8h3v3h-3zM324.0 458.0h3v3h-3zM258.8 498.7h3v3h-3zM259.4 515.5h3v3h-3zM222.9 509.7h3v3h-3zM232.9 525.5h3v3h-3zM240.1 520.8h3v3h-3zM283.8 435.8h3v3h-3zM199.3 548.2h3v3h-3zM298.3 440.7h3v3h-3zM384.4 411.2h3v3h-3zM304.0 490.2h3v3h-3zM303.4 452.5h3v3h-3zM358.1 530.5h3v3h-3zM314.3 439.5h3v3h-3zM316.8 469.4h3v3h-3zM336.6 471.7h3v3h-3zM188.4 538.1h3v3h-3zM220.0 534.4h3v3h-3zM343.7 436.3h3v3h-3zM234.6 507.0h3v3h-3zM198.6 533.4h3v3h-3zM395.0 421.6h3v3h-3zM536.5 285.9h3v3h-3zM358.2 420.3h3v3h-3zM207.5 546.9h3v3h-3zM196.4 552.2h3v3h-3zM211.1 550.1h3v3h-3zM301.9 466.9h3v3h-3zM412.6 376.0h3v3h-3zM448.5 416.7h3v3h-3zM405.9 368.7h3v3h-3zM329.7 469.7h3v3h-3zM453.7 365.9h3v3h-3zM321.0 477.9h3v3h-3zM364.6 395.8h3v3h-3zM362.4 414.4h3v3h-3zM530.4 231.6h3v3h-3zM284.1 470.5h3v3h-3zM235.8 512.2h3v3h-3zM246.3 467.9h3v3h-3zM260.0 514.4h3v3h-3zM404.7 366.8h3v3h-3zM230.3 512.6h3v3h-3zM373.8 435.7h3v3h-3zM606.2 184.0h3v3h-3zM302.1 455.1h3v3h-3zM494.0 313.9h3v3h-3zM306.4 473.5h3v3h-3zM202.8 557.1h3v3h-3zM323.4 420.5h3v3h-3zM345.6 441.7h3v3h-3zM356.3 389.9h3v3h-3zM425.0 347.7h3v3h-3zM274.2 507.8h3v3h-3zM338.8 442.4h3v3h-3zM340.3 429.6h3v3h-3zM390.4 450.9h3v3h-3zM253.1 433.9h3v3h-3zM342.5 456.9h3v3h-3zM384.4 391.0h3v3h-3zM233.1 497.1h3v3h-3zM457.5 366.7h3v3h-3zM306.4 484.0h3v3h-3zM522.0 281.4h3v3h-3zM230.5 518.8h3v3h-3zM225.3 544.8h3v3h-3zM411.2 364.8h3v3h-3zM443.5 407.7h3v3h-3zM438.4 361.0h3v3h-3zM287.9 479.4h3v3h-3zM265.4 504.9h3v3h-3zM196.4 547.6h3v3h-3zM431.1 326.2h3v3h-3zM321.6 408.2h3v3h-3zM232.0 533.6h3v3h-3zM291.7 516.6h3v3h-3zM241.0 522.2h3v3h-3zM267.3 493.2h3v3h-3zM208.2 532.8h3v3h-3zM359.1 443.0h3v3h-3zM304.0 481.2h3v3h-3zM223.2 507.0h3v3h-3zM271.7 478.6h3v3h-3zM265.1 517.4h3v3h-3zM296.1 482.0h3v3h-3zM294.3 455.7h3v3h-3zM315.2 469.8h3v3h-3zM467.9 374.2h3v3h-3zM512.9 309.2h3v3h-3zM336.9 462.2h3v3h-3zM309.0 490.1h3v3h-3zM261.3 498.0h3v3h-3zM263.9 500.6h3v3h-3zM494.7 264.3h3v3h-3zM374.3 439.4h3v3h-3zM318.2 433.1h3v3h-3zM450.4 338.2h3v3h-3zM221.5 420.0h3v3h-3zM478.4 351.5h3v3h-3zM340.7 402.3h3v3h-3zM425.6 426.0h3v3h-3zM422.1 333.4h3v3h-3zM313.8 498.4h3v3h-3zM179.6 543.7h3v3h-3zM343.6 510.5h3v3h-3zM519.3 310.4h3v3h-3zM198.3 545.1h3v3h-3zM494.4 307.6h3v3h-3zM448.8 357.0h3v3h-3zM270.9 523.2h3v3h-3zM362.5 406.3h3v3h-3zM278.2 482.9h3v3h-3zM438.2 293.1h3v3h-3zM295.2 474.8h3v3h-3zM313.5 445.1h3v3h-3zM416.3 346.4h3v3h-3zM229.1 540.3h3v3h-3zM426.2 311.2h3v3h-3zM219.4 538.3h3v3h-3zM271.8 482.9h3v3h-3zM425.0 319.5h3v3h-3zM216.0 492.1h3v3h-3zM300.2 455.5h3v3h-3zM537.1 449.5h3v3h-3zM270.4 489.2h3v3h-3zM340.1 408.9h3v3h-3zM291.4 512.4h3v3h-3zM188.6 559.1h3v3h-3zM283.8 458.6h3v3h-3zM344.8 375.8h3v3h-3zM309.3 467.9h3v3h-3zM295.7 460.3h3v3h-3zM549.7 361.8h3v3h-3zM355.5 471.3h3v3h-3zM254.0 484.9h3v3h-3zM355.7 410.5h3v3h-3zM287.9 459.4h3v3h-3zM506.7 298.4h3v3h-3zM454.7 432.4h3v3h-3zM272.6 526.8h3v3h-3zM267.7 525.1h3v3h-3zM274.0 488.3h3v3h-3zM386.2 434.4h3v3h-3zM383.4 387.8h3v3h-3zM396.8 342.6h3v3h-3zM494.0 323.8h3v3h-3zM365.0 430.1h3v3h-3zM461.4 334.8h3v3h-3zM245.0 492.4h3v3h-3zM276.9 516.0h3v3h-3zM427.4 334.8h3v3h-3zM208.2 490.2h3v3h-3zM371.0 461.4h3v3h-3zM458.8 324.9h3v3h-3zM452.3 421.7h3v3h-3zM501.3 364.8h3v3h-3zM499.3 280.8h3v3h-3zM220.7 526.1h3v3h-3zM199.6 547.6h3v3h-3zM350.0 370.5h3v3h-3zM498.6 300.3h3v3h-3zM242.3 507.0h3v3h-3zM474.1 327.0h3v3h-3zM284.9 485.9h3v3h-3zM357.9 442.3h3v3h-3zM245.2 492.9h3v3h-3zM387.8 366.4h3v3h-3zM306.4 499.0h3v3h-3zM313.2 483.4h3v3h-3zM311.8 452.2h3v3h-3zM357.2 451.8h3v3h-3zM235.4 500.2h3v3h-3zM236.7 487.8h3v3h-3zM488.0 264.9h3v3h-3zM473.1 400.9h3v3h-3zM304.7 471.7h3v3h-3zM298.7 452.3h3v3h-3zM234.0 518.0h3v3h-3zM400.7 323.6h3v3h-3zM218.1 538.6h3v3h-3zM438.1 382.9h3v3h-3zM371.8 385.2h3v3h-3zM344.2 411.9h3v3h-3zM201.2 540.1h3v3h-3zM353.4 433.6h3v3h-3zM375.2 351.0h3v3h-3zM250.0 494.9h3v3h-3zM399.6 434.0h3v3h-3zM319.3 537.5h3v3h-3zM598.7 240.9h3v3h-3zM252.6 564.4h3v3h-3zM261.3 546.5h3v3h-3zM232.4 527.1h3v3h-3zM323.1 463.8h3v3h-3zM206.3 543.6h3v3h-3zM342.0 435.9h3v3h-3zM208.7 549.1h3v3h-3zM317.6 475.3h3v3h-3zM302.3 480.5h3v3h-3zM334.6 426.1h3v3h-3zM380.8 482.2h3v3h-3zM253.6 504.1h3v3h-3zM424.0 431.9h3v3h-3zM232.0 528.6h3v3h-3zM227.6 528.3h3v3h-3zM258.5 495.9h3v3h-3zM405.4 474.7h3v3h-3zM237.5 515.4h3v3h-3zM206.2 550.7h3v3h-3zM397.8 388.9h3v3h-3zM280.6 503.0h3v3h-3zM156.6 356.6h3v3h-3zM383.6 443.1h3v3h-3zM259.0 376.0h3v3h-3zM225.1 531.1h3v3h-3zM473.3 312.5h3v3h-3zM264.1 495.2h3v3h-3zM332.6 456.6h3v3h-3zM464.1 340.4h3v3h-3zM503.3 354.7h3v3h-3zM209.0 535.8h3v3h-3zM448.5 390.2h3v3h-3zM474.3 317.9h3v3h-3zM241.8 494.7h3v3h-3zM212.2 522.9h3v3h-3zM627.3 251.4h3v3h-3zM341.0 435.9h3v3h-3zM253.3 500.2h3v3h-3zM322.5 473.7h3v3h-3zM305.3 438.4h3v3h-3zM361.1 430.6h3v3h-3zM305.0 465.9h3v3h-3zM397.7 434.0h3v3h-3zM363.9 421.9h3v3h-3zM283.4 490.9h3v3h-3zM639.7 272.8h3v3h-3zM444.6 355.9h3v3h-3zM311.4 455.1h3v3h-3zM229.3 523.9h3v3h-3zM405.4 425.2h3v3h-3zM272.0 519.5h3v3h-3zM225.7 538.0h3v3h-3zM304.9 436.0h3v3h-3zM447.3 331.7h3v3h-3zM495.8 325.1h3v3h-3zM361.4 454.3h3v3h-3zM315.0 455.4h3v3h-3zM312.9 403.7h3v3h-3zM296.4 431.6h3v3h-3zM533.4 249.9h3v3h-3zM351.7 462.1h3v3h-3zM596.9 329.4h3v3h-3zM510.5 322.0h3v3h-3zM304.6 477.3h3v3h-3zM342.3 440.7h3v3h-3zM510.4 291.6h3v3h-3zM388.4 412.6h3v3h-3zM272.3 434.0h3v3h-3zM342.1 449.3h3v3h-3zM482.2 353.1h3v3h-3zM461.2 394.0h3v3h-3zM221.2 537.0h3v3h-3zM277.9 497.5h3v3h-3zM310.8 490.2h3v3h-3zM489.5 369.6h3v3h-3zM407.5 411.5h3v3h-3zM204.0 549.7h3v3h-3zM199.2 556.2h3v3h-3zM287.7 484.3h3v3h-3zM254.8 510.8h3v3h-3zM359.1 472.5h3v3h-3zM485.2 277.5h3v3h-3zM311.3 482.1h3v3h-3zM284.8 477.0h3v3h-3zM227.9 530.0h3v3h-3zM217.9 532.4h3v3h-3zM252.4 502.9h3v3h-3zM192.5 543.6h3v3h-3zM197.1 544.9h3v3h-3zM572.7 219.6h3v3h-3zM301.6 473.5h3v3h-3zM320.3 448.8h3v3h-3zM297.2 464.1h3v3h-3zM586.2 250.0h3v3h-3zM268.8 504.1h3v3h-3zM343.2 481.5h3v3h-3zM379.0 424.5h3v3h-3zM517.4 256.6h3v3h-3zM288.1 503.1h3v3h-3zM250.4 515.8h3v3h-3zM190.2 490.4h3v3h-3zM414.4 361.8h3v3h-3zM235.4 438.1h3v3h-3zM219.3 536.6h3v3h-3zM274.6 525.9h3v3h-3zM254.8 494.5h3v3h-3zM332.2 486.7h3v3h-3zM304.6 534.0h3v3h-3zM270.9 387.1h3v3h-3zM214.0 549.1h3v3h-3zM277.8 476.3h3v3h-3zM500.2 328.9h3v3h-3zM472.6 321.3h3v3h-3zM311.3 482.9h3v3h-3zM513.1 399.4h3v3h-3zM286.0 469.3h3v3h-3zM196.5 547.9h3v3h-3zM441.8 395.9h3v3h-3zM297.4 472.3h3v3h-3zM276.8 511.2h3v3h-3zM349.5 438.9h3v3h-3zM500.2 463.4h3v3h-3zM231.4 526.5h3v3h-3zM319.3 491.5h3v3h-3zM337.5 434.6h3v3h-3zM444.3 423.7h3v3h-3zM542.5 308.8h3v3h-3zM384.3 407.0h3v3h-3zM208.2 555.9h3v3h-3zM246.2 516.5h3v3h-3zM312.5 438.0h3v3h-3zM272.7 480.4h3v3h-3zM319.7 424.4h3v3h-3zM259.9 432.3h3v3h-3zM418.4 404.6h3v3h-3zM228.9 521.1h3v3h-3zM334.9 417.6h3v3h-3zM291.4 476.3h3v3h-3zM241.8 506.4h3v3h-3zM472.0 308.6h3v3h-3zM352.1 402.6h3v3h-3zM364.7 431.5h3v3h-3zM316.5 428.1h3v3h-3zM276.9 497.5h3v3h-3zM328.5 495.0h3v3h-3zM253.5 500.0h3v3h-3zM192.2 555.8h3v3h-3zM328.7 445.5h3v3h-3zM377.6 488.5h3v3h-3zM315.0 432.7h3v3h-3zM297.3 466.1h3v3h-3zM515.7 243.5h3v3h-3zM544.8 325.1h3v3h-3zM314.5 454.4h3v3h-3zM224.8 528.0h3v3h-3zM227.9 517.3h3v3h-3zM248.2 510.3h3v3h-3zM330.8 430.7h3v3h-3zM364.5 466.2h3v3h-3zM235.4 447.1h3v3h-3zM508.9 243.5h3v3h-3zM370.6 381.6h3v3h-3zM281.1 480.7h3v3h-3zM441.0 383.5h3v3h-3zM306.4 469.6h3v3h-3zM463.7 388.7h3v3h-3zM235.8 520.0h3v3h-3zM304.9 476.6h3v3h-3zM626.3 197.1h3v3h-3zM206.2 537.3h3v3h-3zM522.9 304.3h3v3h-3zM610.6 201.4h3v3h-3zM304.1 428.4h3v3h-3zM313.8 406.5h3v3h-3zM348.1 467.7h3v3h-3zM477.5 327.0h3v3h-3zM639.3 224.9h3v3h-3zM208.2 533.1h3v3h-3zM219.9 527.3h3v3h-3zM413.4 419.7h3v3h-3zM502.3 304.5h3v3h-3zM285.6 468.7h3v3h-3zM302.1 445.3h3v3h-3zM234.5 528.9h3v3h-3zM281.6 503.1h3v3h-3zM306.4 472.1h3v3h-3zM513.2 201.5h3v3h-3z" class="f-blue"/>
+<path d="M655.2 193.0h3v3h-3zM655.2 335.3h3v3h-3zM655.2 163.8h3v3h-3zM655.2 246.4h3v3h-3zM655.2 205.9h3v3h-3zM655.2 252.6h3v3h-3zM655.2 223.1h3v3h-3zM655.2 171.0h3v3h-3zM655.2 189.2h3v3h-3zM655.2 317.6h3v3h-3zM655.2 213.9h3v3h-3zM655.2 242.0h3v3h-3zM655.2 199.9h3v3h-3zM655.2 242.1h3v3h-3zM655.2 196.1h3v3h-3zM655.2 220.2h3v3h-3zM655.2 204.7h3v3h-3zM655.2 228.9h3v3h-3zM655.2 220.4h3v3h-3zM655.2 207.9h3v3h-3zM655.2 230.3h3v3h-3zM655.2 186.8h3v3h-3zM655.2 184.9h3v3h-3zM655.2 188.4h3v3h-3zM655.2 239.4h3v3h-3zM655.2 185.5h3v3h-3zM655.2 171.3h3v3h-3zM655.2 181.2h3v3h-3zM655.2 146.2h3v3h-3zM655.2 192.0h3v3h-3zM655.2 191.7h3v3h-3zM655.2 179.2h3v3h-3zM655.2 180.3h3v3h-3zM655.2 331.0h3v3h-3zM655.2 191.5h3v3h-3zM655.2 224.9h3v3h-3zM655.2 197.8h3v3h-3zM655.2 194.3h3v3h-3zM655.2 248.1h3v3h-3zM655.2 321.4h3v3h-3zM655.2 201.4h3v3h-3zM655.2 355.7h3v3h-3zM655.2 189.6h3v3h-3zM655.2 240.2h3v3h-3zM655.2 249.3h3v3h-3zM655.2 178.3h3v3h-3zM655.2 443.9h3v3h-3zM655.2 186.4h3v3h-3z" class="f-orange"/>
+</g>
+<text x="140" y="100" class="t-note">predicted, in dollars</text>
+<text x="448" y="656" text-anchor="middle" class="t-note">published value, in dollars</text>
+<text x="784" y="220" class="t-head f-orange-ink">What is this?</text>
+<text x="784" y="244" class="t-note">So many of them,</text>
+<text x="784" y="264" class="t-note">all recorded as</text>
+<text x="784" y="284" class="t-note">500,001 dollars</text>
+</svg>

@@ -16,8 +16,9 @@ the same bytes.
     value_test   (4128,)    float64
     scaler       the four statistics, computed from the training fold alone
 
-The rule of ``nn-029`` is the point of this module: the split comes first, the scaling statistics
-are computed from the training rows only, and the test rows are scaled with those same numbers.
+The point of this module is a rule against data leakage: the split comes first, the scaling
+statistics are computed from the training rows only, and the test rows are scaled with those same
+numbers.
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ from pathlib import Path
 import numpy as np
 
 DEFAULT_DATA_DIR = "cal_housing_cache"
-DOWNLOAD_COMMAND = "uv run python scripts/download_california_housing.py"
+DOWNLOAD_COMMAND = "uv run --no-dev python scripts/download_california_housing.py"
 
 # The file inside the archive, and its nine comma-separated columns in file order.
 MEMBER = "CaliforniaHousing/cal_housing.data"
@@ -290,7 +291,7 @@ def load_california_housing(
 ) -> Housing:
     """Load the checked archive, split it from ``seed``, and scale both folds.
 
-    The order is the rule of ``nn-029``: split, then fit the scaler on the training fold, then
+    The order matters: split, then fit the scaler on the training fold, then
     apply it to both folds.
     """
     X, y, value = features_and_target(load_table(data_dir, archive))

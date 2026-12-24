@@ -192,7 +192,8 @@ def test_train_repeats_the_run_recorded_from_the_original_script(as_housing, tmp
     assert "training for 3 epochs, batch_size=5 (7 steps/epoch), seed=0" in lines
     assert any(line.startswith("epoch   1 | loss 0.8467 | train_mse ") for line in lines)
     assert any(line.endswith("| lr 0.009980") for line in lines)
-    assert lines[-1].startswith("weights sha256 ")
+    assert lines[-1].startswith("rounded sha256 ")
+    assert lines[-2].startswith("weights sha256 ")
 
     restored = Network()
     scaler = restored.load(path)
@@ -203,7 +204,7 @@ def test_train_repeats_the_run_recorded_from_the_original_script(as_housing, tmp
     assert restored.dense1.biases[0, :5].tolist() == pytest.approx(RECORDED_FIRST_BIASES, rel=1e-9)
     assert scaler.y_mean == pytest.approx(3.110938787460327, rel=1e-6)
     assert scaler.y_std == pytest.approx(1.3646493958068848, rel=1e-6)
-    assert lines[-1] == f"weights sha256 {restored.fingerprint()}"
+    assert lines[-2] == f"weights sha256 {restored.fingerprint()}"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["weights.npz"]
 
 
@@ -324,4 +325,4 @@ def test_main_reports_missing_data_on_stderr_with_status_one(tmp_path, capsys):
     assert status == 1
     error = capsys.readouterr().err
     assert error.startswith("error: the data directory")
-    assert "uv run python scripts/download_california_housing.py" in error
+    assert "uv run --no-dev python scripts/download_california_housing.py" in error

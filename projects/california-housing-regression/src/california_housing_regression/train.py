@@ -1,7 +1,7 @@
 """Train the 8-64-64-1 network on California housing from a fixed seed and write its weights.
 
-    uv run python -m california_housing_regression.train                 the documented run
-    uv run python -m california_housing_regression.train --epochs 5      a short smoke run
+    uv run --no-dev python -m california_housing_regression.train                 the documented run
+    uv run --no-dev python -m california_housing_regression.train --epochs 5      a short smoke run
 
 The documented run is seed 0, 200 epochs, mini-batches of 256 reshuffled every epoch, Adam with
 learning rate 0.01 and decay 1e-4. The seed fixes the split into folds as well as the initial
@@ -181,6 +181,7 @@ def train(
     log(f"trained in {elapsed:.1f} s")
     log(f"wrote weights to {weights_path}")
     log(f"weights sha256 {network.fingerprint()}")
+    log(f"rounded sha256 {network.rounded_fingerprint()}")
     return history
 
 

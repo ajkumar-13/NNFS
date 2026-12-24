@@ -1,12 +1,12 @@
 # Evaluation
 
-Measured: 2026-10-05. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
+Measured: 2026-10-05, and on 2026-12-24 the rounded fingerprint, seeds 3 to 9, the seven other starts, the price bands and the new places. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
 
 ## The claim
 
 Trained from seed 0 with the documented command, the 4,801-parameter network reaches $R^2 = 0.8231$ on the 4,128 block groups of the test fold, with an RMSE of 49,222 dollars and an MAE of 33,708 dollars, measured in dollars against the published values.
 
-The claim is false if the commands below, run in the locked environment, print a lower $R^2$. The last command makes that a check: it exits with status 1 when the test $R^2$ is under 0.82.
+The claim is false if the commands below, run in the locked environment, print a lower $R^2$. The last command makes that a check: it exits with status 1 when the test $R^2$ is under 0.77. The limit leaves room below the lowest of ten seeds, 0.7883. Version 1.0.0 asked for 0.82, which nine of the ten miss.
 
 ## How to reproduce it
 
@@ -14,7 +14,7 @@ The claim is false if the commands below, run in the locked environment, print a
 uv sync --frozen
 uv run python scripts/download_california_housing.py
 uv run python -m california_housing_regression.train
-uv run python -m california_housing_regression.evaluate --min-r2 0.82
+uv run python -m california_housing_regression.evaluate --min-r2 0.77
 ```
 
 | Item | Value |
@@ -95,6 +95,7 @@ epoch 200 | loss 0.1715 | train_mse 0.1575 | lr 0.004348
 trained in 17.9 s
 wrote weights to cal_housing_weights.npz
 weights sha256 ad8a93d75e5cffe293d02dc1ae55c453f496cf935819061fe852111a7f9a8069
+rounded sha256 8f70c3889adacc9ac64557907111ad41b332ef958bcd04baf23e429f72cb507b
 ```
 
 The `loss` column is the mean over the epoch's batches of the mean squared error plus the L2 penalty, and `train_mse` is the same mean of the mean squared error alone, both in standardised units. In epoch 200 the penalty is $0.1715 - 0.1575 = 0.0140$, or 8.2 percent of the loss. `train_mse` is averaged while the weights are still moving, which is why its last value, 0.1575, is not the 0.1542 that the evaluation measures on the training fold with the final weights.
@@ -106,6 +107,7 @@ restoring weights from cal_housing_weights.npz
 loading California housing from cal_housing_cache
   parameters 4,801
   weights    sha256 ad8a93d75e5cffe293d02dc1ae55c453f496cf935819061fe852111a7f9a8069
+  rounded    sha256 8f70c3889adacc9ac64557907111ad41b332ef958bcd04baf23e429f72cb507b
   split      seed 0: 16,512 training and 4,128 test block groups
 
 [train]  n=16,512
@@ -144,38 +146,125 @@ The fingerprint above was printed four times on 2026-10-05, on the one machine:
 
 So restructuring the code into a package and replacing the scikit-learn loader changed nothing in the model: the raw arrays are identical, the standardised folds are identical, and the weights are identical bit for bit. The first and second runs also printed the same test figures to every digit shown (record [0004](adr/0004-statlib-archive-with-checksum.md)). The fourth run shows that on this machine the result survived one change of NumPy version; it is one observation, and the pin stays (record [0003](adr/0003-pin-numpy-for-bit-reproducibility.md)).
 
+On 2026-12-24 seed 0 was trained with 1, 4 and 12 threads. All three runs gave the documented weights bit for bit. The MNIST and Fashion-MNIST projects, whose matrices are larger, see the last digits change with the number of threads. Another processor was not tried.
+
 ## Other seeds
 
-Two more runs, identical except for `--seed`, show how much of the headline belongs to the seed. The seed fixes the split as well as the initial weights, so each row below is a different network scored on a different test fold.
+Nine more runs, identical except for `--seed`. The seed fixes the split as well as the initial weights, so each row is a different network scored on a different test fold.
 
 ```bash
 uv run python -m california_housing_regression.train --seed 1 --weights seed1.npz
 uv run python -m california_housing_regression.evaluate --seed 1 --weights seed1.npz
 ```
 
-| Seed | Test $R^2$ | Test RMSE | Test MAE | Test mean error | Training $R^2$ | Linear baseline, test $R^2$ |
-|---|---|---|---|---|---|---|
-| 0 | 0.8231 | 49,222 dollars | 33,708 dollars | 6,794 dollars | 0.8458 | 0.6374 |
-| 1 | 0.8135 | 49,593 dollars | 33,692 dollars | 2,125 dollars | 0.8417 | 0.6232 |
-| 2 | 0.8074 | 50,710 dollars | 34,647 dollars | 4,182 dollars | 0.8448 | 0.6155 |
+| Seed | Test $R^2$ | Test RMSE | Test MAE | Test mean error | Training $R^2$ | Linear baseline, test $R^2$ | Mean prediction at the cap |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.8231 | 49,222 | 33,708 | 6,794 | 0.8458 | 0.6374 | 468,755 |
+| 1 | 0.8135 | 49,593 | 33,692 | 2,125 | 0.8417 | 0.6232 | 457,814 |
+| 2 | 0.8074 | 50,710 | 34,647 | 4,182 | 0.8448 | 0.6155 | 451,827 |
+| 3 | 0.7883 | 52,456 | 35,704 | 8,962 | 0.8407 | 0.5817 | 466,752 |
+| 4 | 0.7948 | 52,654 | 34,513 | -1,211 | 0.8447 | 0.5614 | 437,186 |
+| 5 | 0.7906 | 52,638 | 34,675 | 1,161 | 0.8496 | 0.5947 | 440,856 |
+| 6 | 0.7998 | 51,820 | 34,383 | 414 | 0.8427 | 0.6023 | 449,089 |
+| 7 | 0.8024 | 51,997 | 34,508 | -11,597 | 0.8370 | 0.5971 | 428,325 |
+| 8 | 0.8147 | 49,458 | 33,300 | -5,220 | 0.8448 | 0.6067 | 437,822 |
+| 9 | 0.8073 | 51,077 | 34,123 | 2,883 | 0.8471 | 0.6188 | 455,356 |
 
-| Seed | Test block groups at the cap | Mean prediction at the cap | Mean error at the cap |
-|---|---|---|---|
-| 0 | 207 | 468,755 dollars | -31,246 dollars |
-| 1 | 192 | 457,814 dollars | -42,187 dollars |
-| 2 | 196 | 451,827 dollars | -48,174 dollars |
+The documented seed is the best of the ten. The test $R^2$ runs from 0.7883 to 0.8231, with a mean of 0.8042. In all ten the network is far above the linear baseline and predicts the capped block groups tens of thousands of dollars too low.
 
-The documented seed is the best of the three. The test $R^2$ runs from 0.8074 to 0.8231, a spread of 0.0157, and the RMSE from 49,222 to 50,710 dollars. In all three the network is far above the linear baseline, under-predicts at the cap by tens of thousands of dollars, and predicts too high on average over the whole fold.
+### The split or the start?
+
+With the split of seed 0 kept and the global generator started from 1 to 7 instead, so that only the initial weights and the shuffles change, the test $R^2$ was 0.8207, 0.8218, 0.8233, 0.8178, 0.8179, 0.8244 and 0.8292. Even the lowest of the seven is above each of the other nine seeds in the table. So most of the spread between seeds comes from which block groups are tested, and the test fold of seed 0 is an easy one. These runs used the package's `fit` from a scratch script; the commands have no option for them.
+
+## By price
+
+Printed by `uv run python scripts/how_wrong.py` for the documented weights. Errors are prediction minus published value, in dollars.
+
+```text
+at most  25,000 dollars away: 54.2% of 4,128
+at most  50,000 dollars away: 79.1% of 4,128
+at most 100,000 dollars away: 94.9% of 4,128
+
+by published value         number   mean error      RMSE
+  under $100,000              740      +21,655    39,015
+  $100,000 to $150,000        754      +19,638    40,535
+  $150,000 to $200,000        888      +12,258    36,932
+  $200,000 to $250,000        559       +8,378    45,596
+  $250,000 to $300,000        399       +1,775    55,222
+  $300,000 to $400,000        429      -13,174    66,506
+  $400,000 or more            359      -37,355    77,363
+
+by predicted value         number   mean error      RMSE
+  under $100,000              549       +5,543    21,701
+  $100,000 to $150,000        790       +4,313    31,831
+  $150,000 to $200,000        885       +2,085    45,626
+  $200,000 to $250,000        654       +5,945    52,221
+  $250,000 to $300,000        438      +11,436    61,174
+  $300,000 to $400,000        467      +11,216    70,404
+  $400,000 or more            345      +16,277    62,851
+
+recorded at the cap of $500,001: 207; predicted above it: 80, of which 68 are at it
+```
+
+Sorted by the published value, cheap block groups look badly over-predicted. Sorted by the prediction, which is all a user has, the mean error under 100,000 dollars is 5,543. Selecting by the truth selects the errors too. With seed 1 the two figures are +13,068 and -7,241, with seed 2 +21,028 and +955, so the first is no correction for the second.
+
+Half of the predictions are within 22,714 dollars, and 79 percent within the RMSE. The largest 5 percent of the errors, 206 of 4,128, make up 49 percent of the sum of squares.
+
+## New places
+
+Printed by `uv run python scripts/new_places.py`. Every block group is tested once, by a network that did not see its group. First the block groups are dealt singly into five groups at random, then in whole squares of one degree: 55 squares, dealt from the fullest to the emptiest, each to the smallest group so far, which gives five groups of exactly 4,128.
+
+```text
+Every block group dealt by itself
+  group 1 of 5: 4,128 block groups, the network's RMSE is $52,389
+  group 2 of 5: 4,128 block groups, the network's RMSE is $49,005
+  group 3 of 5: 4,128 block groups, the network's RMSE is $51,819
+  group 4 of 5: 4,128 block groups, the network's RMSE is $52,079
+  group 5 of 5: 4,128 block groups, the network's RMSE is $49,122
+                          RMSE        MAE      R^2
+  training mean        $115,397   $ 91,174   -0.0001
+  least-squares line   $ 72,699   $ 53,163   0.6031
+  five nearest         $ 51,701   $ 32,914   0.7993
+  network              $ 50,905   $ 33,992   0.8054
+
+Whole squares, side in degrees: 1
+  group 1 of 5: 4,128 block groups, the network's RMSE is $77,134
+  group 2 of 5: 4,128 block groups, the network's RMSE is $72,119
+  group 3 of 5: 4,128 block groups, the network's RMSE is $62,561
+  group 4 of 5: 4,128 block groups, the network's RMSE is $51,448
+  group 5 of 5: 4,128 block groups, the network's RMSE is $54,335
+                          RMSE        MAE      R^2
+  training mean        $117,518   $ 92,791   -0.0372
+  least-squares line   $ 75,300   $ 55,041   0.5742
+  five nearest         $101,609   $ 74,213   0.2246
+  network              $ 64,287   $ 44,283   0.6896
+```
+
+- **The five nearest.** The mean published value of the five nearest training block groups, by latitude and longitude alone, has almost the network's RMSE in the usual test and a lower MAE. In the test fold of seed 0, 54.6 percent of the block groups have a training block group with the same coordinates, which the file gives to two decimals, and 76.9 percent have one within a kilometre.
+- **In whole squares** the network's RMSE grows by 26 percent, that of the five nearest by 97 percent, and the line's by 4 percent.
+- **Smaller squares.** With `--side 0.1`, about ten kilometres, the RMSE is 54,035 dollars for the network, 76,094 for the five nearest, 73,221 for the line and 115,642 for the mean.
+- **Edges.** A tested block group at the edge of a square can still have a close neighbour in the training part, so even this test is somewhat kind.
+- **Another cut of the map.** The option `--shift` moves the borders of the squares to the north and to the east. RMSE in dollars, one start of the weights (seed 0):
+
+| Shift, in degrees | Network | Line | Five nearest | Training mean | Block groups in the largest group |
+|---|---|---|---|---|---|
+| 0, 0 | 64,287 | 75,300 | 101,609 | 117,518 | 4,128 |
+| 0.5, 0 | 61,134 | 74,593 | 110,477 | 117,689 | 5,553 |
+| 0, 0.5 | 67,212 | 74,560 | 103,241 | 118,826 | 4,128 |
+| 0.25, 0.25 | 68,747 | 75,826 | 108,724 | 121,707 | 6,750 |
+| 0.75, 0.75 | 64,448 | 75,156 | 121,411 | 116,796 | 4,473 |
+| 0.5, 0.5 | 80,702 | 74,319 | 154,604 | 119,446 | 7,239 |
+
+In the last row the network loses to the line, and it did so from another start too (78,094). One group accounts for it, with an RMSE of 139,621. It holds the area around San Diego, 1,608 block groups between 32.54 and 33.49 degrees north, while only 97 block groups south of 33 degrees remain in training. There the mean published value is 197,056 dollars, and the network predicts 336,919 on average (RMSE 186,369), the line 213,421 (RMSE 70,290). The network extrapolates. The largest single error is a prediction of 738,411 for 187,500, and leaving out the five largest errors changes the total by less than 400 dollars, so it is not a matter of a few rows. With the page's cut, two other starts gave 66,676 and 65,780.
 
 ## Limits of the claim
 
-- **It is one run, and the best of three.** The headline is seed 0. Seeds 1 and 2 gave 0.8135 and 0.8074, both under the 0.82 that the check asks of seed 0. Read the result as "about 0.81 to 0.82", and quote a figure with its seed. Three runs are not a distribution, and no confidence interval over seeds is claimed.
-- **The seed moves the split too.** A different seed tests on different block groups, so the spread above mixes the luck of the initial weights with the luck of the fold. The two were not measured separately.
+- **It is one run, and the best of ten.** The headline is seed 0. Read the result as "about 0.79 to 0.82", or take the cross-validated 0.8054, and quote a figure with its seed.
 - **The top-coded rows have no true value.** 207 of the 4,128 test rows record the cap, not the median value. Every error on this page is against the recorded value, so the figures say how well the network reproduces the census table, and understate the error on the most expensive block groups by an unknown amount.
-- **The errors are not uniform.** An RMSE of 49,222 dollars is 23.8 percent of the mean value. For a block group worth 100,000 dollars the same absolute error is a much larger fraction; error by price band was not measured.
-- **The network predicts too high on average,** by 6,794 dollars on the test fold and 4,408 dollars on the training fold in the documented run, and by smaller positive amounts with the other two seeds. A least-squares fit has zero mean error on its training data by construction; this network, stopped after 200 epochs of mini-batch steps, does not.
+- **The errors are not uniform.** An RMSE of 49,222 dollars is 23.8 percent of the mean value. For a block group worth 100,000 dollars the same absolute error is a much larger fraction; see the price bands.
+- **The network is off on average too,** by +6,794 dollars on the test fold and +4,408 dollars on the training fold in the documented run, and by between -11,597 and +8,962 dollars on the test folds of the other nine seeds. A least-squares fit has zero mean error on its training data by construction; this network, stopped after 200 epochs of mini-batch steps, does not.
 - **No validation set was held out.** The settings were fixed before this evaluation and were not tuned as part of it; the run trains on the whole training fold, and the test fold is used only to report. The figure is not evidence that these settings are the best ones. Anyone who changes a setting and compares test figures is tuning on the test fold.
-- **A random split ignores geography.** Neighbouring block groups resemble each other, and latitude and longitude are features, so a test row usually has near neighbours in the training fold. The result says nothing about a region the network has not seen.
+- **A random split ignores geography.** Neighbouring block groups resemble each other, and latitude and longitude are features, so a test row usually has near neighbours in the training fold. For a region the network has not seen, use the figures under New places.
 - **The data is the 1990 census.** The dollar figures are 1990 dollars, and the model is not a valuation tool for any later year.
 - **Bit-identity is local.** It was shown on one processor. The split uses NumPy's `default_rng`, whose stream is not promised to stay the same across NumPy versions, and the matrix products go through the linear algebra library in the wheel, so the version is pinned.
 - **The training time is a wall-clock reading** on a laptop that was running other work at the same time. The five 200-epoch runs made that day with this package printed 20.9, 17.7, 17.7, 19.0 and 17.9 s, so read it as "about 20 seconds".

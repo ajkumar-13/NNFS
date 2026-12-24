@@ -34,11 +34,12 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 
 ## What it does
 
-- Trains the network from a fixed seed, so that two runs on the same machine give the same weights bit for bit. Both commands print a SHA-256 fingerprint of the weights, which is how you can tell.
+- Trains the network from a fixed seed, so that two runs on the same machine give the same weights bit for bit. Both commands print a SHA-256 fingerprint of the weights, which is how you can tell, and a second one of the rounded weights, which can be compared between machines.
 - Keeps the test fold out of training. The split comes first, the mean and standard deviation of every feature and of the target come from the training rows only, and the same numbers scale the test rows.
 - Scores the saved weights on both folds in dollars, against the values the census published, and separately on the block groups recorded at the cap, where the published value is a floor and not a measurement.
 - Puts the result beside two baselines fitted on the same training fold: the training mean, and a least-squares line on the same eight features.
-- Turns the headline into a check: `uv run python -m california_housing_regression.evaluate --min-r2 0.82` exits with status 1 if the test $R^2$ is lower.
+- Turns the headline into a check: `uv run python -m california_housing_regression.evaluate --min-r2 0.77` exits with status 1 if the test $R^2$ is lower.
+- Shows for which homes it is wrong, `uv run python scripts/how_wrong.py`, and how it does in places it has never seen, `uv run python scripts/new_places.py`.
 - Refuses to start on a dataset that is not byte for byte the published one, and says which command fetches it.
 - Stores weights as plain arrays in an `.npz` file, so loading weights never runs code from the file.
 
@@ -88,10 +89,10 @@ The census recorded every median value above its cap as 500,001 dollars, which i
 
 ## Limits
 
-- **One seed, one machine, and the best of three.** The headline is the seed 0 run. Seeds 1 and 2 gave a test $R^2$ of 0.8135 and 0.8074. The seed also decides which block groups are tested, so quote a figure with its seed.
+- **One seed, one machine, and the best of ten.** The headline is the seed 0 run. Ten seeds gave a test $R^2$ of 0.7883 to 0.8231. Most of the difference comes from which block groups are tested, not from the initial weights, so quote a figure with its seed. Five-fold cross-validation, which tests every block group once, gives 0.8054 and an RMSE of 50,905 dollars.
 - **The capped rows have no true value.** Every error here is against the recorded value. For the most expensive block groups that understates the real error by an amount this data cannot give.
 - **1990 dollars, one state.** The model is not a way to value a house, then or now.
-- **A random split is a kind one.** Latitude and longitude are features and neighbouring block groups resemble each other, so most test rows have close neighbours in the training fold. The result says nothing about a region held out whole.
+- **A random split is a kind one.** Latitude and longitude are features and neighbouring block groups resemble each other, so most test rows have close neighbours in the training fold. The mean of the five nearest block groups does almost as well as the network (RMSE 51,701 against 50,905 dollars). With whole squares of one degree held out, the network's RMSE is 64,287 dollars and that of the five nearest 101,609. It depends on the cut: with the squares moved by half a degree both ways, the area around San Diego is held out whole, the network extrapolates badly there, and its RMSE of 80,702 dollars is worse than the least-squares line's 74,319.
 - **Bit-for-bit reproduction needs the locked environment.** NumPy is pinned to 2.3.5. With another version or on another processor the last digits can differ; the fingerprint tells you whether your run is the documented one.
 - **No validation split.** The settings are fixed and nothing is tuned. Anyone who changes a setting and compares test figures is tuning on the test fold, the mistake [post 29](nn-029) describes; hold out part of the training fold first, and fit the scaler on what remains.
 - **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which [post 33](nn-033) shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.

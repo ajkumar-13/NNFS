@@ -2,9 +2,9 @@
 
 The project is one Python package, `california_housing_regression`, with three commands: fetch the dataset, train the network, score the saved weights. The network is a stack of the classes that Neural Networks from Scratch derives, with a linear output and a mean squared error where the classifiers of the series have a softmax and a cross-entropy. Everything around it exists to make one training run repeatable, to keep the test fold out of every number used in training, and to report the error in dollars.
 
-![A two-panel schematic: on the left a scatter of predicted against actual house value with a dashed diagonal and a column of points at the right edge, on the right the chain of layers from 8 inputs through two 64-unit ReLU layers to one linear output, the loss formula, and a card of metrics.](diagrams/01-predicted-vs-actual.svg)
+![A scatter chart of 1,032 test block groups, the published value against the network's prediction, with the diagonal dashed and a vertical line of points at 500,001 dollars.](diagrams/01-predicted-and-published.svg)
 
-*The model and the shape of its task. The figure is a schematic drawn before the measured run: its points are illustrative, the column at the cap is drawn lower than the network predicts, and the six figures in its metrics card and the R squared in its note are not the measured ones. The measured figures are in [EVALUATION.md](EVALUATION.md).*
+*The documented run: a quarter of the 4,128 block groups of the test fold. The measured figures are in [EVALUATION.md](EVALUATION.md).*
 
 ## The network
 
@@ -52,7 +52,7 @@ The target is `medianHouseValue` divided by 100,000. The census top-coded it: ev
 | `train.py` | `fit`, the mini-batch loop for any network and data; `train`, the documented run; the command line. | Dataset in, weights out. |
 | `evaluate.py` | `regression_metrics`, the two baselines, `score`, the printed report, the command line with `--min-r2` and `--predictions`. | Dataset and weights in; the predictions file out, when asked. |
 
-`scripts/download_california_housing.py` is the entry point for the download and contains no logic of its own. `scripts/make_test_fixture.py` writes the tiny archive under `tests/fixtures/` that the tests read. Nothing importable lives outside `src/california_housing_regression/`.
+`scripts/download_california_housing.py` is the entry point for the download and contains no logic of its own. `scripts/make_test_fixture.py` writes the tiny archive that the tests read, into a temporary directory when they start. `scripts/how_wrong.py` and `scripts/new_places.py` print the tables of the page: errors by price, and a test on whole squares of the map. Nothing importable lives outside `src/california_housing_regression/`.
 
 ## Data flow
 
@@ -84,7 +84,7 @@ A run is determined by the seed, the dataset bytes, the code and the arithmetic 
 3. Three `randn` draws for the initial weights, in the order dense1, dense2, dense3.
 4. In every epoch, one `permutation` of the training row numbers.
 
-Nothing else draws during training, and evaluation draws only the split. `Network.fingerprint` is a SHA-256 over the six parameter arrays; two runs with the same fingerprint have identical weights. The seed fixes the split as well as the weights, so two seeds differ in which rows are tested, not only in how the network starts.
+Nothing else draws during training, and evaluation draws only the split. `Network.fingerprint` is a SHA-256 over the six parameter arrays; two runs with the same fingerprint have identical weights. `Network.rounded_fingerprint` rounds to 8 decimals first, for comparing two computers (record 0003). The seed fixes the split as well as the weights, so two seeds differ in which rows are tested, not only in how the network starts.
 
 ## Configuration
 
@@ -109,10 +109,11 @@ The architecture and the optimiser settings are constants in `model.py` and `tra
 | Situation | Result |
 |---|---|
 | An option has an impossible value | A usage message naming the option and the reason; exit status 2; nothing is loaded. |
-| The dataset directory or the archive is missing | `error:` naming what is missing and the command `uv run python scripts/download_california_housing.py`; exit status 1. |
+| The dataset directory or the archive is missing | `error:` naming what is missing and the command `uv run --no-dev python scripts/download_california_housing.py`; exit status 1. |
 | The archive is not the published one | `error:` with the SHA-256 found and the one expected; exit status 1. |
-| The download fails, is cut short, or arrives altered | `error:` with the address and the reason; the partial file is removed; exit status 1. |
-| The weights file is missing | `error:` naming the file and the command `uv run python -m california_housing_regression.train`; exit status 1. |
+| The download is interrupted | The next request asks for the missing rest; after five attempts in a row without a new byte, as in the next row. |
+| The download fails or arrives altered | `error:` with the address and the reason; the partial file is removed; exit status 1. |
+| The weights file is missing | `error:` naming the file and the command `uv run --no-dev python -m california_housing_regression.train`; exit status 1. |
 | The weights file is a pickle, is damaged, or belongs to another architecture | `error:` saying which check failed; exit status 1. |
 | The weights were trained with another seed than the one given to evaluate | `error:` saying that the split differs and that `--seed` must be the training seed; exit status 1; nothing is scored. |
 | `--min-r2` is not met | The full report, then `error:` with the measured and required $R^2$; exit status 1. |

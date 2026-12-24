@@ -1,0 +1,38 @@
+id: nn-p04
+slug: california-housing-regression
+title: "Project: california-housing-regression"
+summary: "Our first network that answers with a number: the value of homes in 20,640 Californian neighbourhoods. What its error has to be compared with, for which homes it is large, and how to test for places the network has never seen."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+level: intermediate
+reading_time: 16
+tags: [neural-networks, project, regression, california-housing, evaluation]
+hero: diagrams/01-predicted-and-published.svg
+prerequisites: [nn-012, nn-029, nn-032]
+after_post: nn-032
+outcomes:
+  - id: o1
+    text: "Turn a classifier into a network that predicts a number."
+  - id: o2
+    text: "Judge an error by comparing it with simple rules that need no network."
+  - id: o3
+    text: "Find the group of cases for which a good average hides a bad result."
+  - id: o4
+    text: "Choose a test that is like the later use."
+# The files that the code panel shows, read-only. A link ](codebox) with one of these names opens it.
+code_files:
+  - src/california_housing_regression/nn.py
+  - src/california_housing_regression/model.py
+  - src/california_housing_regression/data.py
+  - src/california_housing_regression/train.py
+  - src/california_housing_regression/evaluate.py
+  - scripts/how_wrong.py
+  - scripts/new_places.py
+# The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py
+# builds it from download/files.yaml and writes the lines below.
+download:
+  version: "1.1.0"
+  file: download/california-housing-regression-1.1.0.zip
+  bytes: 84240
+  sha256: "eccaf3498f17049c0163dfd67d93f673cee93d4deee1f5b3176b1038d604cd67"

@@ -1,4 +1,4 @@
-"""Fixtures for every test: no network, a seeded generator, and the tiny committed dataset."""
+"""Fixtures for every test: no network, a seeded generator, and the tiny dataset."""
 
 import urllib.request
 from pathlib import Path

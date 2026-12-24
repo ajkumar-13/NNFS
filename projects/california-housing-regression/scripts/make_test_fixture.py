@@ -2,10 +2,11 @@
 
     uv run python scripts/make_test_fixture.py
 
-One file goes to tests/fixtures/, named as the real one is: cal_housing.tgz, a gzip tar archive
-holding CaliforniaHousing/cal_housing.data with 40 rows of nine comma-separated columns. The
-content is synthetic and follows a formula, so the tests can state the expected value of any cell.
-For row k = 0 .. 39:
+The tests call :func:`write` and get the file in a temporary directory; nothing is stored. Run as a
+script, it writes it to tests/fixtures/, to look at. The file is named as the real one is:
+cal_housing.tgz, a gzip tar archive holding CaliforniaHousing/cal_housing.data with 40 rows of nine
+comma-separated columns. The content is synthetic and follows a formula, so the tests can state the
+expected value of any cell. For row k = 0 .. 39:
 
     longitude         = -124.30 + 0.25 k
     latitude          = 32.50 + 0.20 k
@@ -17,9 +18,8 @@ For row k = 0 .. 39:
     medianIncome      = 1.5 + 0.21 k
     medianHouseValue  = min(60000 + 12500 k, 500001)        rows 36 to 39 sit at the census cap
 
-The tar header carries no owner and no timestamp and the gzip header no file name and no
-timestamp, so the same bytes are written every time. The script prints the file's size and SHA-256;
-tests/helpers.py records them, and the tests fail if the file and the record ever disagree.
+The headers carry no owner and no timestamp, so one computer writes the same bytes every time.
+Another zlib may compress differently, so the tests record a SHA-256 of the unpacked table.
 """
 
 import gzip
@@ -70,12 +70,17 @@ def archive_bytes(members: dict[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def main() -> int:
-    target = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+def write(target: Path) -> bytes:
+    """Write the archive into ``target`` and return the table inside it."""
     target.mkdir(parents=True, exist_ok=True)
-    packed = archive_bytes({MEMBER: table_bytes()})
-    (target / "cal_housing.tgz").write_bytes(packed)
-    print(f"cal_housing.tgz  {len(packed)} bytes  sha256 {hashlib.sha256(packed).hexdigest()}")
+    table = table_bytes()
+    (target / "cal_housing.tgz").write_bytes(archive_bytes({MEMBER: table}))
+    return table
+
+
+def main() -> int:
+    table = write(Path(__file__).resolve().parent.parent / "tests" / "fixtures")
+    print(f"{MEMBER}  {len(table)} bytes  sha256 {hashlib.sha256(table).hexdigest()}")
     return 0
 
 

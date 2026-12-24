@@ -3,20 +3,26 @@
 import gzip
 import io
 import tarfile
+import tempfile
 from pathlib import Path
 
 import numpy as np
 
+import make_test_fixture
 from california_housing_regression.data import MEMBER, DatasetFile, sha256_of
 
-FIXTURE_DIR = Path(__file__).parent / "fixtures"
-
-# Size and checksum printed by scripts/make_test_fixture.py for the committed file.
-FIXTURE_ARCHIVE = DatasetFile(
-    "cal_housing.tgz",
-    1052,
-    "681c464a2234205b237cc666b06395cafb682b7daea9b8f929e0e2abf04e1fd0",
+# Unpacked size and checksum, printed by scripts/make_test_fixture.py. The archive itself may differ
+# between two versions of zlib, so its record is made when it is written.
+FIXTURE_TABLE = (
+    3981,
+    "f5ba1a67732aa7d00c94871446e661f1cdb5452d955de2dce903c5c3af145100",
 )
+
+_temporary = tempfile.TemporaryDirectory(prefix="california-housing-")  # removed at exit
+FIXTURE_DIR = Path(_temporary.name)
+make_test_fixture.write(FIXTURE_DIR)
+_archive = FIXTURE_DIR / "cal_housing.tgz"
+FIXTURE_ARCHIVE = DatasetFile(_archive.name, _archive.stat().st_size, sha256_of(_archive))
 FIXTURE_ROWS = 40
 FIXTURE_TRAIN = 32
 FIXTURE_TEST = 8

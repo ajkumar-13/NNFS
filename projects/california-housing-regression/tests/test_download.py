@@ -2,6 +2,7 @@
 
 import http.client
 import io
+import ssl
 import urllib.error
 import urllib.request
 
@@ -17,6 +18,12 @@ URL = "https://example.invalid/files/cal_housing"
 FIXTURE_BYTES = (FIXTURE_DIR / FIXTURE_ARCHIVE.name).read_bytes()
 
 
+class Body(io.BytesIO):
+    """A response that delivers its bytes and ends."""
+
+    status = 200
+
+
 class FakeServer:
     """Serves the fixture archive, or other bytes, and records what was asked for."""
 
@@ -25,11 +32,17 @@ class FakeServer:
         self.failure = failure
         self.requests = []
 
-    def __call__(self, url, timeout=None):
+    def __call__(self, request, timeout=None):
+        url = request.full_url
         self.requests.append((url, timeout))
         if self.failure is not None:
             raise self.failure
-        return io.BytesIO(self.body)
+        return Body(self.body)
+
+
+@pytest.fixture(autouse=True)
+def _no_pause(monkeypatch):
+    monkeypatch.setattr(download_module, "PAUSE_SECONDS", 0)
 
 
 def names(directory):
@@ -47,10 +60,115 @@ def test_download_fetches_the_archive_and_it_loads(tmp_path):
     assert sha256_of(path) == FIXTURE_ARCHIVE.sha256
     assert server.requests == [(URL, download_module.TIMEOUT_SECONDS)]
     assert messages == [
-        "  cal_housing.tgz: downloading 1,052 bytes",
+        f"  cal_housing.tgz: downloading {FIXTURE_ARCHIVE.size:,} bytes",
         "  cal_housing.tgz: checksum ok",
     ]
     assert len(load_california_housing(target, archive=FIXTURE_ARCHIVE).X_train) == 32
+
+
+class BrokenBody(Body):
+    """A response that delivers its bytes and then fails as a dead connection does."""
+
+    def read(self, size=-1):
+        chunk = super().read(size)
+        if not chunk:
+            raise TimeoutError("The read operation timed out")
+        return chunk
+
+
+class UnsteadyServer:
+    """Sends ``step`` bytes for each request and breaks off; ``ranges`` says if it can resume."""
+
+    def __init__(self, step, ranges=True, grow=0):
+        self.step, self.ranges, self.grow = step, ranges, grow
+        self.starts = []
+
+    def __call__(self, request, timeout=None):
+        body = FIXTURE_BYTES
+        asked = request.get_header("Range")
+        start = int(asked.removeprefix("bytes=").removesuffix("-")) if asked else 0
+        self.starts.append(start)
+        begin = start if self.ranges else 0
+        response = BrokenBody(body[begin : begin + self.step])
+        response.status = 206 if asked and self.ranges else 200
+        self.step += self.grow
+        return response
+
+
+def test_download_continues_where_the_connection_broke(tmp_path):
+    server = UnsteadyServer(step=400)
+    messages = []
+    path = download(tmp_path, URL, FIXTURE_ARCHIVE, opener=server, log=messages.append)
+    assert sha256_of(path) == FIXTURE_ARCHIVE.sha256
+    assert server.starts == list(range(0, FIXTURE_ARCHIVE.size, 400))
+    assert any("interrupted at 400 bytes" in message for message in messages)
+
+
+def test_download_starts_again_when_the_server_cannot_resume(tmp_path):
+    server = UnsteadyServer(step=900, ranges=False, grow=900)
+    path = download(tmp_path, URL, FIXTURE_ARCHIVE, opener=server, log=lambda _: None)
+    assert sha256_of(path) == FIXTURE_ARCHIVE.sha256
+    assert server.starts[:2] == [0, 900]
+
+
+def test_download_gives_up_when_nothing_new_arrives(tmp_path):
+    server = UnsteadyServer(step=0)
+    with pytest.raises(DownloadError, match=r"could not fetch .*timed out"):
+        download(tmp_path, URL, FIXTURE_ARCHIVE, opener=server, log=lambda _: None)
+    assert len(server.starts) == download_module.MAX_FAILURES
+    assert names(tmp_path) == []
+
+
+def test_download_does_not_repeat_a_request_that_the_server_refused(tmp_path):
+    refusal = urllib.error.HTTPError(URL, 404, "Not Found", None, None)
+    server = FakeServer(failure=refusal)
+    with pytest.raises(DownloadError, match="404"):
+        download(tmp_path, URL, FIXTURE_ARCHIVE, opener=server, log=lambda _: None)
+    assert len(server.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        ssl.SSLEOFError("EOF occurred in violation of protocol"),
+        OSError("network is unreachable"),
+        urllib.error.HTTPError(URL, 503, "Service Unavailable", None, None),
+    ],
+)
+def test_download_tries_again_after_a_passing_failure(tmp_path, failure):
+    server = FakeServer()
+    attempts = []
+
+    def opener(request, timeout=None):
+        attempts.append(request)
+        if len(attempts) < 3:
+            raise failure
+        return server(request, timeout)
+
+    download(tmp_path, URL, FIXTURE_ARCHIVE, opener=opener, log=lambda _: None)
+    assert len(attempts) == 3
+
+
+def test_download_stops_when_the_disk_is_full(tmp_path, monkeypatch):
+    class FullDisk(io.BytesIO):
+        def write(self, data):
+            raise OSError("No space left on device")
+
+    monkeypatch.setattr(download_module, "open", lambda *_: FullDisk(), raising=False)
+    server = FakeServer()
+    with pytest.raises(DownloadError, match=r"could not write .*No space left"):
+        download(tmp_path, URL, FIXTURE_ARCHIVE, opener=server, log=lambda _: None)
+    assert len(server.requests) == 1
+
+
+def test_download_reports_progress_on_large_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(download_module, "PROGRESS_FROM_BYTES", 100)
+    monkeypatch.setattr(download_module, "CHUNK_BYTES", 100)
+    messages = []
+    download(tmp_path, URL, FIXTURE_ARCHIVE, opener=FakeServer(), log=messages.append)
+    percent = [int(m.split()[0]) for m in messages if m.endswith("percent")]
+    assert percent == sorted(set(percent))
+    assert percent[-1] == 100
 
 
 def test_download_leaves_a_present_archive_alone(tmp_path):
@@ -71,14 +189,14 @@ def test_download_discards_a_file_with_the_wrong_checksum(tmp_path):
 
 def test_download_stops_when_more_bytes_arrive_than_expected(tmp_path):
     server = FakeServer(body=bytes(200_000))
-    with pytest.raises(DownloadError, match="sent more than the expected 1,052 bytes"):
+    with pytest.raises(DownloadError, match="sent more than the expected"):
         download(tmp_path, URL, FIXTURE_ARCHIVE, opener=server, log=lambda _: None)
     assert names(tmp_path) == []
 
 
 def test_download_rejects_a_short_file(tmp_path):
     server = FakeServer(body=b"short")
-    with pytest.raises(DownloadError, match="sent 5 bytes, expected 1,052"):
+    with pytest.raises(DownloadError, match="sent 5 bytes, expected"):
         download(tmp_path, URL, FIXTURE_ARCHIVE, opener=server, log=lambda _: None)
     assert names(tmp_path) == []
 
