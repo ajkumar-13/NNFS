@@ -2,6 +2,7 @@
 
 import http.client
 import io
+import ssl
 import urllib.error
 import urllib.request
 
@@ -129,6 +130,40 @@ def test_download_does_not_repeat_a_request_that_the_server_refused(tmp_path):
     server = FakeServer(failure=refusal)
     with pytest.raises(DownloadError, match="404"):
         download(tmp_path, BASE, FIXTURE_FILES, opener=server, log=lambda _: None)
+    assert len(server.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        ssl.SSLEOFError("EOF occurred in violation of protocol"),
+        OSError("network is unreachable"),
+        urllib.error.HTTPError(BASE, 503, "Service Unavailable", None, None),
+    ],
+)
+def test_download_tries_again_after_a_passing_failure(tmp_path, failure):
+    server = FakeServer()
+    attempts = []
+
+    def opener(request, timeout=None):
+        attempts.append(request)
+        if len(attempts) < 3:
+            raise failure
+        return server(request, timeout)
+
+    download(tmp_path, BASE, only("train_images"), opener=opener, log=lambda _: None)
+    assert len(attempts) == 3
+
+
+def test_download_stops_when_the_disk_is_full(tmp_path, monkeypatch):
+    class FullDisk(io.BytesIO):
+        def write(self, data):
+            raise OSError("No space left on device")
+
+    monkeypatch.setattr(download_module, "open", lambda *_: FullDisk(), raising=False)
+    server = FakeServer()
+    with pytest.raises(DownloadError, match=r"could not write .*No space left"):
+        download(tmp_path, BASE, only("train_images"), opener=server, log=lambda _: None)
     assert len(server.requests) == 1
 
 

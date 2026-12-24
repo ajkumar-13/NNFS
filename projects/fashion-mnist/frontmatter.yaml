@@ -33,5 +33,5 @@ code_files:
 download:
   version: "1.1.0"
   file: download/fashion-mnist-1.1.0.zip
-  bytes: 66723
-  sha256: "0befe7f60f7402964db547dc8c8146ec02f077ae39123ecb30af4454d002c4f6"
+  bytes: 67683
+  sha256: "b26875feef0740f04f94871c9ace8684d949bff3ec7aa669565728abc2540672"

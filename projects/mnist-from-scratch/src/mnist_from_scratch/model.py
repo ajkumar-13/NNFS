@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import struct
 import tokenize
 import zipfile
 import zlib
@@ -39,6 +40,17 @@ ROUNDED_DECIMALS = 8
 # Limits for one array in a weights file: the widest floating-point type NumPy has, and a header.
 MAX_BYTES_PER_VALUE = 16
 MAX_HEADER_BYTES = 16_384
+# What Python's archive reader and NumPy raise on a damaged or crafted file.
+UNREADABLE = (
+    zipfile.BadZipFile,
+    zlib.error,
+    struct.error,
+    EOFError,
+    MemoryError,
+    OSError,
+    RuntimeError,
+    ValueError,
+)
 
 WEIGHT_KEYS = (
     "dense1_weights",
@@ -213,9 +225,11 @@ class Network:
                         raise WeightsError(
                             f"{path}: {key} has type {dtype}, expected a floating-point type"
                         )
-            with np.load(path, allow_pickle=False) as archive:
-                loaded = {key: archive[key].astype(np.float64) for key in WEIGHT_KEYS}
-        except (zipfile.BadZipFile, zlib.error, ValueError, OSError, EOFError) as error:
+                loaded = {
+                    key: _read_array(archive, f"{key}.npy").astype(np.float64)
+                    for key in WEIGHT_KEYS
+                }
+        except UNREADABLE as error:
             raise WeightsError(f"{path} is not a readable weights file: {error}") from error
 
         for key in WEIGHT_KEYS:
@@ -242,6 +256,16 @@ def _check_member(info: zipfile.ZipInfo, n_values: int) -> None:
         raise ValueError(f"{info.filename} uses the unsupported compression {info.compress_type}")
     if info.file_size > n_values * MAX_BYTES_PER_VALUE + MAX_HEADER_BYTES:
         raise ValueError(f"{info.filename} is too large for its array: {info.file_size} bytes")
+
+
+def _read_array(archive: zipfile.ZipFile, member: str) -> np.ndarray:
+    """One array, from the archive that was checked.
+
+    ``numpy.load`` is not used, because it decides by the first bytes of the file what the file is.
+    Something placed in front of the archive would make it read that, and not what was checked.
+    """
+    with archive.open(member) as handle:
+        return npy_format.read_array(handle, allow_pickle=False)
 
 
 def _array_header(archive: zipfile.ZipFile, member: str) -> tuple[tuple[int, ...], np.dtype]:

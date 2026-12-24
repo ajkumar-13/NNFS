@@ -11,7 +11,7 @@ The first version with a page and a download for readers. The model and the weig
 - `scripts/how_sure.py`, which compares the network's confidence with how often it is right, on the test images and on images of another kind.
 - `rounded sha256`, a second fingerprint of the weights after rounding to 8 decimals, printed by both commands. The exact fingerprint depends on the number of processor threads; the rounded one was the same with 1, 4 and 12.
 - The page (`index.md`, `frontmatter.yaml`, `diagrams/`) and the download (`download/`).
-- 25 more tests, 188 in all.
+- 36 more tests, 199 in all.
 
 ### Changed
 

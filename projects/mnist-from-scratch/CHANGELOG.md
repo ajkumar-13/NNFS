@@ -11,7 +11,7 @@ The first version with a page and a download for readers. The model and the weig
 - `rounded sha256`, a second fingerprint of the weights after rounding to 8 decimals, printed by both commands. The exact fingerprint depends on the number of processor threads and on the processor type; the rounded one was the same in seven settings of one computer.
 - `scripts/moved_digits.py`, which scores the network on test digits moved by one to six pixels, and on dark ink on light paper.
 - The page (`index.md`, `frontmatter.yaml`, `diagrams/`) and the download (`download/`).
-- 27 more tests, 184 in all.
+- 38 more tests, 195 in all.
 
 ### Changed
 

@@ -1,6 +1,7 @@
 """The assembled network: shapes, the parameter count, gradients, both modes, the weights file."""
 
 import hashlib
+import io
 import pickle
 import zipfile
 
@@ -331,6 +332,58 @@ def test_load_refuses_an_encrypted_member(tmp_path):
     path.write_bytes(data)
     with pytest.raises(WeightsError, match="is encrypted"):
         Network(n_inputs=6, n_hidden=5, n_classes=3).load(path)
+
+
+def _npy(array=None, shape=None):
+    """An array file, or only the header of one with the given shape."""
+    if array is None:
+        return _header("{'descr': '<f8', 'fortran_order': False, 'shape': (" + str(shape) + ",), }")
+    with io.BytesIO() as out:
+        npy_format.write_array(out, array)
+        return out.getvalue()
+
+
+@pytest.mark.parametrize("front", [_npy(shape=50_000_000), _npy(shape=10**12), _npy(np.zeros(3))])
+def test_load_reads_the_archive_that_it_checked(tmp_path, front):
+    # A zip archive may have other bytes in front of it, and numpy.load would read those.
+    path = tmp_path / "weights.npz"
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    network.save(path)
+    path.write_bytes(front + path.read_bytes())
+    restored = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    restored.load(path)
+    assert restored.fingerprint() == network.fingerprint()
+
+
+@pytest.mark.parametrize(("offset", "value"), [(6, 99), (8, 0x20), (8, 0x40)])
+def test_load_refuses_an_archive_feature_that_python_does_not_know(tmp_path, offset, value):
+    path = tmp_path / "weights.npz"
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    network.save(path)
+    data = bytearray(path.read_bytes())
+    data[data.index(b"PK\x01\x02") + offset] = value
+    path.write_bytes(data)
+    with pytest.raises(WeightsError, match="is not a readable weights file"):
+        network.load(path)
+
+
+def test_load_answers_random_damage_with_one_kind_of_error(tmp_path):
+    path = tmp_path / "weights.npz"
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    network.save(path)
+    good = path.read_bytes()
+    rng = np.random.default_rng(0)
+    refused = 0
+    for _ in range(400):
+        data = bytearray(good)
+        for position in rng.integers(0, len(good), 3):
+            data[position] = rng.integers(0, 256)
+        path.write_bytes(data)
+        try:
+            network.load(path)
+        except WeightsError:
+            refused += 1
+    assert refused > 300
 
 
 def test_load_reads_a_compressed_archive(tmp_path):

@@ -234,7 +234,7 @@ We tried these commands on Windows 10. We have not tried them on Linux or on a M
 
 ### How we tested it
 
-The download includes 188 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, check the counting in the confidence tables, and hand the loader damaged and dangerous files. They do not train the full network, and they cannot tell you whether the confidence fits *your* pictures.
+The download includes 199 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, check the counting in the confidence tables, and hand the loader damaged and dangerous files. They do not train the full network, and they cannot tell you whether the confidence fits *your* pictures.
 
 ## 9. What it does not do
 

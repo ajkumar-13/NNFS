@@ -68,17 +68,19 @@ def _fetch(
                                 f"{url} sent more than the expected {spec.size:,} bytes; stopped"
                             )
                         digest.update(chunk)
-                        out.write(chunk)
+                        try:
+                            out.write(chunk)
+                        except OSError as error:
+                            raise DownloadError(
+                                f"could not write {destination}: {error}"
+                            ) from error
                         if spec.size > PROGRESS_FROM_BYTES and 10 * received // spec.size > tenth:
                             log(f"    {100 * received // spec.size} percent")
             except urllib.error.HTTPError as error:
-                raise DownloadError(f"could not fetch {url}: {error}") from error
-            except (
-                urllib.error.URLError,
-                TimeoutError,
-                ConnectionError,
-                http.client.HTTPException,
-            ) as error:
+                if error.code < 500:  # the server refuses, and will do so again
+                    raise DownloadError(f"could not fetch {url}: {error}") from error
+                problem = error
+            except (OSError, http.client.HTTPException) as error:
                 problem = error
             if received >= spec.size:
                 break

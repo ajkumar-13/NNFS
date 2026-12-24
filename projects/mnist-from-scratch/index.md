@@ -300,7 +300,7 @@ We tried these commands on Windows 10. We have not tried them on Linux or on a M
 
 ### How we tested it
 
-The download includes 184 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, replay a tiny training that was recorded before the code was rebuilt, and hand the loader damaged, wrong and dangerous files. They do not train the full network. They could not have found the matter with the threads either, because we always ran them with the same number.
+The download includes 195 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, replay a tiny training that was recorded before the code was rebuilt, and hand the loader damaged, wrong and dangerous files. They do not train the full network. They could not have found the matter with the threads either, because we always ran them with the same number.
 
 ## 8. What it does not do
 
