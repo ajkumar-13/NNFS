@@ -18,7 +18,7 @@ Every script at the top level of a post's `snippets/` runs from the series root 
 python posts/NN-slug/snippets/<name>.py
 ```
 
-Some scripts take an optional argument that runs a longer or wider version of the same experiment. The posts quote the default run unless they say otherwise; each script's docstring describes its arguments.
+Some scripts take an optional argument that runs a longer or wider version of the same experiment. The posts quote the default run unless they say otherwise. The arguments are listed below, and nowhere else.
 
 ### Post 09: optimisation by search
 
@@ -100,6 +100,18 @@ uv run python -m mnist_from_scratch.train
 uv run python -m mnist_from_scratch.evaluate
 ```
 
+With `scripts/moved_digits.py` the trained network is scored on moved test digits. The project has a page and a download since version 1.1.0; `fashion-mnist` has them too (below), and the other two will follow.
+
+**The page (for the axonn.in team).** It follows the project-page rules of the other series, described in Section 9 of the `SETUP.md` of AI Security. To check it after the import:
+
+- the page shows three figures and nine questions that open, and has no quiz;
+- its place in the list of projects is after post 32, and `[text](nn-p01)` in posts 04, 27, 28, 30, 31, 32 and 35 and in *Convolutional Neural Networks from Scratch* opens it;
+- the five code files open from the page, without a Run button;
+- the downloaded file is `mnist-from-scratch-1.1.0.zip`, with the size and the SHA-256 that stand in the page's `frontmatter.yaml`;
+- no address on the website returns the project's `README.md` or anything from its `docs/`.
+
+After a change to the project, build the download again from the series root: `python ../series-standard/tools/readerzip.py projects/mnist-from-scratch`. A released version is never rebuilt under the same number.
+
 ### Binary classifier on two moons (`nn-p02`)
 
 The data is generated, so there is no download step.
@@ -120,6 +132,8 @@ uv run python scripts/download_fashion_mnist.py
 uv run python -m fashion_mnist.train
 uv run python -m fashion_mnist.evaluate
 ```
+
+With `scripts/how_sure.py` the network's confidence is compared with the truth. The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and eight questions; its place is after post 33; `[text](nn-p03)` in posts 27, 28, 30, 31 and 35 and in *Convolutional Neural Networks from Scratch* opens it; there are six code files; the downloaded file is `fashion-mnist-1.1.0.zip`.
 
 ### California housing regression (`nn-p04`)
 
@@ -155,7 +169,7 @@ python ../series-standard/tools/build_questions_html.py .         # question rev
 
 ## The website's code panel (for the axonn.in team)
 
-This section lists what the server needs so that the Run button works on all 192 scripts the posts show, which are the `.py` files at the top level of each `snippets/` folder. All 192 were run on 2026-12-22 on the author's Windows laptop, from a copy of the committed files, each from its own folder, with outgoing network connections refused. All exited normally and printed a result. They were not run on Linux.
+This section lists what the server needs so that the Run button works on all 192 scripts the posts show, which are the `.py` files at the top level of each `snippets/` folder. All 192 were run on 2026-12-22 on the author's Windows laptop, from a copy of the committed files, each from its own folder, with outgoing network connections refused. All exited normally and printed a result. Since then the code of five scripts has changed (one in post 07, two in post 11, one in post 21 and one in post 29); these were run and timed again on 2026-12-24. The others differ in comments and descriptions only. They were not run on Linux.
 
 **Files.** A post's own `snippets/` folder is enough. Some scripts import another script of the same folder, so copy the whole folder and not only the open file. No script reads anything outside it, and the data is generated in memory.
 

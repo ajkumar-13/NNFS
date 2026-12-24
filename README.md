@@ -102,7 +102,7 @@ You need to be able to write a Python list, call a function, and use a `for` loo
 
 ## How a post is organised
 
-Each post opens with a short summary, the prerequisites, and what you will be able to do afterwards, then works through numbered sections from the question to the code, and closes with what can go wrong, the common pitfalls, further reading, and what to read next. The posts trace the shape of each array before writing the code that produces it. The series website shows each post's questions, with hints and worked explanations, beside the post.
+Each post opens with a short summary, the prerequisites, and what you will be able to do afterwards, and then with a scene from everyday life that leads to its question. If you are in a hurry, a panel at the top gives you the whole post in one minute. The numbered sections go from the question to the code, and trace the shape of each array before the code that produces it. Problems and tips stand at the step where they matter, and questions along the way let you predict a result or find a mistake. Longer output and side matters wait behind a click. Each post closes with a short case to solve, the common pitfalls, further reading, and what to read next. The series website shows a bank of further questions beside each post, with hints and worked explanations.
 
 ## What is measured
 
