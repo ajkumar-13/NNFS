@@ -1,6 +1,7 @@
-"""The IDX parser and the loader, on hand-made bytes and on the tiny committed fixture."""
+"""The IDX parser and the loader, on hand-made bytes and on the tiny fixture."""
 
 import gzip
+import hashlib
 import re
 import shutil
 
@@ -19,6 +20,7 @@ from fashion_mnist.data import (
     sha256_of,
 )
 from helpers import (
+    FIXTURE_CONTENT,
     FIXTURE_FILES,
     FIXTURE_TEST,
     FIXTURE_TRAIN,
@@ -82,14 +84,14 @@ def test_parse_labels_rejects_damaged_files(raw, message):
         parse_idx_labels(raw, "broken.gz")
 
 
-# ------------------------------------------------------------------------- the committed fixture
+# ----------------------------------------------------------------------------- the tiny fixture
 
 
-def test_the_committed_fixture_is_the_recorded_one(fixture_dir):
-    for spec in FIXTURE_FILES.values():
-        path = fixture_dir / spec.name
-        assert path.stat().st_size == spec.size
-        assert sha256_of(path) == spec.sha256
+def test_the_fixture_holds_the_recorded_content(fixture_dir):
+    for name, (size, sha256) in FIXTURE_CONTENT.items():
+        raw = gzip.decompress((fixture_dir / name).read_bytes())
+        assert len(raw) == size
+        assert hashlib.sha256(raw).hexdigest() == sha256
 
 
 def test_load_fashion_mnist_on_the_fixture(fixture_dir, fixture_files):

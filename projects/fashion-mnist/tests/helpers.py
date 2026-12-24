@@ -2,36 +2,43 @@
 
 import gzip
 import struct
+import tempfile
 from pathlib import Path
 
 import numpy as np
 
-from fashion_mnist.data import DatasetFile, sha256_of
+import make_test_fixture
+from fashion_mnist.data import FASHION_MNIST_FILES, DatasetFile, sha256_of
 
-FIXTURE_DIR = Path(__file__).parent / "fixtures"
+# Unpacked sizes and checksums, printed by scripts/make_test_fixture.py. The gzip files themselves
+# may differ between two versions of zlib, so their record is made when they are written.
+FIXTURE_CONTENT = {
+    "train-images-idx3-ubyte.gz": (
+        9424,
+        "fb5d0d6a040a6d1210374c66f4fa9095ba50d7bcdf16677515e17a042c66f097",
+    ),
+    "train-labels-idx1-ubyte.gz": (
+        20,
+        "1261729b04d565a71fee58ebae4fc23baa1fea3f5ae11af4aad9fd8ec3eab74c",
+    ),
+    "t10k-images-idx3-ubyte.gz": (
+        4720,
+        "6f2b736a6321b6d5bbf474cb9db8eb8a60138dac8e1aaa5dfb73fddcf6f9615d",
+    ),
+    "t10k-labels-idx1-ubyte.gz": (
+        14,
+        "e2919db161f36bbc4ca05e541a57a9815272ff3e4ccb4e33643d620a8ee03f95",
+    ),
+}
 
-# Sizes and checksums printed by scripts/make_test_fixture.py for the committed files.
+_temporary = tempfile.TemporaryDirectory(prefix="fashion-mnist-")  # removed at exit
+FIXTURE_DIR = Path(_temporary.name)
+make_test_fixture.write(FIXTURE_DIR)
 FIXTURE_FILES = {
-    "train_images": DatasetFile(
-        "train-images-idx3-ubyte.gz",
-        1316,
-        "001002aad074432be084b207889ec55a7c2ec55fc2bd5303be3ffbc9926c4234",
-    ),
-    "train_labels": DatasetFile(
-        "train-labels-idx1-ubyte.gz",
-        40,
-        "0c275d1a67ea68094f3b21ffdd43f3dde83d856580e92b9e40a8830c582fce3f",
-    ),
-    "test_images": DatasetFile(
-        "t10k-images-idx3-ubyte.gz",
-        943,
-        "4828b917678dd19bfada08eb5509561e9776e7d26aefb35f65816755db5a781c",
-    ),
-    "test_labels": DatasetFile(
-        "t10k-labels-idx1-ubyte.gz",
-        34,
-        "7f0da28255fef4962690bf0612320f233b2563dd057162bc84e6bc5316da58be",
-    ),
+    key: DatasetFile(
+        spec.name, (FIXTURE_DIR / spec.name).stat().st_size, sha256_of(FIXTURE_DIR / spec.name)
+    )
+    for key, spec in FASHION_MNIST_FILES.items()
 }
 FIXTURE_TRAIN = 12
 FIXTURE_TEST = 6

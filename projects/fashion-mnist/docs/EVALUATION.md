@@ -1,12 +1,12 @@
 # Evaluation
 
-Measured: 2026-10-05. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
+Measured: 2026-10-05; the sections on other computers, other seeds and confidence on 2026-12-24. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
 
 ## The claim
 
 Trained from seed 0 with the documented command, the 118,282-parameter network classifies 8,712 of the 10,000 Fashion-MNIST test images correctly, a test accuracy of 87.12 percent. That is 1,088 images fewer than the same network, trained the same way, classifies on MNIST (`nn-p01`: 9,800 of 10,000).
 
-The claim is false if the commands below, run in the locked environment, print a lower accuracy. The last command makes that a check: it exits with status 1 when the accuracy is under 0.8712.
+The claim is false if the commands below, run in the locked environment, print a lower accuracy. The last command is a check with a margin for other seeds: it exits with status 1 when the accuracy is under 0.86.
 
 ## How to reproduce it
 
@@ -14,7 +14,7 @@ The claim is false if the commands below, run in the locked environment, print a
 uv sync --frozen
 uv run python scripts/download_fashion_mnist.py
 uv run python -m fashion_mnist.train
-uv run python -m fashion_mnist.evaluate --min-accuracy 0.8712
+uv run python -m fashion_mnist.evaluate --min-accuracy 0.86
 ```
 
 | Item | Value |
@@ -39,6 +39,7 @@ The network, the training settings and the seed are those of the series' MNIST p
 | Training loss in epoch 20, data loss plus L2 penalty | 0.3537 |
 | Training time, 20 epochs | 116.1 s |
 | Fingerprint of the weights | `bb6c47c027bc09f00a1e0438f682933710e74d08db368365a47316774a19cc5b` |
+| Fingerprint of the rounded weights | `9efa2fda1eca1c6e105b886bffe3692cc83e01e8aa17a09d201d6e9241415f69` |
 
 The parameter count is also a closed form: $(784 \times 128 + 128) + (128 \times 128 + 128) + (128 \times 10 + 10) = 100{,}480 + 16{,}512 + 1{,}290 = 118{,}282$.
 
@@ -111,6 +112,7 @@ epoch  20 | loss 0.3537 | train_acc 0.8928 | lr 0.000516
 trained in 116.1 s
 wrote weights to fashion_mnist_weights.npz
 weights sha256 bb6c47c027bc09f00a1e0438f682933710e74d08db368365a47316774a19cc5b
+rounded sha256 9efa2fda1eca1c6e105b886bffe3692cc83e01e8aa17a09d201d6e9241415f69
 ```
 
 The loss column is the mean over the epoch's batches of the cross-entropy plus the L2 penalty, and `train_acc` counts the predictions made while training, with dropout active. Neither is comparable with the test figures below, which use no dropout and no penalty.
@@ -122,6 +124,7 @@ restoring weights from fashion_mnist_weights.npz
 loading Fashion-MNIST from fashion_mnist_cache
   parameters 118,282
   weights    sha256 bb6c47c027bc09f00a1e0438f682933710e74d08db368365a47316774a19cc5b
+  rounded    sha256 9efa2fda1eca1c6e105b886bffe3692cc83e01e8aa17a09d201d6e9241415f69
 
   loss     0.3419
   accuracy 0.8712  (8712/10000)
@@ -167,31 +170,100 @@ The documented run was made twice on 2026-10-05 in two separately created enviro
 
 The same weights also came out of the project's scripts as they stood before version 1.0.0, run that day with their documented command, so restructuring the code into a package changed nothing in the model (record [0003](adr/0003-pin-numpy-for-bit-reproducibility.md)). Those scripts read the dataset from OpenML where the package reads the four original files, so the two sources held the same images in the same order on that day (record [0004](adr/0004-idx-files-with-checksums.md)). The file those scripts wrote was byte for byte the checkpoint the author had kept from a run of 2026-06-09, which is the checkpoint the sibling series took its figures from.
 
+## Other computers
+
+The same seed, data, code and packages, with another number of threads (`OPENBLAS_NUM_THREADS`), on the same machine, 2026-12-24:
+
+| Setting | Correct | Fingerprint begins | Largest difference of a weight | Answers that differ |
+|---|---|---|---|---|
+| 12 threads, the documented run | 8,712 | bb6c47c027bc |  | |
+| 4 threads | 8,712 | 09359defdd87 | 3.5e-11 | 0 |
+| 1 thread | 8,712 | 09359defdd87 | 3.5e-11 | 0 |
+
+The rounded fingerprint is the same in all three. A second computer was not tried.
+
 ## Other seeds
 
-Two more runs, identical except for `--seed`, show how much of the headline belongs to the seed:
+Nine more runs, identical except for `--seed`, show how much of the headline belongs to the seed (2026-12-24, with 4 threads; seeds 1 and 2 repeat the counts of 2026-10-05):
 
 ```bash
 uv run python -m fashion_mnist.train --seed 1 --weights seed1.npz
 uv run python -m fashion_mnist.evaluate --weights seed1.npz
 ```
 
-| Seed | Test accuracy | Correct | Test loss | Easiest class | Hardest class | Shirt | Largest confusion |
-|---|---|---|---|---|---|---|---|
-| 0 | 0.8712 | 8,712 | 0.3419 | Ankle boot, at 0.9700 | Pullover, at 0.7260 | 0.7520 | T-shirt/top read as Shirt, 185 |
-| 1 | 0.8831 | 8,831 | 0.3261 | Bag, at 0.9820 | Shirt, at 0.6980 | 0.6980 | Shirt read as T-shirt/top, 120 |
-| 2 | 0.8764 | 8,764 | 0.3404 | Sandal, at 0.9730 | Shirt, at 0.6770 | 0.6770 | Coat read as Pullover, 145 |
+| Seed | Test accuracy | Correct | Test loss | Easiest class | Hardest class | Shirt | Largest confusion | Errors inside the upper-body group |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.8712 | 8,712 | 0.3419 | Ankle boot, at 0.9700 | Pullover, at 0.7260 | 0.7520 | T-shirt/top read as Shirt, 185 | 816 |
+| 1 | 0.8831 | 8,831 | 0.3261 | Bag, at 0.9820 | Shirt, at 0.6980 | 0.6980 | Shirt read as T-shirt/top, 120 | 732 |
+| 2 | 0.8764 | 8,764 | 0.3404 | Sandal, at 0.9730 | Shirt, at 0.6770 | 0.6770 | Coat read as Pullover, 145 | 781 |
+| 3 | 0.8820 | 8,820 | 0.3224 | Bag, at 0.9810 | Shirt, at 0.6670 | 0.6670 | Shirt read as T-shirt/top, 124 | 741 |
+| 4 | 0.8741 | 8,741 | 0.3395 | Sandal, at 0.9750 | Shirt, at 0.6490 | 0.6490 | Shirt read as T-shirt/top, 181 | 790 |
+| 5 | 0.8795 | 8,795 | 0.3288 | Trouser, at 0.9680 | Shirt, at 0.6970 | 0.6970 | T-shirt/top read as Shirt, 147 | 755 |
+| 6 | 0.8808 | 8,808 | 0.3263 | Trouser, at 0.9700 | Shirt, at 0.6090 | 0.6090 | Shirt read as T-shirt/top, 169 | 753 |
+| 7 | 0.8810 | 8,810 | 0.3292 | Sneaker, at 0.9760 | Shirt, at 0.6560 | 0.6560 | Shirt read as T-shirt/top, 108 | 720 |
+| 8 | 0.8700 | 8,700 | 0.3489 | Sandal, at 0.9670 | Pullover, at 0.6760 | 0.7790 | T-shirt/top read as Shirt, 184 | 862 |
+| 9 | 0.8788 | 8,788 | 0.3365 | Bag, at 0.9830 | Shirt, at 0.6420 | 0.6420 | Pullover read as Coat, 140 | 731 |
 
-The three runs span 119 test images, from 8,712 to 8,831, which is 1.19 percentage points. On MNIST the same three seeds span 10 images. The documented seed 0 run is the lowest of the three here. The easiest class, the hardest class and the largest confusion are different in every run; what all three share is that the five largest confusions are all among T-shirt/top, Pullover, Coat and Shirt.
+The ten runs span 131 test images, from 8,700 to 8,831, with a mean of 8,776.9. The documented seed 0 run is the second lowest. Shirt is the hardest class in eight of the ten runs and Pullover in two.
+
+The ten networks do not make the same errors. Two of them give different answers to 469 to 892 of the 10,000 images, 651 on average over the 45 pairs. 7,901 images are read correctly by all ten, and 595 by none. All ten give one and the same answer to 8,343 images, and for 442 of these it is wrong.
+
+## Confidence
+
+Measured on 2026-12-24 with the weights of the documented run. The confidence of an answer is the largest of its ten probabilities. `scripts/how_sure.py` compares it with the truth, on the test images and on images of another kind:
+
+```text
+sure of the answer   pictures   sure on average   right
+    0.00 or more          406             43.1%   39.9%
+    0.50 or more          612             54.8%   51.6%
+    0.60 or more          648             65.1%   61.1%
+    0.70 or more          741             75.2%   69.9%
+    0.80 or more         1013             85.5%   84.0%
+    0.90 or more         2396             95.9%   95.8%
+    0.99 or more         4184             99.8%   99.7%
+
+limit   answered   wrong   right   to a person
+ 0.50       9594    1044   89.1%           406
+ 0.70       8334     496   94.0%          1666
+ 0.80       7593     273   96.4%          2407
+ 0.90       6580     111   98.3%          3420
+ 0.95       5774      63   98.9%          4226
+ 0.99       4184      11   99.7%          5816
+
+pictures of another kind   sure on average   0.90 or more   right   most frequent answer
+upside down                          74.4%          33.2%   20.4%   Bag
+light and dark swapped               97.9%          94.8%    9.4%   Bag
+noise                                95.7%          89.5%       -   Bag
+```
+
+If a mistake costs as much as ten looks by a person, the total cost of the test set in looks is $10 \times 111 + 3{,}420 = 4{,}530$ with a limit of 0.90, 5,137 with 0.80, 4,856 with 0.95, 12,880 without a limit, and 10,000 if a person looks at everything and makes no mistake.
+
+With light and dark swapped, 9,926 of the 10,000 images are called Bag.
+
+The same for the ten seeds, in percent where no unit is given:
+
+| Seed | Answers at 0.90 or more | Wrong among them | Right | Swapped: right | Swapped: sure | Noise: sure | Noise: called Bag, of 1,000 |
+|---|---|---|---|---|---|---|---|
+| 0 | 6,580 | 111 | 98.3 | 9.4 | 97.9 | 95.7 | 1,000 |
+| 1 | 6,788 | 134 | 98.0 | 9.5 | 99.0 | 98.0 | 1,000 |
+| 2 | 6,678 | 130 | 98.1 | 7.6 | 91.0 | 79.0 | 970 |
+| 3 | 6,836 | 134 | 98.0 | 9.4 | 98.2 | 98.2 | 1,000 |
+| 4 | 6,939 | 155 | 97.8 | 9.0 | 96.8 | 95.8 | 996 |
+| 5 | 6,482 | 100 | 98.5 | 7.5 | 90.3 | 81.5 | 979 |
+| 6 | 6,800 | 137 | 98.0 | 8.5 | 95.2 | 89.5 | 999 |
+| 7 | 6,747 | 137 | 98.0 | 8.7 | 92.0 | 82.7 | 977 |
+| 8 | 6,492 | 113 | 98.3 | 8.2 | 91.9 | 79.5 | 970 |
+| 9 | 6,851 | 148 | 97.8 | 9.1 | 98.3 | 97.9 | 1,000 |
 
 ## Limits of the claim
 
-- **It is one run, and the seed matters here.** The headline is seed 0. The three seeds measured lie within 1.19 percentage points of each other, and the other two are above the headline. Three runs are not a distribution, and no mean or confidence interval over seeds is claimed. A comparison against this baseline that rests on a difference of a point or less is a comparison of seeds.
-- **The test set is finite.** For an accuracy of 0.8712 on 10,000 images the binomial standard error is $\sqrt{0.8712 \times 0.1288 / 10{,}000} = 0.0033$, or 33 images. The spread between seeds, 119 images, is larger than that, so the seed is the bigger uncertainty.
-- **Per-class figures are weaker than the headline.** Each rests on 1,000 images, and the comparison of seeds shows them moving by several points: Shirt is at 0.7520, 0.6980 and 0.6770 in the three runs, and Pullover at 0.7260, 0.7980 and 0.8580. Which class is hardest and which confusion is largest depend on the seed. Quote a per-class figure or a confusion count with its seed.
-- **Bit-identity is local.** It was shown for one processor and the locked NumPy 2.3.5. Whether another NumPy version or another processor gives the same weights was not measured for this project; the MNIST project, which shares the network and the loop, found that NumPy 2.5.3 did not, which is why the version is pinned.
-- **The training time is a wall-clock reading** on a laptop that was running other work at the same time. The four 20-epoch runs made that day (seed 0 twice, seeds 1 and 2) printed 116.1, 131.2, 132.1 and 162.5 s, so read it as "two to three minutes", not more.
+- **It is one run, and the seed matters here.** The headline is seed 0. The ten seeds measured lie within 1.31 percentage points of each other, and eight of them are above the headline. No confidence interval over seeds is claimed. A comparison against this baseline that rests on a difference of a point or less is a comparison of seeds.
+- **The test set is finite.** For an accuracy of 0.8712 on 10,000 images the binomial standard error is $\sqrt{0.8712 \times 0.1288 / 10{,}000} = 0.0033$, or 33 images. The spread between seeds, 131 images, is larger than that, so the seed is the bigger uncertainty.
+- **Per-class figures are weaker than the headline.** Each rests on 1,000 images, and the comparison of seeds shows them moving by several points: over the ten runs, Shirt is between 0.6090 and 0.7790, and Pullover between 0.6760 and 0.8580. Which class is hardest and which confusion is largest depend on the seed. Quote a per-class figure or a confusion count with its seed.
+- **Bit-identity is local.** It holds on one computer with one number of threads and the locked NumPy 2.3.5. Whether another NumPy version or another processor gives the same weights was not measured for this project; the MNIST project, which shares the network and the loop, found that NumPy 2.5.3 did not, which is why the version is pinned.
+- **The training time is a wall-clock reading** on a laptop that was running other work at the same time. The four 20-epoch runs made that day (seed 0 twice, seeds 1 and 2) printed 116.1, 131.2, 132.1 and 162.5 s, and twelve runs on 2026-12-24 took 132 to 272 s. Read it as "a few minutes", not more.
 - **No validation set was held out, and nothing was tuned.** The settings are the MNIST project's, fixed before this evaluation; the run trains on all 60,000 training images, and the test set is used only to report. The figure is not evidence that these settings are good ones for Fashion-MNIST, and it is not the best a dense network can do there.
+- **The confidence was compared with the truth on test images only.** They come from the same collection as the training images. On other images it can be high and wrong, as the third table shows, and no limit on it protects against that.
 - **The explanation of the errors is a reading, not a measurement.** The matrix shows which classes are confused. That the cause is a dense network's blindness to where the pixels are is the natural account, and this project does not test it: it trains no other architecture.
 
 ## Use

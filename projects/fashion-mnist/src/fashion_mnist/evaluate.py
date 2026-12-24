@@ -1,12 +1,13 @@
 """Score saved weights on the 10,000 Fashion-MNIST test images.
 
-    uv run python -m fashion_mnist.evaluate
-    uv run python -m fashion_mnist.evaluate --min-accuracy 0.8712
+    uv run --no-dev python -m fashion_mnist.evaluate
+    uv run --no-dev python -m fashion_mnist.evaluate --min-accuracy 0.86
 
-Prints the parameter count, the fingerprint of the weights, the test loss and accuracy, the
+Prints the parameter count, the two fingerprints of the weights, the test loss and accuracy, the
 accuracy of each class, the confusion matrix, the most-confused pairs of classes, and the first
 misclassified test indices. With ``--min-accuracy`` the command exits with status 1 when the test
 accuracy is below the given fraction, which turns the documented claim into a check that can fail.
+Leave a margin, because the accuracy moves by a percentage point or more with the seed.
 
 The output is plain ASCII, so it can be redirected to a file under any console encoding.
 """
@@ -35,6 +36,7 @@ class Report:
 
     parameters: int
     fingerprint: str
+    rounded_fingerprint: str
     loss: float
     accuracy: float
     n_samples: int
@@ -105,6 +107,7 @@ def score(network: Network, X: np.ndarray, y: np.ndarray) -> Report:
     return Report(
         parameters=network.parameter_count(),
         fingerprint=network.fingerprint(),
+        rounded_fingerprint=network.rounded_fingerprint(),
         loss=loss,
         accuracy=accuracy(confusion),
         n_samples=len(y),
@@ -127,6 +130,7 @@ def format_report(report: Report, class_names: Sequence[str] = CLASS_NAMES) -> s
     lines = [
         f"  parameters {report.parameters:,}",
         f"  weights    sha256 {report.fingerprint}",
+        f"  rounded    sha256 {report.rounded_fingerprint}",
         "",
         f"  loss     {report.loss:.4f}",
         f"  accuracy {report.accuracy:.4f}  "

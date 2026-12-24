@@ -1,0 +1,37 @@
+id: nn-p03
+slug: fashion-mnist
+title: "Project: fashion-mnist"
+summary: "The network that reads handwritten digits now sorts clothes, and says how sure it is. When you may believe it, how to choose the answers that a person should check, and when a high confidence means nothing."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+level: intermediate
+reading_time: 14
+tags: [neural-networks, project, fashion-mnist, calibration, evaluation]
+hero: diagrams/01-three-answers.svg
+prerequisites: [nn-006, nn-028, nn-032]
+after_post: nn-033
+outcomes:
+  - id: o1
+    text: "Check whether a network that says \"90 percent\" is right in 90 of 100 cases."
+  - id: o2
+    text: "Choose which answers to accept and which to hand to a person, from what each of them costs."
+  - id: o3
+    text: "Explain why ten networks that agree can all be wrong."
+  - id: o4
+    text: "Recognise the situations in which a high confidence means nothing."
+# The files that the code panel shows, read-only. A link ](codebox) with one of these names opens it.
+code_files:
+  - src/fashion_mnist/nn.py
+  - src/fashion_mnist/model.py
+  - src/fashion_mnist/data.py
+  - src/fashion_mnist/train.py
+  - src/fashion_mnist/evaluate.py
+  - scripts/how_sure.py
+# The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py
+# builds it from download/files.yaml and writes the lines below.
+download:
+  version: "1.1.0"
+  file: download/fashion-mnist-1.1.0.zip
+  bytes: 66723
+  sha256: "0befe7f60f7402964db547dc8c8146ec02f077ae39123ecb30af4454d002c4f6"

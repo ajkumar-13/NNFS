@@ -34,9 +34,10 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 
 ## What it does
 
-- Trains the network from a fixed seed, so that two runs on the same machine give the same weights bit for bit. Both commands print a SHA-256 fingerprint of the weights, which is how you can tell.
+- Trains the network from a fixed seed, so that two runs on the same machine give the same weights bit for bit. Both commands print a SHA-256 fingerprint of the weights, which is how you can tell, and a second one of the rounded weights, which can be compared between machines.
 - Scores the saved weights on the standard test split and reports the accuracy of each class by name, the full confusion matrix and the most-confused pairs, not only the headline figure.
-- Turns the headline into a check: `uv run python -m fashion_mnist.evaluate --min-accuracy 0.8712` exits with status 1 if the test accuracy is lower.
+- Turns the headline into a check: `uv run python -m fashion_mnist.evaluate --min-accuracy 0.86` exits with status 1 if the test accuracy is lower.
+- Compares how sure the network is with how often it is right: `uv run python scripts/how_sure.py`.
 - Refuses to start on a dataset that is not byte for byte the published one, and says which command fetches it.
 - Stores weights as plain arrays in an `.npz` file, so loading weights never runs code from the file.
 
@@ -84,12 +85,13 @@ The same network, trained the same way, makes 200 errors on the MNIST test set (
 
 ## Limits
 
-- **One seed, one machine.** The headline is the seed 0 run. Seeds 1 and 2 gave 88.31 and 87.64 percent, so the three runs span 1.19 percentage points and seed 0 is the lowest of them. The hardest class changed with the seed (Pullover, then Shirt, then Shirt), and so did the largest confusion; Shirt itself scored 75.20, 69.80 and 67.70 percent. Quote a per-class figure with its seed.
-- **Bit-for-bit reproduction needs the locked environment.** The result depends on the linear algebra library inside the NumPy wheel, so NumPy is pinned to 2.3.5. With another NumPy version or on another processor the last digits can differ; the fingerprint tells you whether your run is the documented one.
+- **One seed, one machine.** The headline is the seed 0 run. Ten seeds gave 87.00 to 88.31 percent, with a mean of 87.77, and seed 0 is the second lowest of them. The hardest class was Shirt eight times and Pullover twice; Shirt itself scored between 60.90 and 77.90 percent. Quote a per-class figure with its seed.
+- **Bit-for-bit reproduction needs the locked environment.** The result depends on the linear algebra library inside the NumPy wheel, so NumPy is pinned to 2.3.5. With another number of threads the last digits of the weights differ, by less than 1e-10 where it was measured, and no answer changed. The rounded fingerprint ignores this.
 - **The settings are MNIST's, not tuned for this data.** The point of the project is the comparison, so nothing was adjusted. The figure is a baseline for this network, not the best a dense network can do on Fashion-MNIST.
 - **No validation split.** The run trains on all 60,000 training images and uses the test set only to report. Anyone who changes a setting and compares test accuracy is tuning on the test set, the mistake [post 29](nn-029) describes; hold out part of the training data first.
 - **A dense network ignores the layout of the pixels.** It sees 784 unordered numbers, so two garments with the same outline and a different collar or sleeve are close to identical to it. The breakdown by class shows the consequence; what a convolutional network does about it is the subject of the sibling series, not of this project.
 - **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which [post 33](nn-033) shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.
+- **Its confidence holds for images like those of the training set only.** On images with light and dark swapped it is 98 percent sure on average and right in 9 of 100 cases.
 - **Weights only.** The `.npz` file holds the six parameter arrays and no optimiser state, so a run cannot be resumed. Pickle checkpoints written by the scripts before version 1.0.0 are not loaded.
 
 ## Built from

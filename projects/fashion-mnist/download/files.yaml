@@ -1,0 +1,29 @@
+# What a reader gets, file by file. Built by series-standard/tools/readerzip.py, which refuses names, email addresses,
+# computer paths, keys and notes about our own work. The design notes, the evaluation report and the changelog stay in
+# the repository. The data and the weights are never included.
+files:
+  - README.md: download/README.md
+  - LICENSE
+  - pyproject.toml
+  - uv.lock
+  - .gitignore
+  - .python-version
+  - src/fashion_mnist/__init__.py
+  - src/fashion_mnist/data.py
+  - src/fashion_mnist/download.py
+  - src/fashion_mnist/evaluate.py
+  - src/fashion_mnist/model.py
+  - src/fashion_mnist/nn.py
+  - src/fashion_mnist/train.py
+  - scripts/download_fashion_mnist.py
+  - scripts/make_test_fixture.py
+  - scripts/how_sure.py
+  - tests/conftest.py
+  - tests/helpers.py
+  - tests/test_data.py
+  - tests/test_download.py
+  - tests/test_evaluate.py
+  - tests/test_model.py
+  - tests/test_how_sure.py
+  - tests/test_nn.py
+  - tests/test_train.py

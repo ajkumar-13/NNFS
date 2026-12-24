@@ -121,6 +121,7 @@ def test_score_on_a_network_with_hand_set_weights():
     assert report.confusion.tolist() == [[1, 0], [1, 2]]
     assert report.parameters == 18
     assert report.fingerprint == network.fingerprint()
+    assert report.rounded_fingerprint == network.rounded_fingerprint()
 
 
 def test_score_runs_with_dropout_off():
@@ -135,6 +136,7 @@ def test_format_report_prints_every_figure():
     report = Report(
         parameters=118_282,
         fingerprint="ab" * 32,
+        rounded_fingerprint="ef" * 32,
         loss=0.06284,
         accuracy=0.75,
         n_samples=4,
@@ -145,6 +147,7 @@ def test_format_report_prints_every_figure():
     assert format_report(report, class_names=("Shirt", "Coat")).splitlines() == [
         "  parameters 118,282",
         "  weights    sha256 " + "ab" * 32,
+        "  rounded    sha256 " + "ef" * 32,
         "",
         "  loss     0.0628",
         "  accuracy 0.7500  (3/4)",
@@ -169,21 +172,25 @@ def test_format_report_names_the_ten_classes_by_default_in_plain_ascii():
     confusion = np.diag([1000] * 10)
     confusion[0, 0], confusion[0, 6] = 815, 185
     confusion[6, 6], confusion[6, 0] = 920, 80
-    report = Report(118_282, "ab" * 32, 0.3419, 0.9735, 10_000, 265, confusion, np.arange(265))
+    report = Report(
+        118_282, "ab" * 32, "cd" * 32, 0.3419, 0.9735, 10_000, 265, confusion, np.arange(265)
+    )
     text = format_report(report)
     lines = text.splitlines()
     assert text.isascii()
     assert "  T-shirt/top (0): 0.8150  (1000 samples)" in lines
     assert "   Ankle boot (9): 1.0000  (1000 samples)" in lines
-    assert lines[19].split() == [str(label) for label in range(10)]
-    assert lines[20].startswith("  T-shirt/top (0):   815      0")
+    assert lines[20].split() == [str(label) for label in range(10)]
+    assert lines[21].startswith("  T-shirt/top (0):   815      0")
     assert "Top 2 most-confused class pairs (true -> predicted):" in lines
     assert "  T-shirt/top (0) ->       Shirt (6):   185 times" in lines
     assert "        Shirt (6) -> T-shirt/top (0):    80 times" in lines
 
 
 def test_format_report_needs_one_name_for_every_class():
-    report = Report(18, "ab" * 32, 0.7, 0.5, 4, 2, np.array([[1, 1], [1, 1]]), np.array([1, 2]))
+    report = Report(
+        18, "ab" * 32, "cd" * 32, 0.7, 0.5, 4, 2, np.array([[1, 1], [1, 1]]), np.array([1, 2])
+    )
     with pytest.raises(ValueError, match="one name for each of the 2 classes, got 10"):
         format_report(report)
 
@@ -192,6 +199,7 @@ def test_format_report_lists_at_most_twenty_errors():
     report = Report(
         parameters=18,
         fingerprint="cd" * 32,
+        rounded_fingerprint="ef" * 32,
         loss=1.0,
         accuracy=0.0,
         n_samples=30,
@@ -248,7 +256,9 @@ def test_main_prints_the_report_and_returns_zero(as_fashion_mnist, tmp_path, cap
 
 
 def half_right(**_):
-    return Report(18, "ef" * 32, 0.7, 0.5, 4, 2, np.array([[1, 1], [1, 1]]), np.array([1, 2]))
+    return Report(
+        18, "ef" * 32, "ab" * 32, 0.7, 0.5, 4, 2, np.array([[1, 1], [1, 1]]), np.array([1, 2])
+    )
 
 
 @pytest.mark.parametrize(("threshold", "status"), [("0.5", 0), ("0.4999", 0), ("0.5001", 1)])
@@ -283,7 +293,7 @@ def test_main_reports_missing_weights_with_the_command_that_creates_them(tmp_pat
     assert status == 1
     error = capsys.readouterr().err
     assert error.startswith("error: the weights file")
-    assert "uv run python -m fashion_mnist.train" in error
+    assert "uv run --no-dev python -m fashion_mnist.train" in error
 
 
 def test_main_refuses_an_old_pickle_checkpoint(tmp_path, capsys):
@@ -307,4 +317,4 @@ def test_main_reports_exhausted_memory_with_status_one(monkeypatch, capsys):
 def test_main_reports_missing_data_with_the_download_command(tmp_path, capsys):
     path = saved_untrained_network(tmp_path)
     assert main(["--weights", str(path), "--data-dir", str(tmp_path / "no-data")]) == 1
-    assert "uv run python scripts/download_fashion_mnist.py" in capsys.readouterr().err
+    assert "uv run --no-dev python scripts/download_fashion_mnist.py" in capsys.readouterr().err

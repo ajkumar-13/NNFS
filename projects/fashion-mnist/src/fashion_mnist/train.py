@@ -1,7 +1,7 @@
 """Train the 784-128-128-10 network on Fashion-MNIST from a fixed seed and write its weights.
 
-    uv run python -m fashion_mnist.train                  the documented run
-    uv run python -m fashion_mnist.train --epochs 1       a short smoke run
+    uv run --no-dev python -m fashion_mnist.train                  the documented run
+    uv run --no-dev python -m fashion_mnist.train --epochs 1       a short smoke run
 
 The documented run is seed 0, 20 epochs, mini-batches of 128 reshuffled every epoch, Adam with
 learning rate 0.001 and decay 1e-4. The optimiser settings are constants of this module, not
@@ -163,6 +163,7 @@ def train(
     log(f"trained in {elapsed:.1f} s")
     log(f"wrote weights to {weights_path}")
     log(f"weights sha256 {network.fingerprint()}")
+    log(f"rounded sha256 {network.rounded_fingerprint()}")
     return history
 
 
