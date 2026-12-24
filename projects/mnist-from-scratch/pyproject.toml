@@ -1,13 +1,13 @@
 [project]
 name = "mnist-from-scratch"
-version = "1.0.0"
+version = "1.1.0"
 description = "A two-hidden-layer dense network written in NumPy alone, trained on MNIST with Adam, L2 and dropout."
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
-authors = [{ name = "Ajay" }]
-# Pinned exactly: the documented test accuracy depends on the linear algebra build inside this
-# NumPy wheel (docs/adr/0003-pin-numpy-for-bit-reproducibility.md).
+authors = [{ name = "axonn.in" }]
+# Pinned exactly: the last binary digits of the weights, and so their fingerprint, depend on the
+# linear algebra library inside this NumPy wheel.
 dependencies = ["numpy==2.3.5"]
 
 [dependency-groups]
@@ -22,7 +22,7 @@ packages = ["src/mnist_from_scratch"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "scripts"]
 # No cache directory: the test command writes nothing into the project but coverage's data file.
 addopts = "-q -p no:cacheprovider"
 
@@ -37,9 +37,9 @@ exclude_also = ["if __name__ == .__main__.:"]
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-src = ["src", "tests"]
-# Prose is never rewritten by the code formatter.
-extend-exclude = ["*.md"]
+src = ["src", "tests", "scripts"]
+# Prose is never rewritten by the code formatter, and the figures have a style of their own.
+extend-exclude = ["*.md", "diagrams"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PT", "RUF"]

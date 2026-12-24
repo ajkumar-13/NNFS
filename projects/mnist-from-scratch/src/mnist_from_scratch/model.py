@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import hashlib
 import os
+import tokenize
 import zipfile
 import zlib
+from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +35,10 @@ N_HIDDEN = 128
 N_CLASSES = 10
 L2_STRENGTH = 5e-4
 DROPOUT_RATE = 0.1
+ROUNDED_DECIMALS = 8
+# Limits for one array in a weights file: the widest floating-point type NumPy has, and a header.
+MAX_BYTES_PER_VALUE = 16
+MAX_HEADER_BYTES = 16_384
 
 WEIGHT_KEYS = (
     "dense1_weights",
@@ -144,10 +150,17 @@ class Network:
         Two networks have the same fingerprint exactly when their parameters are equal bit for bit,
         which the weights file itself cannot show because the archive stores a timestamp.
         """
-        digest = hashlib.sha256()
-        for array in self.weights().values():
-            digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
-        return digest.hexdigest()
+        return _digest(self.weights().values())
+
+    def rounded_fingerprint(self) -> str:
+        """The same after rounding every parameter to :data:`ROUNDED_DECIMALS` decimals.
+
+        With another number of threads or another processor, a matrix product is computed in
+        slightly different steps, and the last binary digits of the weights then differ. This
+        fingerprint ignores such differences, so it can be compared between computers.
+        """
+        # Adding zero turns -0.0 into 0.0, which are equal numbers with different bytes.
+        return _digest(np.round(a, ROUNDED_DECIMALS) + 0.0 for a in self.weights().values())
 
     def save(self, path: str | Path) -> None:
         """Write the six arrays to an ``.npz`` archive, replacing ``path`` only once it is whole."""
@@ -169,13 +182,13 @@ class Network:
         if not path.is_file():
             raise WeightsError(
                 f"the weights file {path} does not exist. Train first:\n"
-                "    uv run python -m mnist_from_scratch.train"
+                "    uv run --no-dev python -m mnist_from_scratch.train"
             )
         if path.suffix != ".npz":
             raise WeightsError(
                 f"{path} is not an .npz file. Pickle checkpoints written before version 1.0.0 are "
                 "not loaded, because unpickling can run code from the file. Train again:\n"
-                "    uv run python -m mnist_from_scratch.train"
+                "    uv run --no-dev python -m mnist_from_scratch.train"
             )
         expected = self.weights()
         try:
@@ -186,9 +199,10 @@ class Network:
                         f"{path} does not hold exactly the arrays {', '.join(WEIGHT_KEYS)}; "
                         f"it holds {', '.join(found) or 'nothing'}"
                     )
-                # Shapes and types come from the headers, before any array data is read, so a
-                # file cannot make the loader allocate more than the network's own size.
+                # Sizes, shapes and types are checked before any array data is read, so a file
+                # cannot make the loader allocate much more than the network's own size.
                 for key in WEIGHT_KEYS:
+                    _check_member(archive.getinfo(f"{key}.npy"), expected[key].size)
                     shape, dtype = _array_header(archive, f"{key}.npy")
                     if shape != expected[key].shape:
                         raise WeightsError(
@@ -213,14 +227,41 @@ class Network:
             layer.biases = loaded[f"dense{index}_biases"]
 
 
+def _digest(arrays: Iterable[np.ndarray]) -> str:
+    digest = hashlib.sha256()
+    for array in arrays:
+        digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
+    return digest.hexdigest()
+
+
+def _check_member(info: zipfile.ZipInfo, n_values: int) -> None:
+    """Refuse an archive member that ``numpy.savez`` would not have written for this many values."""
+    if info.flag_bits & 0x1:
+        raise ValueError(f"{info.filename} is encrypted")
+    if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+        raise ValueError(f"{info.filename} uses the unsupported compression {info.compress_type}")
+    if info.file_size > n_values * MAX_BYTES_PER_VALUE + MAX_HEADER_BYTES:
+        raise ValueError(f"{info.filename} is too large for its array: {info.file_size} bytes")
+
+
 def _array_header(archive: zipfile.ZipFile, member: str) -> tuple[tuple[int, ...], np.dtype]:
     """The shape and type that one ``.npy`` member of an archive declares, without its data."""
     with archive.open(member) as handle:
         version = npy_format.read_magic(handle)
-        if version == (1, 0):
-            shape, _, dtype = npy_format.read_array_header_1_0(handle)
-        elif version == (2, 0):
-            shape, _, dtype = npy_format.read_array_header_2_0(handle)
-        else:
+        if version not in ((1, 0), (2, 0)):
             raise ValueError(f"{member} uses the unsupported .npy format version {version}")
+        read = (
+            npy_format.read_array_header_1_0
+            if version == (1, 0)
+            else npy_format.read_array_header_2_0
+        )
+        try:
+            shape, _, dtype = read(handle)
+        # NumPy parses the header as Python text, and a crafted one makes the parser fail in
+        # ways that NumPy does not turn into a ValueError.
+        except (TypeError, RecursionError, MemoryError, SyntaxError, tokenize.TokenError) as error:
+            raise ValueError(f"{member} has an unreadable header") from error
+    # True and False count as whole numbers in Python, and so pass NumPy's own check.
+    if any(type(length) is not int for length in shape):
+        raise ValueError(f"{member} has an unreadable header")
     return shape, dtype

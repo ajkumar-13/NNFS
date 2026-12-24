@@ -136,12 +136,13 @@ def test_train_repeats_the_run_recorded_from_the_original_script(as_mnist, tmp_p
     assert "epoch   1 | loss 2.3108 | train_acc 0.1667 | lr 0.001000" in lines
     assert "epoch   3 | loss 2.3027 | train_acc 0.2500 | lr 0.000999" in lines
     assert "  parameters 118,282" in lines
-    assert lines[-1].startswith("weights sha256 ")
+    assert lines[-2].startswith("weights sha256 ")
 
     restored = Network()
     restored.load(path)
     assert restored.dense3.biases[0].tolist() == pytest.approx(RECORDED_OUTPUT_BIASES, rel=1e-9)
-    assert lines[-1] == f"weights sha256 {restored.fingerprint()}"
+    assert lines[-2] == f"weights sha256 {restored.fingerprint()}"
+    assert lines[-1] == f"rounded sha256 {restored.rounded_fingerprint()}"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["weights.npz"]
 
 
@@ -238,7 +239,7 @@ def test_main_reports_missing_data_on_stderr_with_status_one(tmp_path, capsys):
     assert status == 1
     error = capsys.readouterr().err
     assert error.startswith("error: the data directory")
-    assert "uv run python scripts/download_mnist.py" in error
+    assert "uv run --no-dev python scripts/download_mnist.py" in error
 
 
 def test_main_reports_exhausted_memory_with_status_one(tmp_path, monkeypatch, capsys):

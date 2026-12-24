@@ -1,12 +1,12 @@
 # Evaluation
 
-Measured: 2026-10-05. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
+Measured: 2026-10-05; the sections on other computers, other seeds and moved digits on 2026-12-24. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
 
 ## The claim
 
 Trained from seed 0 with the documented command, the 118,282-parameter network classifies 9,800 of the 10,000 MNIST test images correctly, a test accuracy of 98.00 percent.
 
-The claim is false if the commands below, run in the locked environment, print a lower accuracy. The last command makes that a check: it exits with status 1 when the accuracy is under 0.98.
+The claim is false if the commands below, run in the locked environment, print a lower accuracy. The last command is a check with a margin for other seeds: it exits with status 1 when the accuracy is under 0.975.
 
 ## How to reproduce it
 
@@ -14,7 +14,7 @@ The claim is false if the commands below, run in the locked environment, print a
 uv sync --frozen
 uv run python scripts/download_mnist.py
 uv run python -m mnist_from_scratch.train
-uv run python -m mnist_from_scratch.evaluate --min-accuracy 0.98
+uv run python -m mnist_from_scratch.evaluate --min-accuracy 0.975
 ```
 
 | Item | Value |
@@ -37,6 +37,7 @@ uv run python -m mnist_from_scratch.evaluate --min-accuracy 0.98
 | Training loss in epoch 20, data loss plus L2 penalty | 0.1104 |
 | Training time, 20 epochs | 85.3 s |
 | Fingerprint of the weights | `a38647f981b44e6b77d52938a2664af031836569e852cb1d0471a6a7a7dc47e5` |
+| Fingerprint of the rounded weights | `eed8c6827cd74ab5c748de72db2254553f19cbe8c2ac8981fedd6708dbb20db9` |
 
 The parameter count is also a closed form: $(784 \times 128 + 128) + (128 \times 128 + 128) + (128 \times 10 + 10) = 100{,}480 + 16{,}512 + 1{,}290 = 118{,}282$.
 
@@ -82,6 +83,7 @@ epoch  20 | loss 0.1104 | train_acc 0.9847 | lr 0.000516
 trained in 85.3 s
 wrote weights to mnist_weights.npz
 weights sha256 a38647f981b44e6b77d52938a2664af031836569e852cb1d0471a6a7a7dc47e5
+rounded sha256 eed8c6827cd74ab5c748de72db2254553f19cbe8c2ac8981fedd6708dbb20db9
 ```
 
 The loss column is the mean over the epoch's batches of the cross-entropy plus the L2 penalty, and `train_acc` counts the predictions made while training, with dropout active. Neither is comparable with the test figures below, which use no dropout and no penalty.
@@ -93,6 +95,7 @@ restoring weights from mnist_weights.npz
 loading MNIST from mnist_cache
   parameters 118,282
   weights    sha256 a38647f981b44e6b77d52938a2664af031836569e852cb1d0471a6a7a7dc47e5
+  rounded    sha256 eed8c6827cd74ab5c748de72db2254553f19cbe8c2ac8981fedd6708dbb20db9
 
   loss     0.0628
   accuracy 0.9800  (9800/10000)
@@ -129,9 +132,25 @@ Confusion matrix (rows = true class, cols = predicted class):
 
 The run was made twice on 2026-10-05 in two separately created environments, and both printed the fingerprint above: on this machine, with the locked packages, the result repeats bit for bit. The same weights also came out of the project's scripts as they stood before version 1.0.0, so restructuring the code into a package changed nothing in the model (record [0003](adr/0003-pin-numpy-for-bit-reproducibility.md)).
 
+## Other computers
+
+The same seed, data, code and packages, with another number of threads (`OPENBLAS_NUM_THREADS`) or another processor type (`OPENBLAS_CORETYPE`), on the same machine, 2026-12-24:
+
+| Setting | Correct | Fingerprint begins | Largest difference of a weight | Answers that differ |
+|---|---|---|---|---|
+| 12 threads, the documented run | 9,800 | a38647f981b4 | | |
+| 8 threads | 9,800 | d7e394a825f8 | 1.9e-14 | 0 |
+| 6 threads | 9,800 | 86935cb82a6f | 1.7e-14 | 0 |
+| 4 threads | 9,800 | 417aa435bed0 | 1.5e-14 | 0 |
+| 1 thread | 9,800 | 417aa435bed0 | 1.5e-14 | 0 |
+| 4 threads, Sandybridge kernel | 9,800 | 89c70c9159d1 | 1.6e-14 | 0 |
+| 4 threads, Prescott kernel | 9,800 | d8f2a08783e3 | 3.0e-14 | 0 |
+
+The rounded fingerprint is the same in all seven. 16 threads are cut down to the processor's 12. The fingerprint after one epoch with the Zen kernel equals that of the machine's own, Haswell. A real second computer, Linux, macOS and an ARM processor were not tried.
+
 ## Other seeds
 
-Two more runs, identical except for `--seed`, show how much of the headline belongs to the seed:
+Nine more runs, identical except for `--seed`, show how much of the headline belongs to the seed (2026-12-24, with 4 threads; seeds 1 and 2 repeat the counts of 2026-10-05):
 
 ```bash
 uv run python -m mnist_from_scratch.train --seed 1 --weights seed1.npz
@@ -143,16 +162,42 @@ uv run python -m mnist_from_scratch.evaluate --weights seed1.npz
 | 0 | 0.9800 | 9,800 | 0.0628 | 1, at 0.9912 | 9, at 0.9514 |
 | 1 | 0.9791 | 9,791 | 0.0653 | 1, at 0.9938 | 2, at 0.9564 |
 | 2 | 0.9801 | 9,801 | 0.0640 | 1, at 0.9921 | 9, at 0.9653 |
+| 3 | 0.9786 | 9,786 | 0.0643 | 1, at 0.9947 | 8, at 0.9641 |
+| 4 | 0.9799 | 9,799 | 0.0648 | 0, at 0.9918 | 4, at 0.9644 |
+| 5 | 0.9796 | 9,796 | 0.0638 | 1, at 0.9938 | 4, at 0.9654 |
+| 6 | 0.9796 | 9,796 | 0.0616 | 1, at 0.9938 | 5, at 0.9652 |
+| 7 | 0.9814 | 9,814 | 0.0618 | 1, at 0.9930 | 8, at 0.9723 |
+| 8 | 0.9793 | 9,793 | 0.0641 | 0, at 0.9939 | 4, at 0.9603 |
+| 9 | 0.9814 | 9,814 | 0.0623 | 0, at 0.9918 | 9, at 0.9604 |
 
-The three runs span 10 test images, from 9,791 to 9,801. The digit 1 is the easiest every time; the hardest digit is not the same every time.
+The ten runs span 28 test images, from 9,786 to 9,814, with a mean of 9,799.0. Six of them end below 9,800, so a limit of 0.98 would refuse them. The easiest digit is 1 or 0; the hardest is 9 three times, 4 three times, 8 twice, and 2 and 5 once each.
+
+## Moved digits
+
+Measured on 2026-12-24 with the weights of the documented run. `scripts/moved_digits.py` moves all test digits by whole pixels and scores them again:
+
+```text
+correct out of 10,000 test digits
+pixels   right    left    down      up   mean, percent
+     0     9800    9800    9800    9800   98.0
+     1     9647    9591    9621    9555   96.0
+     2     8681    8254    8497    8283   84.3
+     3     6329    6295    6022    5411   60.1
+     4     3880    4576    3243    2825   36.3
+     5     2394    3054    1456    1510   21.0
+     6     1516    2032     850    1193   14.0
+dark ink on light paper: 408 correct, and 79 percent sure on average
+```
+
+At three pixels, 5.9, 0.9, 23.7 and 5.9 percent of the digits (right, left, down, up) lose some ink at the edge of the picture, 9.1 percent on average, so most of the fall has another cause.
 
 ## Limits of the claim
 
-- **It is one run.** The headline is seed 0. The three seeds measured lie within 0.10 percentage points of each other, and one of them is below 98 percent. Three runs are not a distribution, and no confidence interval over seeds is claimed.
+- **It is one run.** The headline is seed 0. The ten seeds measured lie within 0.28 percentage points of each other, and six of them are below 98 percent. No confidence interval over seeds is claimed.
 - **The test set is finite.** For an accuracy of 0.98 on 10,000 images the binomial standard error is $\sqrt{0.98 \times 0.02 / 10{,}000} = 0.0014$, or 14 images. Differences of a tenth of a percentage point between two models on this test set are inside that noise.
 - **Per-digit figures are weaker than the headline.** Each rests on about 1,000 images, and the comparison of seeds shows that the ranking of the hard digits moves from run to run. Quote a per-digit figure with its seed.
-- **Bit-identity is local.** It was shown for one processor and the locked NumPy 2.3.5. Under NumPy 2.5.3 the weights after one epoch were already not bit-identical on the same machine, which is why the version is pinned; the 20-epoch accuracy under any other version, and under any other processor, was not measured.
-- **The training time is a wall-clock reading** on a laptop that was running other work at the same time. The four 20-epoch runs made that day (seed 0 twice, seeds 1 and 2) printed 85.3, 114.0, 116.9 and 126.6 s, so read it as "one to two minutes", not more.
+- **Bit-identity is local.** It holds on one computer with one number of threads and the locked NumPy 2.3.5; the section "Other computers" shows what changes otherwise, on one laptop and with two older kinds of processor imitated. No second computer was tried. Under NumPy 2.5.3 the weights after one epoch were already not bit-identical on the same machine, which is why the version is pinned; the 20-epoch accuracy under any other version was not measured.
+- **The training time is a wall-clock reading** on a laptop that was running other work at the same time. The four 20-epoch runs made that day (seed 0 twice, seeds 1 and 2) printed 85.3, 114.0, 116.9 and 126.6 s, and fifteen runs on 2026-12-24, beside heavier work and partly with fewer threads, took 167 to 457 s. Read it as "a few minutes", not more.
 - **No validation set was held out.** The settings were fixed before this evaluation and were not tuned as part of it; the run trains on all 60,000 training images, and the test set is used only to report. The figure is not evidence that these settings are the best ones.
 - **MNIST flatters dense networks.** The digits are centred and size-normalised, so a network that ignores the layout of the pixels still does well. The result does not transfer to harder image data.
 

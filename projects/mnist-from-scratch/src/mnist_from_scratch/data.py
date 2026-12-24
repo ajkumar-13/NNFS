@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 DEFAULT_DATA_DIR = "mnist_cache"
-DOWNLOAD_COMMAND = "uv run python scripts/download_mnist.py"
+DOWNLOAD_COMMAND = "uv run --no-dev python scripts/download_mnist.py"
 
 IMAGE_MAGIC = 2051
 LABEL_MAGIC = 2049

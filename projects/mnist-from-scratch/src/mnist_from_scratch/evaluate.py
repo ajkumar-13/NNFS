@@ -1,12 +1,13 @@
 """Score saved weights on the 10,000 MNIST test images.
 
-    uv run python -m mnist_from_scratch.evaluate
-    uv run python -m mnist_from_scratch.evaluate --min-accuracy 0.975
+    uv run --no-dev python -m mnist_from_scratch.evaluate
+    uv run --no-dev python -m mnist_from_scratch.evaluate --min-accuracy 0.975
 
-Prints the parameter count, the fingerprint of the weights, the test loss and accuracy, the
+Prints the parameter count, the two fingerprints of the weights, the test loss and accuracy, the
 accuracy of each digit, the confusion matrix, and the first misclassified test indices. With
 ``--min-accuracy`` the command exits with status 1 when the test accuracy is below the given
-fraction, which turns the documented claim into a check that can fail.
+fraction, which turns the documented claim into a check that can fail. Leave a margin of a few
+tenths of a percent, because the last images depend on the seed.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ class Report:
 
     parameters: int
     fingerprint: str
+    rounded_fingerprint: str
     loss: float
     accuracy: float
     n_samples: int
@@ -82,6 +84,7 @@ def score(network: Network, X: np.ndarray, y: np.ndarray) -> Report:
     return Report(
         parameters=network.parameter_count(),
         fingerprint=network.fingerprint(),
+        rounded_fingerprint=network.rounded_fingerprint(),
         loss=loss,
         accuracy=accuracy(confusion),
         n_samples=len(y),
@@ -97,6 +100,7 @@ def format_report(report: Report) -> str:
     lines = [
         f"  parameters {report.parameters:,}",
         f"  weights    sha256 {report.fingerprint}",
+        f"  rounded    sha256 {report.rounded_fingerprint}",
         "",
         f"  loss     {report.loss:.4f}",
         f"  accuracy {report.accuracy:.4f}  "

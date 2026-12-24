@@ -167,6 +167,24 @@ def test_fingerprint_is_equal_exactly_when_the_weights_are(tmp_path):
     assert restored.fingerprint() != network.fingerprint()
 
 
+def test_the_rounded_fingerprint_ignores_only_tiny_differences():
+    network = small_network()
+    network.dense1.weights[:] = 0.25
+    before = network.rounded_fingerprint()
+    network.dense1.weights[0, 0] += 1e-13
+    assert network.rounded_fingerprint() == before
+    network.dense1.weights[0, 0] += 1e-6
+    assert network.rounded_fingerprint() != before
+
+
+def test_the_rounded_fingerprint_does_not_see_the_sign_of_zero():
+    network = small_network()
+    network.dense1.weights[0, 0] = 1e-13
+    before = network.rounded_fingerprint()
+    network.dense1.weights[0, 0] = -1e-13
+    assert network.rounded_fingerprint() == before
+
+
 def test_fingerprint_of_a_known_network():
     network = Network(n_inputs=2, n_hidden=1, n_classes=1)
     for layer in network.dense_layers:
@@ -251,6 +269,77 @@ def test_load_refuses_a_member_that_is_not_an_array(tmp_path):
             archive.writestr(f"{key}.npy", b"not an array at all")
     with pytest.raises(WeightsError, match="not a readable weights file"):
         Network().load(path)
+
+
+def _write_members(path, replaced, compression=zipfile.ZIP_STORED):
+    """A small network's weights file in which the first array's bytes are ``replaced``."""
+    with zipfile.ZipFile(path, "w", compression) as archive:
+        for key, array in Network(n_inputs=6, n_hidden=5, n_classes=3).weights().items():
+            with archive.open(f"{key}.npy", "w") as member:
+                if key == "dense1_weights" and replaced is not None:
+                    member.write(replaced)
+                else:
+                    npy_format.write_array(member, array)
+
+
+def _header(text, version=(1, 0)):
+    length = len(text).to_bytes(2 if version == (1, 0) else 4, "little")
+    return npy_format.magic(*version) + length + text.encode("latin1")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "(" * 9000,
+        "-" * 9000 + "1",
+        "{'descr': '<f8', 'fortran_order': False, 'shape': (6, 5), [1]: 2}",
+        "{[1]: 2}",
+        "{'descr': '<f8', 'fortran_order': False, 'shape': (True, 5)}",
+        "{'descr': '<f8', 'fortran_order': False, 'shape': (6, 5)",
+        "",
+    ],
+)
+def test_load_refuses_a_crafted_header_with_one_kind_of_error(tmp_path, text):
+    path = tmp_path / "weights.npz"
+    _write_members(path, _header(text))
+    with pytest.raises(WeightsError):
+        Network(n_inputs=6, n_hidden=5, n_classes=3).load(path)
+
+
+def test_load_refuses_a_member_larger_than_its_array(tmp_path):
+    # Zeros compress a thousandfold, so a small file could otherwise fill the memory.
+    path = tmp_path / "weights.npz"
+    _write_members(path, _header(" " * 3_000_000, version=(2, 0)), zipfile.ZIP_DEFLATED)
+    assert path.stat().st_size < 10_000
+    with pytest.raises(WeightsError, match=r"dense1_weights\.npy is too large for its array"):
+        Network(n_inputs=6, n_hidden=5, n_classes=3).load(path)
+
+
+@pytest.mark.parametrize("compression", [zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA])
+def test_load_refuses_a_compression_that_numpy_does_not_write(tmp_path, compression):
+    path = tmp_path / "weights.npz"
+    _write_members(path, None, compression)
+    with pytest.raises(WeightsError, match="unsupported compression"):
+        Network(n_inputs=6, n_hidden=5, n_classes=3).load(path)
+
+
+def test_load_refuses_an_encrypted_member(tmp_path):
+    path = tmp_path / "weights.npz"
+    _write_members(path, None)
+    data = bytearray(path.read_bytes())
+    data[data.index(b"PK\x01\x02") + 8] |= 1  # the "encrypted" flag in the archive's directory
+    path.write_bytes(data)
+    with pytest.raises(WeightsError, match="is encrypted"):
+        Network(n_inputs=6, n_hidden=5, n_classes=3).load(path)
+
+
+def test_load_reads_a_compressed_archive(tmp_path):
+    path = tmp_path / "weights.npz"
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    np.savez_compressed(path, **network.weights())
+    restored = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    restored.load(path)
+    assert restored.fingerprint() == network.fingerprint()
 
 
 def test_load_refuses_an_unknown_array_format_version(tmp_path):

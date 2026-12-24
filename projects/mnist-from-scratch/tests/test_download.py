@@ -16,6 +16,12 @@ from mnist_from_scratch.download import MIRROR, DownloadError, download
 BASE = "https://example.invalid/mnist/"
 
 
+class Body(io.BytesIO):
+    """A response that delivers its bytes and ends."""
+
+    status = 200
+
+
 class FakeServer:
     """Serves the fixture files by URL and records what was asked for."""
 
@@ -24,13 +30,19 @@ class FakeServer:
         self.failure = failure
         self.requests = []
 
-    def __call__(self, url, timeout=None):
+    def __call__(self, request, timeout=None):
+        url = request.full_url
         self.requests.append((url, timeout))
         if self.failure is not None:
             raise self.failure
         name = url.rsplit("/", 1)[1]
         body = self.overrides.get(name, (FIXTURE_DIR / name).read_bytes())
-        return io.BytesIO(body)
+        return Body(body)
+
+
+@pytest.fixture(autouse=True)
+def _no_pause(monkeypatch):
+    monkeypatch.setattr(download_module, "PAUSE_SECONDS", 0)
 
 
 def names(directory):
@@ -53,6 +65,81 @@ def test_download_fetches_all_four_files_and_they_load(tmp_path):
     assert all(timeout == download_module.TIMEOUT_SECONDS for _, timeout in server.requests)
     assert sum("checksum ok" in message for message in messages) == 4
     assert len(load_mnist(target, FIXTURE_FILES)[0]) == 12
+
+
+class BrokenBody(Body):
+    """A response that delivers its bytes and then fails as a dead connection does."""
+
+    def read(self, size=-1):
+        chunk = super().read(size)
+        if not chunk:
+            raise TimeoutError("The read operation timed out")
+        return chunk
+
+
+class UnsteadyServer:
+    """Sends ``step`` bytes for each request and breaks off; ``ranges`` says if it can resume."""
+
+    def __init__(self, step, ranges=True, grow=0):
+        self.step, self.ranges, self.grow = step, ranges, grow
+        self.starts = []
+
+    def __call__(self, request, timeout=None):
+        body = (FIXTURE_DIR / request.full_url.rsplit("/", 1)[1]).read_bytes()
+        asked = request.get_header("Range")
+        start = int(asked.removeprefix("bytes=").removesuffix("-")) if asked else 0
+        self.starts.append(start)
+        begin = start if self.ranges else 0
+        response = BrokenBody(body[begin : begin + self.step])
+        response.status = 206 if asked and self.ranges else 200
+        self.step += self.grow
+        return response
+
+
+def only(key):
+    return {key: FIXTURE_FILES[key]}
+
+
+def test_download_continues_where_the_connection_broke(tmp_path):
+    server = UnsteadyServer(step=400)
+    messages = []
+    (path,) = download(tmp_path, BASE, only("train_images"), opener=server, log=messages.append)
+    assert sha256_of(path) == FIXTURE_FILES["train_images"].sha256
+    assert server.starts == list(range(0, FIXTURE_FILES["train_images"].size, 400))
+    assert any("interrupted at 400 bytes" in message for message in messages)
+
+
+def test_download_starts_again_when_the_server_cannot_resume(tmp_path):
+    server = UnsteadyServer(step=900, ranges=False, grow=900)
+    (path,) = download(tmp_path, BASE, only("train_images"), opener=server, log=lambda _: None)
+    assert sha256_of(path) == FIXTURE_FILES["train_images"].sha256
+    assert server.starts[:2] == [0, 900]
+
+
+def test_download_gives_up_when_nothing_new_arrives(tmp_path):
+    server = UnsteadyServer(step=0)
+    with pytest.raises(DownloadError, match=r"could not fetch .*timed out"):
+        download(tmp_path, BASE, only("train_images"), opener=server, log=lambda _: None)
+    assert len(server.starts) == download_module.MAX_FAILURES
+    assert names(tmp_path) == []
+
+
+def test_download_does_not_repeat_a_request_that_the_server_refused(tmp_path):
+    refusal = urllib.error.HTTPError(BASE, 404, "Not Found", None, None)
+    server = FakeServer(failure=refusal)
+    with pytest.raises(DownloadError, match="404"):
+        download(tmp_path, BASE, FIXTURE_FILES, opener=server, log=lambda _: None)
+    assert len(server.requests) == 1
+
+
+def test_download_reports_progress_on_large_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(download_module, "PROGRESS_FROM_BYTES", 100)
+    monkeypatch.setattr(download_module, "CHUNK_BYTES", 100)
+    messages = []
+    download(tmp_path, BASE, only("train_images"), opener=FakeServer(), log=messages.append)
+    percent = [int(m.split()[0]) for m in messages if m.endswith("percent")]
+    assert percent == sorted(set(percent))
+    assert percent[-1] == 100
 
 
 def test_download_leaves_present_files_alone(tmp_path):

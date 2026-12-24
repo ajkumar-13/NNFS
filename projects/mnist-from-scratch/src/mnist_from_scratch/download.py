@@ -1,7 +1,7 @@
 """Fetch the four MNIST files and keep only those whose SHA-256 is the expected one.
 
-    uv run python scripts/download_mnist.py
-    uv run python scripts/download_mnist.py --data-dir D:\\datasets\\mnist
+    uv run --no-dev python scripts/download_mnist.py
+    uv run --no-dev python scripts/download_mnist.py --data-dir D:\\datasets\\mnist
 
 This is the only code in the project that opens a network connection. A file that is already
 present with the right checksum is left alone, so the command is safe to repeat. A download is
@@ -16,6 +16,7 @@ import hashlib
 import http.client
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -26,36 +27,69 @@ from mnist_from_scratch.data import DEFAULT_DATA_DIR, DatasetFile, sha256_of
 
 MIRROR = "https://ossci-datasets.s3.amazonaws.com/mnist/"
 TIMEOUT_SECONDS = 60
-CHUNK_BYTES = 1 << 16
+CHUNK_BYTES = 1 << 14
+MAX_FAILURES = 5
+PAUSE_SECONDS = 2
+PROGRESS_FROM_BYTES = 1_000_000
 
 
 class DownloadError(Exception):
     """A file could not be fetched, or what arrived is not the expected file."""
 
 
-def _fetch(url: str, destination: Path, spec: DatasetFile, opener: Callable) -> None:
-    """Stream ``url`` into ``destination``, refusing anything but the expected bytes."""
+def _fetch(
+    url: str, destination: Path, spec: DatasetFile, opener: Callable, log: Callable[[str], None]
+) -> None:
+    """Stream ``url`` into ``destination``, refusing anything but the expected bytes.
+
+    When the connection breaks, the next request asks for the missing rest only. The function gives
+    up after :data:`MAX_FAILURES` attempts in a row that bring nothing new.
+    """
     digest = hashlib.sha256()
-    received = 0
-    try:
-        with opener(url, timeout=TIMEOUT_SECONDS) as response, open(destination, "wb") as out:
-            while chunk := response.read(CHUNK_BYTES):
-                received += len(chunk)
-                if received > spec.size:
-                    raise DownloadError(
-                        f"{url} sent more than the expected {spec.size:,} bytes; stopped"
-                    )
-                digest.update(chunk)
-                out.write(chunk)
-    except (
-        urllib.error.URLError,
-        TimeoutError,
-        ConnectionError,
-        http.client.HTTPException,
-    ) as error:
-        raise DownloadError(f"could not fetch {url}: {error}") from error
-    if received != spec.size:
-        raise DownloadError(f"{url} sent {received:,} bytes, expected {spec.size:,}")
+    received = most = failures = 0
+    with open(destination, "wb") as out:
+        while received < spec.size:
+            problem: Exception | None = None
+            try:
+                request = urllib.request.Request(url)
+                if received:
+                    request.add_header("Range", f"bytes={received}-")
+                with opener(request, timeout=TIMEOUT_SECONDS) as response:
+                    if received and response.status != 206:  # the server starts from the beginning
+                        out.seek(0)
+                        out.truncate()
+                        digest = hashlib.sha256()
+                        received = 0
+                    while chunk := response.read(CHUNK_BYTES):
+                        tenth = 10 * received // spec.size
+                        received += len(chunk)
+                        if received > spec.size:
+                            raise DownloadError(
+                                f"{url} sent more than the expected {spec.size:,} bytes; stopped"
+                            )
+                        digest.update(chunk)
+                        out.write(chunk)
+                        if spec.size > PROGRESS_FROM_BYTES and 10 * received // spec.size > tenth:
+                            log(f"    {100 * received // spec.size} percent")
+            except urllib.error.HTTPError as error:
+                raise DownloadError(f"could not fetch {url}: {error}") from error
+            except (
+                urllib.error.URLError,
+                TimeoutError,
+                ConnectionError,
+                http.client.HTTPException,
+            ) as error:
+                problem = error
+            if received >= spec.size:
+                break
+            failures = 0 if received > most else failures + 1
+            most = max(most, received)
+            if failures == MAX_FAILURES:
+                if problem is None:
+                    raise DownloadError(f"{url} sent {received:,} bytes, expected {spec.size:,}")
+                raise DownloadError(f"could not fetch {url}: {problem}") from problem
+            log(f"    interrupted at {received:,} bytes; trying to continue")
+            time.sleep(PAUSE_SECONDS)
     if digest.hexdigest() != spec.sha256:
         raise DownloadError(
             f"{url} has SHA-256 {digest.hexdigest()}, expected {spec.sha256}; the file was not kept"
@@ -71,7 +105,7 @@ def download(
 ) -> list[Path]:
     """Make ``data_dir`` hold every dataset file, fetching those that are absent.
 
-    ``opener`` is called as ``opener(url, timeout=seconds)`` and defaults to
+    ``opener`` is called as ``opener(request, timeout=seconds)`` and defaults to
     ``urllib.request.urlopen``; the tests pass a stand-in so that they never touch the network.
     """
     if not base_url.startswith("https://"):
@@ -98,7 +132,7 @@ def download(
             log(f"  {spec.name}: downloading {spec.size:,} bytes")
             partial = path.with_name(path.name + ".part")
             try:
-                _fetch(base_url + spec.name, partial, spec, opener)
+                _fetch(base_url + spec.name, partial, spec, opener, log)
                 os.replace(partial, path)
             finally:
                 partial.unlink(missing_ok=True)

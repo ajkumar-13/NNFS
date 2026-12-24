@@ -1,0 +1,36 @@
+id: nn-p01
+slug: mnist-from-scratch
+title: "Project: mnist-from-scratch"
+summary: "How the classes of this series learn to read 60,000 handwritten digits, what it takes until a stranger can check the result, and what 98 percent on a test set does not tell you."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+level: intermediate
+reading_time: 16
+tags: [neural-networks, project, mnist, reproducibility, evaluation]
+hero: diagrams/01-from-pixels-to-a-digit.svg
+prerequisites: [nn-027, nn-031, nn-032]
+after_post: nn-032
+outcomes:
+  - id: o1
+    text: "Put the classes of this series together into a network that reads real handwritten digits."
+  - id: o2
+    text: "Say what has to be fixed so that somebody else gets the same result, and how close \"the same\" can be."
+  - id: o3
+    text: "Set a check on accuracy that catches a broken network and lets an honest rerun pass."
+  - id: o4
+    text: "Name what a test score does not tell you, and measure one such gap yourself."
+# The files that the code panel shows, read-only. A link ](codebox) with one of these names opens it.
+code_files:
+  - src/mnist_from_scratch/nn.py
+  - src/mnist_from_scratch/model.py
+  - src/mnist_from_scratch/data.py
+  - src/mnist_from_scratch/train.py
+  - src/mnist_from_scratch/evaluate.py
+# The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py
+# builds it from download/files.yaml and writes the lines below.
+download:
+  version: "1.1.0"
+  file: download/mnist-from-scratch-1.1.0.zip
+  bytes: 64295
+  sha256: "9988f23425ab2142a5c1281ba8fb70de34568d6efef1dce5cf56503eac7aee05"

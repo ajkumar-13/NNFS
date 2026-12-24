@@ -34,9 +34,9 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 
 ## What it does
 
-- Trains the network from a fixed seed, so that two runs on the same machine give the same weights bit for bit. Both commands print a SHA-256 fingerprint of the weights, which is how you can tell.
+- Trains the network from a fixed seed, so that two runs on the same machine give the same weights bit for bit. Both commands print a SHA-256 fingerprint of the weights, which is how you can tell, and a second one of the rounded weights, which can be compared between machines.
 - Scores the saved weights on the standard test split and reports per-digit accuracy and the full confusion matrix, not only the headline figure.
-- Turns the headline into a check: `uv run python -m mnist_from_scratch.evaluate --min-accuracy 0.98` exits with status 1 if the test accuracy is lower.
+- Turns the headline into a check: `uv run python -m mnist_from_scratch.evaluate --min-accuracy 0.975` exits with status 1 if the test accuracy is lower.
 - Refuses to start on a dataset that is not byte for byte the published one, and says which command fetches it.
 - Stores weights as plain arrays in an `.npz` file, so loading weights never runs code from the file.
 
@@ -73,8 +73,8 @@ In this run the digit 1 is the easiest and 9 the hardest, and the largest single
 
 ## Limits
 
-- **One seed, one machine.** The headline is the seed 0 run. Seeds 1 and 2 gave 97.91 and 98.01 percent, so the three runs lie within 0.10 percentage points, and the hardest digit changed with the seed (9, then 2, then 9). Quote a per-digit figure with its seed.
-- **Bit-for-bit reproduction needs the locked environment.** The result depends on the linear algebra library inside the NumPy wheel, so NumPy is pinned to 2.3.5. With another NumPy version or on another processor the last digits can differ; the fingerprint tells you whether your run is the documented one.
+- **One seed, one machine.** The headline is the seed 0 run. Ten seeds gave 97.86 to 98.14 percent, with a mean of 97.99, and the hardest digit changed with the seed (9, 4, 8, 2 or 5). Quote a per-digit figure with its seed.
+- **Bit-for-bit reproduction needs the locked environment.** The result depends on the linear algebra library inside the NumPy wheel, so NumPy is pinned to 2.3.5. With another number of threads or another processor the last binary digits of the weights differ, by less than 1e-13 where it was measured, and no answer changed. The rounded fingerprint ignores this.
 - **MNIST is an easy benchmark.** Centred, size-normalised digits flatter a dense network, and 98 percent here says little about harder data. The series' Fashion-MNIST project ([Fashion-MNIST with the same network](nn-p03)) runs the same network on clothing images.
 - **No validation split.** The run trains on all 60,000 training images and uses the test set only to report. Anyone who changes a setting and compares test accuracy is tuning on the test set, the mistake [post 29](nn-029) describes; hold out part of the training data first.
 - **A baseline, not the series' best practice.** The layers start from `0.01 * randn` weights, which [post 33](nn-033) shows is a poor choice for deeper networks. It is kept because this run is the documented baseline.

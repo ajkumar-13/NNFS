@@ -101,6 +101,7 @@ def test_score_on_a_network_with_hand_set_weights():
     assert report.confusion.tolist() == [[1, 0], [1, 2]]
     assert report.parameters == 18
     assert report.fingerprint == network.fingerprint()
+    assert report.rounded_fingerprint == network.rounded_fingerprint()
 
 
 def test_score_runs_with_dropout_off():
@@ -115,6 +116,7 @@ def test_format_report_prints_every_figure():
     report = Report(
         parameters=118_282,
         fingerprint="ab" * 32,
+        rounded_fingerprint="ef" * 32,
         loss=0.06284,
         accuracy=0.75,
         n_samples=4,
@@ -125,6 +127,7 @@ def test_format_report_prints_every_figure():
     assert format_report(report).splitlines() == [
         "  parameters 118,282",
         "  weights    sha256 " + "ab" * 32,
+        "  rounded    sha256 " + "ef" * 32,
         "",
         "  loss     0.0628",
         "  accuracy 0.7500  (3/4)",
@@ -146,6 +149,7 @@ def test_format_report_lists_at_most_twenty_errors():
     report = Report(
         parameters=18,
         fingerprint="cd" * 32,
+        rounded_fingerprint="ef" * 32,
         loss=1.0,
         accuracy=0.0,
         n_samples=30,
@@ -200,7 +204,9 @@ def test_main_prints_the_report_and_returns_zero(as_mnist, tmp_path, capsys):
 
 
 def half_right(**_):
-    return Report(18, "ef" * 32, 0.7, 0.5, 4, 2, np.array([[1, 1], [1, 1]]), np.array([1, 2]))
+    return Report(
+        18, "ef" * 32, "ab" * 32, 0.7, 0.5, 4, 2, np.array([[1, 1], [1, 1]]), np.array([1, 2])
+    )
 
 
 @pytest.mark.parametrize(("threshold", "status"), [("0.5", 0), ("0.4999", 0), ("0.5001", 1)])
@@ -235,7 +241,7 @@ def test_main_reports_missing_weights_with_the_command_that_creates_them(tmp_pat
     assert status == 1
     error = capsys.readouterr().err
     assert error.startswith("error: the weights file")
-    assert "uv run python -m mnist_from_scratch.train" in error
+    assert "uv run --no-dev python -m mnist_from_scratch.train" in error
 
 
 def test_main_refuses_an_old_pickle_checkpoint(tmp_path, capsys):
@@ -259,4 +265,4 @@ def test_main_reports_exhausted_memory_with_status_one(monkeypatch, capsys):
 def test_main_reports_missing_data_with_the_download_command(tmp_path, capsys):
     path = saved_untrained_network(tmp_path)
     assert main(["--weights", str(path), "--data-dir", str(tmp_path / "no-data")]) == 1
-    assert "uv run python scripts/download_mnist.py" in capsys.readouterr().err
+    assert "uv run --no-dev python scripts/download_mnist.py" in capsys.readouterr().err

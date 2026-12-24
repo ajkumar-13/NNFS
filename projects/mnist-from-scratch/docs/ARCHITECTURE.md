@@ -31,7 +31,7 @@ Training is Adam (`Optimizer_Adam`, learning rate 0.001, decay 0.0001, $\beta_1 
 | `train.py` | `fit`, the mini-batch loop for any network and data; `train`, the documented run; the command line. | Dataset in, weights out. |
 | `evaluate.py` | The confusion matrix and the accuracies computed from it, `score`, the printed report, the command line with `--min-accuracy`. | Dataset and weights in. |
 
-`scripts/download_mnist.py` is the entry point for the download and contains no logic of its own. `scripts/make_test_fixture.py` writes the tiny dataset under `tests/fixtures/` that the tests read. Nothing importable lives outside `src/mnist_from_scratch/`.
+`scripts/download_mnist.py` is the entry point for the download and contains no logic of its own. `scripts/make_test_fixture.py` writes the tiny dataset that the tests read, into a temporary directory when they start. `scripts/moved_digits.py` scores the trained network on moved test digits. Nothing importable lives outside `src/mnist_from_scratch/`.
 
 ## Data flow
 
@@ -48,7 +48,7 @@ A run is determined by the seed, the dataset bytes, the code and the arithmetic 
 2. Three `randn` draws for the initial weights, in the order dense1, dense2, dense3.
 3. In every epoch, one `permutation` of the sample indices; in every batch, one `binomial` mask for the first dropout layer and then one for the second.
 
-Nothing else draws during training, and evaluation draws nothing. `Network.fingerprint` is a SHA-256 over the six parameter arrays; two runs with the same fingerprint have identical weights.
+Nothing else draws during training, and evaluation draws nothing. `Network.fingerprint` is a SHA-256 over the six parameter arrays; two runs with the same fingerprint have identical weights. `Network.rounded_fingerprint` rounds to 8 decimals first, for comparing two computers (record 0003).
 
 ## Configuration
 
@@ -71,10 +71,11 @@ The architecture and the optimiser settings are constants in `model.py` and `tra
 | Situation | Result |
 |---|---|
 | An option has an impossible value | A usage message naming the option and the reason; exit status 2; nothing is loaded. |
-| The dataset directory or a file is missing | `error:` naming what is missing and the command `uv run python scripts/download_mnist.py`; exit status 1. |
+| The dataset directory or a file is missing | `error:` naming what is missing and the command `uv run --no-dev python scripts/download_mnist.py`; exit status 1. |
 | A dataset file is not the published one | `error:` with the SHA-256 found and the one expected; exit status 1. |
-| The download fails, is cut short, or arrives altered | `error:` with the address and the reason; the partial file is removed; files already checked are kept; exit status 1. |
-| The weights file is missing | `error:` naming the file and the command `uv run python -m mnist_from_scratch.train`; exit status 1. |
+| The download is interrupted | The next request asks for the missing rest; after five attempts in a row without a new byte, as in the next row. |
+| The download fails or arrives altered | `error:` with the address and the reason; the partial file is removed; files already checked are kept; exit status 1. |
+| The weights file is missing | `error:` naming the file and the command `uv run --no-dev python -m mnist_from_scratch.train`; exit status 1. |
 | The weights file is a pickle, is damaged, or belongs to another architecture | `error:` saying which check failed; exit status 1. |
 | The machine runs out of memory | `error:` saying so and how much the images alone need; exit status 1. |
 | `--min-accuracy` is not met | The full report, then `error:` with the measured and required accuracy; exit status 1. |

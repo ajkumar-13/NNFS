@@ -2,6 +2,30 @@
 
 All notable changes to this project are recorded here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semantic versioning: a change that alters the weights of the documented seed 0 run is a major version.
 
+## [1.1.0] - 2026-12-24
+
+The first version with a page and a download for readers. The model and the weights of the documented run are the same.
+
+### Added
+
+- `rounded sha256`, a second fingerprint of the weights after rounding to 8 decimals, printed by both commands. The exact fingerprint depends on the number of processor threads and on the processor type; the rounded one was the same in seven settings of one computer.
+- `scripts/moved_digits.py`, which scores the network on test digits moved by one to six pixels, and on dark ink on light paper.
+- The page (`index.md`, `frontmatter.yaml`, `diagrams/`) and the download (`download/`).
+- 27 more tests, 184 in all.
+
+### Changed
+
+- The documented check asks for 0.975 and no longer for 0.98, which was the result of one seed, and which six of ten seeds miss.
+- The test dataset is generated when the tests start, and is no longer committed.
+- The docstrings of the classes no longer name posts by their ids.
+- The weights loader refuses arrays that are encrypted, compressed in a way NumPy does not write, or larger than their place in the network allows.
+
+### Fixed
+
+- The download gave up at the first interruption and lost what it had. It now continues where it stopped, gives up only after five attempts in a row that bring nothing new, and reports its progress on large files.
+- Some crafted weights files ended in a traceback, and a small one could make the loader take hundreds of megabytes. All are now refused with `error:` and a sentence.
+- The documents promised that the locked environment repeats the run bit for bit, without saying that this holds on one computer with one number of threads. They also said that differences in the last bit grow during training. Measured, they stay below 1e-13.
+
 ## [1.0.0] - 2026-10-05
 
 The first release under the series' project contract. The four loose scripts became a tested package with a pinned environment, a checked dataset and a documented, repeatable result. The model and its training configuration did not change: from seed 0 the package produces, bit for bit, the weights the earlier scripts produced.

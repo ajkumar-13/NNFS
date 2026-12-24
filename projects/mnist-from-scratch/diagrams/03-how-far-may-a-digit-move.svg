@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="nn-03-how-far-may-a-digit-move-title" aria-describedby="nn-03-how-far-may-a-digit-move-desc">
+<title id="nn-03-how-far-may-a-digit-move-title">How far may a digit move?</title>
+<desc id="nn-03-how-far-may-a-digit-move-desc">A line chart of the percentage of 10,000 test digits read correctly against the distance by which they were moved: 0 pixels, 98 percent; 1 pixels, 96 percent; 2 pixels, 84 percent; 3 pixels, 60 percent; 4 pixels, 36 percent; 5 pixels, 21 percent; 6 pixels, 14 percent. Below, the same drawn 9 moved to the left: by 0 pixels, read as 9 with 100 percent; by 2 pixels, read as 9 with 93 percent; by 3 pixels, read as 9 with 40 percent; by 4 pixels, read as 8 with 67 percent.</desc>
+<style>
+  :root {
+    --nn-bg: #FAFAF7;
+    --nn-surface: #FFFFFF;
+    --nn-ink: #1A1A1A;
+    --nn-ink-muted: #5C5C5C;
+    --nn-ink-subtle: #9A9A9A;
+    --nn-border: #D9D9D4;
+    --nn-primary: #5B7FBF;
+    --nn-accent: #D98E5F;
+    --nn-success: #5C9E78;
+    --nn-warn: #B8895A;
+    --nn-alert: #C66B5E;
+    --nn-neutral-1: #EAEAE4;
+    --nn-neutral-2: #CFCFC8;
+    --nn-neutral-3: #8E8E88;
+    --nn-on-fill: #FFFDF9;
+    --nn-on-accent: #1A1A1A;
+    --nn-grid: rgba(26, 26, 26, 0.06);
+    --nn-contour: rgba(91, 127, 191, 0.10);
+    --nn-contour-line: rgba(91, 127, 191, 0.35);
+    --nn-rule: #8E8E88;
+    --nn-arrow: #6E6E68;
+    --nn-neutral-soft: #F2F2EE;
+    --nn-blue: #0072B2;
+    --nn-blue-ink: #005A8C;
+    --nn-blue-soft: #E3F0F8;
+    --nn-blue-line: #9CC6E0;
+    --nn-orange: #C98500;
+    --nn-orange-ink: #8A5B00;
+    --nn-orange-soft: #FBF0D9;
+    --nn-orange-line: #E5C27A;
+    --nn-green: #008F68;
+    --nn-green-ink: #006B4E;
+    --nn-green-soft: #DFF3EC;
+    --nn-green-line: #8FCDB8;
+    --nn-red: #A8322A;
+    --nn-red-ink: #8F2A23;
+    --nn-red-soft: #F8E3E1;
+    --nn-red-line: #DDA49F;
+    --nn-purple: #A14D8C;
+    --nn-purple-ink: #833E72;
+    --nn-purple-soft: #F4E4EF;
+    --nn-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --nn-bg: #0E0F12;
+      --nn-surface: #16181C;
+      --nn-ink: #F2F2EE;
+      --nn-ink-muted: #B4B4AE;
+      --nn-ink-subtle: #6E6E68;
+      --nn-border: #2A2D33;
+      --nn-primary: #8BA8E0;
+      --nn-accent: #E8B088;
+      --nn-success: #7FBF9B;
+      --nn-warn: #D4B58A;
+      --nn-alert: #D88880;
+      --nn-neutral-1: #1F2229;
+      --nn-neutral-2: #2C3038;
+      --nn-neutral-3: #6E6E68;
+      --nn-on-fill: #14161A;
+      --nn-on-accent: #1A1A1A;
+      --nn-grid: rgba(241, 238, 232, 0.08);
+      --nn-contour: rgba(139, 168, 224, 0.10);
+      --nn-contour-line: rgba(139, 168, 224, 0.35);
+      --nn-rule: #6A6D74;
+      --nn-arrow: #9A9A94;
+      --nn-neutral-soft: #1C1E23;
+      --nn-blue: #5AA8E0;
+      --nn-blue-ink: #7DBBE8;
+      --nn-blue-soft: #14283A;
+      --nn-blue-line: #2E5878;
+      --nn-orange: #E8B040;
+      --nn-orange-ink: #F0C060;
+      --nn-orange-soft: #33260F;
+      --nn-orange-line: #6E5222;
+      --nn-green: #3CC497;
+      --nn-green-ink: #62D1AC;
+      --nn-green-soft: #10302A;
+      --nn-green-line: #2A6A55;
+      --nn-red: #E8796E;
+      --nn-red-ink: #F09A90;
+      --nn-red-soft: #3A1A18;
+      --nn-red-line: #7A3A34;
+      --nn-purple: #D58CC4;
+      --nn-purple-ink: #E2A6D3;
+      --nn-purple-soft: #331F2E;
+      --nn-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--nn-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--nn-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--nn-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--nn-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--nn-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--nn-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--nn-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--nn-surface); stroke: var(--nn-rule); stroke-width: 1; }
+  .card { fill: var(--nn-neutral-soft); stroke: var(--nn-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--nn-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--nn-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--nn-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--nn-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--nn-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--nn-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue { fill: var(--nn-blue); }
+  .f-blue-line { fill: var(--nn-blue-line); }
+  .f-green-ink { fill: var(--nn-green-ink); }
+  .f-red-ink { fill: var(--nn-red-ink); }
+  .f-surface { fill: var(--nn-surface); }
+  .s-blue { stroke: var(--nn-blue); }
+  .s-rule { stroke: var(--nn-rule); }
+  .s-surface { stroke: var(--nn-surface); }
+  .w25 { stroke-width: 2.5; }
+</style>
+<defs>
+<marker id="nn-03-how-far-may-a-digit-move-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
+<text x="40" y="48" class="t-title">How far may a digit move?</text>
+<text x="40" y="76" class="t-subtitle">Test digits read correctly, in percent, after moving each of them. Mean of four directions.</text>
+<g data-grid="skip">
+<path d="M96,376H920" class="gridline"/>
+<text x="88" y="380" text-anchor="end" class="t-tick">0</text>
+<path d="M96,310H920" class="gridline"/>
+<text x="88" y="314" text-anchor="end" class="t-tick">25</text>
+<path d="M96,244H920" class="gridline"/>
+<text x="88" y="248" text-anchor="end" class="t-tick">50</text>
+<path d="M96,178H920" class="gridline"/>
+<text x="88" y="182" text-anchor="end" class="t-tick">75</text>
+<path d="M96,112H920" class="gridline"/>
+<text x="88" y="116" text-anchor="end" class="t-tick">100</text>
+<path d="M136,117.28 L260,122.47" class="s-blue w25 nofill"/>
+<path d="M260,122.47 L384,153.48" class="s-blue w25 nofill"/>
+<path d="M384,153.48 L508,217.22" class="s-blue w25 nofill"/>
+<path d="M508,217.22 L632,280.14" class="s-blue w25 nofill"/>
+<path d="M632,280.14 L756,320.47" class="s-blue w25 nofill"/>
+<path d="M756,320.47 L880,339.1" class="s-blue w25 nofill"/>
+<circle cx="136" cy="117.28" r="5" class="f-blue s-surface w1"/>
+<text x="146" y="109.28" class="t-value">98</text>
+<text x="136" y="396" text-anchor="middle" class="t-tick">0</text>
+<circle cx="260" cy="122.47" r="5" class="f-blue s-surface w1"/>
+<text x="270" y="114.47" class="t-value">96</text>
+<text x="260" y="396" text-anchor="middle" class="t-tick">1</text>
+<circle cx="384" cy="153.48" r="5" class="f-blue s-surface w1"/>
+<text x="394" y="145.48" class="t-value">84</text>
+<text x="384" y="396" text-anchor="middle" class="t-tick">2</text>
+<circle cx="508" cy="217.22" r="5" class="f-blue s-surface w1"/>
+<text x="518" y="209.22" class="t-value">60</text>
+<text x="508" y="396" text-anchor="middle" class="t-tick">3</text>
+<circle cx="632" cy="280.14" r="5" class="f-blue s-surface w1"/>
+<text x="642" y="272.14" class="t-value">36</text>
+<text x="632" y="396" text-anchor="middle" class="t-tick">4</text>
+<circle cx="756" cy="320.47" r="5" class="f-blue s-surface w1"/>
+<text x="766" y="312.47" class="t-value">21</text>
+<text x="756" y="396" text-anchor="middle" class="t-tick">5</text>
+<circle cx="880" cy="339.1" r="5" class="f-blue s-surface w1"/>
+<text x="890" y="331.1" class="t-value">14</text>
+<text x="880" y="396" text-anchor="middle" class="t-tick">6</text>
+</g>
+<text x="508" y="416" text-anchor="middle" class="t-note">pixels moved</text>
+<text x="40" y="464" class="t-head">One of our own digits, moved to the left</text>
+<g data-grid="skip">
+<rect x="40" y="488" width="140" height="140" class="f-surface" data-fit="skip"/>
+<path d="M95,518h5v5h-5zM100,518h5v5h-5zM105,518h5v5h-5zM110,518h5v5h-5zM115,518h5v5h-5zM90,523h5v5h-5zM95,523h5v5h-5zM100,523h5v5h-5zM105,523h5v5h-5zM110,523h5v5h-5zM115,523h5v5h-5zM120,523h5v5h-5zM85,528h5v5h-5zM90,528h5v5h-5zM95,528h5v5h-5zM100,528h5v5h-5zM105,528h5v5h-5zM110,528h5v5h-5zM115,528h5v5h-5zM120,528h5v5h-5zM125,528h5v5h-5zM80,533h5v5h-5zM85,533h5v5h-5zM90,533h5v5h-5zM95,533h5v5h-5zM100,533h5v5h-5zM110,533h5v5h-5zM115,533h5v5h-5zM120,533h5v5h-5zM125,533h5v5h-5zM130,533h5v5h-5zM80,538h5v5h-5zM85,538h5v5h-5zM90,538h5v5h-5zM120,538h5v5h-5zM125,538h5v5h-5zM130,538h5v5h-5zM80,543h5v5h-5zM85,543h5v5h-5zM90,543h5v5h-5zM120,543h5v5h-5zM125,543h5v5h-5zM130,543h5v5h-5zM80,548h5v5h-5zM85,548h5v5h-5zM90,548h5v5h-5zM120,548h5v5h-5zM125,548h5v5h-5zM130,548h5v5h-5zM80,553h5v5h-5zM85,553h5v5h-5zM90,553h5v5h-5zM120,553h5v5h-5zM125,553h5v5h-5zM130,553h5v5h-5zM80,558h5v5h-5zM85,558h5v5h-5zM90,558h5v5h-5zM95,558h5v5h-5zM100,558h5v5h-5zM110,558h5v5h-5zM115,558h5v5h-5zM120,558h5v5h-5zM125,558h5v5h-5zM130,558h5v5h-5zM85,563h5v5h-5zM90,563h5v5h-5zM95,563h5v5h-5zM100,563h5v5h-5zM105,563h5v5h-5zM110,563h5v5h-5zM115,563h5v5h-5zM120,563h5v5h-5zM125,563h5v5h-5zM130,563h5v5h-5zM90,568h5v5h-5zM95,568h5v5h-5zM100,568h5v5h-5zM105,568h5v5h-5zM110,568h5v5h-5zM115,568h5v5h-5zM120,568h5v5h-5zM125,568h5v5h-5zM130,568h5v5h-5zM95,573h5v5h-5zM100,573h5v5h-5zM105,573h5v5h-5zM110,573h5v5h-5zM115,573h5v5h-5zM120,573h5v5h-5zM125,573h5v5h-5zM130,573h5v5h-5zM115,578h5v5h-5zM120,578h5v5h-5zM125,578h5v5h-5zM130,578h5v5h-5zM115,583h5v5h-5zM120,583h5v5h-5zM125,583h5v5h-5zM115,588h5v5h-5zM120,588h5v5h-5zM125,588h5v5h-5zM115,593h5v5h-5zM120,593h5v5h-5zM125,593h5v5h-5zM110,598h5v5h-5zM115,598h5v5h-5zM120,598h5v5h-5zM125,598h5v5h-5zM110,603h5v5h-5zM115,603h5v5h-5zM120,603h5v5h-5zM110,608h5v5h-5zM115,608h5v5h-5zM120,608h5v5h-5zM105,613h5v5h-5zM110,613h5v5h-5zM115,613h5v5h-5zM120,613h5v5h-5zM105,618h5v5h-5zM110,618h5v5h-5zM115,618h5v5h-5zM110,623h5v5h-5z" class="f-blue-line"/>
+<path d="M95,523h5v5h-5zM100,523h5v5h-5zM105,523h5v5h-5zM110,523h5v5h-5zM115,523h5v5h-5zM85,528h5v5h-5zM90,528h5v5h-5zM95,528h5v5h-5zM100,528h5v5h-5zM105,528h5v5h-5zM110,528h5v5h-5zM115,528h5v5h-5zM120,528h5v5h-5zM125,528h5v5h-5zM85,533h5v5h-5zM90,533h5v5h-5zM95,533h5v5h-5zM115,533h5v5h-5zM120,533h5v5h-5zM125,533h5v5h-5zM80,538h5v5h-5zM85,538h5v5h-5zM90,538h5v5h-5zM120,538h5v5h-5zM125,538h5v5h-5zM130,538h5v5h-5zM80,543h5v5h-5zM85,543h5v5h-5zM125,543h5v5h-5zM130,543h5v5h-5zM80,548h5v5h-5zM85,548h5v5h-5zM125,548h5v5h-5zM130,548h5v5h-5zM80,553h5v5h-5zM85,553h5v5h-5zM90,553h5v5h-5zM120,553h5v5h-5zM125,553h5v5h-5zM130,553h5v5h-5zM85,558h5v5h-5zM90,558h5v5h-5zM95,558h5v5h-5zM115,558h5v5h-5zM120,558h5v5h-5zM125,558h5v5h-5zM130,558h5v5h-5zM85,563h5v5h-5zM90,563h5v5h-5zM95,563h5v5h-5zM100,563h5v5h-5zM105,563h5v5h-5zM110,563h5v5h-5zM115,563h5v5h-5zM120,563h5v5h-5zM125,563h5v5h-5zM130,563h5v5h-5zM95,568h5v5h-5zM100,568h5v5h-5zM105,568h5v5h-5zM110,568h5v5h-5zM115,568h5v5h-5zM120,568h5v5h-5zM125,568h5v5h-5zM130,568h5v5h-5zM120,573h5v5h-5zM125,573h5v5h-5zM120,578h5v5h-5zM125,578h5v5h-5zM120,583h5v5h-5zM125,583h5v5h-5zM115,588h5v5h-5zM120,588h5v5h-5zM125,588h5v5h-5zM115,593h5v5h-5zM120,593h5v5h-5zM115,598h5v5h-5zM120,598h5v5h-5zM110,603h5v5h-5zM115,603h5v5h-5zM120,603h5v5h-5zM110,608h5v5h-5zM115,608h5v5h-5zM110,613h5v5h-5zM115,613h5v5h-5zM110,618h5v5h-5zM115,618h5v5h-5z" class="f-blue"/>
+<rect x="40" y="488" width="140" height="140" class="w1 nofill s-rule" data-fit="skip"/>
+</g>
+<text x="188" y="528" class="t-note">not moved</text>
+<text x="188" y="556" class="t-value f-green-ink">read as 9</text>
+<text x="188" y="580" class="t-note">100 % sure</text>
+<g data-grid="skip">
+<rect x="260" y="488" width="140" height="140" class="f-surface" data-fit="skip"/>
+<path d="M305,518h5v5h-5zM310,518h5v5h-5zM315,518h5v5h-5zM320,518h5v5h-5zM325,518h5v5h-5zM300,523h5v5h-5zM305,523h5v5h-5zM310,523h5v5h-5zM315,523h5v5h-5zM320,523h5v5h-5zM325,523h5v5h-5zM330,523h5v5h-5zM295,528h5v5h-5zM300,528h5v5h-5zM305,528h5v5h-5zM310,528h5v5h-5zM315,528h5v5h-5zM320,528h5v5h-5zM325,528h5v5h-5zM330,528h5v5h-5zM335,528h5v5h-5zM290,533h5v5h-5zM295,533h5v5h-5zM300,533h5v5h-5zM305,533h5v5h-5zM310,533h5v5h-5zM320,533h5v5h-5zM325,533h5v5h-5zM330,533h5v5h-5zM335,533h5v5h-5zM340,533h5v5h-5zM290,538h5v5h-5zM295,538h5v5h-5zM300,538h5v5h-5zM330,538h5v5h-5zM335,538h5v5h-5zM340,538h5v5h-5zM290,543h5v5h-5zM295,543h5v5h-5zM300,543h5v5h-5zM330,543h5v5h-5zM335,543h5v5h-5zM340,543h5v5h-5zM290,548h5v5h-5zM295,548h5v5h-5zM300,548h5v5h-5zM330,548h5v5h-5zM335,548h5v5h-5zM340,548h5v5h-5zM290,553h5v5h-5zM295,553h5v5h-5zM300,553h5v5h-5zM330,553h5v5h-5zM335,553h5v5h-5zM340,553h5v5h-5zM290,558h5v5h-5zM295,558h5v5h-5zM300,558h5v5h-5zM305,558h5v5h-5zM310,558h5v5h-5zM320,558h5v5h-5zM325,558h5v5h-5zM330,558h5v5h-5zM335,558h5v5h-5zM340,558h5v5h-5zM295,563h5v5h-5zM300,563h5v5h-5zM305,563h5v5h-5zM310,563h5v5h-5zM315,563h5v5h-5zM320,563h5v5h-5zM325,563h5v5h-5zM330,563h5v5h-5zM335,563h5v5h-5zM340,563h5v5h-5zM300,568h5v5h-5zM305,568h5v5h-5zM310,568h5v5h-5zM315,568h5v5h-5zM320,568h5v5h-5zM325,568h5v5h-5zM330,568h5v5h-5zM335,568h5v5h-5zM340,568h5v5h-5zM305,573h5v5h-5zM310,573h5v5h-5zM315,573h5v5h-5zM320,573h5v5h-5zM325,573h5v5h-5zM330,573h5v5h-5zM335,573h5v5h-5zM340,573h5v5h-5zM325,578h5v5h-5zM330,578h5v5h-5zM335,578h5v5h-5zM340,578h5v5h-5zM325,583h5v5h-5zM330,583h5v5h-5zM335,583h5v5h-5zM325,588h5v5h-5zM330,588h5v5h-5zM335,588h5v5h-5zM325,593h5v5h-5zM330,593h5v5h-5zM335,593h5v5h-5zM320,598h5v5h-5zM325,598h5v5h-5zM330,598h5v5h-5zM335,598h5v5h-5zM320,603h5v5h-5zM325,603h5v5h-5zM330,603h5v5h-5zM320,608h5v5h-5zM325,608h5v5h-5zM330,608h5v5h-5zM315,613h5v5h-5zM320,613h5v5h-5zM325,613h5v5h-5zM330,613h5v5h-5zM315,618h5v5h-5zM320,618h5v5h-5zM325,618h5v5h-5zM320,623h5v5h-5z" class="f-blue-line"/>
+<path d="M305,523h5v5h-5zM310,523h5v5h-5zM315,523h5v5h-5zM320,523h5v5h-5zM325,523h5v5h-5zM295,528h5v5h-5zM300,528h5v5h-5zM305,528h5v5h-5zM310,528h5v5h-5zM315,528h5v5h-5zM320,528h5v5h-5zM325,528h5v5h-5zM330,528h5v5h-5zM335,528h5v5h-5zM295,533h5v5h-5zM300,533h5v5h-5zM305,533h5v5h-5zM325,533h5v5h-5zM330,533h5v5h-5zM335,533h5v5h-5zM290,538h5v5h-5zM295,538h5v5h-5zM300,538h5v5h-5zM330,538h5v5h-5zM335,538h5v5h-5zM340,538h5v5h-5zM290,543h5v5h-5zM295,543h5v5h-5zM335,543h5v5h-5zM340,543h5v5h-5zM290,548h5v5h-5zM295,548h5v5h-5zM335,548h5v5h-5zM340,548h5v5h-5zM290,553h5v5h-5zM295,553h5v5h-5zM300,553h5v5h-5zM330,553h5v5h-5zM335,553h5v5h-5zM340,553h5v5h-5zM295,558h5v5h-5zM300,558h5v5h-5zM305,558h5v5h-5zM325,558h5v5h-5zM330,558h5v5h-5zM335,558h5v5h-5zM340,558h5v5h-5zM295,563h5v5h-5zM300,563h5v5h-5zM305,563h5v5h-5zM310,563h5v5h-5zM315,563h5v5h-5zM320,563h5v5h-5zM325,563h5v5h-5zM330,563h5v5h-5zM335,563h5v5h-5zM340,563h5v5h-5zM305,568h5v5h-5zM310,568h5v5h-5zM315,568h5v5h-5zM320,568h5v5h-5zM325,568h5v5h-5zM330,568h5v5h-5zM335,568h5v5h-5zM340,568h5v5h-5zM330,573h5v5h-5zM335,573h5v5h-5zM330,578h5v5h-5zM335,578h5v5h-5zM330,583h5v5h-5zM335,583h5v5h-5zM325,588h5v5h-5zM330,588h5v5h-5zM335,588h5v5h-5zM325,593h5v5h-5zM330,593h5v5h-5zM325,598h5v5h-5zM330,598h5v5h-5zM320,603h5v5h-5zM325,603h5v5h-5zM330,603h5v5h-5zM320,608h5v5h-5zM325,608h5v5h-5zM320,613h5v5h-5zM325,613h5v5h-5zM320,618h5v5h-5zM325,618h5v5h-5z" class="f-blue"/>
+<rect x="260" y="488" width="140" height="140" class="w1 nofill s-rule" data-fit="skip"/>
+</g>
+<text x="408" y="528" class="t-note">2 pixels</text>
+<text x="408" y="556" class="t-value f-green-ink">read as 9</text>
+<text x="408" y="580" class="t-note">93 % sure</text>
+<g data-grid="skip">
+<rect x="480" y="488" width="140" height="140" class="f-surface" data-fit="skip"/>
+<path d="M520,518h5v5h-5zM525,518h5v5h-5zM530,518h5v5h-5zM535,518h5v5h-5zM540,518h5v5h-5zM515,523h5v5h-5zM520,523h5v5h-5zM525,523h5v5h-5zM530,523h5v5h-5zM535,523h5v5h-5zM540,523h5v5h-5zM545,523h5v5h-5zM510,528h5v5h-5zM515,528h5v5h-5zM520,528h5v5h-5zM525,528h5v5h-5zM530,528h5v5h-5zM535,528h5v5h-5zM540,528h5v5h-5zM545,528h5v5h-5zM550,528h5v5h-5zM505,533h5v5h-5zM510,533h5v5h-5zM515,533h5v5h-5zM520,533h5v5h-5zM525,533h5v5h-5zM535,533h5v5h-5zM540,533h5v5h-5zM545,533h5v5h-5zM550,533h5v5h-5zM555,533h5v5h-5zM505,538h5v5h-5zM510,538h5v5h-5zM515,538h5v5h-5zM545,538h5v5h-5zM550,538h5v5h-5zM555,538h5v5h-5zM505,543h5v5h-5zM510,543h5v5h-5zM515,543h5v5h-5zM545,543h5v5h-5zM550,543h5v5h-5zM555,543h5v5h-5zM505,548h5v5h-5zM510,548h5v5h-5zM515,548h5v5h-5zM545,548h5v5h-5zM550,548h5v5h-5zM555,548h5v5h-5zM505,553h5v5h-5zM510,553h5v5h-5zM515,553h5v5h-5zM545,553h5v5h-5zM550,553h5v5h-5zM555,553h5v5h-5zM505,558h5v5h-5zM510,558h5v5h-5zM515,558h5v5h-5zM520,558h5v5h-5zM525,558h5v5h-5zM535,558h5v5h-5zM540,558h5v5h-5zM545,558h5v5h-5zM550,558h5v5h-5zM555,558h5v5h-5zM510,563h5v5h-5zM515,563h5v5h-5zM520,563h5v5h-5zM525,563h5v5h-5zM530,563h5v5h-5zM535,563h5v5h-5zM540,563h5v5h-5zM545,563h5v5h-5zM550,563h5v5h-5zM555,563h5v5h-5zM515,568h5v5h-5zM520,568h5v5h-5zM525,568h5v5h-5zM530,568h5v5h-5zM535,568h5v5h-5zM540,568h5v5h-5zM545,568h5v5h-5zM550,568h5v5h-5zM555,568h5v5h-5zM520,573h5v5h-5zM525,573h5v5h-5zM530,573h5v5h-5zM535,573h5v5h-5zM540,573h5v5h-5zM545,573h5v5h-5zM550,573h5v5h-5zM555,573h5v5h-5zM540,578h5v5h-5zM545,578h5v5h-5zM550,578h5v5h-5zM555,578h5v5h-5zM540,583h5v5h-5zM545,583h5v5h-5zM550,583h5v5h-5zM540,588h5v5h-5zM545,588h5v5h-5zM550,588h5v5h-5zM540,593h5v5h-5zM545,593h5v5h-5zM550,593h5v5h-5zM535,598h5v5h-5zM540,598h5v5h-5zM545,598h5v5h-5zM550,598h5v5h-5zM535,603h5v5h-5zM540,603h5v5h-5zM545,603h5v5h-5zM535,608h5v5h-5zM540,608h5v5h-5zM545,608h5v5h-5zM530,613h5v5h-5zM535,613h5v5h-5zM540,613h5v5h-5zM545,613h5v5h-5zM530,618h5v5h-5zM535,618h5v5h-5zM540,618h5v5h-5zM535,623h5v5h-5z" class="f-blue-line"/>
+<path d="M520,523h5v5h-5zM525,523h5v5h-5zM530,523h5v5h-5zM535,523h5v5h-5zM540,523h5v5h-5zM510,528h5v5h-5zM515,528h5v5h-5zM520,528h5v5h-5zM525,528h5v5h-5zM530,528h5v5h-5zM535,528h5v5h-5zM540,528h5v5h-5zM545,528h5v5h-5zM550,528h5v5h-5zM510,533h5v5h-5zM515,533h5v5h-5zM520,533h5v5h-5zM540,533h5v5h-5zM545,533h5v5h-5zM550,533h5v5h-5zM505,538h5v5h-5zM510,538h5v5h-5zM515,538h5v5h-5zM545,538h5v5h-5zM550,538h5v5h-5zM555,538h5v5h-5zM505,543h5v5h-5zM510,543h5v5h-5zM550,543h5v5h-5zM555,543h5v5h-5zM505,548h5v5h-5zM510,548h5v5h-5zM550,548h5v5h-5zM555,548h5v5h-5zM505,553h5v5h-5zM510,553h5v5h-5zM515,553h5v5h-5zM545,553h5v5h-5zM550,553h5v5h-5zM555,553h5v5h-5zM510,558h5v5h-5zM515,558h5v5h-5zM520,558h5v5h-5zM540,558h5v5h-5zM545,558h5v5h-5zM550,558h5v5h-5zM555,558h5v5h-5zM510,563h5v5h-5zM515,563h5v5h-5zM520,563h5v5h-5zM525,563h5v5h-5zM530,563h5v5h-5zM535,563h5v5h-5zM540,563h5v5h-5zM545,563h5v5h-5zM550,563h5v5h-5zM555,563h5v5h-5zM520,568h5v5h-5zM525,568h5v5h-5zM530,568h5v5h-5zM535,568h5v5h-5zM540,568h5v5h-5zM545,568h5v5h-5zM550,568h5v5h-5zM555,568h5v5h-5zM545,573h5v5h-5zM550,573h5v5h-5zM545,578h5v5h-5zM550,578h5v5h-5zM545,583h5v5h-5zM550,583h5v5h-5zM540,588h5v5h-5zM545,588h5v5h-5zM550,588h5v5h-5zM540,593h5v5h-5zM545,593h5v5h-5zM540,598h5v5h-5zM545,598h5v5h-5zM535,603h5v5h-5zM540,603h5v5h-5zM545,603h5v5h-5zM535,608h5v5h-5zM540,608h5v5h-5zM535,613h5v5h-5zM540,613h5v5h-5zM535,618h5v5h-5zM540,618h5v5h-5z" class="f-blue"/>
+<rect x="480" y="488" width="140" height="140" class="w1 nofill s-rule" data-fit="skip"/>
+</g>
+<text x="628" y="528" class="t-note">3 pixels</text>
+<text x="628" y="556" class="t-value f-green-ink">read as 9</text>
+<text x="628" y="580" class="t-note">40 % sure</text>
+<g data-grid="skip">
+<rect x="700" y="488" width="140" height="140" class="f-surface" data-fit="skip"/>
+<path d="M735,518h5v5h-5zM740,518h5v5h-5zM745,518h5v5h-5zM750,518h5v5h-5zM755,518h5v5h-5zM730,523h5v5h-5zM735,523h5v5h-5zM740,523h5v5h-5zM745,523h5v5h-5zM750,523h5v5h-5zM755,523h5v5h-5zM760,523h5v5h-5zM725,528h5v5h-5zM730,528h5v5h-5zM735,528h5v5h-5zM740,528h5v5h-5zM745,528h5v5h-5zM750,528h5v5h-5zM755,528h5v5h-5zM760,528h5v5h-5zM765,528h5v5h-5zM720,533h5v5h-5zM725,533h5v5h-5zM730,533h5v5h-5zM735,533h5v5h-5zM740,533h5v5h-5zM750,533h5v5h-5zM755,533h5v5h-5zM760,533h5v5h-5zM765,533h5v5h-5zM770,533h5v5h-5zM720,538h5v5h-5zM725,538h5v5h-5zM730,538h5v5h-5zM760,538h5v5h-5zM765,538h5v5h-5zM770,538h5v5h-5zM720,543h5v5h-5zM725,543h5v5h-5zM730,543h5v5h-5zM760,543h5v5h-5zM765,543h5v5h-5zM770,543h5v5h-5zM720,548h5v5h-5zM725,548h5v5h-5zM730,548h5v5h-5zM760,548h5v5h-5zM765,548h5v5h-5zM770,548h5v5h-5zM720,553h5v5h-5zM725,553h5v5h-5zM730,553h5v5h-5zM760,553h5v5h-5zM765,553h5v5h-5zM770,553h5v5h-5zM720,558h5v5h-5zM725,558h5v5h-5zM730,558h5v5h-5zM735,558h5v5h-5zM740,558h5v5h-5zM750,558h5v5h-5zM755,558h5v5h-5zM760,558h5v5h-5zM765,558h5v5h-5zM770,558h5v5h-5zM725,563h5v5h-5zM730,563h5v5h-5zM735,563h5v5h-5zM740,563h5v5h-5zM745,563h5v5h-5zM750,563h5v5h-5zM755,563h5v5h-5zM760,563h5v5h-5zM765,563h5v5h-5zM770,563h5v5h-5zM730,568h5v5h-5zM735,568h5v5h-5zM740,568h5v5h-5zM745,568h5v5h-5zM750,568h5v5h-5zM755,568h5v5h-5zM760,568h5v5h-5zM765,568h5v5h-5zM770,568h5v5h-5zM735,573h5v5h-5zM740,573h5v5h-5zM745,573h5v5h-5zM750,573h5v5h-5zM755,573h5v5h-5zM760,573h5v5h-5zM765,573h5v5h-5zM770,573h5v5h-5zM755,578h5v5h-5zM760,578h5v5h-5zM765,578h5v5h-5zM770,578h5v5h-5zM755,583h5v5h-5zM760,583h5v5h-5zM765,583h5v5h-5zM755,588h5v5h-5zM760,588h5v5h-5zM765,588h5v5h-5zM755,593h5v5h-5zM760,593h5v5h-5zM765,593h5v5h-5zM750,598h5v5h-5zM755,598h5v5h-5zM760,598h5v5h-5zM765,598h5v5h-5zM750,603h5v5h-5zM755,603h5v5h-5zM760,603h5v5h-5zM750,608h5v5h-5zM755,608h5v5h-5zM760,608h5v5h-5zM745,613h5v5h-5zM750,613h5v5h-5zM755,613h5v5h-5zM760,613h5v5h-5zM745,618h5v5h-5zM750,618h5v5h-5zM755,618h5v5h-5zM750,623h5v5h-5z" class="f-blue-line"/>
+<path d="M735,523h5v5h-5zM740,523h5v5h-5zM745,523h5v5h-5zM750,523h5v5h-5zM755,523h5v5h-5zM725,528h5v5h-5zM730,528h5v5h-5zM735,528h5v5h-5zM740,528h5v5h-5zM745,528h5v5h-5zM750,528h5v5h-5zM755,528h5v5h-5zM760,528h5v5h-5zM765,528h5v5h-5zM725,533h5v5h-5zM730,533h5v5h-5zM735,533h5v5h-5zM755,533h5v5h-5zM760,533h5v5h-5zM765,533h5v5h-5zM720,538h5v5h-5zM725,538h5v5h-5zM730,538h5v5h-5zM760,538h5v5h-5zM765,538h5v5h-5zM770,538h5v5h-5zM720,543h5v5h-5zM725,543h5v5h-5zM765,543h5v5h-5zM770,543h5v5h-5zM720,548h5v5h-5zM725,548h5v5h-5zM765,548h5v5h-5zM770,548h5v5h-5zM720,553h5v5h-5zM725,553h5v5h-5zM730,553h5v5h-5zM760,553h5v5h-5zM765,553h5v5h-5zM770,553h5v5h-5zM725,558h5v5h-5zM730,558h5v5h-5zM735,558h5v5h-5zM755,558h5v5h-5zM760,558h5v5h-5zM765,558h5v5h-5zM770,558h5v5h-5zM725,563h5v5h-5zM730,563h5v5h-5zM735,563h5v5h-5zM740,563h5v5h-5zM745,563h5v5h-5zM750,563h5v5h-5zM755,563h5v5h-5zM760,563h5v5h-5zM765,563h5v5h-5zM770,563h5v5h-5zM735,568h5v5h-5zM740,568h5v5h-5zM745,568h5v5h-5zM750,568h5v5h-5zM755,568h5v5h-5zM760,568h5v5h-5zM765,568h5v5h-5zM770,568h5v5h-5zM760,573h5v5h-5zM765,573h5v5h-5zM760,578h5v5h-5zM765,578h5v5h-5zM760,583h5v5h-5zM765,583h5v5h-5zM755,588h5v5h-5zM760,588h5v5h-5zM765,588h5v5h-5zM755,593h5v5h-5zM760,593h5v5h-5zM755,598h5v5h-5zM760,598h5v5h-5zM750,603h5v5h-5zM755,603h5v5h-5zM760,603h5v5h-5zM750,608h5v5h-5zM755,608h5v5h-5zM750,613h5v5h-5zM755,613h5v5h-5zM750,618h5v5h-5zM755,618h5v5h-5z" class="f-blue"/>
+<rect x="700" y="488" width="140" height="140" class="w1 nofill s-rule" data-fit="skip"/>
+</g>
+<text x="848" y="528" class="t-note">4 pixels</text>
+<text x="848" y="556" class="t-value f-red-ink">read as 8</text>
+<text x="848" y="580" class="t-note">67 % sure</text>
+</svg>
