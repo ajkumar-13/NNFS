@@ -1,9 +1,9 @@
 id: nn-022
 slug: 22-gradient-descent-optimiser
 title: "22 - Gradient-descent optimiser"
-summary: "The simplest optimiser, a class that subtracts the learning rate times the gradient from every parameter, and the full training loop around it. On the spiral data ten seeds end between 43 and 87 percent after 10,001 epochs."
+summary: "The simplest optimiser, a class that subtracts the learning rate times the gradient from every parameter, and the full training loop around it. Then we measure how much a single run on the spiral data can tell us."
 date: 2026-05-29
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate

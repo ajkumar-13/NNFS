@@ -186,7 +186,7 @@ pixels   right    left    down      up   mean, percent
      4     3880    4576    3243    2825   36.3
      5     2394    3054    1456    1510   21.0
      6     1516    2032     850    1193   14.0
-dark ink on light paper: 408 correct, and 79 percent sure on average
+dark ink on light paper: 408 correct, 79 percent sure on average, 59.0 percent of the answers below 0.9
 ```
 
 At three pixels, 5.9, 0.9, 23.7 and 5.9 percent of the digits (right, left, down, up) lose some ink at the edge of the picture, 9.1 percent on average, so most of the fall has another cause.

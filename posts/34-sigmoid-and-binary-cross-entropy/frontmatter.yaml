@@ -3,7 +3,7 @@ slug: 34-sigmoid-and-binary-cross-entropy
 title: "34 - Sigmoid and binary cross-entropy"
 summary: "With two classes, one sigmoid output can replace two softmax outputs. The post derives the gradient at the logit, builds a sigmoid that does not overflow and the combined class, and compares both heads on ten seeds."
 date: 2026-05-30
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VIII - Practical training and extensions"
 level: intermediate

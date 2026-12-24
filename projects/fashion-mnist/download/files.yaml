@@ -18,6 +18,7 @@ files:
   - scripts/download_fashion_mnist.py
   - scripts/make_test_fixture.py
   - scripts/how_sure.py
+  - scripts/compare_networks.py
   - tests/conftest.py
   - tests/helpers.py
   - tests/test_data.py
@@ -25,5 +26,6 @@ files:
   - tests/test_evaluate.py
   - tests/test_model.py
   - tests/test_how_sure.py
+  - tests/test_compare_networks.py
   - tests/test_nn.py
   - tests/test_train.py

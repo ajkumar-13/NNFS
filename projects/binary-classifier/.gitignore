@@ -10,6 +10,7 @@ htmlcov/
 
 # Weights and decision grids written by the commands, and pickle checkpoints from before 1.0.0
 *.npz
+*.npz.*.part
 *.pkl
 
 # Pictures written by scripts/draw_boundary.py

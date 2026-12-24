@@ -455,6 +455,42 @@ def test_main_rejects_bad_arguments_before_loading_anything(extra, message, caps
     assert message in capsys.readouterr().err
 
 
+def test_main_replaces_predictions_and_nothing_else(as_housing, trained, tmp_path, capsys):
+    other = tmp_path / "other.npz"
+    other.write_bytes(trained.read_bytes())
+    for content in (trained.read_bytes(), b"no archive", b""):
+        other.write_bytes(content)
+        with pytest.raises(SystemExit) as exit_info:
+            main(arguments(as_housing, trained, "--predictions", str(other)))
+        assert exit_info.value.code == 2
+        assert "exists and is not a predictions file" in capsys.readouterr().err
+        assert other.read_bytes() == content
+    predictions = str(tmp_path / "predictions.npz")
+    assert main(arguments(as_housing, trained, "--predictions", predictions)) == 0
+    assert main(arguments(as_housing, trained, "--predictions", predictions)) == 0
+
+
+# ReLU turns minus infinity into 0, so a large negative weight leaves the predictions finite.
+@pytest.mark.parametrize("columns", [slice(None), 0], ids=["layer", "column"])
+@pytest.mark.parametrize("key", ["dense1_weights", "dense2_weights", "dense3_weights"])
+@pytest.mark.parametrize("size", [1e308, 1e200, -1e308])
+def test_main_refuses_weights_too_large_to_compute_with(
+    as_housing, trained, size, key, columns, capsys
+):
+    with np.load(trained) as archive:
+        arrays = dict(archive)
+    # Weights of 1 and biases of 10 keep every unit switched on.
+    for name in arrays:
+        if name.startswith("dense"):
+            arrays[name][:] = 1.0 if name.endswith("weights") else 10.0
+    arrays[key][:, columns] = size
+    np.savez(trained, **arrays)
+    assert main(arguments(as_housing, trained)) == 1
+    captured = capsys.readouterr()
+    assert "are too large to compute with" in captured.err
+    assert "RMSE" not in captured.out
+
+
 def test_main_refuses_to_write_the_predictions_over_the_weights(as_housing, trained, capsys):
     with pytest.raises(SystemExit) as exit_info:
         main(arguments(as_housing, trained, "--predictions", str(trained)))

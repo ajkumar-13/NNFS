@@ -2,6 +2,26 @@
 
 All notable changes to this project are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-24
+
+Corrections after an independent review. The model, the weights and all measured figures are the same.
+
+### Fixed
+
+- A weights file whose header names an empty type ended in a traceback. Whatever goes wrong while a header is parsed is now one error with a sentence.
+- Weights that are finite and too large to compute with passed the loader. `evaluate` then printed `nan` and ended with status 0. The loader refuses them, negative ones as well.
+- A weights file with a header from Python 2, or with a damaged directory, made NumPy or Python print a warning with a path of the source. The warnings are gone.
+- `draw_boundary.py --out` replaced any picture. An existing file is replaced only if this script has drawn it.
+- If the weights could not be written, or the disk was full, this was noticed after the training. The file is now opened before it and filled with the untrained weights, which take the space, and names that Windows reserves (`con.npz`, `a?b.npz`) are refused with a sentence and no longer with a traceback.
+- Two runs that saved to one name at the same moment could fail and leave a temporary file. The temporary name now holds the process id, and a target that is in use is tried again for ten seconds. If it stays in use, or the user stops the wait with Ctrl+C, the complete file is kept and named.
+- `evaluate --grid` replaced any file, for example other weights. An existing file is replaced only if it is a decision grid. The grid and the picture, too, get their name only when they are complete.
+- With redirected output, a file name in letters that the output cannot hold ended the command with a traceback after the file was written. Such letters are printed as escapes.
+- The page said that smaller steps in the training do not help. With a tenth of the learning rate, two of four seeds leave the line a little. It also called net differences the network's own mistakes, and did not say that the configuration was chosen with the test score in view.
+
+### Added
+
+- `files.py`, which holds the writing and the safe printing, and 55 more tests, 266 in all.
+
 ## [1.1.0] - 2026-12-24
 
 The first version with a page and a download for readers. The model and the weights of the documented run are the same.

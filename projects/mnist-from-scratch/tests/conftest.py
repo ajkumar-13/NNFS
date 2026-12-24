@@ -1,5 +1,6 @@
 """Fixtures for every test: no network, a seeded generator, and the tiny dataset."""
 
+import socket
 import urllib.request
 from pathlib import Path
 
@@ -19,6 +20,7 @@ def _no_network(monkeypatch):
         raise AssertionError("a test tried to open a network connection")
 
     monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
 
 
 @pytest.fixture(autouse=True)

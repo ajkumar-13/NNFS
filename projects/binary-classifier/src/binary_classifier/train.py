@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from binary_classifier.data import dataset_checksum, make_moons, train_test_split
+from binary_classifier.files import make_printing_safe, replacing
 from binary_classifier.model import (
     DEFAULT_WEIGHTS,
     INIT_CHOICES,
@@ -25,7 +26,7 @@ from binary_classifier.model import (
     Network,
     WeightsError,
     output_path,
-    save_weights,
+    write_weights,
 )
 from binary_classifier.nn import Optimizer_Adam
 
@@ -81,8 +82,28 @@ def train(
     """
     _check_count("epochs", epochs)
     _check_count("log_every", log_every)
-    if weights_path is not None:
-        weights_path = output_path(weights_path)
+    options = (epochs, noise, n_samples, seed, log_every, init)
+    if weights_path is None:
+        return _run(*options)
+    weights_path = output_path(weights_path)
+    # The file is opened and filled before the training, so a place that cannot be
+    # written, or a full disk, costs no work. It gets its name only once it is whole.
+    try:
+        with replacing(weights_path) as handle:
+            result = _run(*options, handle)
+            write_weights(handle, result.model, result.split, result.config)
+    except OSError as err:
+        raise WeightsError(f"could not write the weights file {weights_path}: {err}") from err
+    print(f"wrote weights to {weights_path}")
+    result.weights_path = weights_path
+    return result
+
+
+def _run(epochs, noise, n_samples, seed, log_every, init, handle=None):
+    """The training itself, on checked options.
+
+    If there is a handle, the untrained weights go to it first, to reserve the space.
+    """
 
     X, y = make_moons(n_samples=n_samples, noise=noise, seed=seed)
     split = train_test_split(X, y, test_frac=TEST_FRACTION, seed=seed)
@@ -102,6 +123,16 @@ def train(
         f"model: 2-16-16-1, {model.parameter_count():,} parameters, init {init} | "
         f"Adam lr {LEARNING_RATE:g}, L2 {L2_LAMBDA:g}, full batch"
     )
+
+    config = {
+        "init": init,
+        "noise": float(noise),
+        "n_samples": int(n_samples),
+        "seed": int(seed),
+        "epochs": int(epochs),
+    }
+    if handle is not None:
+        write_weights(handle, model, split, config)
 
     history = []
     started = time.perf_counter()
@@ -128,23 +159,13 @@ def train(
     print(f"weights sha256 {model.fingerprint()}")
     print(f"rounded sha256 {model.rounded_fingerprint()}")
 
-    config = {
-        "init": init,
-        "noise": float(noise),
-        "n_samples": int(n_samples),
-        "seed": int(seed),
-        "epochs": int(epochs),
-    }
-    if weights_path is not None:
-        save_weights(weights_path, model, split, config)
-        print(f"wrote weights to {weights_path}")
     return TrainResult(
         model=model,
         split=split,
         config=config,
         history=history,
         seconds=seconds,
-        weights_path=weights_path,
+        weights_path=None,
     )
 
 
@@ -192,6 +213,7 @@ def build_parser():
 
 
 def main(argv=None):
+    make_printing_safe()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

@@ -110,5 +110,5 @@ for x, w, label_w, width in PANELS:
 fig.legend(240, 472, [dict(color=GREEN, label="training points", mark="circle"),
                       dict(color=BLUE, label="300 new points, forward-only", mark="diamond", hollow=True)],
            direction="row", gap=40)
-fig.caption("Each width is tested on its own 300 points, whose standard error is about 2.2 points.")
+fig.caption("Each width is tested on its own 300 points, with a standard error of about 2 to 3 points.")
 fig.write()

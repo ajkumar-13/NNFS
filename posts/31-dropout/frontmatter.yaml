@@ -3,7 +3,7 @@ slug: 31-dropout
 title: "31 - Dropout"
 summary: "Dropout zeroes random activations in training and leaves every neuron on at evaluation. The post builds the layer with the inverted scale, checks its expectation and gradient, and measures it on the spiral with the mask on and off."
 date: 2026-05-29
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VII - Generalisation and regularisation"
 level: intermediate

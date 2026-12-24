@@ -24,6 +24,7 @@ from pathlib import Path
 
 from california_housing_regression import data
 from california_housing_regression.data import DEFAULT_DATA_DIR, DatasetFile, sha256_of
+from california_housing_regression.files import make_printing_safe
 
 # The copy of the StatLib archive that scikit-learn's own loader downloads.
 ARCHIVE_URL = "https://ndownloader.figshare.com/files/5976036"
@@ -36,6 +37,22 @@ PROGRESS_FROM_BYTES = 1_000_000
 
 class DownloadError(Exception):
     """The archive could not be fetched, or what arrived is not the expected file."""
+
+
+class _HttpsRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to an https address. Python alone would also follow one to http."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith("https://"):
+            raise DownloadError(
+                f"{req.full_url} redirects to {newurl}, which is not https; stopped"
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def open_https(request: urllib.request.Request, timeout: float):
+    """``urllib.request.urlopen``, except that every redirect must lead to an https address."""
+    return urllib.request.build_opener(_HttpsRedirects).open(request, timeout=timeout)
 
 
 def _fetch(
@@ -109,12 +126,12 @@ def download(
     """Make ``data_dir`` hold the archive, fetching it from ``url`` if it is absent.
 
     ``opener`` is called as ``opener(request, timeout=seconds)`` and defaults to
-    ``urllib.request.urlopen``; the tests pass a stand-in so that they never touch the network.
+    :func:`open_https`; the tests pass a stand-in so that they never touch the network.
     """
     if not url.startswith("https://"):
         raise DownloadError(f"the URL must start with https://, got {url}")
     spec = data.ARCHIVE if archive is None else archive
-    opener = urllib.request.urlopen if opener is None else opener
+    opener = open_https if opener is None else opener
     data_dir = Path(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
 
@@ -130,7 +147,7 @@ def download(
         return path
 
     log(f"  {spec.name}: downloading {spec.size:,} bytes")
-    partial = path.with_name(path.name + ".part")
+    partial = path.with_name(f"{path.name}.{os.getpid()}.part")
     try:
         _fetch(url, partial, spec, opener, log)
         os.replace(partial, path)
@@ -159,6 +176,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_printing_safe()
     args = build_parser().parse_args(argv)
     print(f"California housing into {args.data_dir}")
     try:

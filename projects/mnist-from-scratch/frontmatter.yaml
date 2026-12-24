@@ -30,7 +30,7 @@ code_files:
 # The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py
 # builds it from download/files.yaml and writes the lines below.
 download:
-  version: "1.1.0"
-  file: download/mnist-from-scratch-1.1.0.zip
-  bytes: 65255
-  sha256: "87ed7a23eaf3c25132431256997c53ead8bdbe23cb285336d57b79b4b79f712c"
+  version: "1.1.1"
+  file: download/mnist-from-scratch-1.1.1.zip
+  bytes: 71168
+  sha256: "b05119369d7a3f0594c452c875f9caddbae37b099a08f2f14bc47f565e00ba73"

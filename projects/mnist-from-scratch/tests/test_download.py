@@ -1,10 +1,12 @@
 """The downloader, against a stand-in for the network: nothing here opens a connection."""
 
+import email.message
 import http.client
 import io
 import ssl
 import urllib.error
 import urllib.request
+import urllib.response
 
 import pytest
 
@@ -250,13 +252,55 @@ def test_download_accepts_https_only(tmp_path, url):
     assert not (tmp_path / "cache").exists()
 
 
-def test_download_defaults_to_the_real_file_list_and_urlopen(tmp_path, monkeypatch):
+def test_download_defaults_to_the_real_file_list_and_opener(tmp_path, monkeypatch):
     server = FakeServer()
     monkeypatch.setattr(data, "MNIST_FILES", dict(FIXTURE_FILES))
-    monkeypatch.setattr(urllib.request, "urlopen", server)
+    monkeypatch.setattr(download_module, "open_https", server)
     download(tmp_path, log=lambda _: None)
     assert server.requests[0][0] == MIRROR + "train-images-idx3-ubyte.gz"
     assert len(names(tmp_path)) == 4
+
+
+class Redirecting(urllib.request.HTTPSHandler):
+    """Answers every https request with a redirect to ``target``, and ``target`` with a file."""
+
+    target = ""
+
+    def https_open(self, request):
+        headers = email.message.Message()
+        if request.full_url == self.target:
+            response = urllib.response.addinfourl(io.BytesIO(b"file"), headers, self.target, 200)
+            response.msg = "OK"
+            return response
+        headers["Location"] = self.target
+        response = urllib.response.addinfourl(io.BytesIO(), headers, request.full_url, 302)
+        response.msg = "Found"
+        return response
+
+
+@pytest.fixture
+def redirect_to(monkeypatch):
+    real = urllib.request.build_opener
+
+    def build(target):
+        handler = type("To", (Redirecting,), {"target": target})
+        monkeypatch.setattr(urllib.request, "build_opener", lambda *rest: real(handler, *rest))
+
+    return build
+
+
+@pytest.mark.parametrize("target", ["http://example.invalid/x", "ftp://example.invalid/x"])
+def test_a_redirect_away_from_https_is_refused(tmp_path, redirect_to, target):
+    redirect_to(target)
+    with pytest.raises(DownloadError, match=f"redirects to {target}, which is not https"):
+        download(tmp_path, BASE, FIXTURE_FILES, log=lambda _: None)
+    assert names(tmp_path) == []
+
+
+def test_a_redirect_to_another_https_address_is_followed(redirect_to):
+    redirect_to("https://elsewhere.invalid/x")
+    response = download_module.open_https(urllib.request.Request(BASE), timeout=5)
+    assert response.read() == b"file"
 
 
 def test_the_mirror_is_https():
@@ -266,7 +310,7 @@ def test_the_mirror_is_https():
 
 def test_main_downloads_and_reports_success(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(data, "MNIST_FILES", dict(FIXTURE_FILES))
-    monkeypatch.setattr(urllib.request, "urlopen", FakeServer())
+    monkeypatch.setattr(download_module, "open_https", FakeServer())
     assert download_module.main(["--data-dir", str(tmp_path / "cache")]) == 0
     output = capsys.readouterr().out
     assert "all four files present and checked" in output
@@ -276,7 +320,7 @@ def test_main_downloads_and_reports_success(tmp_path, monkeypatch, capsys):
 def test_main_reports_a_failure_on_stderr_with_status_one(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(data, "MNIST_FILES", dict(FIXTURE_FILES))
     monkeypatch.setattr(
-        urllib.request, "urlopen", FakeServer(failure=urllib.error.URLError("offline"))
+        download_module, "open_https", FakeServer(failure=urllib.error.URLError("offline"))
     )
     assert download_module.main(["--data-dir", str(tmp_path)]) == 1
     captured = capsys.readouterr()

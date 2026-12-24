@@ -3,7 +3,7 @@
 A network with 2 inputs, 64 hidden neurons and 3 classes learns the spiral for 10,001 epochs. Every update uses
 all 300 samples and a learning rate of 1.0.
 
-What to look for: the log prints one epoch in a thousand and looks like a steady descent. The last block counts
+What to look for: the log prints one epoch in a thousand and looks like an almost steady descent. The last block counts
 what happened in between, above all on how many updates the loss went up.
 
 Needs NumPy and the nnfs helper package. nnfs.init() seeds NumPy with 0.

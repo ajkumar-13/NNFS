@@ -3,7 +3,7 @@ slug: 24-momentum
 title: "24 - Momentum"
 summary: "Momentum gives gradient descent a velocity per parameter, so opposing parts of consecutive steps cancel and agreeing parts build up. We build it, and measure on a ravine and on the spiral what it gains and costs."
 date: 2026-05-29
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate

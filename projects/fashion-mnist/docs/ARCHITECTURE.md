@@ -29,13 +29,13 @@ Training is Adam (`Optimizer_Adam`, learning rate 0.001, decay 0.0001, $\beta_1 
 | `train.py` | `fit`, the mini-batch loop for any network and data; `train`, the documented run; the command line. | Dataset in, weights out. |
 | `evaluate.py` | The confusion matrix, the accuracies and the most-confused pairs computed from it, `score`, the printed report with class names, the command line with `--min-accuracy`. | Dataset and weights in. |
 
-`scripts/download_fashion_mnist.py` is the entry point for the download and contains no logic of its own. `scripts/make_test_fixture.py` writes the tiny dataset that the tests read, into a temporary directory when they start. `scripts/how_sure.py` compares the network's confidence with the truth. Nothing importable lives outside `src/fashion_mnist/`.
+`scripts/download_fashion_mnist.py` is the entry point for the download and contains no logic of its own. `scripts/make_test_fixture.py` writes the tiny dataset that the tests read, into a temporary directory when they start. `scripts/how_sure.py` compares the network's confidence with the truth, and `scripts/compare_networks.py` does so for several networks side by side. Nothing importable lives outside `src/fashion_mnist/`.
 
 ## Data flow
 
-1. **Fetch.** `scripts/download_fashion_mnist.py` streams each file from the mirror to `fashion_mnist_cache/<name>.part`, stops if more bytes arrive than the record allows, compares size and SHA-256 with the record in `data.FASHION_MNIST_FILES`, and renames the file into place. A file that is already present and correct is left alone.
+1. **Fetch.** `scripts/download_fashion_mnist.py` streams each file from the mirror to `fashion_mnist_cache/<name>.<process number>.part`, stops if more bytes arrive than the record allows, compares size and SHA-256 with the record in `data.FASHION_MNIST_FILES`, and renames the file into place. A file that is already present and correct is left alone.
 2. **Load.** `load_fashion_mnist` checks the SHA-256 of all four files, decompresses them, validates each IDX header against the length of its payload, and returns the images as `float32` in $[0, 1]$ with shape $(60{,}000, 784)$ and $(10{,}000, 784)$ and the labels as `int64`. The two image arrays occupy $70{,}000 \times 784 \times 4 = 219{,}520{,}000$ bytes.
-3. **Train.** `train` seeds the generator, builds `Network()`, and calls `fit`. For each batch `fit` runs the forward pass with dropout on, adds the penalty to the data loss, backpropagates, and applies one Adam step to the three dense layers. Each epoch prints its mean loss, its training accuracy and the current learning rate. At the end the weights go to `fashion_mnist_weights.npz` and their fingerprint is printed.
+3. **Train.** `train` seeds the generator, builds `Network()`, and calls `fit`. For each batch `fit` runs the forward pass with dropout on, adds the penalty to the data loss, backpropagates, and applies one Adam step to the three dense layers. Each epoch prints its mean loss, its training accuracy and the current learning rate. The weights go to `fashion_mnist_weights.npz` through a temporary file, which is created and filled with the untrained weights before the first epoch, and their fingerprint is printed.
 4. **Evaluate.** `evaluate` builds a network, loads and checks the weights, loads the test set, runs one forward pass with dropout off, and prints the report. The exit status is 0, or 1 when `--min-accuracy` is given and not met.
 
 ## The report
@@ -66,7 +66,7 @@ The commands take options and read nothing else: no environment variables, no co
 | `--batch-size` | train | 128 | a whole number, at least 1 |
 | `--seed` | train | 0 | a whole number from 0 to 4,294,967,295 |
 | `--data-dir` | all three | `fashion_mnist_cache` | the four files present with the recorded SHA-256 |
-| `--weights` | train, evaluate | `fashion_mnist_weights.npz` | ends in `.npz`; for train, the directory exists; for evaluate, the content fits the network |
+| `--weights` | train, evaluate | `fashion_mnist_weights.npz` | ends in `.npz`; for train, the directory exists and a file can be created in it; for evaluate, the content fits the network |
 | `--min-accuracy` | evaluate | none | a fraction from 0 to 1 |
 | `--base-url` | download | the mirror in `download.py` | starts with `https://` |
 
@@ -80,9 +80,12 @@ The architecture and the optimiser settings are constants in `model.py` and `tra
 | The dataset directory or a file is missing | `error:` naming what is missing and the command `uv run --no-dev python scripts/download_fashion_mnist.py`; exit status 1. |
 | A dataset file is not the published one | `error:` with the SHA-256 found and the one expected; exit status 1. |
 | The download is interrupted | The next request asks for the missing rest; after five attempts in a row without a new byte, as in the next row. |
-| The download fails or arrives altered | `error:` with the address and the reason; the partial file is removed; files already checked are kept; exit status 1. |
+| The download fails, arrives altered, or is redirected away from `https` | `error:` with the address and the reason; the partial file is removed; files already checked are kept; exit status 1. |
 | The weights file is missing | `error:` naming the file and the command `uv run --no-dev python -m fashion_mnist.train`; exit status 1. |
 | The weights file is a pickle, is damaged, or belongs to another architecture | `error:` saying which check failed; exit status 1. |
+| The weights are finite but too large to compute with: an output of a dense layer or a probability is not finite | `error:` saying so, and no report; exit status 1. |
+| The weights cannot be written to that folder, or the disk is full | `error:` with the reason, before the first epoch; exit status 1. |
+| Another program keeps the old weights file open | After ten seconds, `error:` naming the file that holds the finished weights; exit status 1. |
 | The machine runs out of memory | `error:` saying so and how much the images alone need; exit status 1. |
 | `--min-accuracy` is not met | The full report, then `error:` with the measured and required accuracy; exit status 1. |
 

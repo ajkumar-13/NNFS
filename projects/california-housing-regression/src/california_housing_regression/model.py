@@ -17,18 +17,19 @@ and that turn the output back into dollars.
 from __future__ import annotations
 
 import hashlib
-import os
 import struct
-import tokenize
+import warnings
 import zipfile
 import zlib
 from collections.abc import Iterable
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 from numpy.lib import format as npy_format
 
 from california_housing_regression.data import Scaler
+from california_housing_regression.files import replacing
 from california_housing_regression.nn import (
     Activation_ReLU,
     Layer_Dense,
@@ -125,6 +126,15 @@ class Network:
         self.dense3.forward(self.activation2.output)
         return self.dense3.output
 
+    def overflows(self, X: np.ndarray) -> bool:
+        """True when some dense layer's output for ``X`` is not finite.
+
+        The predictions alone do not show it, because ReLU turns minus infinity into a harmless 0.
+        """
+        with np.errstate(over="ignore", invalid="ignore"):
+            self.predict(X)
+        return not all(np.isfinite(layer.output).all() for layer in self.dense_layers)
+
     def forward(self, X: np.ndarray, y: np.ndarray) -> float:
         """Run the forward pass and return the data loss (mean squared error, no penalty).
 
@@ -182,17 +192,25 @@ class Network:
 
         ``path`` is replaced only once the new file is whole.
         """
-        path = Path(path)
-        partial = path.with_name(path.name + ".part")
+        with replacing(path) as handle:
+            self.write(handle, scaler)
+
+    def write(self, handle: BinaryIO, scaler: Scaler) -> None:
+        """Write the archive of :meth:`save` to a file that is already open.
+
+        A second call replaces the first archive in its place. So a call before the training
+        reserves the space on the disk, and the trained weights, which need as much, will fit.
+        """
         arrays = self.weights() | {
             "x_mean": np.asarray(scaler.x_mean, dtype=np.float32),
             "x_std": np.asarray(scaler.x_std, dtype=np.float32),
             "y_mean": np.float64(scaler.y_mean),
             "y_std": np.float64(scaler.y_std),
         }
-        with open(partial, "wb") as handle:
-            np.savez(handle, **arrays)
-        os.replace(partial, path)
+        handle.seek(0)
+        np.savez(handle, **arrays)
+        handle.truncate()
+        handle.flush()
 
     def load(self, path: str | Path) -> Scaler:
         """Replace the parameters with those in ``path`` and return the scaler stored with them.
@@ -221,7 +239,9 @@ class Network:
             "y_std": (),
         }
         try:
-            with zipfile.ZipFile(path) as archive:
+            # Python warns about some kinds of damage before it raises the error for them.
+            with warnings.catch_warnings(), zipfile.ZipFile(path) as archive:
+                warnings.simplefilter("ignore")
                 found = sorted(archive.namelist())
                 if found != sorted(f"{key}.npy" for key in FILE_KEYS):
                     raise WeightsError(
@@ -297,7 +317,9 @@ def _read_array(archive: zipfile.ZipFile, member: str) -> np.ndarray:
     ``numpy.load`` is not used, because it decides by the first bytes of the file what the file is.
     Something placed in front of the archive would make it read that, and not what was checked.
     """
-    with archive.open(member) as handle:
+    with archive.open(member) as handle, warnings.catch_warnings():
+        # A header that Python 2 wrote makes NumPy warn; it reads the array all the same.
+        warnings.simplefilter("ignore")
         return npy_format.read_array(handle, allow_pickle=False)
 
 
@@ -313,10 +335,15 @@ def _array_header(archive: zipfile.ZipFile, member: str) -> tuple[tuple[int, ...
             else npy_format.read_array_header_2_0
         )
         try:
-            shape, _, dtype = read(handle)
-        # NumPy parses the header as Python text, and a crafted one makes the parser fail in
-        # ways that NumPy does not turn into a ValueError.
-        except (TypeError, RecursionError, MemoryError, SyntaxError, tokenize.TokenError) as error:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                shape, _, dtype = read(handle)
+        except ValueError:
+            raise
+        # NumPy parses the header as Python text, and a crafted one makes it fail with nearly any
+        # exception: IndexError for an empty type, RecursionError for a thousand brackets. Whatever
+        # it is, the header cannot be read.
+        except Exception as error:
             raise ValueError(f"{member} has an unreadable header") from error
     # True and False count as whole numbers in Python, and so pass NumPy's own check.
     if any(type(length) is not int for length in shape):

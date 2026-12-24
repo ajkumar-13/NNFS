@@ -255,6 +255,38 @@ The same for the ten seeds, in percent where no unit is given:
 | 8 | 6,492 | 113 | 98.3 | 8.2 | 91.9 | 79.5 | 970 |
 | 9 | 6,851 | 148 | 97.8 | 9.1 | 98.3 | 97.9 | 1,000 |
 
+## Ten networks compared
+
+Measured on 2026-12-24 with the weights of seeds 0 to 9, in this order. `scripts/compare_networks.py` takes any number of weights files:
+
+```bash
+uv run python scripts/compare_networks.py seed0.npz seed1.npz seed2.npz seed3.npz seed4.npz seed5.npz seed6.npz seed7.npz seed8.npz seed9.npz
+```
+
+```text
+network   right   group furthest off   pictures   sure minus right   swapped: 0.9 or more
+      0    8712         0.70 or more        741               +5.3                  94.8%
+      1    8831         0.00 or more        430               -2.4                  97.4%
+      2    8764         0.00 or more        440               +3.8                  73.8%
+      3    8820         0.00 or more        423               +4.4                  95.0%
+      4    8741         0.50 or more        562               +7.6                  91.0%
+      5    8795         0.00 or more        496               +1.6                  73.3%
+      6    8808         0.00 or more        485               +5.3                  87.2%
+      7    8810         0.60 or more        562               +1.7                  77.7%
+      8    8700         0.00 or more        442               +5.6                  77.5%
+      9    8788         0.80 or more        867               +4.4                  95.3%
+
+all 10 give one answer to 8343 pictures; for 442 it is wrong
+the shared mistakes that all are most sure of:
+  picture 3531: T-shirt/top, called Dress with 99.4% or more
+  picture 787: Trouser, called Dress with 99.3% or more
+  picture 2856: Shirt, called T-shirt/top with 99.2% or more
+  picture 1300: Bag, called Sandal with 98.5% or more
+  picture 979: Dress, called T-shirt/top with 98.2% or more
+```
+
+The groups are those of the first table above. In the group where it is furthest off, the network of seed 4 is 7.6 percentage points too sure, the largest gap of the ten. Picture 1300 is the bag in the shape of a llama: every one of the ten networks calls it a sandal and is at least 98.5 percent sure. With light and dark swapped, between 73.3 and 97.4 percent of the pictures reach a limit of 0.9. On swapped digits, the network of the MNIST project stays below 0.9 on 59.0 percent; that figure is in the evaluation of `nn-p01`, printed by its `scripts/moved_digits.py`.
+
 ## Limits of the claim
 
 - **It is one run, and the seed matters here.** The headline is seed 0. The ten seeds measured lie within 1.31 percentage points of each other, and eight of them are above the headline. No confidence interval over seeds is claimed. A comparison against this baseline that rests on a difference of a point or less is a comparison of seeds.

@@ -10,4 +10,18 @@ the 10,000 test images, and reports the errors class by class.
     uv run --no-dev python -m fashion_mnist.evaluate          score the saved weights
 """
 
-__version__ = "1.1.0"
+import io
+import sys
+
+__version__ = "1.1.1"
+
+
+def make_output_safe() -> None:
+    r"""Let ``print`` write ``\u043c`` for a letter that the output cannot hold.
+
+    On Windows, output that goes to a file gets an old encoding with few letters. Without this, a
+    file name with any other letter ends the program in a traceback.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="backslashreplace")

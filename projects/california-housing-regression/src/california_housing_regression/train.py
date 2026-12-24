@@ -26,6 +26,7 @@ from california_housing_regression.data import (
     DataError,
     load_california_housing,
 )
+from california_housing_regression.files import make_printing_safe, replacing, target_problem
 from california_housing_regression.model import Network
 from california_housing_regression.nn import Optimizer_Adam
 
@@ -170,13 +171,16 @@ def train(
     log(f"training for {epochs} epochs, batch_size={batch_size} ({steps} steps/epoch), seed={seed}")
     log("")
 
-    started = time.perf_counter()
-    history = fit(
-        network, optimizer, housing.X_train, housing.y_train, epochs, batch_size, log_every, log
-    )
-    elapsed = time.perf_counter() - started
-
-    network.save(weights_path, scaler)
+    # The file is opened and filled before the training, so a place that cannot be written, or a
+    # full disk, costs no work.
+    with replacing(weights_path) as handle:
+        network.write(handle, scaler)
+        started = time.perf_counter()
+        history = fit(
+            network, optimizer, housing.X_train, housing.y_train, epochs, batch_size, log_every, log
+        )
+        elapsed = time.perf_counter() - started
+        network.write(handle, scaler)
     log("")
     log(f"trained in {elapsed:.1f} s")
     log(f"wrote weights to {weights_path}")
@@ -188,15 +192,14 @@ def train(
 def weights_path_problem(path: Path) -> str | None:
     """Why ``path`` cannot receive the weights, or ``None`` when it can.
 
-    Checked before training starts, so a mistyped path costs nothing.
+    This looks at the name and the directory only. Whether a file can really be written there shows
+    when :func:`train` opens it, which is also before the training.
     """
     if path.suffix != ".npz":
         return f"the weights file must end in .npz, got {path}"
     if not path.parent.is_dir():
         return f"the directory {path.parent} does not exist, so the weights cannot be written there"
-    if path.is_dir():
-        return f"{path} is a directory, not a file"
-    return None
+    return target_problem(path)
 
 
 def _weights_path(text: str) -> Path:
@@ -265,6 +268,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_printing_safe()
     args = build_parser().parse_args(argv)
     try:
         train(

@@ -149,7 +149,7 @@ for epoch in range(10001):
 
 The eight calls are those of post 20, and the classes are those of posts [16](nn-016) and [19](nn-019). Three things are new.
 
-**The hidden layer has 64 neurons, not 3.** That makes $2 \cdot 64 + 64 + 64 \cdot 3 + 3 = 387$ parameters instead of 21. Post 09, Section 4, has shown that the small network gets almost nowhere.
+**The hidden layer has 64 neurons, not 3.** That makes $2 \cdot 64 + 64 + 64 \cdot 3 + 3 = 387$ parameters instead of 21. In post 09, Section 4, the small network got almost nowhere in 10,000 iterations.
 
 **An epoch is one pass over the whole training set.** All 300 samples go through at once, so here one epoch is one update.
 
@@ -177,7 +177,7 @@ The start is slow, because the first gradients are tiny ([post 20](nn-020), Sect
 
 ### What the log leaves out
 
-Eleven rows, a thousand epochs apart, read like a steady descent. Here is every epoch:
+Eleven rows, a thousand epochs apart, read like an almost steady descent. Here is every epoch:
 
 ![Two charts of the documented run against the epoch, 0 to 10,000. Top, the loss of every epoch as a thin red line that bounces around the eleven printed rows, which fall from ln 3 = 1.0986 to 0.8737; the largest single rise, 0.0553, ends at epoch 1,604, and the lowest loss is 0.8343, at epoch 7,874. Bottom, the accuracy of every epoch around the printed rows, from 0.3600 to 0.6467, with the last 1,000 epochs shaded, where it moved between 0.5633 and 0.6533.](diagrams/01-documented-run.svg)
 
@@ -223,7 +223,7 @@ updates 1,001 to 2,000: the loss rose on 503
 <details>
 <summary>Show all ten seeds</summary>
 
-The last four columns are the lowest and highest values over epochs 9,001 to 10,000. `dead` counts the hidden neurons that output zero for all 300 samples at the end.
+By default, the script prints seeds 0 to 4. This is a longer run over ten. The last four columns are the lowest and highest values over epochs 9,001 to 10,000. `dead` counts the hidden neurons that output zero for all 300 samples at the end.
 
 ```text
 seed  final loss  final acc  loss rose on  dead   lowest loss  highest loss  lowest acc  highest acc

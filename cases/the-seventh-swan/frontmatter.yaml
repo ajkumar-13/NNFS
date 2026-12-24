@@ -1,0 +1,15 @@
+id: nn-c01
+slug: the-seventh-swan
+title: "Case: the seventh swan"
+summary: "A boat hire lets a small network choose the life jackets, and it gives the same person two very different sizes on one morning. You find out why, clear those who had nothing to do with it, and decide which repair may go in."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part I - Foundations"
+after_post: nn-005
+level: beginner
+reading_time: 10
+tags: [mystery-case]
+hero: diagrams/01-jetty-and-network.svg
+prerequisites: [nn-001, nn-002, nn-003, nn-005]

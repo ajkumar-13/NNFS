@@ -567,7 +567,7 @@
         "effective-step"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "prompt": "The learning-rate decay of post 23 and the momentum of this post both change how long a step gets. A run starts with $\\alpha_0 = 0.4$ and uses $\\beta = 0.95$. (a) Which size does the step approach under a constant gradient $g$, while the rate is still 0.4? And later, when decay has halved the rate and the rate hardly changes any more? (b) A gradient entered the velocity $k$ steps ago. By which factors is it multiplied in the present step of the post's class? (c) How does the other convention, $u \\leftarrow \\beta u + g$ with $\\theta \\leftarrow \\theta - \\alpha u$, treat the same gradient, and in which of the two do old gradients weigh more under decay?",
       "kind": "connect",
       "solution": "(a) Under a constant gradient, the velocity is the geometric series $\\alpha g (1 + \\beta + \\beta^2 + \\dots)$, which approaches $\\alpha g/(1 - \\beta)$. With $\\beta = 0.95$, that is 20 times a plain step. At a rate of 0.4 the step approaches $0.4 \\cdot g/0.05 = 8g$, and at a rate of 0.2 it approaches $4g$. So decay lowers the limit by the same factor as the rate.\n\n(b) In the post's class, the velocity is $v_t = \\beta v_{t-1} - \\alpha_t g_t$, where $\\alpha_t$ is the current rate, set by `pre_update_params` before any layer is updated. Written out, $v_t = -\\alpha_t g_t - \\beta \\alpha_{t-1} g_{t-1} - \\beta^2 \\alpha_{t-2} g_{t-2} - \\dots$. A gradient that is $k$ steps old is multiplied by $\\beta^k$ and by $\\alpha_{t-k}$, the rate of its own step.\n\n(c) In the other convention, the step is $-\\alpha_t (g_t + \\beta g_{t-1} + \\beta^2 g_{t-2} + \\dots)$. The same gradient is multiplied by $\\beta^k$ and by the *current* rate $\\alpha_t$. Under decay, $\\alpha_{t-k}$ is larger than $\\alpha_t$, so old gradients weigh more in the post's form. At a constant rate, the two forms agree.",
@@ -577,7 +577,7 @@
           "points": 2
         },
         {
-          "criterion": "Gets $4g$ after the rate of nn-023 has halved",
+          "criterion": "Gets $4g$ after the rate of post 23 has halved",
           "points": 1
         },
         {

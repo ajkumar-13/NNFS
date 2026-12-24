@@ -5,7 +5,7 @@ in every epoch, which is the documented run of post 28, and the other sees them 
 every epoch. Each has one batch per epoch, and the two batches hold the same 300 rows; only
 the order of the rows inside the batch differs.
 
-Needs NumPy and the nnfs package. Takes about 20 seconds.
+Needs NumPy and the nnfs package. Takes about 15 seconds.
 """
 import numpy as np
 import nnfs

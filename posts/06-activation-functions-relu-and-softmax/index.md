@@ -178,7 +178,7 @@ The textbook of Goodfellow, Bengio and Courville (2016) recommends ReLU as the d
 
 ### 2.2. What ReLU is *not*
 
-**It is not smooth.** At $z = 0$ the slope jumps from 0 to 1, and there is no derivative. The code has to choose a value, and [post 17](nn-017) chooses 0.
+**It is not smooth.** At $z = 0$ the slope jumps from 0 to 1, so the corner itself has no slope. The code has to choose a value, and [post 17](nn-017) chooses 0.
 
 > **Find the mistake.** "It does not matter which value we choose," says a colleague. "The weighted sums are decimal numbers. In practice, none of them is ever exactly 0." Think of the spiral data and the layer of post 04. What is wrong with that?
 
@@ -414,7 +414,7 @@ The pattern follows from three rules. Leave it only for a reason.
 
 > **Watch out.** A ReLU in front of the softmax erases what the network knows about its negative logits. $[-2, -1, -3]$ should give `[0.245 0.665 0.09]`. After a ReLU it is $[0, 0, 0]$, and the answer is one third each.
 
-During training, the forward pass stays as it is here. [Post 19](nn-019) finds a shortcut for the way back, where softmax and loss together have a very short derivative.
+During training, the forward pass stays as it is here. [Post 19](nn-019) finds a shortcut for the way back, where softmax and loss together need only a very short formula.
 
 ## 6. Make it run: five short scripts
 

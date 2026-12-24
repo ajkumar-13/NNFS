@@ -14,6 +14,7 @@ import sys
 
 import numpy as np
 
+from fashion_mnist import make_output_safe
 from fashion_mnist.data import CLASS_NAMES, DEFAULT_DATA_DIR, DataError, load_test_set
 from fashion_mnist.model import Network, WeightsError
 from fashion_mnist.train import DEFAULT_WEIGHTS
@@ -26,7 +27,10 @@ N_NOISE = 1000
 
 def answers(network: Network, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The predicted class of every picture, and how sure the network is of it."""
-    network.forward(X, np.zeros(len(X), dtype=np.int64), training=False)
+    with np.errstate(over="ignore", invalid="ignore"):
+        network.forward(X, np.zeros(len(X), dtype=np.int64), training=False)
+    if network.overflowed():
+        raise WeightsError("the weights are too large to compute with")
     probabilities = network.loss_activation.output
     return probabilities.argmax(axis=1), probabilities.max(axis=1)
 
@@ -53,20 +57,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compare how sure the network is with the truth.")
     parser.add_argument("--data-dir", default=DEFAULT_DATA_DIR, help="default: %(default)s")
     parser.add_argument("--weights", default=DEFAULT_WEIGHTS, help="default: %(default)s")
+    make_output_safe()
     args = parser.parse_args(argv)
-    network = Network()
     try:
-        network.load(args.weights)
-        X, y = load_test_set(args.data_dir)
+        report(args.data_dir, args.weights)
     except (DataError, WeightsError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
+    return 0
+
+
+def report(data_dir: str, weights: str) -> None:
+    network = Network()
+    network.load(weights)
+    X, y = load_test_set(data_dir)
     predicted, sure = answers(network, X)
-    if not np.isfinite(sure).all():
-        print(
-            f"error: the weights in {args.weights} are too large to compute with", file=sys.stderr
-        )
-        return 1
     right = predicted == y
 
     print("sure of the answer   pictures   sure on average   right")
@@ -96,7 +101,6 @@ def main(argv: list[str] | None = None) -> int:
             f"{name:<24}   {100 * sure.mean():>14.1f}%   {100 * np.mean(sure >= 0.9):>11.1f}%"
             f"   {share}   {most}"
         )
-    return 0
 
 
 if __name__ == "__main__":

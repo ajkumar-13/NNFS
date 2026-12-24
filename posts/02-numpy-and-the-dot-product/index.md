@@ -111,7 +111,7 @@ One rule covers all three. **The last axis of the first argument meets the first
 
 **It is not always the same as `@`.** For vectors and matrices, `np.dot`, `np.matmul` and the operator `@` agree. They part in two places:
 
-- *Three or more axes.* `@` treats each argument as a stack of matrices. `np.dot` pairs the last axis of the first with the second-to-last axis of the second, and keeps all others. Shapes $(2, 3, 4)$ and $(2, 4, 5)$ give $(2, 3, 5)$ with `@`, and $(2, 3, 2, 5)$ with `np.dot`. For stacks of matrices, use `@`.
+- *Three or more axes.* The two pair the axes differently. For stacks of matrices, use `@`.
 - *A plain number as an argument.* `np.dot` accepts it, and `np.matmul` refuses.
 
 > **Good to know.** `np.dot` is older than `@`, which came with Python 3.5 in 2015. The NumPy documentation now recommends `@` or `np.matmul` for two matrices. We write `np.dot` like the book that this series follows (Kinsley and Kukieła, 2020). For our dense layers, both give the same result.

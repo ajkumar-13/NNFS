@@ -27,6 +27,7 @@ The first command writes `moons_weights.npz`. The second prints the loss, the ac
 | `--noise`, `--n-samples` | train | default: 0.1, 1000 |
 | `--epochs`, `--seed` | train | default: 2000, 0 |
 | `--weights` | train, evaluate, `how_good.py`, `draw_boundary.py` | the file to write or to read, ending in `.npz` |
+| `--grid FILE.npz` | evaluate | another name for the table. It never replaces a file of another kind |
 | `--min-accuracy 0.97` | evaluate | exit code 1 if the accuracy is lower, for use in a script |
 
 The weights file also holds the points and the options of the run, so the commands that read it need only its name. The layer sizes, the learning rate and the L2 strength are fixed in the code, so that a result of this project always means the same network.
@@ -39,7 +40,7 @@ uv run --no-dev python scripts/draw_boundary.py
 uv run --no-dev python scripts/seed_sweep.py
 ```
 
-The first script compares the network with a straight line and with the best possible rule, also on 100,000 new points, and counts the neurons that bend something. (It ignores a bend at the edge that concerns less than 1 percent of the points. `evaluate` counts those as "switching", so its numbers are higher.) The second draws the network's decision and the test points into `boundary.svg`, which every browser opens (`--points training` draws the others, and `--out` changes the name). The third trains 30 networks, with ten seeds and three kinds of first weights, which takes about a minute.
+The first script compares the network with a straight line and with the best possible rule, also on 100,000 new points, and counts the neurons that bend something. (It ignores a bend at the edge that concerns less than 1 percent of the points. `evaluate` counts those as "switching", so its numbers are higher.) The second draws the network's decision and the test points into `boundary.svg`, which every browser opens (`--points training` draws the others, and `--out` changes the name; it never replaces another picture). The third trains 30 networks, with ten seeds and three kinds of first weights, which takes about a minute.
 
 ## Is my result the documented one?
 
@@ -58,6 +59,7 @@ rounded sha256 ea0952810787ea0f53aef045eaf1fc7a218f5292643f070ebf30dedee38d39e4
 
 - It knows these two half-circles and nothing else. The commands do not read your own data.
 - Its accuracy says nothing about other tasks. The points are made up, and the test points come from the same recipe as the others.
+- A training that is killed can leave a file like `NAME.npz.1234.part` behind. It holds untrained weights: delete it.
 - A run cannot be continued. The file does not hold the state of the optimiser.
 
 ## Tests

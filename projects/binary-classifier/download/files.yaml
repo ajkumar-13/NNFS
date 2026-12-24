@@ -11,6 +11,7 @@ files:
   - src/binary_classifier/__init__.py
   - src/binary_classifier/data.py
   - src/binary_classifier/evaluate.py
+  - src/binary_classifier/files.py
   - src/binary_classifier/model.py
   - src/binary_classifier/nn.py
   - src/binary_classifier/train.py
@@ -22,6 +23,7 @@ files:
   - tests/test_cli.py
   - tests/test_data.py
   - tests/test_evaluate.py
+  - tests/test_files.py
   - tests/test_model.py
   - tests/test_nn.py
   - tests/test_scripts.py

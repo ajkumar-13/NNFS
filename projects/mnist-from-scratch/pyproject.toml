@@ -1,6 +1,6 @@
 [project]
 name = "mnist-from-scratch"
-version = "1.1.0"
+version = "1.1.1"
 description = "A two-hidden-layer dense network written in NumPy alone, trained on MNIST with Adam, L2 and dropout."
 readme = "README.md"
 requires-python = ">=3.13"

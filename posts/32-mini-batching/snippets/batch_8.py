@@ -2,7 +2,7 @@
 
 Thirty-eight updates per epoch, so 264 epochs are 10,032 updates, about as many as batches of 32 make in
 1,000. Look at the last column, the dead neurons, and at what half the learning rate changes.
-Needs NumPy and the nnfs package. Takes about 30 seconds.
+Needs NumPy and the nnfs package. Takes about 25 seconds.
 """
 import nnfs
 

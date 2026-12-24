@@ -25,7 +25,7 @@ The first command writes `fashion_mnist_weights.npz`. The second prints the accu
 | Option | Command | Meaning |
 |---|---|---|
 | `--epochs`, `--batch-size`, `--seed` | train | default: 20, 128, 0 |
-| `--weights` | all | the file to write or to read, ending in `.npz` |
+| `--weights` | train, evaluate, how_sure | the file to write or to read, ending in `.npz` |
 | `--data-dir` | all | another folder with the four files |
 | `--min-accuracy 0.86` | evaluate | exit code 1 if the accuracy is lower, for use in a script |
 
@@ -38,6 +38,14 @@ uv run --no-dev python scripts/how_sure.py
 ```
 
 This prints three tables: how often the network is right when it says that it is so and so sure, what is left if the doubtful answers go to a person, and what it says about pictures that are upside down, have light and dark swapped, or are pure noise.
+
+If you have trained several networks, each from another seed, compare them:
+
+```bash
+uv run --no-dev python scripts/compare_networks.py seed0.npz seed1.npz seed2.npz
+```
+
+This shows in which group of answers each network's confidence is furthest from the truth, and which mistakes they all make together.
 
 ## Is my result the documented one?
 

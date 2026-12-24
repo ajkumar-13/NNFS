@@ -766,10 +766,10 @@
         "weights"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "prompt": "Use the cross-entropy of post 08. A network has three classes, and the true class of every test point here is class 0. Point R has the logits $(2, 1, 0)$, and point W has $(1, 2, 0)$. (a) Compute the loss of each point. (b) All weights and biases of the last layer are multiplied by 2, and then by 2 once more. Compute both losses each time. (c) A test set consists of five points like R and one like W. Give its accuracy and its mean loss for the three versions of the network. (d) Relate the result to the test curves of Section 5.1 and to the weights of Section 5.2. Which lever acts on this growth, and in which post of the series is it built?",
       "kind": "connect",
-      "solution": "**(a)** The loss of a point is $-\\ln$ of the softmax probability of its true class (nn-008). For R it is $\\ln(1 + e^{-1} + e^{-2}) \\approx 0.408$, and for W it is $\\ln(1 + e^{1} + e^{-1}) \\approx 1.408$.\n\n**(b)** The logits are multiplied by 2 and then by 4 in all. R: $\\ln(1 + e^{-2} + e^{-4}) \\approx 0.143$, then $\\ln(1 + e^{-4} + e^{-8}) \\approx 0.018$. W: $\\ln(1 + e^{2} + e^{-2}) \\approx 2.143$, then $\\ln(1 + e^{4} + e^{-4}) \\approx 4.018$.\n\n**(c)** The largest logit stays the largest, so the accuracy is $5/6 \\approx 83$ percent each time. The mean losses are $(5 \\cdot 0.408 + 1.408)/6 \\approx 0.574$, then $(5 \\cdot 0.143 + 2.143)/6 \\approx 0.476$, and then $(5 \\cdot 0.018 + 4.018)/6 \\approx 0.685$. The loss falls first and rises afterwards, although no answer has changed.\n\n**(d)** This is the shape of the test loss in Section 5.1. At first, the right answers gain from more certainty. Once their loss is close to zero, there is nothing left to gain, while each mistake costs more and more. In the post, the norm of the weights grows by a factor of 1.64 to 3.84 between the lowest test loss and the end, and the boundary gets only a little longer. Larger weights can give larger logits, as in this example. In the real runs, the boundary moves too, and the accuracy even rises, so the example shows a mechanism and does not prove that it is the only one. The lever is the weight penalty, L1 or L2, which adds a term to the loss that grows with the weights. It is built in nn-030.",
+      "solution": "**(a)** The loss of a point is $-\\ln$ of the softmax probability of its true class (post 08). For R it is $\\ln(1 + e^{-1} + e^{-2}) \\approx 0.408$, and for W it is $\\ln(1 + e^{1} + e^{-1}) \\approx 1.408$.\n\n**(b)** The logits are multiplied by 2 and then by 4 in all. R: $\\ln(1 + e^{-2} + e^{-4}) \\approx 0.143$, then $\\ln(1 + e^{-4} + e^{-8}) \\approx 0.018$. W: $\\ln(1 + e^{2} + e^{-2}) \\approx 2.143$, then $\\ln(1 + e^{4} + e^{-4}) \\approx 4.018$.\n\n**(c)** The largest logit stays the largest, so the accuracy is $5/6 \\approx 83$ percent each time. The mean losses are $(5 \\cdot 0.408 + 1.408)/6 \\approx 0.574$, then $(5 \\cdot 0.143 + 2.143)/6 \\approx 0.476$, and then $(5 \\cdot 0.018 + 4.018)/6 \\approx 0.685$. The loss falls first and rises afterwards, although no answer has changed.\n\n**(d)** This is the shape of the test loss in Section 5.1. At first, the right answers gain from more certainty. Once their loss is close to zero, there is nothing left to gain, while each mistake costs more and more. In the post, the norm of the weights grows by a factor of 1.64 to 3.84 between the lowest test loss and the end, and the boundary gets only a little longer. Larger weights can give larger logits, as in this example. In the real runs, the boundary moves too, and the accuracy even rises, so the example shows a mechanism and does not prove that it is the only one. The lever is the weight penalty, L1 or L2, which adds a term to the loss that grows with the weights. It is built in post 30.",
       "rubric": [
         {
           "criterion": "Computes the two losses for all three versions: about 0.408, 0.143, 0.018 and 1.408, 2.143, 4.018",
@@ -788,12 +788,12 @@
           "points": 1
         },
         {
-          "criterion": "Names the weight penalty (L1 or L2) and nn-030",
+          "criterion": "Names the weight penalty (L1 or L2) and post 30",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Multiplying the last layer by a constant changes no predicted class, so the accuracy stays the same. The loss first falls, because the five right answers become surer, and then rises, because the one mistake does too. The weight penalties of nn-030 act on the size of the weights.",
+      "explanation": "Multiplying the last layer by a constant changes no predicted class, so the accuracy stays the same. The loss first falls, because the five right answers become surer, and then rises, because the one mistake does too. The weight penalties of post 30 act on the size of the weights.",
       "hints": [
         "The loss of a point is the logarithm of a sum: one term $e^{z_k - z_0}$ for each class $k$.",
         "Multiplying the weights and biases of the last layer by a constant multiplies all logits by it."

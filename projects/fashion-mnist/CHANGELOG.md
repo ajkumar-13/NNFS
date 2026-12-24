@@ -2,6 +2,30 @@
 
 All notable changes to this project are recorded here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semantic versioning: a change that alters the weights of the documented seed 0 run is a major version.
 
+## [1.1.1] - 2026-12-24
+
+Repairs after an independent review. The model, the training and the weights of the documented run are the same.
+
+### Added
+
+- `scripts/compare_networks.py`, which compares networks from several seeds: where each one's confidence is furthest from the truth, how many swapped pictures pass the limit, and which mistakes they share. The page had stated three such figures that no report contained.
+
+### Changed
+
+- The trainer creates its temporary file before the first epoch, and fills it with the untrained weights to take the space. A folder that it cannot write to, or a full disk, is reported at once; before, the whole training ran and its weights were lost.
+- The temporary files carry the process number, and the trainer tries for ten seconds to replace a weights file that another program has open. If that fails, or if the user interrupts the wait, it keeps the finished file and names it.
+- Names that Windows does not allow, and write-protected files, are refused before anything is loaded.
+- 36 more tests, 235 in all.
+
+### Fixed
+
+- A weights file whose header gives the type as an empty pair of brackets, or as a pair with one entry, ended in a traceback. Now every failure to read a header is refused with `error:` and a sentence. A header written by Python 2 no longer prints a warning.
+- Weights that are finite but too large to compute with gave a normal report and exit status 0, with a loss of nan. They are refused with exit status 1, also when the overflow happens in a hidden layer and does not show in the probabilities.
+- Two trainings that saved to one name at the same moment could end in a `PermissionError` and leave a `.part` file.
+- With the output sent to a file on Windows, a file name in another script ended the command in a traceback after the weights were written.
+- The download promised `https` only, but followed a redirect to `http`. Such a redirect is refused.
+- The page: the title of a linked post; one of the ten networks is nearly 8 points too sure in one group, and not 8; the paragraph on damaged weights files tells that one got past the first repair; a tip on opening files from other people is new.
+
 ## [1.1.0] - 2026-12-24
 
 The first version with a page and a download for readers. The model and the weights of the documented run are the same.

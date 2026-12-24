@@ -47,7 +47,7 @@ security:
   threat_notes: docs/SECURITY.md
   audited: 2026-12-24
 release:
-  version: "1.1.0"
+  version: "1.1.1"
   license: MIT
   registry: null
 maintenance:

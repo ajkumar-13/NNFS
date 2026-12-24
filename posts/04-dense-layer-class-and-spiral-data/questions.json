@@ -148,8 +148,8 @@
         "non-linearity"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "One `Layer_Dense(2, 3)` followed by softmax, trained until it stops improving, gets 118 of the 300 spiral points right. Which single change removes the cause of that ceiling?",
+      "updated": "2026-12-24",
+      "prompt": "One `Layer_Dense(2, 3)`, trained until it stops improving, gets 118 of the 300 spiral points right. Which single change removes the cause of that ceiling?",
       "select": "single",
       "options": [
         {

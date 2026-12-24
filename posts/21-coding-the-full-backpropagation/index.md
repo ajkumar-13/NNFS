@@ -252,7 +252,7 @@ Nine of the sixteen are exactly 0. They come from the first point of each spiral
 
 *With zero biases, every hidden neuron switches on a line through the origin.*
 
-Without those seven as well, the largest gap falls to $1.9 \times 10^{-11}$, and what still fails does so on small gradients alone.
+Without those seven as well, the largest gap falls to $1.2 \times 10^{-11}$, and what still fails does so on small gradients alone.
 
 </details>
 

@@ -1,6 +1,6 @@
 [project]
 name = "binary-classifier"
-version = "1.1.0"
+version = "1.1.1"
 description = "A 2-16-16-1 dense network with a sigmoid output and binary cross-entropy, written in NumPy alone, trained on the two-moons dataset."
 readme = "README.md"
 requires-python = ">=3.13"

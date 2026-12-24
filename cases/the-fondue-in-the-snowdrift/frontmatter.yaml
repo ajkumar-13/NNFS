@@ -1,0 +1,15 @@
+id: nn-c08
+slug: the-fondue-in-the-snowdrift
+title: "Case: the fondue in the snowdrift"
+summary: "At the start of a toboggan run, a board with four lamps warns of danger. On the worst evening of the week it stays dark, and a pot of fondue ends up in the snow. You find out why, and which repair may go in."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part VIII - Practical training and extensions"
+after_post: nn-035
+level: beginner
+reading_time: 10
+tags: [mystery-case]
+hero: diagrams/01-run-and-board.svg
+prerequisites: [nn-032, nn-033, nn-034, nn-035]

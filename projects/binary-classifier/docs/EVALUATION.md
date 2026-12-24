@@ -1,6 +1,6 @@
 # Evaluation
 
-Measured: 2026-10-05, and on 2026-12-24 for version 1.1.0: the fingerprints, the section "How good can it get?", and the sweep at noise 0.2. The outputs of 2026-10-05 were checked again on that day and are the same, apart from the two fingerprint lines, which are new. Every figure on this page was printed by the commands shown, run from this directory, or is arithmetic on such figures (a count turned into a percentage, a difference of two counts), unless it is marked otherwise. The code that prints them is `src/binary_classifier/train.py`, `src/binary_classifier/evaluate.py`, `scripts/seed_sweep.py`, and `scripts/how_good.py`.
+Measured: 2026-10-05, and on 2026-12-24 for versions 1.1.0 and 1.1.1: the fingerprints, the section "How good can it get?", and the sweep at noise 0.2. The outputs of 2026-10-05 were checked again on that day and are the same, apart from the two fingerprint lines, which are new. Every figure on this page was printed by the commands shown, run from this directory, or is arithmetic on such figures (a count turned into a percentage, a difference of two counts), unless it is marked otherwise. The code that prints them is `src/binary_classifier/train.py`, `src/binary_classifier/evaluate.py`, `scripts/seed_sweep.py`, and `scripts/how_good.py`.
 
 ## The claim
 
@@ -253,7 +253,7 @@ How the copies arise (seed 0, noise 0.1, measured by stopping the training early
 | 100 | 0.71 | 2 of 9 | 99.9 % | 1.40 | 15 of 16 |
 | 2,000 | 0.76 | 2 of 9 | 100.0 % | 1.19 | 11 of 16 |
 
-At epoch 100 the small network already answers like the line although five units of the first layer and six of the second still switch for more than 1 percent of the points. So a count of zero shows a line, but a count above zero does not rule one out. The learning rate matters less than one may think. With 0.001 (5,000 epochs, seeds 0 and 1) the copies form as well: seed 0 ends with 174 of 200 and seed 1 with 186. With 0.0001 (10,000 epochs, seeds 0 to 2) the network agrees with the line on more than 99.9 percent of new points. With 0.1, four of five seeds escape (199 or 200 of 200), and the fifth gives one answer to every point. These learning rates are not options of the command.
+At epoch 100 the small network already answers like the line although five units of the first layer and six of the second still switch for more than 1 percent of the points. So a count of zero shows a line, but a count above zero does not rule one out. The learning rate matters less than one may think. With 0.001 (5,000 epochs, seeds 0 to 3) the copies form as well, but two of the four networks leave the line a little: seed 1 ends with 186 of 200, where its line has 178, and seed 3 with 89.4 percent of 20,000 new points, where its line has 88.2. Seeds 0 and 2 stay on the line. With 0.0001 (10,000 epochs, seeds 0 to 2) the network agrees with the line on more than 99.9 percent of new points. With 0.1, four of five seeds escape (199 or 200 of 200), and the fifth gives one answer to every point. These learning rates are not options of the command.
 
 More data closes the gap from both sides (seed 0, noise 0.2, `--n-samples` 300, 1,000, 3,000 and 10,000):
 
@@ -335,7 +335,7 @@ Xavier initialisation, which `nn-033` derives for tanh hidden layers, does as we
 
 ## What the tests establish
 
-The numbers above are only as good as the code that produced them. `uv run pytest --cov=src --cov-fail-under=95` ran 211 tests on 2026-12-24 and covered every line and branch of `src/`. Among them: the backward pass of every layer, and of the assembled network with its L2 terms, agrees with central-difference gradients; the dense layer, the sigmoid, the loss, the first two Adam steps, the confusion matrix, and the plane fit reproduce values worked out by hand; the generator reproduces a committed eight-point fixture; a training set of 48 points is fitted exactly in 300 epochs; a pickle disguised as a weights file is refused without being executed; and the best possible rule is symmetric between the moons and loses when it is moved in any of four directions.
+The numbers above are only as good as the code that produced them. `uv run pytest --cov=src --cov-fail-under=95` ran 266 tests on 2026-12-24 and covered every line and branch of `src/`. Among them: the backward pass of every layer, and of the assembled network with its L2 terms, agrees with central-difference gradients; the dense layer, the sigmoid, the loss, the first two Adam steps, the confusion matrix, and the plane fit reproduce values worked out by hand; the generator reproduces a committed eight-point fixture; a training set of 48 points is fitted exactly in 300 epochs; a pickle disguised as a weights file is refused without being executed; and the best possible rule is symmetric between the moons and loses when it is moved in any of four directions.
 
 ## Limits of the claim
 

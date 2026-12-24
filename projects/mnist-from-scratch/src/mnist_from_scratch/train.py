@@ -11,6 +11,7 @@ options, because they are part of the baseline that other work cites.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from collections.abc import Callable
@@ -19,8 +20,9 @@ from pathlib import Path
 
 import numpy as np
 
+from mnist_from_scratch import make_output_safe
 from mnist_from_scratch.data import DEFAULT_DATA_DIR, DataError, load_mnist
-from mnist_from_scratch.model import Network
+from mnist_from_scratch.model import Network, WeightsError, replacing
 from mnist_from_scratch.nn import Optimizer_Adam
 
 DEFAULT_WEIGHTS = "mnist_weights.npz"
@@ -154,11 +156,14 @@ def train(
     log(f"training for {epochs} epochs, batch_size={batch_size} ({steps} steps/epoch), seed={seed}")
     log("")
 
-    started = time.perf_counter()
-    history = fit(network, optimizer, X_train, y_train, epochs, batch_size, log)
-    elapsed = time.perf_counter() - started
-
-    network.save(weights_path)
+    # The file is opened before the training, so a place that cannot be written to costs seconds
+    # and not the whole run. The untrained weights go into it first and take the space on the disk.
+    with replacing(weights_path) as out:
+        network.write(out)
+        started = time.perf_counter()
+        history = fit(network, optimizer, X_train, y_train, epochs, batch_size, log)
+        elapsed = time.perf_counter() - started
+        network.write(out)
     log("")
     log(f"trained in {elapsed:.1f} s")
     log(f"wrote weights to {weights_path}")
@@ -170,7 +175,8 @@ def train(
 def weights_path_problem(path: Path) -> str | None:
     """Why ``path`` cannot receive the weights, or ``None`` when it can.
 
-    Checked before training starts, so a mistyped path costs nothing.
+    Checked before anything is loaded. Whether the folder can be written to shows only when a file
+    is created in it, which :func:`train` does before the first epoch.
     """
     if path.suffix != ".npz":
         return f"the weights file must end in .npz, got {path}"
@@ -178,6 +184,12 @@ def weights_path_problem(path: Path) -> str | None:
         return f"the directory {path.parent} does not exist, so the weights cannot be written there"
     if path.is_dir():
         return f"{path} is a directory, not a file"
+    # Only on Windows, and only there does Python have this function: CON.npz is the console.
+    is_reserved = getattr(os.path, "isreserved", None)
+    if is_reserved is not None and is_reserved(path.name):
+        return f"Windows does not allow {path.name} as the name of a file"
+    if path.exists() and not os.access(path, os.W_OK):
+        return f"{path} is write-protected"
     return None
 
 
@@ -236,6 +248,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_output_safe()
     args = build_parser().parse_args(argv)
     try:
         train(
@@ -245,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.batch_size,
             seed=args.seed,
         )
-    except (DataError, OSError) as error:
+    except (DataError, WeightsError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     except MemoryError:

@@ -38,13 +38,13 @@ def rate_along(f, point, direction, h=1e-5):
 
 
 def main():
-    print("== Section 3.1, example 1: f(x, y) = 2x + 3y^2 at (x, y) = (1, 2)")
+    print("== A warm-up with two variables: f(x, y) = 2x + 3y^2 at (x, y) = (1, 2)")
     g1 = numerical_gradient(lambda p: 2 * p[0] + 3 * p[1] * p[1], [1.0, 2.0])
     print(f"by the freezing rule:    df/dx = 2, df/dy = 6y = {6 * 2.0:.0f}")
     print(f"by central differences:  df/dx = {g1[0]:.6f}, df/dy = {g1[1]:.6f}")
 
     print()
-    print("== Section 3.1, example 2: f(x, y, z) = 3x^3 z - y^2 + 5z + 2yz at (x, y, z) = (1, 2, 3)")
+    print("== Section 3.1: f(x, y, z) = 3x^3 z - y^2 + 5z + 2yz at (x, y, z) = (1, 2, 3)")
     p = np.array([1.0, 2.0, 3.0])
     analytic = grad_f(p)
     numeric = numerical_gradient(f, p)
@@ -56,7 +56,7 @@ def main():
     print(f"largest gap between the two columns: {np.max(np.abs(analytic - numeric)):.1e}")
 
     print()
-    print("== Section 3.2: the frozen variables still set the value. df/dx = 9x^2 z at x = 1")
+    print("== Section 3.1: the frozen variables still set the value. df/dx = 9x^2 z at x = 1")
     for z in (3.0, 0.0, -3.0):
         q = np.array([1.0, 2.0, z])
         print(f"z = {z:4.1f}   9x^2 z = {grad_f(q)[0]:5.1f}   central difference {numerical_gradient(f, q)[0]:12.8f}")

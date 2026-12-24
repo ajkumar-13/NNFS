@@ -1,0 +1,15 @@
+id: nn-c06
+slug: the-deckchairs-in-the-apple-tree
+title: "Case: the deckchairs in the apple tree"
+summary: "A small network promises a calm evening to an open-air film show, and an hour later the deckchairs hang in a tree. You find out what happened to it over the winter, and decide which repair may go in."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part VI - Optimisers"
+after_post: nn-027
+level: beginner
+reading_time: 10
+tags: [mystery-case]
+hero: diagrams/01-meadow-and-network.svg
+prerequisites: [nn-022, nn-023, nn-024, nn-026, nn-027]

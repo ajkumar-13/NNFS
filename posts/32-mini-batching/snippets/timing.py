@@ -7,7 +7,7 @@ fastest is printed, except batch size 1, which runs one. The times depend on the
 on what else it is doing, so the figures differ from run to run. Look at the pattern: very small batches
 pay for many updates.
 
-Needs NumPy only. Takes about 20 seconds.
+Needs NumPy only. Takes about 30 seconds.
 """
 import time
 

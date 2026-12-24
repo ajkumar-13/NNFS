@@ -477,7 +477,7 @@ A last look at the traps, each of which you have now met:
 2. Changing the model after the test, and testing again on the same data.
 3. Shuffling data that are ordered in time, or not shuffling sorted data.
 4. Calling a lead of one sample a win.
-5. Choosing the number of epochs on the test set.
+5. Fitting a preprocessing step on all the data, before the split.
 
 ## Further reading
 

@@ -333,7 +333,9 @@ We compare `dinputs` with a central difference, as in posts [16](nn-016) and [21
 <details>
 <summary>Show the script's output</summary>
 
-From [`gradient_check.py`](codebox), in float64 with $h = 10^{-5}$, the step of [post 10](nn-010). One check on random logits is above the pass mark. As on seed 2 of post 16, the gradient is tiny, here because the prediction is right and sure. An absolute gap of $2.6 \times 10^{-11}$ is large beside it. The third block puts a dense layer in front of the head, and the last one shows a logit inside the range of the clip and two beyond it. Beyond $|z| = 16.118$, the check fails although nothing is wrong. The clipped loss is flat there, so its measured slope is 0. `dinputs` still holds the slope of the unclipped loss, and training needs that one.
+From [`gradient_check.py`](codebox), in float64 with $h = 10^{-5}$, the step of [post 10](nn-010). One check on random logits is above the pass mark. As on seed 2 of post 16, the gradient is tiny, here because the prediction is right and sure. An absolute gap of $2.6 \times 10^{-11}$ is large beside it. The third block puts a dense layer in front of the head, and the last one shows a logit inside the range of the clip and two beyond it.
+
+Beyond $|z| = 16.118$, the check fails although nothing is wrong. The clipped loss is flat there, so its measured slope is 0. `dinputs` still holds the slope of the unclipped loss, and training needs that one.
 
 ```text
 == The worked batch: dinputs against the measured slope of the loss

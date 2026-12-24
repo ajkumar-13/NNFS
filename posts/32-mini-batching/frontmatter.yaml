@@ -3,7 +3,7 @@ slug: 32-mini-batching
 title: "32 - Mini-batching"
 summary: "The training loop gets a second loop over shuffled batches. The post measures how rough the gradient of a batch is, shows why a decay has to be chosen again, and compares batch sizes on the spiral after equal epochs and after equal updates."
 date: 2026-05-30
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VIII - Practical training and extensions"
 level: intermediate

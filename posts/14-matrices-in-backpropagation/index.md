@@ -216,7 +216,7 @@ Does one product really equal three tables added together? The script also adds 
 
 </details>
 
-The call `np.outer(dL_dZ, X)` is also right for one sample only. It flattens both arrays first. On our batch it returns shape `(9, 12)`, every number times every other, with nothing added.
+The call `np.outer(dL_dZ, X)` is also right for one sample only: on our batch it returns shape `(9, 12)`, with nothing added.
 
 ### 6.3. Sum or mean?
 

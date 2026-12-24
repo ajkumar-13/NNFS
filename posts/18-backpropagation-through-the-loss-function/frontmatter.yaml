@@ -3,7 +3,7 @@ slug: 18-backpropagation-through-the-loss-function
 title: "18 - Backpropagation through the loss function"
 summary: "The backward pass starts at the loss. The post derives the gradient of categorical cross-entropy with respect to the predictions, codes it for both label formats, and shows why it is divided by the batch size exactly once."
 date: 2026-05-28
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate

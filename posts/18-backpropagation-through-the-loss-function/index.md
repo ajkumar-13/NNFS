@@ -266,18 +266,7 @@ It happens once. The dense layer of [post 16](nn-016) adds over the rows. A sum 
 
 Without the division, the gradient is $N$ times as long, and the right learning rate depends on the batch size ([post 08](nn-008)).
 
-> **Watch out.** Do not average again in the dense layers or in the optimiser. If all of them do it, every parameter gradient is $N$ times too small. No error appears, and the direction is right. Only the learning rate seems to need a new value for each batch size.
-
-<details>
-<summary>Show the script's output for the three batch sizes</summary>
-
-```text
-N =   3  loss 0.5202  entry [0, 0]: -0.476190  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-1.43 -1.67 -2.  ]
-N =  30  loss 0.5202  entry [0, 0]: -0.047619  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-14.29 -16.67 -20.  ]
-N = 300  loss 0.5202  entry [0, 0]: -0.004762  summed over rows with 1/N: [-0.4762 -0.5556 -0.6667]  without: [-142.86 -166.67 -200.  ]
-```
-
-</details>
+> **Watch out.** Do not average again, in the dense layers or in the optimiser. One extra division makes every parameter gradient $N$ times too small. No error appears, and the direction is right. Only the learning rate seems to need a new value for each batch size.
 
 ## 7. Make it run: the backward method against a central difference
 

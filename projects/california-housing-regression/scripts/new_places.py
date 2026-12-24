@@ -13,7 +13,14 @@ them is tested on the group it did not see. So every block group is tested exact
 With --shift the borders of the squares lie elsewhere, by a part of a degree to the north and to the
 east. The result depends on it, so one cut of the map is not the whole answer.
 
-The settings are those of the documented run. No weights are written.
+Five simpler rivals are asked the same questions, and none of them sees the tested group. One takes
+the ten nearest block groups, where "near" counts the place and the income. How much the income
+counts is chosen anew for each of the five tests, among the training rows alone: their four groups
+are predicted from each other, and the weight with the smallest error is taken. Another is a line
+that gets more columns than the eight: four of the inputs as logarithms, and all squares and
+products of two inputs. It is fitted in one step, like the plain line.
+
+The settings of the network are those of the documented run. No weights are written.
 """
 
 import argparse
@@ -26,6 +33,7 @@ import numpy as np
 from california_housing_regression.data import (
     COLUMNS,
     DEFAULT_DATA_DIR,
+    FEATURE_NAMES,
     DataError,
     Housing,
     features_and_target,
@@ -34,6 +42,7 @@ from california_housing_regression.data import (
     standardise_fit,
 )
 from california_housing_regression.evaluate import linear_baseline, regression_metrics, to_dollars
+from california_housing_regression.files import make_printing_safe
 from california_housing_regression.model import Network
 from california_housing_regression.nn import Optimizer_Adam
 from california_housing_regression.train import (
@@ -47,6 +56,13 @@ from california_housing_regression.train import (
 N_GROUPS = 5
 SIDE_DEGREES = 1.0  # about 111 km from south to north, and 90 km from west to east
 NEIGHBOURS = 5
+NEIGHBOURS_WITH_INCOME = 10
+# How many degrees on the map one standard deviation of the income is worth.
+INCOME_WEIGHTS = (0.03, 0.1, 0.3, 1.0, 3.0)
+# The weight is chosen with every fourth training row as a question, which saves a few minutes.
+EVERY = 4
+# The inputs that enter the line with products as logarithms.
+LOGARITHMS = [FEATURE_NAMES.index(n) for n in ("AveRooms", "AveBedrms", "Population", "AveOccup")]
 # One degree from west to east is shorter than one from south to north, by this factor.
 SHRINK = math.cos(math.radians(37))
 
@@ -82,10 +98,56 @@ def ask_the_neighbours(
     answers = np.empty(len(asked))
     for start in range(0, len(asked), 500):
         part = asked[start : start + 500]
-        distance = ((part[:, None, :] - places[None, :, :]) ** 2).sum(axis=2)
+        distance = sum(
+            np.subtract.outer(part[:, i], places[:, i]) ** 2 for i in range(part.shape[1])
+        )
         nearest = np.argpartition(distance, k - 1, axis=1)[:, :k]
         answers[start : start + 500] = values[nearest].mean(axis=1)
     return answers
+
+
+def choose_income_weight(
+    places: np.ndarray, income: np.ndarray, values: np.ndarray, group: np.ndarray
+) -> float:
+    """The entry of :data:`INCOME_WEIGHTS` with the smallest error inside these rows.
+
+    Every group is predicted from the others. The caller passes training rows only.
+    """
+    errors = []
+    for weight in INCOME_WEIGHTS:
+        points = np.column_stack([places, weight * income])
+        total = 0.0
+        for number in np.unique(group):
+            others, asked = group != number, np.flatnonzero(group == number)[::EVERY]
+            answers = ask_the_neighbours(
+                points[others], values[others], points[asked], NEIGHBOURS_WITH_INCOME
+            )
+            total += float(((answers - values[asked]) ** 2).sum())
+        errors.append(total)
+    return INCOME_WEIGHTS[int(np.argmin(errors))]
+
+
+def more_columns(X: np.ndarray, train: np.ndarray) -> np.ndarray:
+    """The 44 columns of the longer line: the eight inputs, their squares and all their products.
+
+    Rooms, bedrooms, people, and people per household have a few huge values, and their squares
+    would rule the fit. So these four enter as logarithms. The rows ``train`` give the scaling.
+    """
+    X = X.astype(np.float64)
+    X[:, LOGARITHMS] = np.log(X[:, LOGARITHMS])
+    X = (X - X[train].mean(axis=0)) / X[train].std(axis=0)
+    first, second = np.triu_indices(X.shape[1])
+    return np.column_stack([X, X[:, first] * X[:, second]])
+
+
+def line_with_products(X: np.ndarray, value: np.ndarray, train: np.ndarray) -> np.ndarray:
+    """Predictions for all rows, of a least-squares fit on the rows ``train``."""
+    columns = more_columns(X, train)
+    # A common scale for all columns, so that the solution does not lose digits.
+    columns = (columns - columns[train].mean(axis=0)) / columns[train].std(axis=0)
+    mean = value[train].mean()
+    coefficients, *_ = np.linalg.lstsq(columns[train], value[train] - mean, rcond=None)
+    return columns @ coefficients + mean
 
 
 def predict_without_own_group(
@@ -96,7 +158,15 @@ def predict_without_own_group(
     places = np.column_stack(
         [table[:, COLUMNS.index("latitude")], SHRINK * table[:, COLUMNS.index("longitude")]]
     )
-    names = ("training mean", "least-squares line", "five nearest", "network")
+    income = table[:, COLUMNS.index("medianIncome")]
+    names = (
+        "training mean",
+        "least-squares line",
+        "line with products",
+        "five nearest",
+        "ten, place + income",
+        "network",
+    )
     predicted = {name: np.empty(len(value)) for name in names}
     for number in range(N_GROUPS):
         train, test = group != number, group == number
@@ -123,14 +193,22 @@ def predict_without_own_group(
         )
         predicted["training mean"][test] = value[train].mean()
         predicted["least-squares line"][test] = linear_baseline(housing)
+        predicted["line with products"][test] = line_with_products(X, value, train)[test]
         predicted["five nearest"][test] = ask_the_neighbours(
             places[train], value[train], places[test]
+        )
+        # Only differences of incomes are used, so their mean need not be taken off.
+        scaled = income / income[train].std()
+        weight = choose_income_weight(places[train], scaled[train], value[train], group[train])
+        points = np.column_stack([places, weight * scaled])
+        predicted["ten, place + income"][test] = ask_the_neighbours(
+            points[train], value[train], points[test], NEIGHBOURS_WITH_INCOME
         )
         predicted["network"][test] = to_dollars(network.predict(housing.X_test), scaler)
         rmse = regression_metrics(value[test], predicted["network"][test]).rmse
         log(
             f"  group {number + 1} of {N_GROUPS}: {int(test.sum()):,} block groups, "
-            f"the network's RMSE is ${rmse:,.0f}"
+            f"the network's RMSE is ${rmse:,.0f}; income weight {weight:g}"
         )
     return predicted
 
@@ -156,6 +234,7 @@ def _shift(text: str) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_printing_safe()
     parser = argparse.ArgumentParser(description="Test the network on places it has never seen.")
     parser.add_argument("--data-dir", default=DEFAULT_DATA_DIR, help="default: %(default)s")
     parser.add_argument(

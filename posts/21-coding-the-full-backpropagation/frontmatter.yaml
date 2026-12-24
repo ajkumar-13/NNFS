@@ -3,7 +3,7 @@ slug: 21-coding-the-full-backpropagation
 title: "21 - Coding the full backpropagation"
 summary: "One short script runs a full forward and backward pass of a two-layer classifier on the spiral data. Three tests follow: the first loss, the shapes of the gradients, and a gradient check, which can also fail on correct code."
 date: 2026-05-28
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate

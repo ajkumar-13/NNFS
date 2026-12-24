@@ -3,7 +3,7 @@ slug: 16-coding-backpropagation
 title: "16 - Coding backpropagation"
 summary: "The gradient formulas of posts 13 to 15 become a backward method on the dense layer and on ReLU: three NumPy lines and a masked copy, each fed by an array cached in the forward pass and checked against central differences."
 date: 2026-05-28
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate

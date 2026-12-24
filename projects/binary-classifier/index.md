@@ -62,7 +62,7 @@ Side by side, it is clear which one is better. But in real life you do not have 
 
 The loss has fallen by almost two thirds, and then levelled off, as it does when a training is finished. No `nan`, no error message. The test (87 percent) is almost as good as the training (88 percent), so the network has not learned anything by heart. Ten times as many epochs change nothing. You could easily think: this is a hard task, and 87 percent is what you can get.
 
-One decision before we go on. The weights file also holds the 800 and the 200 points. We could have left them out, and made them again from the seed when testing. Then the file would be a third of the size. But another version of NumPy may deal other points for the same seed, and then some of the test points would be ones that the network has trained on. The result would look good, and nobody would notice.
+> **Good to know.** The weights file also holds the 800 and the 200 points. We could have left them out, and made them again from the seed when testing. Then the file would be a third of the size. But another version of NumPy may deal other points for the same seed, and then some of the test points would be ones that the network has trained on. The result would look good, and nobody would notice.
 
 ## 3. The rival with three numbers
 
@@ -93,11 +93,11 @@ With 784 pixels instead of two coordinates, you cannot draw such a picture. But 
 
 ## 4. Why nothing bends
 
-A network without ReLU is a straight line, however many layers it has. ([Post 03](nn-003) shows why.) The bends come from the ReLUs, and a ReLU has just one place where it bends: where its input changes from negative to positive. On one side of this place it is off, and on the other side it passes on its input as it is.
+A network without ReLU is a straight line, however many layers it has. ([Post 03](nn-003) shows why.) The bends come from the ReLUs, and each ReLU bends at one place only: where its input changes from negative to positive. On one side of it the neuron is off, and on the other it passes on its input as it is.
 
-So a neuron can only bend something if some of the points are on one side, and some on the other. We counted that in the first hidden layer of our bad network. Of its 16 neurons, 7 are off for all 800 points, and 9 are on for all 800. Not one of them bends anything. In the He network, 12 of the first 16 do.
+So a neuron can only bend something if some of the points are on one side, and some on the other. We counted that in the first hidden layer. In our bad network, 7 of the 16 neurons are off for all 800 points, and 9 are on for all 800. Not one of them bends anything. In the He network, 12 of the 16 do.
 
-How does it come to this? We stopped the training again and again, and looked at the 9 neurons that are still active at the end. How large are they, and how many different kinds are there? (We count two neurons as the same kind if their two weights and the bias are in almost the same proportion.)
+How does it come to this? We stopped the training again and again, and looked at the 9 neurons that are still active at the end. How large are they, and how many different kinds are there? (Two neurons are of the same kind if their two weights and the bias are in almost the same proportion.)
 
 | After epoch | Size of a neuron, small start | Kinds, small start | Size of a neuron, He |
 |---:|---:|---:|---:|
@@ -106,15 +106,15 @@ How does it come to this? We stopped the training again and again, and looked at
 | 20 | 0.34 | 2 | 1.38 |
 | 50 | 0.69 | 2 | 1.34 |
 
-The He neurons hardly grow. They are large enough from the start, each in its own direction, and the training only corrects them. The small ones have to grow first, by about 30 times. And at the beginning, this network answers "about one half" to every point, so all its neurons get nearly the same message: some are to grow in this direction, the others in the opposite one. What they grow together is soon much larger than the tiny differences that we drew at random. After 20 epochs, only two kinds are left, one with six copies and one with three.
+The He neurons are large enough from the start, each in its own direction, and the training only corrects them. The small ones have to grow first, by about 30 times. At the beginning, this network answers "about one half" to every point, so all its neurons get nearly the same message: some are to grow in this direction, the others in the opposite one. What they grow together soon hides the tiny differences that we drew at random. After 20 epochs, only two kinds are left, one with six copies and one with three.
 
-Two kinds of neurons can do little more than one can. Their bends move to the edge of the points and then out of them: for one kind the bend lies above all the points at the end, for the other below. What is left is a straight line, and as a line it is about as good as a line can be. So no small step makes it much better, and the training stays where it is.
+In the end, the bend of one kind lies above all the points, and the bend of the other kind below. What is left is a straight line, and as a line it is about as good as a line can be. No small step makes it much better, so the training stays where it is.
 
-It was no bad luck, either. With ten seeds and this noise, the small first weights gave a line ten times, with 173 to 181 right answers. He gave 197 to 200. Smaller steps in the training did not help. We tried steps of a tenth, and the neurons became copies all the same.
+It was no bad luck, either. With ten seeds, the small first weights gave a line ten times, with 173 to 181 right answers. He gave 197 to 200. Smaller steps hardly helped. With steps of a tenth, two of four networks bent a little, and stayed far from He.
 
 This is a story about *this* network. The deeper lesson is not "never use 0.01". Our [first projects](nn-p01) use it, and work. The lesson is that you cannot see such a failure in the loss or in the accuracy. You have to look for it.
 
-> **Tip.** The comparison with the line is the real test. Counting the bends is a second hint: a neuron that is on, or off, for more than 99 percent of the points bends nothing worth mentioning. If no neuron is left that bends, the network is a line. But a few bends prove nothing: after 100 epochs, our bad network still had some at the edge, and already gave the same answers as the line. Our script [`how_good.py`](codebox) does both.
+> **Tip.** The comparison with the line is the real test. Counting the bends is a second hint. If no neuron is left that bends, the network is a line. But a few bends prove nothing: after 100 epochs, our bad network still had some at the edge of the points, and already gave the same answers as the line. Our script [`how_good.py`](codebox) does both.
 
 ## 5. How good can it get?
 
@@ -135,7 +135,7 @@ Now to the good network. It got 200 of 200. That is perfect, isn't it?
 
 Could a better network avoid these 93 mistakes? Some of them, but not all. The noise sometimes throws a point of the arch right into the bowl. Such a point looks like a square, and every sensible judge will call it one. It cannot be helped.
 
-And because we made the points, we can say exactly how much cannot be helped. We know both moons, and we know how the noise shifts a point. So for any place in the plane, we can work out which of the two moons it is more likely to have come from. **On new points, nobody can do better on average than by always choosing the more likely moon**, no matter how large the network. This is the best possible rule (the experts call it the **Bayes classifier**). It gets 57 of the 100,000 points wrong. So of our 93 mistakes, only about 36 are the network's own.
+And because we made the points, we can say exactly how much cannot be helped. We know both moons, and we know how the noise shifts a point. So for any place in the plane, we can work out which of the two moons it is more likely to have come from. **On new points, nobody can do better on average than by always choosing the more likely moon**, no matter how large the network. This is the best possible rule (the experts call it the **Bayes classifier**). It gets 57 of the 100,000 points wrong. So our network makes only about 36 more mistakes than the best rule.
 
 Now we make the task harder. We double the noise to 0.2, so that the moons begin to mix, and train the He network again.
 
@@ -148,7 +148,7 @@ Now we make the task harder. We double the noise to 0.2, so that the moons begin
 <details>
 <summary>Check your prediction</summary>
 
-**A.** With this much noise, about 3 of 100 points end up on the wrong side, and no rule can know that. So the network misses only two points that could have been had. "Best possible" does not mean "without mistakes", as C assumes. It means that the remaining mistakes are nobody's fault.
+**A.** With this much noise, about 3 of 100 points end up on the wrong side, and no rule can know that. So the network gets only two fewer. "Best possible" does not mean "without mistakes", as C assumes. It means that the remaining mistakes are nobody's fault.
 
 </details>
 
@@ -194,17 +194,17 @@ Suppose you knew nothing about how these points were made. You could still read 
 
 This project is older than this page, and we had made some of these mistakes ourselves.
 
-**Two changes at once.** The first version used the small first weights and the noise 0.2. It got 170 of 200. Then somebody changed both on the same day, and it got 200. A great success for the He initialisation? We have now measured it one at a time. With better first weights and the old noise, it is 192. With the old weights and less noise, it is 174. So most of the 30 points came from the weights: 22 or 26 of them, depending on which of the two you change first. The rest came from an easier task.
+**Two changes at once.** The first version used the small first weights and the noise 0.2, and got 170 of 200. Then somebody changed both on the same day, and it got 200. A great success for He? We measured one change at a time. Better first weights alone give 192, and less noise alone gives 174. So most of the 30 points came from the weights: 22 or 26, depending on which of the two you change first. Both changes were made after looking at the test score. So seeds 1 to 9, and the 100,000 new points, are the fairer evidence.
 
-**A test that asked too much.** Our own check demanded 200 of 200. But of the ten seeds, two get 197 and 199, and nothing is wrong with these networks. Now it asks for 97 percent. That is far above any straight line, and leaves room for luck.
+**A test that asked too much.** Our own check demanded 200 of 200, but two of ten good networks get 197 and 199. Now it asks for 97 percent, which is far above any straight line.
 
-**A picture that nobody had measured.** The old figure showed a beautiful curve between the moons, with two accuracies next to it. All of it was drawn by hand. In the figures on this page, every point and every border comes from a real run.
+**A picture that nobody had measured.** The old figure showed a beautiful curve between the moons, drawn by hand, and two accuracies to go with it. In the figures on this page, every point and every border comes from a real run.
 
-**A trap in the weights file.** A tiny prepared file could tell our program to reserve a huge amount of memory. Now the program checks whether each table in the file is as large as it claims, before it reads it. A reviewer still found a way around our first repair, with entries that are zero bytes long. That is closed, too.
+**Traps in the weights file.** A tiny prepared file could make our program reserve a huge amount of memory. Another held numbers so large that the program answered with `nan`, and called that a success. Both are refused now. And if the weights cannot be saved, you hear it before the training, and not after it.
 
 ## 8. Run it on your computer
 
-You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.0](download), unpack it, and open a terminal in the folder `binary-classifier`. Then:
+You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.1](download), unpack it, and open a terminal in the folder `binary-classifier`. Then:
 
 ```bash
 uv sync --frozen --no-dev
@@ -230,11 +230,13 @@ Now break it. For each of these, train with the options given, and then run the 
 - **More noise:** `--noise 0.2 --weights noisy.npz`. Draw the picture with `--points training`, and look for a dent in the border that only serves one or two points. Then try `--noise 0.4 --weights noisier.npz`, and compare the network with the line in the row of the new points. Is the network still worth it?
 - **More points:** `--noise 0.2 --n-samples 10000 --weights many.npz`. This takes about 15 seconds. Do training and new points meet?
 
+> **Watch out.** Without `--weights`, every training writes to `moons_weights.npz`, and your good network is gone.
+
 We tried these commands on Windows 10. We have not tried them on Linux or on a Mac.
 
 ### How we tested it
 
-The download includes 211 tests. You start them with `uv sync --frozen` and then `uv run pytest`. They compare the gradients with measured slopes, and the best possible rule with rules that are shifted a little and must be worse. And they hand the program damaged and dangerous files. They do not check whether the trained network is good. For that, there is the check that we loosened in Section 7: `--min-accuracy 0.97`, for the third command.
+The download includes 266 tests. You start them with `uv sync --frozen` and then `uv run pytest`. They compare the gradients with measured slopes, and the best possible rule with rules that are shifted a little and must be worse. And they hand the program damaged and dangerous files. They do not check whether the trained network is good. For that, there is the check that we loosened in Section 7: `--min-accuracy 0.97`, for the third command.
 
 ## 9. What it does not do
 
@@ -278,7 +280,7 @@ A fruit wholesaler has built a machine that knocks on melons. A microphone recor
 
 > **Case question 3.** With better first weights, the network gets 93 percent. Now the owner wants 99. How do you find out whether that is possible?
 >
-> - **A.** Both tasters try the same 200 fresh melons, and neither sees what the other one writes.
+> - **A.** The taster and a second one try the same 200 fresh melons, and neither sees what the other writes.
 > - **B.** You train until all the training melons are right.
 > - **C.** You take a network with ten times as many neurons.
 

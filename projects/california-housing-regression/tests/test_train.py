@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from california_housing_regression import train as train_module
 from california_housing_regression.data import DataError
 from california_housing_regression.model import WEIGHT_KEYS, Network
 from california_housing_regression.nn import Optimizer_Adam
@@ -258,7 +259,42 @@ def test_weights_path_problem(tmp_path):
     assert "is a directory" in weights_path_problem(tmp_path / "folder.npz")
 
 
+def test_train_opens_the_weights_file_before_it_trains(as_housing, tmp_path, monkeypatch):
+    def protected(path):
+        raise PermissionError("access denied")
+
+    monkeypatch.setattr(train_module, "replacing", protected)
+    monkeypatch.setattr(train_module, "fit", lambda *_: pytest.fail("the training has started"))
+    with pytest.raises(PermissionError):
+        train(as_housing, tmp_path / "weights.npz", epochs=1, log=lambda _: None)
+
+
 # ------------------------------------------------------------------------------ the command line
+
+
+def test_the_space_for_the_weights_is_taken_before_the_training(as_housing, tmp_path, monkeypatch):
+    sizes, real = [], train_module.fit
+
+    def spy(*arguments):
+        (part,) = tmp_path.glob("w.npz.*.part")
+        sizes.append(part.stat().st_size)
+        return real(*arguments)
+
+    monkeypatch.setattr(train_module, "fit", spy)
+    train(as_housing, tmp_path / "w.npz", epochs=1, log=lambda _: None)
+    assert sizes == [(tmp_path / "w.npz").stat().st_size]
+
+
+def test_a_full_disk_is_reported_before_the_training(as_housing, tmp_path, monkeypatch, capsys):
+    def full(*arrays, **named):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(np, "savez", full)
+    monkeypatch.setattr(train_module, "fit", lambda *_: pytest.fail("it must not train"))
+    target = tmp_path / "w.npz"
+    assert main(["--data-dir", str(as_housing), "--weights", str(target)]) == 1
+    assert "No space left on device" in capsys.readouterr().err
+    assert not list(tmp_path.glob("w.npz*"))
 
 
 def test_main_trains_and_writes_the_weights(as_housing, tmp_path, capsys):

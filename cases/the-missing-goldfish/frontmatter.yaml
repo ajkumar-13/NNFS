@@ -1,0 +1,15 @@
+id: nn-c05
+slug: the-missing-goldfish
+title: "Case: the missing goldfish"
+summary: "Goldfish vanish from the pond of an inn, and a small network that listens at night reports every time that nobody came. You find out who was there, why the network kept silent, and which repair may go in."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part V - Backpropagation"
+after_post: nn-021
+level: beginner
+reading_time: 10
+tags: [mystery-case]
+hero: diagrams/01-garden-and-network.svg
+prerequisites: [nn-012, nn-014, nn-016, nn-021]

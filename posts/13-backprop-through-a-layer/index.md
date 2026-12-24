@@ -13,7 +13,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 
 - **The recipe for one neuron runs once per neuron.** Each gradient is a product of what arrives from the loss, the gate of the neuron, and the input of the weight.
 - **The three factors are shared differently.** All fifteen parameters share $2\hat{y}$, the five of one neuron share a gate, and only the input differs within a neuron. For a bias it is 1.
-- **Neurons are coupled through the sum.** Switch one off, and the gradients of the other two fall from 43.2 to 28.8 per unit of input.
+- **Neurons are coupled through the sum.** Switch neuron 2 off, and the gradients of the other two fall from 43.2 to 28.8 per unit of input.
 - **Two of the three neurons switch off in training.** The third one brings the loss from 466.56 to about $6 \times 10^{-10}$.
 - **The weight gradients are an outer product,** `dL_dZ.reshape(-1, 1) * inputs`. If you reshape the inputs instead, a square layer gives wrong numbers without an error.
 
@@ -215,8 +215,6 @@ With $m = 3$ the factor is 0.814. So $\hat{y}$ goes from 21.6 to 17.5824, and th
 
 ## 7. What this post adds beyond post 12
 
-The recipe is the same, and most quantities gain a dimension. The loss derivative is still one number, now shared.
-
 Still missing are a batch of samples ([post 14](nn-014)), the gradient with respect to the inputs, which reach the loss along three paths instead of one ([post 15](nn-015)), and a class that remembers what the backward pass needs ([post 16](nn-016)).
 
 ## 8. Make it run: the loop, 200 times
@@ -299,7 +297,7 @@ dL_dW = dL_dZ.reshape(-1, 1) * inputs       # shape (3, 4)
 
 `dL_dZ` has shape `(3,)`, and the reshape stands it up as a column of shape `(3, 1)`. The inputs, of shape `(4,)`, act as a row. By the broadcasting rules of [post 05](nn-005), every entry of one meets every entry of the other:
 
-![A column of three upstream gradients, each 43.2, sits left of a 3 by 4 matrix and the row of inputs 1, 2, 3 and 4 sits above it, so each cell is one entry of the column times one input. Every row reads 43.2, 86.4, 129.6 and 172.8, and the cell 172.8 is outlined with the 43.2 and the 4 that produce it.](diagrams/03-outer-product.svg)
+![A column with the three gradients dL/dz, each 43.2, sits left of a 3 by 4 matrix and the row of inputs 1, 2, 3 and 4 sits above it, so each cell is one entry of the column times one input. Every row reads 43.2, 86.4, 129.6 and 172.8, and the cell 172.8 is outlined with the 43.2 and the 4 that produce it.](diagrams/03-outer-product.svg)
 
 *Row $k$ of the column meets column $j$ of the row, and their product is the gradient of $w_{kj}$.*
 

@@ -29,7 +29,7 @@ The first command writes `cal_housing_weights.npz`. The second prints the errors
 | `--weights` | train, evaluate, how_wrong | the file to write or to read, ending in `.npz` |
 | `--data-dir` | all | another folder with the data |
 | `--min-r2 0.77` | evaluate | exit code 1 if R² is lower, for use in a script |
-| `--predictions FILE.npz` | evaluate | also write the predicted and the published values |
+| `--predictions FILE.npz` | evaluate | also write the predicted and the published values. It never replaces a file of another kind |
 
 The layer sizes, the learning rate and the L2 strength are fixed in the code, so that a result of this project always means the same network.
 
@@ -40,7 +40,7 @@ uv run --no-dev python scripts/how_wrong.py
 uv run --no-dev python scripts/new_places.py
 ```
 
-The first script reads the trained weights and prints the errors in price bands. The second trains ten networks itself, which takes a few minutes. It tests them once on neighbourhoods chosen at random, and once on whole squares of the map, and compares them with three simple rules. With `--side 0.1` the squares are smaller, and with `--shift 0.5 0.5` their borders lie half a degree further north and east. The result depends on such choices, so try more than one.
+The first script reads the trained weights and prints the errors in price bands. The second trains ten networks itself, which takes a few minutes. It tests them once on neighbourhoods chosen at random, and once on whole squares of the map, and compares them with five simpler rivals. The ten nearest in place and income are better than the network in the first test. In the second, a line that also gets squares and products of the inputs is about as good as the network. With `--side 0.1` the squares are smaller, and with `--shift 0.5 0.5` their borders lie half a degree further north and east. The result depends on such choices, so try more than one.
 
 ## Is my result the documented one?
 
@@ -59,6 +59,7 @@ rounded sha256 8f70c3889adacc9ac64557907111ad41b332ef958bcd04baf23e429f72cb507b
 
 - It does not value a house, then or now. It knows neighbourhoods, in dollars of 1990.
 - Its error is larger in places that are not in the data, and it does not warn you.
+- A training that is killed can leave a file like `NAME.npz.1234.part` behind. It holds untrained weights: delete it.
 - A run cannot be continued. The file holds the weights and the scaling, and not the state of the optimiser.
 
 ## Tests

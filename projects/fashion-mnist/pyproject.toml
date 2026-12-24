@@ -1,6 +1,6 @@
 [project]
 name = "fashion-mnist"
-version = "1.1.0"
+version = "1.1.1"
 description = "The series' two-hidden-layer dense network in NumPy alone, unchanged, trained on Fashion-MNIST and scored class by class."
 readme = "README.md"
 requires-python = ">=3.13"

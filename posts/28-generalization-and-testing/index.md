@@ -16,7 +16,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **One test set is a noisy reading.** With 300 points, an accuracy scatters by about 2.2 points.
 - **Loss and accuracy can disagree.** The test loss turns upward after 400 to 2,800 epochs. Yet on all five seeds, the test accuracy is higher at the end than at that turning point.
 - **A small gap is not the goal.** With 8 neurons in place of 64, the gap shrinks, and 28 to 42 points of test accuracy are lost.
-- **More neurons helped here.** With 128, the test accuracy is higher on all five seeds.
+- **More neurons helped here.** With 128, the test accuracy is higher on all five seeds, and clearly so on two.
 
 **Have ten minutes?** Read [Section 3](#3-running-the-test-pass) for the test pass, and [Section 4](#4-reading-the-gap) for what the gap says.
 
@@ -48,11 +48,9 @@ How well a trained model does on such data is its **generalisation**. We measure
 
 ## 2. Where the framing comes from
 
-We borrow three ideas from statistics, and derive none of them.
+We borrow two ideas from statistics, and derive neither of them.
 
 **Two kinds of risk.** In the vocabulary of Vapnik (1998), the average loss over the training set is the **empirical risk**. The expected loss over everything that the source of the data could produce is the **risk**. Training lowers the first, and we care about the second. A test set can estimate it, as long as its points played no part in training.
-
-**Bias and variance.** For a squared-error loss, the expected test error splits into three parts. One is noise that no model can remove. The **bias** says how wrong the model is on average over many training sets (this is not the bias of a neuron). The **variance** says how much its predictions change when the training set is drawn again. In overfitting, variance dominates. Geman, Bienenstock and Doursat (1992) brought this split to neural networks.
 
 **Three sets.** Hastie, Tibshirani and Friedman (2009, chapter 7) fit on a training set, choose between models on a validation set, and take the final number from a test set. We use the first and the last, and [post 29](nn-029) adds the one in the middle.
 
@@ -328,7 +326,7 @@ For the first lever, we train the same five seeds with other widths. With 8, the
 <details>
 <summary>Check your prediction</summary>
 
-**A.** It rises by 0.33 to 19.33 points. The smallest two gains, 0.33 and 1.00, are within the noise of a test set, and the largest takes seed 2 from 67.33 to 86.67 percent. More capacity gives more room to overfit, so B is the textbook guess. But on seeds 1 to 3, the 64 neurons did not even fit their training points well. With 128, 94.33 to 98.00 percent of those are right. The gap is wider on three seeds and narrower on two.
+**A.** It rises by 0.33 to 19.33 points. Three of the gains, 0.33, 1.00 and 4.33, could be noise of the test sets, and the largest takes seed 2 from 67.33 to 86.67 percent. More capacity gives more room to overfit, so B is the textbook guess. But on seeds 1 to 3, the 64 neurons did not even fit their training points well. With 128, 94.33 to 98.00 percent of those are right. The gap is wider on three seeds and narrower on two.
 
 ![Three dot plots for 8, 64 and 128 hidden neurons, 51, 387 and 771 parameters, one row per seed from 0 to 4, each with the training accuracy as a green circle and the test accuracy as a hollow blue diamond. 8 neurons: test 38.00 to 46.67 percent, gap 0.33 to 7.00 points. 64 neurons: test 67.33 to 82.67 percent, gap 10.67 to 14.00 points. 128 neurons: test 80.67 to 86.67 percent, gap 7.67 to 16.67 points.](diagrams/05-three-widths.svg)
 

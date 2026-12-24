@@ -1,7 +1,6 @@
 """The script that compares how sure the network is with how often it is right."""
 
 import numpy as np
-import pytest
 
 import how_sure
 from fashion_mnist.model import Network
@@ -56,7 +55,6 @@ def test_the_script_prints_three_tables(tmp_path, as_fashion_mnist, capsys):
     assert out.isascii()
 
 
-@pytest.mark.filterwarnings("ignore::RuntimeWarning")
 def test_the_script_refuses_weights_that_overflow(tmp_path, as_fashion_mnist, capsys):
     network = Network()
     for layer in network.dense_layers:

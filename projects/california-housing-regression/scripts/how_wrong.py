@@ -20,7 +20,13 @@ from california_housing_regression.data import (
     Scaler,
     load_california_housing,
 )
-from california_housing_regression.evaluate import Metrics, regression_metrics, to_dollars
+from california_housing_regression.evaluate import (
+    Metrics,
+    regression_metrics,
+    to_dollars,
+    too_large,
+)
+from california_housing_regression.files import make_printing_safe
 from california_housing_regression.model import Network, WeightsError
 from california_housing_regression.train import DEFAULT_SEED, DEFAULT_WEIGHTS, MAX_SEED
 
@@ -72,6 +78,7 @@ def _seed(text: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_printing_safe()
     parser = argparse.ArgumentParser(description="Show for which homes the network is wrong.")
     parser.add_argument("--data-dir", default=DEFAULT_DATA_DIR, help="default: %(default)s")
     parser.add_argument("--weights", default=DEFAULT_WEIGHTS, help="default: %(default)s")
@@ -90,13 +97,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {args.weights} was trained with another seed; use --seed", file=sys.stderr)
         return 1
     published = housing.value_test
-    predicted = predictions(network, housing.X_test, housing.scaler)
-    if not np.isfinite(predicted).all():
+    if too_large(network, housing.X_test, housing.scaler):
         print(
             f"error: the weights in {args.weights} are too large to compute with", file=sys.stderr
         )
         return 1
 
+    predicted = predictions(network, housing.X_test, housing.scaler)
     for dollars in CLOSE:
         share = 100 * share_within(published, predicted, dollars)
         print(f"at most {dollars:>7,} dollars away: {share:4.1f}% of {len(published):,}")

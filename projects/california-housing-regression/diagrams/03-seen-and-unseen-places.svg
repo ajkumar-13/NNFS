@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-03-seen-and-unseen-places-title" aria-describedby="nn-03-seen-and-unseen-places-desc">
 <title id="nn-03-seen-and-unseen-places-title">Who still knows the way?</title>
-<desc id="nn-03-seen-and-unseen-places-desc">Pairs of bars: the RMSE in dollars when neighbourhoods are dealt one by one, and when whole squares are held back. Always the mean: 115,397 and 117,518; Straight line: 72,699 and 75,300; Five nearest: 51,701 and 101,609; Network: 50,905 and 64,287.</desc>
+<desc id="nn-03-seen-and-unseen-places-desc">Pairs of bars: the RMSE in dollars when neighbourhoods are dealt one by one, and when whole squares are held back. Always the mean: 115,397 and 117,518; Straight line: 72,699 and 75,300; Line with products: 61,048 and 65,532; Five nearest: 51,701 and 101,609; Ten, place and income: 46,880 and 75,863; Network: 50,905 and 64,287.</desc>
 <style>
   :root {
     --nn-bg: #FAFAF7;
@@ -140,51 +140,65 @@
 <text x="40" y="48" class="t-title">Who still knows the way?</text>
 <text x="40" y="76" class="t-subtitle">The error (RMSE) in dollars. Shorter is better.</text>
 <g data-grid="skip">
-<path d="M200,136V464" class="gridline"/>
-<text x="200" y="484" text-anchor="middle" class="t-tick">0</text>
-<path d="M300,136V464" class="gridline"/>
-<text x="300" y="484" text-anchor="middle" class="t-tick">20,000</text>
-<path d="M400,136V464" class="gridline"/>
-<text x="400" y="484" text-anchor="middle" class="t-tick">40,000</text>
-<path d="M500,136V464" class="gridline"/>
-<text x="500" y="484" text-anchor="middle" class="t-tick">60,000</text>
-<path d="M600,136V464" class="gridline"/>
-<text x="600" y="484" text-anchor="middle" class="t-tick">80,000</text>
-<path d="M700,136V464" class="gridline"/>
-<text x="700" y="484" text-anchor="middle" class="t-tick">100,000</text>
-<path d="M800,136V464" class="gridline"/>
-<text x="800" y="484" text-anchor="middle" class="t-tick">120,000</text>
+<path d="M220,136V476" class="gridline"/>
+<text x="220" y="496" text-anchor="middle" class="t-tick">0</text>
+<path d="M316.667,136V476" class="gridline"/>
+<text x="316.67" y="496" text-anchor="middle" class="t-tick">20,000</text>
+<path d="M413.333,136V476" class="gridline"/>
+<text x="413.33" y="496" text-anchor="middle" class="t-tick">40,000</text>
+<path d="M510,136V476" class="gridline"/>
+<text x="510" y="496" text-anchor="middle" class="t-tick">60,000</text>
+<path d="M606.667,136V476" class="gridline"/>
+<text x="606.67" y="496" text-anchor="middle" class="t-tick">80,000</text>
+<path d="M703.333,136V476" class="gridline"/>
+<text x="703.33" y="496" text-anchor="middle" class="t-tick">100,000</text>
+<path d="M800,136V476" class="gridline"/>
+<text x="800" y="496" text-anchor="middle" class="t-tick">120,000</text>
 </g>
-<text x="188" y="180" text-anchor="end" class="t-label">Always the mean</text>
+<text x="208" y="172" text-anchor="end" class="t-label">Always the mean</text>
 <g data-grid="skip">
-<rect x="200" y="148" width="576.99" height="24" class="f-blue" data-fit="skip"/>
-<text x="784.99" y="165" class="t-value">115,397</text>
-<rect x="200" y="176" width="587.59" height="24" class="f-orange" data-fit="skip"/>
-<text x="795.59" y="193" class="t-value">117,518</text>
+<rect x="220" y="144" width="557.75" height="20" class="f-blue" data-fit="skip"/>
+<text x="785.75" y="159" class="t-value">115,397</text>
+<rect x="220" y="168" width="568" height="20" class="f-orange" data-fit="skip"/>
+<text x="796" y="183" class="t-value">117,518</text>
 </g>
-<text x="188" y="260" text-anchor="end" class="t-label">Straight line</text>
+<text x="208" y="228" text-anchor="end" class="t-label">Straight line</text>
 <g data-grid="skip">
-<rect x="200" y="228" width="363.5" height="24" class="f-blue" data-fit="skip"/>
-<text x="571.5" y="245" class="t-value">72,699</text>
-<rect x="200" y="256" width="376.5" height="24" class="f-orange" data-fit="skip"/>
-<text x="584.5" y="273" class="t-value">75,300</text>
+<rect x="220" y="200" width="351.38" height="20" class="f-blue" data-fit="skip"/>
+<text x="579.38" y="215" class="t-value">72,699</text>
+<rect x="220" y="224" width="363.95" height="20" class="f-orange" data-fit="skip"/>
+<text x="591.95" y="239" class="t-value">75,300</text>
 </g>
-<text x="188" y="340" text-anchor="end" class="t-label">Five nearest</text>
+<text x="208" y="284" text-anchor="end" class="t-label">Line with products</text>
 <g data-grid="skip">
-<rect x="200" y="308" width="258.5" height="24" class="f-blue" data-fit="skip"/>
-<text x="466.5" y="325" class="t-value">51,701</text>
-<rect x="200" y="336" width="508.05" height="24" class="f-orange" data-fit="skip"/>
-<text x="716.05" y="353" class="t-value">101,609</text>
+<rect x="220" y="256" width="295.07" height="20" class="f-blue" data-fit="skip"/>
+<text x="523.07" y="271" class="t-value">61,048</text>
+<rect x="220" y="280" width="316.74" height="20" class="f-orange" data-fit="skip"/>
+<text x="544.74" y="295" class="t-value">65,532</text>
 </g>
-<text x="188" y="420" text-anchor="end" class="t-label">Network</text>
+<text x="208" y="340" text-anchor="end" class="t-label">Five nearest</text>
 <g data-grid="skip">
-<rect x="200" y="388" width="254.52" height="24" class="f-blue" data-fit="skip"/>
-<text x="462.52" y="405" class="t-value">50,905</text>
-<rect x="200" y="416" width="321.43" height="24" class="f-orange" data-fit="skip"/>
-<text x="529.43" y="433" class="t-value">64,287</text>
+<rect x="220" y="312" width="249.89" height="20" class="f-blue" data-fit="skip"/>
+<text x="477.89" y="327" class="t-value">51,701</text>
+<rect x="220" y="336" width="491.11" height="20" class="f-orange" data-fit="skip"/>
+<text x="719.11" y="351" class="t-value">101,609</text>
 </g>
-<rect x="200" y="100" width="16" height="16" class="f-blue s-blue w1"/>
-<text x="232" y="112" class="t-label">among known neighbours</text>
-<rect x="432" y="100" width="16" height="16" class="f-orange s-orange w1"/>
-<text x="464" y="112" class="t-label">in unknown places</text>
+<text x="208" y="396" text-anchor="end" class="t-label">Ten, place and income</text>
+<g data-grid="skip">
+<rect x="220" y="368" width="226.59" height="20" class="f-blue" data-fit="skip"/>
+<text x="454.59" y="383" class="t-value">46,880</text>
+<rect x="220" y="392" width="366.67" height="20" class="f-orange" data-fit="skip"/>
+<text x="594.67" y="407" class="t-value">75,863</text>
+</g>
+<text x="208" y="452" text-anchor="end" class="t-label">Network</text>
+<g data-grid="skip">
+<rect x="220" y="424" width="246.04" height="20" class="f-blue" data-fit="skip"/>
+<text x="474.04" y="439" class="t-value">50,905</text>
+<rect x="220" y="448" width="310.72" height="20" class="f-orange" data-fit="skip"/>
+<text x="538.72" y="463" class="t-value">64,287</text>
+</g>
+<rect x="220" y="100" width="16" height="16" class="f-blue s-blue w1"/>
+<text x="252" y="112" class="t-label">among known neighbours</text>
+<rect x="452" y="100" width="16" height="16" class="f-orange s-orange w1"/>
+<text x="484" y="112" class="t-label">in unknown places</text>
 </svg>

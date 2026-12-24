@@ -86,6 +86,21 @@ npm run build:01          # one post's companions, into posts/01-.../diagrams/ex
 npm run build:poster      # the poster, into poster/
 ```
 
+## The mystery cases (for the axonn.in team)
+
+A mystery case is a page of its own at the end of a part, in `cases/<slug>/`, with an `index.md`, a `frontmatter.yaml` and one figure. Its questions stand in the text. A case has no quiz and no script to run.
+
+| Part | Folder | Id |
+|---|---|---|
+| I | `cases/the-seventh-swan/` | `nn-c01` |
+| III | `cases/the-bitter-soup/` | `nn-c03` |
+| V | `cases/the-missing-goldfish/` | `nn-c05` |
+| VI | `cases/the-deckchairs-in-the-apple-tree/` | `nn-c06` |
+| VII | `cases/the-gooseberry-jam/` | `nn-c07` |
+| VIII | `cases/the-fondue-in-the-snowdrift/` | `nn-c08` |
+
+How to import and show a case, and how it fits into the series map, is described in Section 10 of the AI Security series' `SETUP.md`. The same rules hold here: skip a case whose `status` is `draft`, and link it by its id.
+
 ## Projects
 
 Each project is a separate package with its own locked environment, managed with [uv](https://docs.astral.sh/uv/), which fetches Python 3.13 if it is missing. Run each block from the series root. A project's download script fetches its dataset into a cache directory inside the project and checks it against its SHA-256; checkpoints and predictions are written into the project directory and are git-ignored.
@@ -107,7 +122,7 @@ With `scripts/moved_digits.py` the trained network is scored on moved test digit
 - the page shows three figures and nine questions that open, and has no quiz;
 - its place in the list of projects is after post 32, and `[text](nn-p01)` in posts 04, 27, 28, 30, 31, 32 and 35 and in *Convolutional Neural Networks from Scratch* opens it;
 - the five code files open from the page, without a Run button;
-- the downloaded file is `mnist-from-scratch-1.1.0.zip`, with the size and the SHA-256 that stand in the page's `frontmatter.yaml`;
+- the downloaded file is `mnist-from-scratch-1.1.1.zip`, with the size and the SHA-256 that stand in the page's `frontmatter.yaml`;
 - no address on the website returns the project's `README.md` or anything from its `docs/`.
 
 After a change to the project, build the download again from the series root: `python ../series-standard/tools/readerzip.py projects/mnist-from-scratch`. A released version is never rebuilt under the same number.
@@ -123,7 +138,7 @@ uv run python -m binary_classifier.train
 uv run python -m binary_classifier.evaluate
 ```
 
-With `scripts/how_good.py` the network is compared with a straight line and with the best possible rule, and `scripts/draw_boundary.py` draws its decision. The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and seven questions; its place is after post 34; `[text](nn-p02)` in posts 27, 33, 34 and 35 opens it; there are six code files; the downloaded file is `binary-classifier-1.1.0.zip`.
+With `scripts/how_good.py` the network is compared with a straight line and with the best possible rule, and `scripts/draw_boundary.py` draws its decision. The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and seven questions; its place is after post 34; `[text](nn-p02)` in posts 27, 33, 34 and 35 opens it; there are six code files; the downloaded file is `binary-classifier-1.1.1.zip`.
 
 ### Fashion-MNIST (`nn-p03`)
 
@@ -135,7 +150,7 @@ uv run python -m fashion_mnist.train
 uv run python -m fashion_mnist.evaluate
 ```
 
-With `scripts/how_sure.py` the network's confidence is compared with the truth. The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and eight questions; its place is after post 33; `[text](nn-p03)` in posts 27, 28, 30, 31 and 35 and in *Convolutional Neural Networks from Scratch* opens it; there are six code files; the downloaded file is `fashion-mnist-1.1.0.zip`.
+With `scripts/how_sure.py` the network's confidence is compared with the truth. The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and eight questions; its place is after post 33; `[text](nn-p03)` in posts 27, 28, 30, 31 and 35 and in *Convolutional Neural Networks from Scratch* opens it; there are six code files; the downloaded file is `fashion-mnist-1.1.1.zip`.
 
 ### California housing regression (`nn-p04`)
 
@@ -147,7 +162,7 @@ uv run python -m california_housing_regression.train
 uv run python -m california_housing_regression.evaluate
 ```
 
-With `scripts/how_wrong.py` the errors are printed by price, and with `scripts/new_places.py` the network is tested on whole squares of the map (about five minutes). The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and seven questions; its place is after post 32; `[text](nn-p04)` in posts 08, 12, 27, 30, 34 and 35 opens it; there are six code files; the downloaded file is `california-housing-regression-1.1.0.zip`.
+With `scripts/how_wrong.py` the errors are printed by price, and with `scripts/new_places.py` the network is tested on whole squares of the map (about five minutes). The project has a page and a download since version 1.1.0. For the axonn.in team, the checks after the import are those of `nn-p01`, with these differences: three figures and seven questions; its place is after post 32; `[text](nn-p04)` in posts 08, 12, 27, 30, 34 and 35 opens it; there are six code files; the downloaded file is `california-housing-regression-1.1.1.zip`.
 
 ### Project checks
 

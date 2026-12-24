@@ -3,7 +3,7 @@ slug: 11-the-chain-rule
 title: "11 - The chain rule"
 summary: "The chain rule turns the derivative of a composition into a product of local derivatives, one per function. The post works it on polynomials and a two-layer network and checks each result with finite differences."
 date: 2026-05-28
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part IV - Calculus for backpropagation"
 level: beginner

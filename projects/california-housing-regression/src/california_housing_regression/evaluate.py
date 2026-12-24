@@ -20,8 +20,8 @@ from __future__ import annotations
 
 import argparse
 import math
-import os
 import sys
+import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -38,8 +38,11 @@ from california_housing_regression.data import (
     destandardise_y,
     load_california_housing,
 )
+from california_housing_regression.files import make_printing_safe, replacing, target_problem
 from california_housing_regression.model import Network, WeightsError
 from california_housing_regression.train import DEFAULT_SEED, DEFAULT_WEIGHTS, MAX_SEED
+
+PREDICTION_KEYS = ("train_pred", "train_true", "test_pred", "test_true")
 
 
 @dataclass(frozen=True)
@@ -228,9 +231,7 @@ def format_report(report: Report) -> str:
 
 def save_predictions(path: str | Path, report: Report, housing: Housing) -> None:
     """Write predicted and published values of both folds, in dollars, to an ``.npz`` file."""
-    path = Path(path)
-    partial = path.with_name(path.name + ".part")
-    with open(partial, "wb") as handle:
+    with replacing(path) as handle:
         np.savez(
             handle,
             train_pred=report.train_pred,
@@ -238,7 +239,25 @@ def save_predictions(path: str | Path, report: Report, housing: Housing) -> None
             test_pred=report.test_pred,
             test_true=housing.value_test,
         )
-    os.replace(partial, path)
+
+
+def is_predictions_file(path: Path) -> bool:
+    """True when the file at ``path`` holds the four arrays that :func:`save_predictions` writes."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            return sorted(archive.namelist()) == sorted(f"{key}.npy" for key in PREDICTION_KEYS)
+    # A damaged directory of an archive raises more than BadZipFile. It is no predictions file.
+    except Exception:
+        return False
+
+
+def too_large(network: Network, X: np.ndarray, scaler: Scaler) -> bool:
+    """True when a layer overflows on ``X``, or the squares of the dollars cannot be summed."""
+    if network.overflows(X):
+        return True
+    with np.errstate(over="ignore", invalid="ignore"):
+        dollars = to_dollars(network.dense3.output, scaler)
+        return not np.isfinite(np.sum(np.square(dollars)))
 
 
 def predictions_path_problem(path: Path) -> str | None:
@@ -250,9 +269,10 @@ def predictions_path_problem(path: Path) -> str | None:
             f"the directory {path.parent} does not exist, so the predictions cannot be written "
             "there"
         )
-    if path.is_dir():
-        return f"{path} is a directory, not a file"
-    return None
+    problem = target_problem(path)
+    if problem is None and path.exists() and not is_predictions_file(path):
+        return f"{path} exists and is not a predictions file; choose another name, or delete it"
+    return problem
 
 
 def evaluate(
@@ -264,11 +284,11 @@ def evaluate(
 ) -> Report:
     """Load the weights and the data, check that they belong together, score, print, return."""
     if predictions_path is not None:
+        if Path(predictions_path).resolve() == Path(weights_path).resolve():
+            raise ValueError("the predictions file and the weights file must be different files")
         problem = predictions_path_problem(Path(predictions_path))
         if problem:
             raise ValueError(problem)
-        if Path(predictions_path).resolve() == Path(weights_path).resolve():
-            raise ValueError("the predictions file and the weights file must be different files")
 
     network = Network()
     log(f"restoring weights from {weights_path}")
@@ -285,6 +305,8 @@ def evaluate(
             f"--weights {weights_path}"
         )
 
+    if any(too_large(network, X, housing.scaler) for X in (housing.X_train, housing.X_test)):
+        raise WeightsError(f"the weights in {weights_path} are too large to compute with")
     report = score(network, housing)
     log(format_report(report))
     if predictions_path is not None:
@@ -312,14 +334,6 @@ def _seed(text: str) -> int:
     if not 0 <= value <= MAX_SEED:
         raise argparse.ArgumentTypeError(f"must be between 0 and {MAX_SEED}, got {value}")
     return value
-
-
-def _predictions_path(text: str) -> Path:
-    path = Path(text)
-    problem = predictions_path_problem(path)
-    if problem:
-        raise argparse.ArgumentTypeError(problem)
-    return path
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -351,7 +365,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--predictions",
-        type=_predictions_path,
+        type=Path,
         default=None,
         help="also write predicted and published values in dollars to this .npz file",
     )
@@ -359,10 +373,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_printing_safe()
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.predictions is not None and args.predictions.resolve() == Path(args.weights).resolve():
-        parser.error("--predictions and --weights must name different files")
+    if args.predictions is not None:
+        if args.predictions.resolve() == Path(args.weights).resolve():
+            parser.error("--predictions and --weights must name different files")
+        problem = predictions_path_problem(args.predictions)
+        if problem:
+            parser.error(f"argument --predictions: {problem}")
     try:
         report = evaluate(
             data_dir=args.data_dir,

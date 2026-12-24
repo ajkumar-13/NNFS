@@ -6,7 +6,7 @@ date: 2026-12-24
 updated: 2026-12-24
 status: complete
 level: intermediate
-reading_time: 16
+reading_time: 15
 tags: [neural-networks, project, binary-classification, two-moons, evaluation]
 hero: diagrams/01-two-moons.svg
 prerequisites: [nn-033, nn-034]
@@ -31,7 +31,7 @@ code_files:
 # The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py
 # builds it from download/files.yaml and writes the lines below.
 download:
-  version: "1.1.0"
-  file: download/binary-classifier-1.1.0.zip
-  bytes: 65299
-  sha256: "b3ef2aa48853b9b654e1aa8bebb9c6b9a9a65097a32e508b5a687c2dd602e8c3"
+  version: "1.1.1"
+  file: download/binary-classifier-1.1.1.zip
+  bytes: 72665
+  sha256: "4af0efa00d8d02f9f17ac83fc010796da2fca3fdee41765081596701d7659bc1"

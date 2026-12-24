@@ -3,7 +3,7 @@ slug: 28-generalization-and-testing
 title: "28 - Generalisation and testing"
 summary: "The Adam-trained spiral network meets 300 new points. On five seeds, its accuracy there is 10.7 to 14.0 points lower. We run the test pass, read the gap beside the loss curves, and try two of four levers against overfitting."
 date: 2026-05-23
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VII - Generalisation and regularisation"
 level: intermediate

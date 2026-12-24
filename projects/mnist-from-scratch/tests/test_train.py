@@ -1,5 +1,10 @@
 """The training loop: it overfits a tiny problem, repeats a recorded run, rejects bad input."""
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -7,7 +12,7 @@ from helpers import write_dataset
 from mnist_from_scratch import data
 from mnist_from_scratch import train as train_module
 from mnist_from_scratch.data import DataError
-from mnist_from_scratch.model import WEIGHT_KEYS, Network
+from mnist_from_scratch.model import WEIGHT_KEYS, Network, WeightsError
 from mnist_from_scratch.nn import Optimizer_Adam
 from mnist_from_scratch.train import fit, main, train, weights_path_problem
 
@@ -177,6 +182,58 @@ def test_train_rejects_images_of_another_size(tmp_path, monkeypatch):
     assert not (tmp_path / "weights.npz").exists()
 
 
+def test_train_opens_the_file_before_the_first_epoch(tmp_path, as_mnist, monkeypatch):
+    def refuse(path):
+        raise WeightsError(f"cannot write to the folder {path.parent}")
+
+    monkeypatch.setattr(train_module, "replacing", refuse)
+    lines = []
+    with pytest.raises(WeightsError, match="cannot write"):
+        train(as_mnist, tmp_path / "weights.npz", epochs=1, log=lines.append)
+    assert not any(line.startswith("epoch ") for line in lines)
+
+
+def test_train_takes_the_space_for_the_weights_before_the_first_epoch(
+    tmp_path, as_mnist, monkeypatch
+):
+    sizes = []
+
+    def measure(*_):
+        (partial,) = tmp_path.glob("*.part")
+        sizes.append(partial.stat().st_size)
+        return []
+
+    monkeypatch.setattr(train_module, "fit", measure)
+    train(as_mnist, tmp_path / "weights.npz", epochs=1, log=lambda _: None)
+    assert sizes == [(tmp_path / "weights.npz").stat().st_size]
+
+
+def test_a_full_disk_is_reported_before_the_first_epoch(tmp_path, as_mnist, monkeypatch, capsys):
+    def full(*_, **__):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(np, "savez", full)
+    path = tmp_path / "weights.npz"
+    assert main(["--data-dir", str(as_mnist), "--weights", str(path), "--epochs", "1"]) == 1
+    captured = capsys.readouterr()
+    assert "No space left on device" in captured.err
+    assert "epoch   1" not in captured.out
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_weights_path_problem_sees_a_write_protected_file(tmp_path, monkeypatch):
+    path = tmp_path / "weights.npz"
+    path.write_bytes(b"precious")
+    monkeypatch.setattr(os, "access", lambda *_: False)
+    assert "is write-protected" in weights_path_problem(path)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows reserves these names")
+@pytest.mark.parametrize("name", ["con.npz", "NUL.npz", "a?b.npz"])
+def test_weights_path_problem_knows_the_names_that_windows_keeps(tmp_path, name):
+    assert "does not allow" in weights_path_problem(tmp_path / name)
+
+
 def test_weights_path_problem(tmp_path):
     (tmp_path / "folder.npz").mkdir()
     assert weights_path_problem(tmp_path / "weights.npz") is None
@@ -249,3 +306,35 @@ def test_main_reports_exhausted_memory_with_status_one(tmp_path, monkeypatch, ca
     monkeypatch.setattr(train_module, "train", exhausted)
     assert main(["--weights", str(tmp_path / "weights.npz")]) == 1
     assert "not enough free memory" in capsys.readouterr().err
+
+
+def test_a_redirected_output_takes_a_file_name_in_any_script():
+    # Windows gives redirected output the encoding cp1252, which has no Cyrillic letters.
+    name = "\u043c\u043e\u0434\u0435\u043b\u044c.npz"
+    code = f"import mnist_from_scratch as p; p.make_output_safe(); print({name!a})"
+    environment = os.environ | {
+        "PYTHONIOENCODING": "cp1252",
+        "PYTHONPATH": str(Path(train_module.__file__).parents[1]),
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, env=environment, check=False
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == name.encode("ascii", "backslashreplace")
+
+
+def test_main_makes_the_output_safe(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(train_module, "make_output_safe", lambda: calls.append("safe"))
+    monkeypatch.setattr(train_module, "train", lambda **_: calls.append("train"))
+    assert main(["--weights", str(tmp_path / "weights.npz")]) == 0
+    assert calls == ["safe", "train"]
+
+
+def test_main_reports_weights_that_cannot_be_written(monkeypatch, tmp_path, capsys):
+    def refuse(**_):
+        raise WeightsError("cannot write to the folder x: Permission denied")
+
+    monkeypatch.setattr(train_module, "train", refuse)
+    assert main(["--weights", str(tmp_path / "weights.npz")]) == 1
+    assert capsys.readouterr().err == "error: cannot write to the folder x: Permission denied\n"

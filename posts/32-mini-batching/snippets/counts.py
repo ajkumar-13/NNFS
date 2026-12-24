@@ -47,7 +47,7 @@ print("updates until the rate has halved, 1 / decay:")
 for decay in (1e-2, 1e-3, 1e-4, 1e-5):
     print(f"  decay {decay:g}: {round(1 / decay):,} updates")
 
-print("nn-p01, learning_rate 0.001, 20 epochs of 469 updates")
+print("the MNIST project, learning_rate 0.001, 20 epochs of 469 updates")
 print("  decay  rate in the last update")
 for decay in (1e-4, 1e-3):
     print(f"  {decay:g}  {decayed(0.001, decay, 20 * 469 - 1):.6f}")

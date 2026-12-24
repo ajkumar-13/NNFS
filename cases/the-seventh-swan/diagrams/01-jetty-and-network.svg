@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-01-jetty-and-network-title" aria-describedby="nn-01-jetty-and-network-desc">
+<title id="nn-01-jetty-and-network-title">From the scale to the jacket</title>
+<desc id="nn-01-jetty-and-network-desc">On the left the seventh swan, a pedal boat with a golden crown, floats on the lake, above a shelf with life jackets in sizes 1 to 9. On the right, four steps lead to a life jacket: the scale and the height rod give two readings for each person, the program takes the whole group at once, a network of two layers with two neurons and one neuron follows, and a slip names one size for each person.</desc>
+<style>
+  :root {
+    --nn-bg: #FAFAF7;
+    --nn-surface: #FFFFFF;
+    --nn-ink: #1A1A1A;
+    --nn-ink-muted: #5C5C5C;
+    --nn-ink-subtle: #9A9A9A;
+    --nn-border: #D9D9D4;
+    --nn-primary: #5B7FBF;
+    --nn-accent: #D98E5F;
+    --nn-success: #5C9E78;
+    --nn-warn: #B8895A;
+    --nn-alert: #C66B5E;
+    --nn-neutral-1: #EAEAE4;
+    --nn-neutral-2: #CFCFC8;
+    --nn-neutral-3: #8E8E88;
+    --nn-on-fill: #FFFDF9;
+    --nn-on-accent: #1A1A1A;
+    --nn-grid: rgba(26, 26, 26, 0.06);
+    --nn-contour: rgba(91, 127, 191, 0.10);
+    --nn-contour-line: rgba(91, 127, 191, 0.35);
+    --nn-rule: #8E8E88;
+    --nn-arrow: #6E6E68;
+    --nn-neutral-soft: #F2F2EE;
+    --nn-blue: #0072B2;
+    --nn-blue-ink: #005A8C;
+    --nn-blue-soft: #E3F0F8;
+    --nn-blue-line: #9CC6E0;
+    --nn-orange: #C98500;
+    --nn-orange-ink: #8A5B00;
+    --nn-orange-soft: #FBF0D9;
+    --nn-orange-line: #E5C27A;
+    --nn-green: #008F68;
+    --nn-green-ink: #006B4E;
+    --nn-green-soft: #DFF3EC;
+    --nn-green-line: #8FCDB8;
+    --nn-red: #A8322A;
+    --nn-red-ink: #8F2A23;
+    --nn-red-soft: #F8E3E1;
+    --nn-red-line: #DDA49F;
+    --nn-purple: #A14D8C;
+    --nn-purple-ink: #833E72;
+    --nn-purple-soft: #F4E4EF;
+    --nn-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --nn-bg: #0E0F12;
+      --nn-surface: #16181C;
+      --nn-ink: #F2F2EE;
+      --nn-ink-muted: #B4B4AE;
+      --nn-ink-subtle: #6E6E68;
+      --nn-border: #2A2D33;
+      --nn-primary: #8BA8E0;
+      --nn-accent: #E8B088;
+      --nn-success: #7FBF9B;
+      --nn-warn: #D4B58A;
+      --nn-alert: #D88880;
+      --nn-neutral-1: #1F2229;
+      --nn-neutral-2: #2C3038;
+      --nn-neutral-3: #6E6E68;
+      --nn-on-fill: #14161A;
+      --nn-on-accent: #1A1A1A;
+      --nn-grid: rgba(241, 238, 232, 0.08);
+      --nn-contour: rgba(139, 168, 224, 0.10);
+      --nn-contour-line: rgba(139, 168, 224, 0.35);
+      --nn-rule: #6A6D74;
+      --nn-arrow: #9A9A94;
+      --nn-neutral-soft: #1C1E23;
+      --nn-blue: #5AA8E0;
+      --nn-blue-ink: #7DBBE8;
+      --nn-blue-soft: #14283A;
+      --nn-blue-line: #2E5878;
+      --nn-orange: #E8B040;
+      --nn-orange-ink: #F0C060;
+      --nn-orange-soft: #33260F;
+      --nn-orange-line: #6E5222;
+      --nn-green: #3CC497;
+      --nn-green-ink: #62D1AC;
+      --nn-green-soft: #10302A;
+      --nn-green-line: #2A6A55;
+      --nn-red: #E8796E;
+      --nn-red-ink: #F09A90;
+      --nn-red-soft: #3A1A18;
+      --nn-red-line: #7A3A34;
+      --nn-purple: #D58CC4;
+      --nn-purple-ink: #E2A6D3;
+      --nn-purple-soft: #331F2E;
+      --nn-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--nn-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--nn-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--nn-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--nn-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--nn-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--nn-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--nn-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--nn-surface); stroke: var(--nn-rule); stroke-width: 1; }
+  .card { fill: var(--nn-neutral-soft); stroke: var(--nn-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--nn-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--nn-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--nn-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--nn-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--nn-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--nn-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue-soft { fill: var(--nn-blue-soft); }
+  .f-green-soft { fill: var(--nn-green-soft); }
+  .f-ink { fill: var(--nn-ink); }
+  .f-orange-soft { fill: var(--nn-orange-soft); }
+  .f-purple-soft { fill: var(--nn-purple-soft); }
+  .s-blue-line { stroke: var(--nn-blue-line); }
+  .s-green-line { stroke: var(--nn-green-line); }
+  .s-orange { stroke: var(--nn-orange); }
+  .s-purple { stroke: var(--nn-purple); }
+  .s-purple-line { stroke: var(--nn-purple-line); }
+  .s-surface { stroke: var(--nn-surface); }
+</style>
+<defs>
+<marker id="nn-01-jetty-and-network-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
+<text x="40" y="48" class="t-title" data-w="339">From the scale to the jacket</text>
+<text x="40" y="76" class="t-subtitle" data-w="437">Two readings go in for each person, and one size comes out.</text>
+<path d="M115,187 L90,200 L118,203 Z" class="f-orange-soft s-orange w1"/>
+<path d="M114,192 L114.2,190.5 L114.8,188.8 L115.6,187.1 L116.7,185.3 L118.1,183.5 L119.5,181.8 L121.1,180.2 L122.8,178.9 L124.4,177.8 L126,177 L127.6,176.5 L129.5,176.2 L131.4,176 L133.4,176.1 L135.5,176.3 L137.6,176.7 L139.6,177.3 L141.5,178 L143.4,178.9 L145,180 L146.6,181.3 L148.1,182.8 L149.6,184.6 L151,186.6 L152.4,188.7 L153.6,190.9 L154.7,193.2 L155.7,195.5 L156.4,197.8 L157,200 L157.3,202.2 L157.3,204.6 L157,207 L156.6,209.4 L156.1,211.9 L155.6,214.4 L155,216.8 L154.5,219.3 L154.2,221.7 L154,224 L153.9,226.4 L153.8,228.8 L153.7,231.3 L153.6,233.8 L153.6,236.2 L153.7,238.6 L153.9,240.8 L154.4,242.8 L155,244.5 L156,246 L157.2,247.2 L158.6,248.2 L160.2,249.1 L161.9,249.8 L163.9,250.2 L166,250.6 L168.3,250.7 L170.7,250.6 L173.3,250.4 L176,250 L178.9,249.2 L182,248.1 L185.4,246.6 L188.9,244.8 L192.5,243 L196.3,241.2 L200.1,239.4 L204,237.9 L208,236.8 L212,236 L216.1,235.6 L220.4,235.6 L224.9,235.7 L229.5,236 L234.1,236.5 L238.7,237.1 L243.3,237.8 L247.7,238.5 L252,239.3 L256,240 L259.8,240.9 L263.4,242 L266.8,243.3 L270.1,244.7 L273.4,246.1 L276.6,247.4 L279.8,248.6 L283.1,249.4 L286.5,249.9 L290,250 L293.9,249.3 L298.2,247.9 L302.7,245.9 L307.4,243.6 L312,241.2 L316.4,239 L320.3,237.1 L323.7,235.9 L326.3,235.4 L328,236 L328.8,237.7 L328.9,240.4 L328.4,243.8 L327.3,247.8 L325.8,252.2 L323.8,256.9 L321.6,261.5 L319.2,266.1 L316.6,270.3 L314,274 L311.3,277.4 L308.3,280.9 L305.1,284.3 L301.6,287.6 L297.9,290.9 L293.9,294 L289.8,296.9 L285.4,299.5 L280.8,301.9 L276,304 L270.9,305.8 L265.3,307.2 L259.4,308.5 L253.2,309.5 L246.9,310.2 L240.5,310.9 L234.1,311.3 L227.8,311.6 L221.8,311.9 L216,312 L210.4,312.1 L204.7,312 L199.1,311.9 L193.6,311.7 L188.1,311.2 L182.8,310.7 L177.7,309.9 L172.9,308.8 L168.3,307.6 L164,306 L160,304.1 L156.2,301.8 L152.6,299.3 L149.2,296.5 L146,293.5 L143.1,290.4 L140.4,287.2 L138,284.1 L135.8,281 L134,278 L132.5,275.1 L131.3,272.1 L130.4,269 L129.9,266 L129.5,262.9 L129.3,259.8 L129.4,256.8 L129.5,253.8 L129.7,250.8 L130,248 L130.5,245.2 L131.3,242.4 L132.3,239.6 L133.6,236.8 L134.9,234.1 L136.2,231.5 L137.4,228.9 L138.5,226.5 L139.4,224.2 L140,222 L140.3,219.9 L140.5,217.9 L140.6,216 L140.5,214.2 L140.4,212.4 L140.1,210.8 L139.7,209.4 L139.2,208.1 L138.7,206.9 L138,206 L137.2,205.3 L136.2,205 L135.1,205 L133.9,205.1 L132.6,205.3 L131.3,205.5 L129.9,205.7 L128.6,205.7 L127.2,205.5 L126,205 L124.7,204.2 L123.2,203.2 L121.6,202 L120,200.8 L118.5,199.4 L117.1,197.9 L115.8,196.4 L114.9,194.9 L114.2,193.4 Z" class="f-purple-soft s-purple w15"/>
+<path d="M122,179 L117,154 L128,166 L135,149 L140,166 L153,157 L147,182 Z" class="f-orange-soft s-orange w1"/>
+<circle cx="128" cy="192" r="2.5" class="f-ink s-surface w1"/>
+<circle cx="228" cy="272" r="20" class="f-orange-soft s-orange w15"/>
+<g data-grid="skip">
+<text x="228" y="277" text-anchor="middle" class="t-label" data-w="9">7</text>
+</g>
+<rect x="40" y="300" width="344" height="44" class="f-blue-soft"/>
+<text x="56" y="328" class="t-note" data-w="28">lake</text>
+<text x="40" y="380" class="t-note" data-w="143">Life jackets in the hut</text>
+<rect x="40" y="392" width="32" height="32" class="cell"/>
+<rect x="72" y="392" width="32" height="32" class="cell"/>
+<rect x="104" y="392" width="32" height="32" class="cell"/>
+<rect x="136" y="392" width="32" height="32" class="cell"/>
+<rect x="168" y="392" width="32" height="32" class="cell"/>
+<rect x="200" y="392" width="32" height="32" class="cell"/>
+<rect x="232" y="392" width="32" height="32" class="cell"/>
+<rect x="264" y="392" width="32" height="32" class="cell"/>
+<rect x="296" y="392" width="32" height="32" class="cell"/>
+<rect x="40" y="392" width="288" height="32" class="frame" data-fit="skip"/>
+<g data-grid="skip">
+<text x="56" y="413" text-anchor="middle" class="t-cell14" data-w="9">1</text>
+<text x="88" y="413" text-anchor="middle" class="t-cell14" data-w="9">2</text>
+<text x="120" y="413" text-anchor="middle" class="t-cell14" data-w="9">3</text>
+<text x="152" y="413" text-anchor="middle" class="t-cell14" data-w="9">4</text>
+<text x="184" y="413" text-anchor="middle" class="t-cell14" data-w="9">5</text>
+<text x="216" y="413" text-anchor="middle" class="t-cell14" data-w="9">6</text>
+<text x="248" y="413" text-anchor="middle" class="t-cell14" data-w="9">7</text>
+<text x="280" y="413" text-anchor="middle" class="t-cell14" data-w="9">8</text>
+<text x="312" y="413" text-anchor="middle" class="t-cell14" data-w="9">9</text>
+</g>
+<rect x="440" y="120" width="216" height="104" rx="8" class="f-purple-soft s-purple-line w1"/>
+<text x="456" y="152" class="t-head" data-w="111">Scale and rod</text>
+<text x="456" y="184" class="t-note" data-w="95">kilograms and</text>
+<text x="456" y="208" class="t-note" data-w="79">centimetres</text>
+<rect x="712" y="120" width="216" height="104" rx="8" class="f-blue-soft s-blue-line w1"/>
+<text x="728" y="152" class="t-head" data-w="70">Program</text>
+<text x="728" y="184" class="t-note" data-w="135">new since Saturday,</text>
+<text x="728" y="208" class="t-note" data-w="136">takes a whole group</text>
+<rect x="712" y="336" width="216" height="104" rx="8" class="f-blue-soft s-blue-line w1"/>
+<text x="728" y="368" class="t-head" data-w="69">Network</text>
+<text x="728" y="400" class="t-note" data-w="137">first layer: 2 neurons</text>
+<text x="728" y="424" class="t-note" data-w="153">second layer: 1 neuron</text>
+<rect x="440" y="336" width="216" height="104" rx="8" class="f-green-soft s-green-line w1"/>
+<text x="456" y="368" class="t-head" data-w="32">Slip</text>
+<text x="456" y="400" class="t-note" data-w="100">one jacket size</text>
+<text x="456" y="424" class="t-note" data-w="105">for each person</text>
+<path d="M656,172 L709,172" class="flow" marker-end="url(#nn-01-jetty-and-network-arrow)"/>
+<path d="M820,224 L820,333" class="flow" marker-end="url(#nn-01-jetty-and-network-arrow)"/>
+<path d="M712,388 L659,388" class="flow" marker-end="url(#nn-01-jetty-and-network-arrow)"/>
+<path d="M440,408 L339,408" class="flow" marker-end="url(#nn-01-jetty-and-network-arrow)"/>
+<text x="40" y="504" class="t-note" data-w="290">The counter rounds the number on the slip.</text>
+</svg>

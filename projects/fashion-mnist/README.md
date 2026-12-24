@@ -37,7 +37,7 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 - Trains the network from a fixed seed, so that two runs on the same machine give the same weights bit for bit. Both commands print a SHA-256 fingerprint of the weights, which is how you can tell, and a second one of the rounded weights, which can be compared between machines.
 - Scores the saved weights on the standard test split and reports the accuracy of each class by name, the full confusion matrix and the most-confused pairs, not only the headline figure.
 - Turns the headline into a check: `uv run python -m fashion_mnist.evaluate --min-accuracy 0.86` exits with status 1 if the test accuracy is lower.
-- Compares how sure the network is with how often it is right: `uv run python scripts/how_sure.py`.
+- Compares how sure the network is with how often it is right: `uv run python scripts/how_sure.py`. `scripts/compare_networks.py` does the same for several networks and lists the mistakes that they share.
 - Refuses to start on a dataset that is not byte for byte the published one, and says which command fetches it.
 - Stores weights as plain arrays in an `.npz` file, so loading weights never runs code from the file.
 

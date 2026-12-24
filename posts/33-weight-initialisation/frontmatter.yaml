@@ -3,14 +3,14 @@ slug: 33-weight-initialisation
 title: "33 - Weight initialisation"
 summary: "Each dense layer scales its signal by a factor set by the weight variance. The post derives the Glorot and He scales from that factor, measures it on ten layers forward and backward, and adds an init argument to the dense layer."
 date: 2026-05-30
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VIII - Practical training and extensions"
 level: intermediate
 reading_time: 14
 tags: [neural-networks, from-scratch, training, initialisation, he-init, xavier-init, glorot]
 hero: diagrams/01-activation-spread-by-depth.svg
-prerequisites: [nn-004, nn-006]
+prerequisites: [nn-004, nn-006, nn-016]
 code: included
 outcomes:
   - id: o1

@@ -1,0 +1,15 @@
+id: nn-c03
+slug: the-bitter-soup
+title: "Case: the bitter soup"
+summary: "A bowl of pumpkin soup turns out bitter, because a sorting table took poisonous ornamental gourds for soup pumpkins. Its display has shown an excellent loss all week. You find out what went wrong, and which repair may go in."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part III - Loss and optimisation"
+after_post: nn-009
+level: beginner
+reading_time: 10
+tags: [mystery-case]
+hero: diagrams/01-sorting-table.svg
+prerequisites: [nn-008, nn-009]

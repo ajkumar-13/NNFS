@@ -3,7 +3,7 @@ slug: 08-loss-categorical-cross-entropy
 title: "08 - Loss: categorical cross-entropy"
 summary: "Categorical cross-entropy scores a prediction as the negative log of the probability given to the true class. The post covers the formula, both label formats, clipping, the two loss classes, the uniform-guess baseline, and accuracy."
 date: 2026-05-28
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part III - Loss and optimisation"
 level: beginner

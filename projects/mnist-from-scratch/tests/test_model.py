@@ -2,15 +2,21 @@
 
 import hashlib
 import io
+import os
 import pickle
+import shutil
+import subprocess
+import sys
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import pytest
 from numpy.lib import format as npy_format
 
 from helpers import generator_state, numerical_gradient
-from mnist_from_scratch.model import WEIGHT_KEYS, Network, WeightsError
+from mnist_from_scratch import model as model_module
+from mnist_from_scratch.model import WEIGHT_KEYS, Network, WeightsError, replacing
 
 
 def small_network(dropout_rate=0.0, l2=0.01):
@@ -298,6 +304,10 @@ def _header(text, version=(1, 0)):
         "{'descr': '<f8', 'fortran_order': False, 'shape': (True, 5)}",
         "{'descr': '<f8', 'fortran_order': False, 'shape': (6, 5)",
         "",
+        "{'descr': (), 'fortran_order': False, 'shape': (6, 5)}",
+        "{'descr': ('<f8',), 'fortran_order': False, 'shape': (6, 5)}",
+        "{'descr': ((), '<f8'), 'fortran_order': False, 'shape': (6, 5)}",
+        "{'descr': [((), '<f8')], 'fortran_order': False, 'shape': (6, 5)}",
     ],
 )
 def test_load_refuses_a_crafted_header_with_one_kind_of_error(tmp_path, text):
@@ -464,3 +474,183 @@ def test_a_failed_load_leaves_the_network_unchanged(tmp_path):
         network.load(path)
     for key in WEIGHT_KEYS:
         assert np.array_equal(network.weights()[key], before[key])
+
+
+def leftovers(directory):
+    return sorted(path.name for path in directory.iterdir() if path.suffix == ".part")
+
+
+def test_the_temporary_file_exists_before_the_work_and_carries_the_process_number(tmp_path):
+    path = tmp_path / "weights.npz"
+    with replacing(path) as out:
+        assert leftovers(tmp_path) == [f"weights.npz.{os.getpid()}.part"]
+        assert not path.exists()
+        out.write(b"whole")
+    assert path.read_bytes() == b"whole"
+    assert leftovers(tmp_path) == []
+
+
+def test_a_failure_during_the_work_leaves_the_old_file_and_no_temporary_one(tmp_path):
+    path = tmp_path / "weights.npz"
+    path.write_bytes(b"old")
+
+    def interrupted():
+        with replacing(path) as out:
+            out.write(b"half")
+            raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        interrupted()
+    assert path.read_bytes() == b"old"
+    assert leftovers(tmp_path) == []
+
+
+def test_a_folder_that_refuses_the_file_is_reported_before_the_work(tmp_path):
+    # A folder that does not exist fails as one without permission does: when the file is opened.
+    with (
+        pytest.raises(WeightsError, match="cannot write to the folder"),
+        replacing(tmp_path / "absent" / "weights.npz"),
+    ):
+        pytest.fail("the work must not start")
+
+
+def test_saving_waits_until_another_program_lets_go(tmp_path, monkeypatch):
+    path = tmp_path / "weights.npz"
+    refusals = iter([True, True, False])
+    real = os.replace
+
+    def busy(source, target):
+        if next(refusals):
+            raise PermissionError(13, "Access is denied")
+        real(source, target)
+
+    monkeypatch.setattr(os, "replace", busy)
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    network.save(path)
+    restored = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    restored.load(path)
+    assert restored.fingerprint() == network.fingerprint()
+    assert leftovers(tmp_path) == []
+
+
+def test_finished_weights_are_kept_and_named_when_their_place_stays_taken(tmp_path, monkeypatch):
+    def refuse(source, target):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(os, "replace", refuse)
+    monkeypatch.setattr(model_module, "REPLACE_SECONDS", 0.1)
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    with pytest.raises(WeightsError, match=r"cannot replace .*Access is denied") as info:
+        network.save(tmp_path / "weights.npz")
+    (name,) = leftovers(tmp_path)
+    assert name in str(info.value)
+    kept = tmp_path / "kept.npz"
+    shutil.move(tmp_path / name, kept)
+    restored = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    restored.load(kept)
+    assert restored.fingerprint() == network.fingerprint()
+
+
+SAVE_REPEATEDLY = """
+import sys
+import numpy as np
+from mnist_from_scratch.model import Network
+np.random.seed(int(sys.argv[2]))
+network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+for _ in range(40):
+    network.save(sys.argv[1])
+print(network.fingerprint())
+"""
+
+
+def test_two_programs_can_save_to_one_name_at_the_same_time(tmp_path):
+    path = tmp_path / "weights.npz"
+    environment = os.environ | {"PYTHONPATH": str(Path(model_module.__file__).parents[1])}
+    programs = [
+        subprocess.Popen(
+            [sys.executable, "-c", SAVE_REPEATEDLY, str(path), seed],
+            stdout=subprocess.PIPE,
+            env=environment,
+            text=True,
+        )
+        for seed in ("1", "2")
+    ]
+    fingerprints = [program.communicate(timeout=120)[0].strip() for program in programs]
+    assert [program.returncode for program in programs] == [0, 0]
+    restored = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    restored.load(path)
+    assert restored.fingerprint() in fingerprints
+    assert leftovers(tmp_path) == []
+
+
+def test_overflowed_tells_finite_weights_that_are_too_large_to_use():
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    X, y = np.ones((2, 6)), np.array([0, 1])
+    network.forward(X, y, training=False)
+    assert not network.overflowed()
+    network.dense1.weights = np.full_like(network.dense1.weights, 1e308)
+    with np.errstate(over="ignore", invalid="ignore"):
+        network.forward(X, y, training=False)
+    assert network.overflowed()
+
+
+def _huge_first_layer(network):
+    network.dense1.weights = np.full_like(network.dense1.weights, -1e308)
+
+
+def _huge_output_column(network):
+    network.dense1.weights = np.ones_like(network.dense1.weights)
+    network.dense2.weights = np.ones_like(network.dense2.weights)
+    network.dense3.weights[:, 1] = -1e308
+
+
+@pytest.mark.parametrize("spoil", [_huge_first_layer, _huge_output_column])
+def test_overflowed_sees_an_overflow_that_later_layers_hide(spoil):
+    # ReLU turns minus infinity into 0, and softmax does the same, so the probabilities look fine.
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    spoil(network)
+    with np.errstate(over="ignore", invalid="ignore"):
+        network.forward(np.ones((2, 6)), np.array([0, 2]), training=False)
+    assert np.all(np.isfinite(network.loss_activation.output))
+    assert network.overflowed()
+
+
+def test_writing_a_second_time_replaces_the_first_and_leaves_nothing_behind():
+    first, second = (Network(n_inputs=6, n_hidden=5, n_classes=3) for _ in range(2))
+    out, alone = io.BytesIO(), io.BytesIO()
+    first.write(out)
+    out.write(b"more than the second one needs")
+    second.write(out)
+    second.write(alone)
+    assert len(out.getvalue()) == len(alone.getvalue())
+    out.seek(0)
+    with np.load(out, allow_pickle=False) as archive:
+        for key, array in second.weights().items():
+            assert np.array_equal(archive[key], array)
+
+
+def test_an_interrupted_wait_names_the_finished_file(tmp_path, monkeypatch):
+    def refuse(source, target):
+        raise PermissionError(13, "Access is denied")
+
+    def interrupt(seconds):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(os, "replace", refuse)
+    monkeypatch.setattr(model_module.time, "sleep", interrupt)
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    with pytest.raises(KeyboardInterrupt) as info:
+        network.save(tmp_path / "weights.npz")
+    (name,) = leftovers(tmp_path)
+    assert name in "".join(info.value.__notes__)
+
+
+@pytest.mark.filterwarnings("error")
+def test_load_reads_a_header_of_python_2_without_a_warning(tmp_path):
+    path = tmp_path / "weights.npz"
+    values = np.full((6, 5), 0.5)
+    header = "{'descr': '<f8', 'fortran_order': False, 'shape': (6L, 5L), }\n"
+    _write_members(path, _header(header) + values.tobytes())
+    network = Network(n_inputs=6, n_hidden=5, n_classes=3)
+    network.load(path)
+    assert np.array_equal(network.dense1.weights, values)

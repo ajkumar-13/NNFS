@@ -1,0 +1,15 @@
+id: nn-c07
+slug: the-gooseberry-jam
+title: "Case: the gooseberry jam"
+summary: "At a village jam show, the jar in place five wins every evening, and somebody offers money for the place. You find out what is special about it, which repair may go in, and what the note on the door may say."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part VII - Generalisation and regularisation"
+after_post: nn-031
+level: beginner
+reading_time: 9
+tags: [mystery-case]
+hero: diagrams/01-rack-and-scores.svg
+prerequisites: [nn-028, nn-029, nn-031]

@@ -188,14 +188,7 @@ Why does `backward` begin with `.copy()`? Because the next line writes into the 
 
 ## 5. Caching: what each class stores
 
-So each `forward` keeps what its `backward` will need:
-
-| Class | Cached in `forward` | Why `backward` needs it |
-|---|---|---|
-| `Layer_Dense` | `self.inputs` | the weight gradient is $\mathbf{X}^{\top}$ times the upstream gradient |
-| `Activation_ReLU` | `self.inputs` | the mask is 0 where the input was not positive |
-
-The dense layer also needs its weights, but they are on the layer anyway.
+So each `forward` keeps what its `backward` will need. In both classes that is `self.inputs`: the dense layer multiplies by it, and the ReLU makes its mask from it. The dense layer also needs its weights, but they are on the layer anyway.
 
 > **Watch out.** The nail holds one slip. Suppose you score a validation batch of the same size between `forward` and `backward`. Every layer then caches the new batch, and the gradient pairs inputs with an upstream gradient that never belonged to them. The shape of `dweights` is right, and no error is raised.
 

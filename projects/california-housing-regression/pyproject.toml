@@ -1,6 +1,6 @@
 [project]
 name = "california-housing-regression"
-version = "1.1.0"
+version = "1.1.1"
 description = "A two-hidden-layer dense network written in NumPy alone, trained on the California housing data with a linear output and mean squared error."
 readme = "README.md"
 requires-python = ">=3.13"

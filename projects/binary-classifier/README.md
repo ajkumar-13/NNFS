@@ -45,7 +45,7 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 
 ## Architecture
 
-Five modules under `src/binary_classifier/`: `nn.py` holds the series' classes (`Layer_Dense`, `Activation_ReLU`, `Activation_Sigmoid`, `Activation_Sigmoid_Loss_BinaryCrossentropy`, `Optimizer_Adam`), `data.py` generates and splits the points, `model.py` assembles the network and reads and writes the weights, and `train.py` and `evaluate.py` are the two commands. The network has $2 \cdot 16 + 16 = 48$, $16 \cdot 16 + 16 = 272$, and $16 \cdot 1 + 1 = 17$ parameters in its three dense layers, 337 in all. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the components, the data flow, the file formats, and the diagram, and the records under [docs/adr/](docs/adr/) give the reasons for the decisions a maintainer would otherwise have to rediscover.
+Six modules under `src/binary_classifier/`: `nn.py` holds the series' classes (`Layer_Dense`, `Activation_ReLU`, `Activation_Sigmoid`, `Activation_Sigmoid_Loss_BinaryCrossentropy`, `Optimizer_Adam`), `data.py` generates and splits the points, `model.py` assembles the network and reads and writes the weights, `files.py` replaces a file only by a complete one, and `train.py` and `evaluate.py` are the two commands. The network has $2 \cdot 16 + 16 = 48$, $16 \cdot 16 + 16 = 272$, and $16 \cdot 1 + 1 = 17$ parameters in its three dense layers, 337 in all. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the components, the data flow, the file formats, and the diagram, and the records under [docs/adr/](docs/adr/) give the reasons for the decisions a maintainer would otherwise have to rediscover.
 
 ## Results
 

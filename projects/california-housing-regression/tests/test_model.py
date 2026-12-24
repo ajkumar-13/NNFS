@@ -407,6 +407,85 @@ def test_load_refuses_a_crafted_header_with_one_kind_of_error(tmp_path, text):
         Network(n_inputs=6, n_hidden=5, n_outputs=1).load(path)
 
 
+def crafted_headers():
+    """A few hundred headers: every part of a good one replaced by everything that comes to mind."""
+    descr = [
+        "()",
+        "('<f8',)",
+        "('<f8', ())",
+        "('<f8', (0,))",
+        "('<f8', (3,))",
+        "('<f8', 9999999999)",
+    ]
+    descr += ["[]", "[()]", "[5]", "[('a',)]", "[('a', '|O')]", "[('a', ())]", "[('', '<f8')]"]
+    descr += ["{}", "{'names': []}", "{'names': ['a'], 'formats': []}", "{'a': ('<f8',)}"]
+    descr += [
+        "5",
+        "None",
+        "True",
+        "''",
+        "' '",
+        "','",
+        "'f8,f8'",
+        "'(2'",
+        "'<f'",
+        "'<M8[x]'",
+        "'|V0'",
+    ]
+    descr += ["b'<f8'", "'\\ud800'", "'<f0'", "'S99999999999999999999'", "1e999", "...", "'<f8'"]
+    shape = ["(6, 5)", "()", "[]", "5", "None", "((1,),)", "(-1, 5)", "(True,)", "(1e3,)", "'ab'"]
+    order = ["False", "None"]
+    good = "{'descr': %s, 'fortran_order': %s, 'shape': %s, }"
+    texts = [good % (d, o, s) for d in descr for s in shape for o in order]
+    texts += [
+        "",
+        "{",
+        "{}",
+        "[]",
+        "()",
+        "{'descr'}",
+        "{1: 2}",
+        "{**{}}",
+        "\\",
+        "'",
+        "\x00",
+        "0x",
+        "é",
+    ]
+    return texts
+
+
+def test_every_crafted_header_is_refused_with_a_sentence(tmp_path):
+    path = tmp_path / "weights.npz"
+    network = Network(n_inputs=6, n_hidden=5, n_outputs=1)
+    for text in crafted_headers():
+        _write_members(path, _header(text))
+        with pytest.raises(WeightsError):
+            network.load(path)
+
+
+# Python 2 wrote long numbers with an L, and NumPy warns about them with a path of its source.
+@pytest.mark.filterwarnings("error")
+def test_a_header_from_python_2_is_read_without_a_warning(tmp_path):
+    path = tmp_path / "weights.npz"
+    text = "{'descr': '<f8', 'fortran_order': False, 'shape': (6L, 5L), }"
+    _write_members(path, _header(text.ljust(117) + "\n") + np.full(30, 0.5).tobytes())
+    network = Network(n_inputs=6, n_hidden=5, n_outputs=1)
+    network.load(path)
+    assert np.all(network.dense1.weights == 0.5)
+
+
+def test_a_second_write_takes_the_place_of_the_first(tmp_path):
+    network = small_network()
+    scaler = scaler_for(network)
+    network.save(tmp_path / "once.npz", scaler)
+    with open(tmp_path / "twice.npz", "w+b") as handle:
+        handle.write(bytes(50_000))
+        network.write(handle, scaler)
+    assert (tmp_path / "twice.npz").stat().st_size == (tmp_path / "once.npz").stat().st_size
+    network.load(tmp_path / "twice.npz")
+
+
 def test_load_refuses_a_member_larger_than_its_array(tmp_path):
     # Zeros compress a thousandfold, so a small file could otherwise fill the memory.
     path = tmp_path / "weights.npz"
@@ -464,6 +543,19 @@ def test_load_refuses_an_archive_feature_that_python_does_not_know(tmp_path, off
     data[data.index(b"PK\x01\x02") + offset] = value
     path.write_bytes(data)
     with pytest.raises(WeightsError, match="is not a readable weights file"):
+        network.load(path)
+
+
+@pytest.mark.filterwarnings("error")
+def test_two_arrays_in_one_place_are_refused_without_a_warning(tmp_path):
+    path = tmp_path / "weights.npz"
+    network = Network(n_inputs=6, n_hidden=5, n_outputs=1)
+    network.save(path, scaler_for(network))
+    data = bytearray(path.read_bytes())
+    second = data.index(b"PK\x01\x02", data.index(b"PK\x01\x02") + 1)
+    data[second + 42 : second + 46] = bytes(4)  # the place of the second array: that of the first
+    path.write_bytes(data)
+    with pytest.raises(WeightsError, match="differ"):
         network.load(path)
 
 

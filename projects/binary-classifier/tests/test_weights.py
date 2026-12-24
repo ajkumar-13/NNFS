@@ -286,6 +286,17 @@ def test_an_encrypted_member_is_refused(saved):
         load_weights(path)
 
 
+@pytest.mark.filterwarnings("error")
+def test_two_arrays_in_one_place_are_refused_without_a_warning(saved):
+    path, _ = saved
+    data = bytearray(path.read_bytes())
+    second = data.index(b"PK\x01\x02", data.index(b"PK\x01\x02") + 1)
+    data[second + 42 : second + 46] = bytes(4)  # the place of the second array: that of the first
+    path.write_bytes(data)
+    with pytest.raises(WeightsError, match="differ"):
+        load_weights(path)
+
+
 def test_two_different_sizes_are_refused(saved):
     path, _ = saved
     data = bytearray(path.read_bytes())
@@ -322,6 +333,90 @@ def test_a_crafted_header_is_refused_before_any_data_is_read(saved, monkeypatch,
     monkeypatch.setattr(npy_format, "read_array", read_array)
     write_members(path, contents)
     with pytest.raises(WeightsError, match=r"cannot be read as a .npz weights file"):
+        load_weights(path)
+
+
+def crafted_headers():
+    """A few hundred headers: every part of a good one replaced by everything that comes to mind."""
+    descr = [
+        "()",
+        "('<f8',)",
+        "('<f8', ())",
+        "('<f8', (0,))",
+        "('<f8', (3,))",
+        "('<f8', 9999999999)",
+    ]
+    descr += ["[]", "[()]", "[5]", "[('a',)]", "[('a', '|O')]", "[('a', ())]", "[('', '<f8')]"]
+    descr += ["{}", "{'names': []}", "{'names': ['a'], 'formats': []}", "{'a': ('<f8',)}"]
+    descr += [
+        "5",
+        "None",
+        "True",
+        "''",
+        "' '",
+        "','",
+        "'f8,f8'",
+        "'(2'",
+        "'<f'",
+        "'<M8[x]'",
+        "'|V0'",
+    ]
+    descr += ["b'<f8'", "'\\ud800'", "'<f0'", "'S99999999999999999999'", "1e999", "...", "'<f8'"]
+    shape = ["(2, 16)", "()", "[]", "5", "None", "((1,),)", "(-1, 5)", "(True,)", "(1e3,)", "'ab'"]
+    order = ["False", "None"]
+    good = "{'descr': %s, 'fortran_order': %s, 'shape': %s, }"
+    texts = [good % (d, o, s) for d in descr for s in shape for o in order]
+    texts += [
+        "",
+        "{",
+        "{}",
+        "[]",
+        "()",
+        "{'descr'}",
+        "{1: 2}",
+        "{**{}}",
+        "\\",
+        "'",
+        "\x00",
+        "0x",
+        "é",
+    ]
+    return texts
+
+
+def test_every_crafted_header_is_refused_with_a_sentence(saved):
+    path, _ = saved
+    contents = members(path)
+    for text in crafted_headers():
+        contents["dense1_weights.npy"] = npy_with_header(text)
+        write_members(path, contents)
+        with pytest.raises(WeightsError):
+            load_weights(path)
+
+
+# Python 2 wrote long numbers with an L, and NumPy warns about them with a path of its source.
+@pytest.mark.filterwarnings("error")
+def test_a_header_from_python_2_is_read_without_a_warning(saved):
+    path, _ = saved
+    contents = members(path)
+    text = "{'descr': '<f8', 'fortran_order': False, 'shape': (2L, 16L), }"
+    data = np.full(32, 0.5).tobytes()
+    contents["dense1_weights.npy"] = npy_with_header(text.ljust(117), data)
+    write_members(path, contents)
+    model, _, _ = load_weights(path)
+    assert np.all(model.dense1.weights == 0.5)
+
+
+# ReLU turns minus infinity into 0, so a large negative weight leaves the logits finite.
+@pytest.mark.parametrize("columns", [slice(None), 0], ids=["layer", "column"])
+@pytest.mark.parametrize("key", ["dense1_weights", "dense2_weights", "dense3_weights"])
+@pytest.mark.parametrize("size", [1e308, 1e200, 1e160, -1e308])
+def test_weights_too_large_to_compute_with_are_refused(saved, size, key, columns):
+    path, model = saved
+    weights = model.weights()[key].copy()
+    weights[:, columns] = size
+    rewrite(path, **{key: weights})
+    with pytest.raises(WeightsError, match="are too large to compute with"):
         load_weights(path)
 
 

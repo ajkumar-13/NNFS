@@ -15,6 +15,7 @@ mnist_cache/
 # Weights written by the trainer, and pickle checkpoints from before 1.0.0
 *.npz
 *.pkl
+*.part
 
 # scripts/make_test_fixture.py writes the test data here when it is run by hand
 tests/fixtures/

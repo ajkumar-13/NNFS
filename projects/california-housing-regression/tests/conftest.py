@@ -18,6 +18,7 @@ def _no_network(monkeypatch):
         raise AssertionError("a test tried to open a network connection")
 
     monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", refuse)
 
 
 @pytest.fixture(autouse=True)

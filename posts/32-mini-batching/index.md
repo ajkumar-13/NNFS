@@ -64,7 +64,7 @@ SGD is stochastic gradient descent ([post 22](nn-022)). Strictly, that means $B 
 
 The loss is a mean over rows, so the full gradient $\mathbf{g}$ is the mean of $N$ single-row gradients. The batch gradient $\mathbf{g}_B$ is the mean of $B$ of them. If the batch is drawn at random, $\mathbf{g}_B$ equals $\mathbf{g}$ on average over all possible draws: the estimate is **unbiased**. A table of guests seated by lot may be wrong, but its errors lean to neither side.
 
-How large is the error? Let $\sigma^2$ be the mean squared distance of a single-row gradient from $\mathbf{g}$. For a random batch of $B$ different rows,
+How large is the error? Let $\sigma^2$ be the mean squared distance of a single-row gradient from $\mathbf{g}$. For a random batch of $B$ different rows ($\mathbb{E}$ is the average over all possible draws),
 
 $$\mathbb{E} \, \lVert \mathbf{g}_B - \mathbf{g} \rVert^2 = \frac{\sigma^2}{B} \cdot \frac{N - B}{N - 1}$$
 
@@ -152,7 +152,7 @@ Create the optimiser once, before both loops. Inside the inner one, every batch 
 <details>
 <summary>Show the output for the three mistakes</summary>
 
-From [`no_shuffle.py`](codebox), the number of points of each class in a batch. With batches of 32, the training accuracy was 38.00 to 61.67 percent, against 86.67 to 91.67 with the shuffle. In both cases many hidden neurons were dead at the end, which means zero on every training point: 48 to 63 of the 64.
+From [`no_shuffle.py`](codebox), the number of points of each class in a batch. With batches of 32, the training accuracy was 38.00 to 61.67 percent, against 86.67 to 91.67 with the shuffle. Without the shuffle, 48 to 63 of the 64 hidden neurons were dead at the end, at both batch sizes, which means zero on every training point.
 
 ```text
 batch size 100: [(100, 0, 0), (0, 100, 0), (0, 0, 100)]

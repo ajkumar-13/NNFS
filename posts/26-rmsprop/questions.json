@@ -798,7 +798,7 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "prompt": "The weights of a network start at a scale of 0.01. A colleague wants to train it with `Optimizer_RMSprop(learning_rate=0.5, rho=0.999, epsilon=0)`. Assess each of the three values. How long would the first step of a parameter be? Then propose a setting that avoids the problems.",
       "kind": "critique",
       "solution": "**The learning rate.** Under RMSProp, the rate is roughly the distance that a parameter moves per update, while its gradient keeps its size. So 0.5 means steps of about 0.5, for weights that start near 0.01. The first step is worse. After one update, the cache holds only $(1 - \\rho) g^2$, so every parameter with a gradient other than zero moves by $\\alpha / \\sqrt{1 - \\rho} = 0.5 / \\sqrt{0.001} \\approx 15.8$. That is about 1,600 times the scale of the weights. The post tried a rate of 1 on the spiral, and after 1,000 epochs these runs were behind those with 0.02 on all five seeds.\n\n**Epsilon.** With `epsilon=0`, a parameter whose first gradient is exactly zero gets the step $0/0$. NumPy only warns and writes `nan` into the weight, and the next forward pass spreads it. The weights of a neuron that is dead from the start are such parameters. Epsilon has to be positive.\n\n**Rho.** 0.999 is a possible choice, and the one of the post's main run. But it has a price. It makes the first step 31.6 times as long as the learning rate, against 3.16 times for 0.9. And its memory of about 1,000 steps is slow to notice a gradient that grows. On the spiral, it had the higher late spikes on five of five seeds, together with the higher final accuracy.\n\n**A better setting.** For example `Optimizer_RMSprop(learning_rate=0.02, rho=0.999, epsilon=1e-7)`, as in the post, or the same with `rho=0.9`. With 0.02 and 0.999, the first step is still 0.632. A smaller rate or a smaller rho makes it shorter.",
@@ -825,7 +825,7 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 4: the step is about $\\alpha$ long while a gradient keeps its size. Section 9: the first step is $\\alpha / \\sqrt{1 - \\rho}$ long, here $0.5 \\cdot 31.6 \\approx 15.8$. Section 5 recalls the job of $\\epsilon$, and Section 8 compares two values of $\\rho$.",
+      "explanation": "Section 4: the step is about $\\alpha$ long while a gradient keeps its size. Section 9: the first step is $\\alpha / \\sqrt{1 - \\rho}$ long, here $0.5 \\cdot 31.6 \\approx 15.8$. Post 25 explains the job of $\\epsilon$, and Section 8 compares two values of $\\rho$.",
       "hints": [
         "What does the cache hold after the very first update, and by what is the step divided then?",
         "What does the update compute for a parameter whose first gradient is exactly zero, when there is no epsilon?"

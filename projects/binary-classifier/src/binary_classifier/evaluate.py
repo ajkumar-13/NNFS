@@ -16,11 +16,13 @@ can read.
 
 import argparse
 import sys
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
+from binary_classifier.files import make_printing_safe, replacing
 from binary_classifier.model import (
     DEFAULT_WEIGHTS,
     WeightsError,
@@ -32,6 +34,7 @@ GRID_NAME = "decision_grid.npz"
 X_RANGE = (-1.5, 2.5)
 Y_RANGE = (-1.0, 1.5)
 GRID_POINTS = 200
+GRID_KEYS = ("XX", "YY", "probs", "X_train", "y_train", "X_test", "y_test")
 
 
 @dataclass
@@ -128,6 +131,16 @@ def logit_linearity(model, X):
     return 1.0 - float(residual @ residual) / total
 
 
+def is_grid_file(path):
+    """True when the file holds the seven arrays that evaluate writes, and so may be replaced."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            return sorted(archive.namelist()) == sorted(f"{key}.npy" for key in GRID_KEYS)
+    # A damaged directory of an archive raises more than BadZipFile. It is no grid.
+    except Exception:
+        return False
+
+
 def _report(name, metrics):
     confusion = metrics.confusion
     print(
@@ -160,6 +173,10 @@ def evaluate(weights_path=DEFAULT_WEIGHTS, grid=None):
     )
     if grid.resolve() == weights_path.resolve():
         raise WeightsError(f"the decision grid would replace the weights file {weights_path}")
+    if grid.exists() and not is_grid_file(grid):
+        raise WeightsError(
+            f"{grid} exists and is not a decision grid; choose another name, or delete it"
+        )
     X_train, y_train, X_test, y_test = split
 
     print(
@@ -193,16 +210,17 @@ def evaluate(weights_path=DEFAULT_WEIGHTS, grid=None):
     print(f"  cells with 0.45 < p < 0.55: {band:.3f} of the grid")
 
     try:
-        np.savez(
-            grid,
-            XX=XX,
-            YY=YY,
-            probs=probs,
-            X_train=X_train,
-            y_train=y_train,
-            X_test=X_test,
-            y_test=y_test,
-        )
+        with replacing(grid) as handle:
+            np.savez(
+                handle,
+                XX=XX,
+                YY=YY,
+                probs=probs,
+                X_train=X_train,
+                y_train=y_train,
+                X_test=X_test,
+                y_test=y_test,
+            )
     except OSError as err:
         raise WeightsError(f"could not write the decision grid {grid}: {err}") from err
     print(f"wrote decision grid to {grid}")
@@ -252,6 +270,7 @@ def build_parser():
 
 
 def main(argv=None):
+    make_printing_safe()
     args = build_parser().parse_args(argv)
     try:
         results = evaluate(weights_path=args.weights, grid=args.grid)

@@ -231,7 +231,7 @@ The decay lowers RMSProp's rate only from 0.02 to 0.018. We use $\rho = 0.999$ h
 
 ## 7. Results on the spiral
 
-### 7.1 The documented run and its caches
+### 7.1. The documented run and its caches
 
 Data, network and seed 0 are those of [post 22](nn-022), with 10,001 epochs:
 
@@ -302,7 +302,7 @@ around the highest late loss, epoch 9130:
 
 </details>
 
-### 7.2 Ten seeds
+### 7.2. Ten seeds
 
 One seed is one draw, so we repeat both runs on seeds 0 to 9.
 

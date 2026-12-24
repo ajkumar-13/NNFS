@@ -49,6 +49,7 @@ The target is `medianHouseValue` divided by 100,000. The census top-coded it: ev
 | `model.py` | `Network`: builds the layers in a fixed order, runs the forward and backward passes, counts parameters, fingerprints the weights, saves and loads them with the scaler. | The weights file. |
 | `data.py` | The record of the archive (name, size, SHA-256), the checksum check, the parser, the feature arithmetic, the seeded split, the scaler, `load_california_housing`. | The dataset directory, read only. |
 | `download.py` | Fetches the archive over `https`, checks size and SHA-256, moves it into place. The only module that opens a network connection. | The dataset directory. |
+| `files.py` | `replacing`, which writes a file under a temporary name and renames it when it is complete; `target_problem`, the checks on a target; `make_printing_safe`. | The files that the others write. |
 | `train.py` | `fit`, the mini-batch loop for any network and data; `train`, the documented run; the command line. | Dataset in, weights out. |
 | `evaluate.py` | `regression_metrics`, the two baselines, `score`, the printed report, the command line with `--min-r2` and `--predictions`. | Dataset and weights in; the predictions file out, when asked. |
 
@@ -56,7 +57,7 @@ The target is `medianHouseValue` divided by 100,000. The census top-coded it: ev
 
 ## Data flow
 
-1. **Fetch.** `scripts/download_california_housing.py` streams the archive to `cal_housing_cache/cal_housing.tgz.part`, stops if more bytes arrive than the record allows, compares size and SHA-256 with the record in `data.ARCHIVE`, and renames the file into place. An archive that is already present and correct is left alone.
+1. **Fetch.** `scripts/download_california_housing.py` streams the archive to a temporary file beside `cal_housing_cache/cal_housing.tgz`, stops if more bytes arrive than the record allows, compares size and SHA-256 with the record in `data.ARCHIVE`, and renames the file into place. An archive that is already present and correct is left alone.
 2. **Load.** `load_california_housing` checks the SHA-256 of the archive, reads the one table out of it without extracting anything to disk, checks that it is nine columns of finite numbers with no block group of zero households, and derives the features, the target, and the published value in dollars.
 3. **Split.** `split_indices` shuffles the row numbers with a generator started from the seed. The first $\mathrm{round}(20{,}640 \times 0.2) = 4{,}128$ are the test fold and the remaining 16,512 are the training fold.
 4. **Scale.** `standardise_fit` computes the mean and standard deviation of each feature and of the target from the training rows. `standardise_apply` then scales both folds with those numbers. This is the rule of `nn-029`, and the order of the three calls in `load_california_housing` is the whole of its implementation (record 0005).

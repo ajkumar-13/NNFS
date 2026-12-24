@@ -31,7 +31,7 @@ code_files:
 # The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py
 # builds it from download/files.yaml and writes the lines below.
 download:
-  version: "1.1.0"
-  file: download/california-housing-regression-1.1.0.zip
-  bytes: 84240
-  sha256: "eccaf3498f17049c0163dfd67d93f673cee93d4deee1f5b3176b1038d604cd67"
+  version: "1.1.1"
+  file: download/california-housing-regression-1.1.1.zip
+  bytes: 93399
+  sha256: "3ca443a3fdeb555c284456df8d307046f0f6d7c68cba65b4f3df4fdb7be87d3c"

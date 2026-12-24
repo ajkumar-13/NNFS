@@ -22,7 +22,7 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
-from fashion_mnist import data
+from fashion_mnist import data, make_output_safe
 from fashion_mnist.data import DEFAULT_DATA_DIR, DatasetFile, sha256_of
 
 # The bucket of the dataset's authors, Zalando Research, addressed over https.
@@ -36,6 +36,20 @@ PROGRESS_FROM_BYTES = 1_000_000
 
 class DownloadError(Exception):
     """A file could not be fetched, or what arrived is not the expected file."""
+
+
+class _HttpsOnly(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to another https address. Python alone would also accept http."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith("https://"):
+            raise DownloadError(f"{req.full_url} redirects to {newurl}, which is not https")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def open_https(request: urllib.request.Request, timeout: float):
+    """Open a request, and refuse to be led away from https."""
+    return urllib.request.build_opener(_HttpsOnly).open(request, timeout=timeout)
 
 
 def _fetch(
@@ -109,14 +123,14 @@ def download(
     """Make ``data_dir`` hold every dataset file, fetching those that are absent.
 
     ``opener`` is called as ``opener(request, timeout=seconds)`` and defaults to
-    ``urllib.request.urlopen``; the tests pass a stand-in so that they never touch the network.
+    :func:`open_https`; the tests pass a stand-in so that they never touch the network.
     """
     if not base_url.startswith("https://"):
         raise DownloadError(f"the base URL must start with https://, got {base_url}")
     if not base_url.endswith("/"):
         base_url += "/"
     files = data.FASHION_MNIST_FILES if files is None else files
-    opener = urllib.request.urlopen if opener is None else opener
+    opener = open_https if opener is None else opener
     data_dir = Path(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
 
@@ -133,7 +147,7 @@ def download(
             log(f"  {spec.name}: already present, checksum ok")
         else:
             log(f"  {spec.name}: downloading {spec.size:,} bytes")
-            partial = path.with_name(path.name + ".part")
+            partial = path.with_name(f"{path.name}.{os.getpid()}.part")
             try:
                 _fetch(base_url + spec.name, partial, spec, opener, log)
                 os.replace(partial, path)
@@ -163,6 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_output_safe()
     args = build_parser().parse_args(argv)
     print(f"Fashion-MNIST into {args.data_dir}")
     try:

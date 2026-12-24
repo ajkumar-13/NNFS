@@ -27,6 +27,7 @@ import sys
 import numpy as np
 
 from binary_classifier.data import make_moons
+from binary_classifier.files import make_printing_safe
 from binary_classifier.model import DEFAULT_WEIGHTS, WeightsError, load_weights
 
 FRESH_POINTS = 100_000
@@ -124,6 +125,7 @@ def compare(model, split, noise, n_fresh=FRESH_POINTS):
 
 
 def main(argv=None):
+    make_printing_safe()
     parser = argparse.ArgumentParser(
         prog="python scripts/how_good.py",
         description="Place a trained network between a straight line and the best possible rule.",

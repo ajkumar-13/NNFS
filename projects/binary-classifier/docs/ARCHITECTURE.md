@@ -30,6 +30,7 @@ The gradient of the first term with respect to the logits is $(\hat{y}_i - y_i)/
 | `nn.py` | The series' classes, unchanged in name and arithmetic: `Layer_Dense`, `Activation_ReLU`, `Activation_Sigmoid`, `Activation_Sigmoid_Loss_BinaryCrossentropy`, `Optimizer_Adam`, and the function `regularization_loss`. |
 | `data.py` | `make_moons`, the generator; `train_test_split`, the seeded split; `dataset_checksum`, the SHA-256 that training prints. |
 | `model.py` | `Network`, which wires the classes into the $2 \to 16 \to 16 \to 1$ network with its forward and backward passes; `save_weights` and `load_weights`; the checks on file names and file contents. |
+| `files.py` | `replacing`, which writes a file under a temporary name and renames it when it is complete; `target_problem`, the checks on a target; `make_printing_safe`. |
 | `train.py` | `train`, the full-batch loop, and the command `python -m binary_classifier.train`. |
 | `evaluate.py` | `score`, `confusion_matrix`, `unit_activity`, `logit_linearity`, `decision_grid`, and the command `python -m binary_classifier.evaluate`. |
 
@@ -37,7 +38,7 @@ Three scripts are not part of the package. `scripts/seed_sweep.py` calls `train`
 
 ## Data flow
 
-1. **Check.** `train` checks its arguments and the weights path before any work is done.
+1. **Check.** `train` checks its arguments and the weights path before any work is done, and opens the weights file under a temporary name, so that a place that cannot be written costs no training.
 2. **Generate.** `make_moons(n_samples, noise, seed)` draws the points: `n_samples // 2` on the upper half of the unit circle about the origin (class 0), the rest on the lower half of the unit circle about $(1, 0.5)$ (class 1), each coordinate with Gaussian noise added, then shuffled. The points are `float32` and the labels `int64`. `train_test_split` takes a seeded random 20 percent as the test set.
 3. **Train.** `train` seeds the generator and builds `Network(init)`. Each epoch runs the forward pass on the whole training set, adds the penalty to the data loss, backpropagates, and takes one Adam step (learning rate 0.01, no decay) on each dense layer. At the end it prints the two fingerprints of the weights, and the weights, the split, and the configuration of the run go to `moons_weights.npz`.
 4. **Evaluate.** `evaluate` reads the archive with pickling switched off. It checks that every array has the size its header declares before reading it, and every shape, type, and value before a network is built from them. It scores the stored training and test sets, describes the hidden layers over the training set with `unit_activity` and `logit_linearity`, samples the probability on a $200 \times 200$ grid, and writes the grid beside the weights file. The exit status is 0, or 1 when `--min-accuracy` is given and not met.

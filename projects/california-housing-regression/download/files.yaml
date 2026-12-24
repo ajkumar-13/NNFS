@@ -12,6 +12,7 @@ files:
   - src/california_housing_regression/data.py
   - src/california_housing_regression/download.py
   - src/california_housing_regression/evaluate.py
+  - src/california_housing_regression/files.py
   - src/california_housing_regression/model.py
   - src/california_housing_regression/nn.py
   - src/california_housing_regression/train.py
@@ -24,6 +25,7 @@ files:
   - tests/test_data.py
   - tests/test_download.py
   - tests/test_evaluate.py
+  - tests/test_files.py
   - tests/test_model.py
   - tests/test_how_wrong.py
   - tests/test_new_places.py

@@ -3,7 +3,7 @@ slug: 15-gradients-with-respect-to-inputs
 title: "15 - Gradients with respect to inputs"
 summary: "Why a dense layer must pass back the gradient of the loss with respect to its inputs, why that gradient adds one path per neuron, and how one matrix product computes it, checked with finite differences."
 date: 2026-05-28
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part V - Backpropagation"
 level: intermediate

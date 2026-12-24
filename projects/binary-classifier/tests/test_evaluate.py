@@ -5,6 +5,7 @@ import math
 import numpy as np
 import pytest
 
+from binary_classifier import evaluate as evaluate_module
 from binary_classifier.evaluate import (
     boundary_band,
     confusion_matrix,
@@ -201,6 +202,15 @@ def test_evaluate_reports_a_grid_write_failure(tiny_run, tmp_path, capsys):
     blocked.mkdir()
     with pytest.raises(WeightsError, match=r"could not write the decision grid"):
         evaluate(tiny_run.weights_path, grid=blocked)
+
+
+def test_evaluate_reports_a_folder_that_cannot_be_written(tiny_run, monkeypatch, capsys):
+    def protected(path):
+        raise PermissionError("access denied")
+
+    monkeypatch.setattr(evaluate_module, "replacing", protected)
+    with pytest.raises(WeightsError, match=r"could not write the decision grid .*access denied"):
+        evaluate(tiny_run.weights_path)
 
 
 def test_evaluate_without_a_weights_file_says_how_to_make_one(tmp_path):

@@ -25,7 +25,7 @@ Reading the full page? Leave this closed, because it gives away the answers.
 
 > **Before you start.** The project trains on your own computer, without a graphics card, in a few minutes. It fetches 30.9 MB of data once, and sends nothing.
 >
-> **Prerequisites:** [Post 06 - ReLU and Softmax](nn-006) for the ten probabilities, [Post 28 - Generalisation and testing](nn-028) for what a test set is, [Post 32 - Mini-batching](nn-032) for the training, and the project [mnist-from-scratch](nn-p01), whose network we borrow.
+> **Prerequisites:** [Post 06 - Activation functions: ReLU and Softmax](nn-006) for the ten probabilities, [Post 28 - Generalisation and testing](nn-028) for what a test set is, [Post 32 - Mini-batching](nn-032) for the training, and the project [mnist-from-scratch](nn-p01), whose network we borrow.
 >
 > **Safe to skip?** You can skip this page if you can choose a confidence limit from the cost of a mistake, and say for which pictures such a limit works.
 >
@@ -112,7 +112,7 @@ By the **confidence** of an answer we mean the largest of the ten probabilities.
 
 *All seven groups. Below the dashed line, the network is too sure of itself.*
 
-A network whose confidence fits its results in this way is called **well calibrated**. Ours is close to it. So are the other nine, although some of them are a little too careful in some groups, and one is 8 points too sure in one. Is this always so? No. A well-known paper from 2017 found that the large networks of its time were often much too sure (you find it under [Further reading](#further-reading)). So never assume it. The check is cheap: you need pictures with known labels which the network was not trained on, and a few lines of code. Here they are, from [`how_sure.py`](codebox):
+A network whose confidence fits its results in this way is called **well calibrated**. Ours is close to it. So are the other nine, although some of them are a little too careful in some groups, and one is nearly 8 points too sure in one group. Is this always so? No. A well-known paper from 2017 found that the large networks of its time were often much too sure (you find it under [Further reading](#further-reading)). So never assume it. The check is cheap: you need pictures with known labels which the network was not trained on, and a few lines of code. Here they are, from [`how_sure.py`](codebox):
 
 ```python
 for low, high in zip(EDGES, (*EDGES[1:], np.inf), strict=True):
@@ -200,11 +200,13 @@ This project is older than this page, and not everything in it was as it should 
 
 **A check that would have failed good networks.** Our own test command asked for 87.12 percent, exactly the result of seed 0. Of the ten seeds, only seed 8 lies below it. We were lucky that our own seed is nearly the worst, and a limit should not rest on luck. Now it is 86 percent.
 
-**A file that could bring down the program.** The weights are stored as plain numbers, so loading them cannot run foreign code. But a reviewer built files that made the loader stop with a page of error text, and a small one that took 600 MB of memory. Such files are now refused in one sentence.
+**A file that could bring down the program.** The weights are stored as plain numbers, so loading them cannot run foreign code. But reviewers built files that stopped the loader with a page of error text. One such file still worked after our first repair. Another was small, but took 600 MB of memory. Now these files are refused in one sentence.
+
+> **Tip.** Does your program open files from other people? Then do not rely on a list of the errors that reading may raise. We did, and an empty pair of brackets in a file raised one that was not on it. Count every failure to read as "this file is no good".
 
 ## 8. Run it on your computer
 
-You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.0](download), unpack it, and open a terminal in the folder `fashion-mnist`. Then:
+You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.1](download), unpack it, and open a terminal in the folder `fashion-mnist`. Then:
 
 ```bash
 uv sync --frozen --no-dev
@@ -234,7 +236,7 @@ We tried these commands on Windows 10. We have not tried them on Linux or on a M
 
 ### How we tested it
 
-The download includes 199 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, check the counting in the confidence tables, and hand the loader damaged and dangerous files. They do not train the full network, and they cannot tell you whether the confidence fits *your* pictures.
+The download includes 235 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, check the counting in the confidence tables, and hand the loader damaged and dangerous files. They do not train the full network, and they cannot tell you whether the confidence fits *your* pictures.
 
 ## 9. What it does not do
 

@@ -122,11 +122,11 @@ If we zero a fraction $p$ of a layer, its sum shrinks by the same fraction on av
 - **At evaluation.** The original papers train with a mask of 0 and 1, and multiply by the keep probability $1 - p$ at test time.
 - **In training.** **Inverted dropout** divides the surviving activations by $1 - p$ during training. Evaluation then needs no correction at all.
 
-This series uses the second. Let $a$ be an activation, and let $m$ be its mask entry, which is 1 with probability $1 - p$ and 0 otherwise. The layer outputs $a m / (1 - p)$. The average of $m$ is $1 - p$, so the average output is
+This series uses the second. Let $a$ be an activation, and let $m$ be its mask entry, which is 1 with probability $1 - p$ and 0 otherwise. The layer outputs $a m / (1 - p)$. The average of $m$ is $1 - p$, so the average output, written $\mathbb{E}[\cdot]$, is
 
 $$\mathbb{E}\left[\frac{a \, m}{1 - p}\right] = \frac{a (1 - p)}{1 - p} = a$$
 
-The next layer therefore receives the same input on average in both modes. The price is noise. The variance of $m$ is $p(1 - p)$, and a constant factor enters a variance squared, so
+The next layer therefore receives the same input on average in both modes. The price is noise. The variance of $m$, its mean squared distance from its average, is $p(1 - p)$, and a constant factor enters it squared, so
 
 $$\text{Var}\left[\frac{a \, m}{1 - p}\right] = \frac{a^2}{(1 - p)^2} \, p (1 - p) = a^2 \, \frac{p}{1 - p}$$
 

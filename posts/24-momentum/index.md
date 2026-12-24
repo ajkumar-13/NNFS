@@ -214,7 +214,7 @@ Data, network and seed are those of posts 22 and 23, with 10,001 epochs. We comp
 
 Both start at $\ln 3 = 1.0986$. After 1,000 epochs, the run without momentum has hardly left its flat starting ground.
 
-The zig-zag of the ravine exists here too. We count the steps that point against the one before, which means that the dot product of the two, over all 387 parameters, is negative. Without momentum, there are 8,188 among 10,000, and with it 1,128.
+The zig-zag of the ravine exists here too. We count the steps that point against the one before, which means that the dot product of the two, over all 387 parameters, is negative. On seed 0, there are 8,188 among 10,000 without momentum, and 1,128 with it. The count falls on four of our five seeds, and on seed 2 it hardly changes.
 
 > **Predict first.** Without momentum, the loss never rises above the 1.0986 of the untrained network, on any of our seeds. With momentum, how high does it get on seed 0?
 >
@@ -239,7 +239,7 @@ So a single spike under momentum is not yet a bug. If the loss does not come bac
 
 **The loss curve does not get smoother.** With momentum, the loss rises less often on two seeds, and more often on three.
 
-> **Good to know.** Decay alone was a modest opponent. Against the constant rate of post 22, momentum has the lower final loss on four seeds, and the higher accuracy on three.
+> **Good to know.** Decay alone was a modest opponent. Against the constant rate of post 22, momentum has the lower final loss on four seeds, and the higher accuracy on three. Measured against that run's means over the last 1,000 epochs, the counts are the same.
 
 <details>
 <summary>Show both runs for each seed</summary>

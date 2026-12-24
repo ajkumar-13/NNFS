@@ -234,7 +234,7 @@ SEEDS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
 
 
 def make_moons(n_samples=1000, noise=0.10, seed=0):
-    """Two interleaved half-circles with Gaussian noise, shuffled; the generator of nn-p02.
+    """Two interleaved half-circles with Gaussian noise, shuffled; the generator of the two-moons project.
 
     Returns X of shape (n_samples, 2), float32, and y of shape (n_samples,), int64, values 0 and 1.
     """

@@ -58,14 +58,14 @@ def relu_slope(z):
 
 
 def main():
-    print("== Section 2: y = (2x + 1)^2 at x = 1.5, with z = 2x + 1")
+    print("== Section 2.1: y = (2x + 1)^2 at x = 1.5, with z = 2x + 1")
     inner, outer = (lambda x: 2 * x + 1), (lambda z: z * z)
     d_inner, d_outer = (lambda x: 2.0), (lambda z: 2 * z)
     report("y = f(g(x)), g(x) = 2x + 1, f(z) = z^2", [inner, outer], [d_inner, d_outer], 1.5)
     print(f"  the outer slope alone, 2(2x + 1), is {d_outer(inner(1.5)):g}: half of the measured slope")
 
     print()
-    print("== Section 2: the reparameterisation of post 10, L = (w - 1)^2 with w = 2u, at u = 1")
+    print("== An example from post 10, Section 4.3: L = (w - 1)^2 with w = 2u, at u = 1")
     report("L = f(g(u)), g(u) = 2u, f(w) = (w - 1)^2",
            [lambda u: 2 * u, lambda w: (w - 1) ** 2], [lambda u: 2.0, lambda w: 2 * (w - 1)], 1.0)
 

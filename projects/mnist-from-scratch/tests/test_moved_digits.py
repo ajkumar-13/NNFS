@@ -1,5 +1,7 @@
 """The script that moves the test digits: the move itself, and one run on the tiny dataset."""
 
+import re
+
 import numpy as np
 import pytest
 
@@ -32,7 +34,22 @@ def test_the_script_prints_one_row_per_distance(tmp_path, as_mnist, capsys):
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == "correct out of 6 test digits"
     assert [int(line.split()[0]) for line in lines[2:9]] == list(range(7))
-    assert lines[9].startswith("dark ink on light paper: ")
+    assert re.fullmatch(
+        r"dark ink on light paper: \d correct, \d+ percent sure on average, "
+        r"100\.0 percent of the answers below 0\.9",
+        lines[9],
+    )
+
+
+def test_the_script_refuses_weights_that_overflow(tmp_path, as_mnist, capsys):
+    network = Network()
+    network.dense1.weights = np.full_like(network.dense1.weights, 1e308)
+    weights = tmp_path / "w.npz"
+    network.save(weights)
+    assert moved_digits.main(["--data-dir", str(as_mnist), "--weights", str(weights)]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "error: the weights are too large to compute with\n"
 
 
 def test_the_script_says_what_is_missing(tmp_path, as_mnist, capsys):

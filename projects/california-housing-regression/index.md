@@ -1,6 +1,6 @@
 # Project: california-housing-regression
 
-> **TL;DR.** So far, our networks chose one of a few classes. This one answers with a number: what a home in a Californian neighbourhood is worth, in dollars. It is never exactly right, and usually wrong by tens of thousands. In this project we find out what it takes to call such a result good.
+> **TL;DR.** So far, our networks chose one of a few classes. This one answers with a number: what a home in a Californian neighbourhood is worth, in dollars. It is never exactly right, and usually wrong by tens of thousands. In this project we find out what it takes to call such a result good, and whether this task needs a network at all.
 
 ![A chart with about a thousand points. Horizontally the published value, vertically the network's prediction. The points form a broad band along the diagonal. At the right edge, many of them stand in one vertical line at 500,001 dollars.](diagrams/01-predicted-and-published.svg)
 
@@ -12,11 +12,11 @@
 Reading the full page? Leave this closed, because it gives away the answers.
 
 - **A number instead of a class** takes three changes: one output neuron, no softmax, and the mean squared error as the loss.
-- **The network is off by 49,222 dollars (RMSE).** But four of five predictions are closer than that, and the worst 5 percent make up half of the squared error.
-- **Always ask: compared with what?** Taking the mean of the five nearest neighbourhoods needs no training, and is almost as good.
+- **The network is off by 49,222 dollars (RMSE)**, or 50,905 when every neighbourhood is tested once. But four of five predictions are closer than that, and the worst 5 percent make up half of the squared error.
+- **Always ask: compared with what?** The mean of the ten neighbourhoods that are most alike in place and income needs no network, and is better: 46,880 dollars against 50,905.
 - **Sort errors by the prediction, not by the truth.** When you use the network, the prediction is all you have.
 - **The highest value in the data is not a value.** 965 neighbourhoods are recorded at 500,001 dollars, which means "more than 500,000".
-- **The usual test is a kind one.** In parts of California that the network has never seen, the error grew from 50,905 to 64,287 dollars in our test. The five neighbours do much worse. And once, a plain straight line beat the network.
+- **The usual test is a kind one.** In parts of California that the network has never seen, its error grew from 50,905 to 64,287 dollars. A line with squares and products of the inputs was about as good there: 65,532. So with these eight columns, we have not shown that a network is needed.
 
 **Have ten minutes?** Read [Section 4](#4-better-than-what) for the comparison, and [Section 6](#6-good-where) for the test that most people forget.
 
@@ -61,9 +61,9 @@ You know the gradient on the right from [the single neuron in post 12](nn-012). 
 
 > **Watch out.** The predictions have the shape $(N, 1)$, and the targets often $(N,)$. If you subtract them, NumPy does not complain. It gives you a table of $N \times N$ differences, every prediction minus every target, and the network learns nonsense. Our [`Loss_MSE`](codebox) brings both into the same shape first.
 
-One decision deserves a word. The means and standard deviations for the scaling come from the training part alone, as [post 29](nn-029) demands. And we store them in the weights file. We could have left them out and worked them out again each time. But then the file would be useless to anybody without the training data: the network says 0.7, and they cannot turn that into dollars.
+One decision deserves a word. The means and standard deviations for the scaling come from the training part alone, as [post 29](nn-029) demands. And we store them in the weights file. Without them, the file would be useless to anybody who does not have the training data: the network says 0.7, and they cannot turn that into dollars.
 
-The stored numbers also catch a nasty mix-up. The seed decides which neighbourhoods are kept for the test. If you test with another seed than you trained with, the network already knows most of the test, and the result is far too good. The program notices that the stored numbers do not fit, and refuses.
+> **Good to know.** The stored numbers also catch a nasty mix-up. The seed decides which neighbourhoods are kept for the test. If you test with another seed than you trained with, the network already knows most of the test, and the result is far too good. The program notices that the stored numbers do not fit, and refuses.
 
 ## 3. One number for 4,128 errors
 
@@ -98,7 +98,7 @@ To get rid of this luck, we deal all neighbourhoods into five groups and train f
 
 Now for the comparison. The first two rivals are simple. One always answers the mean of the training values, and is off by 115,397 dollars. The other multiplies each of the eight inputs by a fixed number and adds them up, a least-squares line. That is the best that a network without hidden layers could do. It is off by 72,699 dollars. So far, our network looks very good.
 
-> **Predict first.** The third rival does not learn at all. It looks up the five training neighbourhoods that are nearest on the map, and answers their mean value. It does not even look at the income. How far is it off?
+> **Predict first.** The third rival does not learn at all. It looks up the five training neighbourhoods that are nearest on the map, and answers their mean value. How far is it off?
 >
 > - **A.** About 52,000 dollars, almost as good as the network.
 > - **B.** About 73,000 dollars, like the line.
@@ -111,9 +111,19 @@ Now for the comparison. The first two rivals are simple. One always answers the 
 
 </details>
 
-So is the network worthless? Not yet. But it was good to ask. If we had stopped at the line, we would have praised ourselves for something that a glance at the map can do. A comparison with a weak rival proves little. Look for the best simple rule that an expert would use. Here, an estate agent would ask what the houses next door were sold for.
+An estate agent would ask more: what were *similar* houses next door sold for? So the fourth rival takes the ten training neighbourhoods that are most alike in place *and* income, and answers their mean. It needs one more number: how much does a different income count, compared with a kilometre? We let the training groups choose it, by predicting each other. The tested group had no say.
 
-> **Tip.** Calculate the simple rivals *before* you train a network. It takes minutes, and sometimes it saves you the network.
+| Tested among known neighbours | RMSE | MAE |
+|---|---:|---:|
+| Always the mean | 115,397 | 91,174 |
+| Straight line | 72,699 | 53,163 |
+| Five nearest | 51,701 | 32,914 |
+| **Ten, place and income** | **46,880** | **29,662** |
+| Network | 50,905 | 33,992 |
+
+**Our network loses.** It is off by 4,025 dollars more than a rule that knows two things and needs no gradient. With other settings, it might win. As it stands, take the rule to fill gaps in this map.
+
+> **Tip.** Look for the best simple rule *before* you train, and give it the same care as your network. Ask somebody who knows the subject how they would guess.
 
 ## 5. Good for which homes?
 
@@ -154,11 +164,11 @@ We could have thrown these neighbourhoods away. Then the error in dollars would 
 
 ## 6. Good where?
 
-Back to the five neighbours, who almost beat us. Why were they so strong? Because there *were* neighbours. We dealt the neighbourhoods at random, so a tested one lies in the middle of others that the network has trained on. In the data, positions are rounded to about a kilometre. For 55 percent of the tested neighbourhoods, there is one in the training part with exactly the same position.
+So the neighbours are strong. Why? Because there *were* neighbours. We dealt the neighbourhoods at random, so a tested one lies in the middle of others that we know. In the data, positions are rounded to about a kilometre, and 55 percent of the tested neighbourhoods share theirs with one in the training part.
 
-That is fine if we want to fill gaps in a map that we know well. But suppose we want to use the network for an area without any known values. Then this test is too kind. It asks the man at the fair about bulls whose brothers he weighed this morning.
+That is fine if we want to fill gaps in a map. But for an area without any known values, this test is too kind. It asks the man at the fair about bulls whose brothers he weighed this morning.
 
-So we deal again, and this time in whole pieces. We cut the map into squares of one degree, about 111 kilometres from south to north and 90 from west to east. There are 55 squares with neighbourhoods in them. A square always stays together: either all of it is trained on, or all of it is tested. (Only along the edges, a tested neighbourhood may still have one next door that was trained on. So even this test is a little kind.)
+So we deal again, and this time in whole pieces. We cut the map into squares of one degree, about 111 kilometres from south to north and 90 from west to east. A square always stays together: either all of it is trained on, or all of it is tested. (Only along the edges, a tested one may still have a known neighbour.)
 
 ![Two maps of California made of points. On the left, the tested neighbourhoods are scattered evenly among the others. On the right, they fill whole squares of the map, and the squares around them are without any.](diagrams/02-two-ways-to-deal.svg)
 
@@ -173,19 +183,23 @@ So we deal again, and this time in whole pieces. We cut the map into squares of 
 <details>
 <summary>Check your prediction</summary>
 
-**B.** The network is now off by 64,287 dollars, and the five neighbours by 101,609. The nearest known homes are now often far away, perhaps on the other side of a mountain range, and their prices say little. The network has lost its knowledge of the place, too. But it has also learned something that holds everywhere, for example that high incomes and expensive homes go together. A forgets that the 16,000 are in the wrong place. C would be right if the network had only learned the map by heart.
+**B.** The network is now off by 64,287 dollars, and the five neighbours by 101,609. The nearest known homes are often far away now, and their prices say little. The network has also learned something that holds everywhere, for example that high incomes and expensive homes go together. A forgets that the 16,000 are in the wrong place. C would be right if the network had only learned the map by heart.
 
 </details>
 
-![Four pairs of bars, the error in dollars when neighbourhoods are dealt singly and in whole squares. Always the mean: 115,397 and 117,518. Straight line: 72,699 and 75,300. Five nearest: 51,701 and 101,609. Network: 50,905 and 64,287.](diagrams/03-seen-and-unseen-places.svg)
+Our fourth rival falls back as well, to 75,863 dollars. The straight line stays at 75,300. So now the network is clearly ahead, isn't it?
 
-*The same four rivals in both tests. The kind test could hardly tell the last two apart.*
+Give the line a second chance first. For a straight line, 1,000 dollars more income always count the same, by the sea and in the desert. More columns can change that: the square of each input, and the product of every two. (Four inputs have a few huge values, so we take their logarithm first.) That makes 44 columns instead of eight, and still needs no training, only one calculation.
 
-So in unknown places, the network is worth more than the neighbours, and more than the line. That sounds good, but we have cut the map in one way only. We moved the squares five times by a part of a degree and measured again. The neighbours were far behind each time. The line lost four times, and once it won: 74,319 dollars against 80,702 for the network.
+![Six pairs of bars, the error in dollars when neighbourhoods are dealt singly and in whole squares. Always the mean: 115,397 and 117,518. Straight line: 72,699 and 75,300. Line with products: 61,048 and 65,532. Five nearest: 51,701 and 101,609. Ten, place and income: 46,880 and 75,863. Network: 50,905 and 64,287.](diagrams/03-seen-and-unseen-places.svg)
 
-What had happened? That time, the whole area around San Diego was held back together, 1,608 neighbourhoods in the far south of California. The network had learned from almost nothing so far south. Beyond the edge of what it knows, it simply continues its curves, and here they led steeply upwards. It predicted 336,919 dollars on average, where 197,056 was right. The line had not learned anything as fine, and was only 16,365 too high.
+*The network and its five rivals, in both tests.*
 
-This is called **extrapolation**, and it is the most dangerous place for a network. It does not become careful there. So the honest result is: in unknown places, our network is usually the best of the four, but you cannot rely on it.
+In whole squares, this line is off by 65,532 dollars, and the network by 64,287. That is no real lead: with two other starts, the network got 66,676 and 65,780. We also moved the squares five times by a part of a degree. In these six cuts, the network was ahead of the longer line twice, and behind it four times.
+
+One cut held back the whole area around San Diego in the far south. Beyond the edge of what it knows, a network simply continues its curves. It predicted 336,919 dollars there on average, where 197,056 was right. This is called **extrapolation**. The longer line did not fail there, but it can: without the logarithms, it was off by 149,000 dollars or more in every cut.
+
+**So with these eight columns, we have not shown that a network is needed.** Among known neighbours, one of our rivals was better. In new places, another did about as well. There may be better rules, and better networks, than those we tried. What speaks for the network: nobody had to choose logarithms and products for it. For the line, a person did, and tried several forms with these results in view.
 
 Which of the two tests is the right one? The one that is like your use. If you fill gaps between known neighbourhoods, deal them singly. If you go to new places, hold back whole places. This is not only about maps. If a network is to judge new patients, hold back whole patients, and not single X-rays. If it is to predict next month, hold back the last months.
 
@@ -193,15 +207,15 @@ Which of the two tests is the right one? The one that is like your use. If you f
 
 This project is older than this page, and three things in it were not as they should be.
 
-**Numbers without a run.** The old description said that for the neighbourhoods at the limit, the network predicts "about 200 to 280 thousand dollars". In the documented run it is 468,755. A figure showed six results that no run had ever given. Both are gone. The figures on this page are drawn from the results themselves.
+**Numbers without a run.** The old description said that for the neighbourhoods at the limit, the network predicts "about 200 to 280 thousand dollars". In the documented run it is 468,755. A figure showed six results that no run had ever given. Both are gone.
 
 **A check that only luck could pass.** Our own test command asked for an R² of 0.82. Of the ten seeds, just one reaches that: seed 0, on which we had based it. If you had chosen another seed, we would have told you that your good network was broken. Now the command asks for 0.77.
 
-**A test that was too kind.** The description did mention that the result says nothing about unknown areas. But nobody had measured how much it matters. An honest sentence is good. A number is better. And when we had one, a reviewer moved the squares and found San Diego. One number was not enough either.
+**A test that was too kind.** The description did say that the result tells us nothing about unknown areas, but nobody had measured it. And our first rivals were too weak to show how far simple rules get on this table.
 
 ## 8. Run it on your computer
 
-You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.0](download), unpack it, and open a terminal in the folder `california-housing-regression`. Then:
+You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.1](download), unpack it, and open a terminal in the folder `california-housing-regression`. Then:
 
 ```bash
 uv sync --frozen --no-dev
@@ -212,7 +226,7 @@ uv run --no-dev python scripts/how_wrong.py
 uv run --no-dev python scripts/new_places.py
 ```
 
-The third command trains, and the fourth prints the results in dollars, the neighbourhoods at the limit, and the first two rivals. [`how_wrong.py`](codebox) prints the bands of Section 5. [`new_places.py`](codebox) trains ten networks for Sections 4 and 6. That took about five minutes on our laptop, which was busy with other work.
+The third command trains, and the fourth prints the results in dollars, the neighbourhoods at the limit, and the first two rivals. [`how_wrong.py`](codebox) prints the bands of Section 5. [`new_places.py`](codebox) trains ten networks for Sections 4 and 6. That took about six minutes on our laptop, which was busy with other work.
 
 Is your network ours? Compare the line `rounded sha256` with this one:
 
@@ -225,20 +239,21 @@ If it differs, look at R² for the test. From about 0.77 up, your network is sou
 Three things to try, without opening the code:
 
 - **Another seed:** `--seed 3 --weights seed3.npz`, for training and for the two commands after it. Then leave out `--seed 3` when you test, and see how the program catches you.
-- **Smaller squares:** `--side 0.1` for the last command. That is about ten kilometres. Think first: who gains more, the network or the five neighbours? With `--shift 0.5 0.5`, you see the case of San Diego.
+- **Smaller squares:** `--side 0.1` for the last command. That is about ten kilometres. There, our network was ahead of these five rivals, by 3,147 dollars or more. That is one cut and one start. `--shift 0.5 0.5` shows the case of San Diego.
 - **A short training:** Train with `--epochs 5 --weights short.npz`, and test with `--weights short.npz`. Does the network beat the line already?
 
 We tried these commands on Windows 10. We have not tried them on Linux or on a Mac.
 
 ### How we tested it
 
-The download includes 295 tests, and they run without a network connection. They compare the gradients with measured slopes. They change the values of the tested neighbourhoods and check that neither the scaling nor any prediction for them moves. And they hand the program damaged and dangerous files. They do not train the full network, and they cannot tell you whether *your* test is too kind.
+The download includes 346 tests, and they run without a network connection. They compare the gradients with measured slopes. They change the values of the tested neighbourhoods and check that neither the scaling nor any prediction for them moves. And they hand the program damaged and dangerous files. They do not train the full network, and they cannot tell you whether *your* test is too kind.
 
 ## 9. What it does not do
 
 - **It does not value your house.** It knows neighbourhoods, not houses, and the dollars are those of 1990.
 - **It gives no range.** It says 230,000, and not "between 180,000 and 280,000". The bands of Section 5 are only a rough substitute.
 - **It does not warn you about unknown places.** It answers for Nevada as readily as for Los Angeles, and Section 6 shows what that can lead to.
+- **We cannot say that you need it.** One simpler rival was better in Section 4, and another was about as good in Section 6.
 - **It is not tuned.** We chose the settings once and left them alone. Boosted trees are often better on tables like this one, but we have not measured that here.
 
 The code is under the MIT licence, and the text and figures are under CC BY 4.0. The data was published by Kelley Pace and Ronald Barry in 1997, from the census of 1990.
@@ -258,7 +273,7 @@ A company drills wells for farms. Before each job, it must say how deep the wate
 <details>
 <summary>Check your answer</summary>
 
-**A.** Any driller asks at the farm next door how deep the well there is. If this rule is off by 10 metres, the network has gained just one metre. If it is off by 25, the network is worth a lot. C is worth knowing, because it shows whether the network has overfitted. But it does not say whether 9 metres are good. B says nothing about that at all.
+**A.** Any driller asks at the farm next door how deep the well there is. If this rule is off by 10 metres, the network has gained just one metre. If it is off by 25, the network knows something that the neighbours do not. C is worth knowing, because it shows whether the network has overfitted. But it does not say whether 9 metres are good. B says nothing about that at all.
 
 </details>
 
@@ -291,7 +306,7 @@ A company drills wells for farms. Before each job, it must say how deep the wate
 <details>
 <summary>Close the case</summary>
 
-With whole valleys held back, the network is off by 21 metres, and the nearest wells by 38. The owner now writes in the offer: "about 60 metres, but it may well be 80 or more". The rig finds water at 74. For the second farm in the valley, the owner does not ask the network at all, but walks over to the first one. "How deep did you have to go?" Then they add the new well to the list. The next prediction for this valley will have a neighbour.
+With whole valleys held back, the network is off by 21 metres, a line with a few more columns by 22, and the nearest wells by 38. The owner now writes in the offer: "about 60 metres, but it may well be 80 or more". The rig finds water at 74. For the second farm in the valley, the owner does not ask the network at all, but walks over to the first one. "How deep did you have to go?" Then they add the new well to the list. The next prediction for this valley will have a neighbour.
 
 </details>
 

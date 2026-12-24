@@ -3,7 +3,7 @@ slug: 09-introduction-to-optimisation
 title: "09 - Introduction to optimisation"
 summary: "Two blind ways of lowering a loss, drawing fresh parameters and nudging them at random, are run on the spiral classifier and measured against gradient descent, whose update rule is then stated and tried on one parameter."
 date: 2026-05-28
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part III - Loss and optimisation"
 level: beginner

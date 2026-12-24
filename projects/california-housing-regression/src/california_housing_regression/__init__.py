@@ -10,4 +10,4 @@ California block groups and scores it, in dollars, on the fifth it never saw.
     uv run --no-dev python -m california_housing_regression.evaluate score the saved weights
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"

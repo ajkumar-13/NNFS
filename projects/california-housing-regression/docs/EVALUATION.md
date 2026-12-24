@@ -1,6 +1,6 @@
 # Evaluation
 
-Measured: 2026-10-05, and on 2026-12-24 the rounded fingerprint, seeds 3 to 9, the seven other starts, the price bands and the new places. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
+Measured: 2026-10-05, and on 2026-12-24 the rounded fingerprint, seeds 3 to 9, the seven other starts, the price bands and the new places, with the rule of place and income and the line with products for version 1.1.1. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is a closed form written out beside it.
 
 ## The claim
 
@@ -216,46 +216,56 @@ Printed by `uv run python scripts/new_places.py`. Every block group is tested on
 
 ```text
 Every block group dealt by itself
-  group 1 of 5: 4,128 block groups, the network's RMSE is $52,389
-  group 2 of 5: 4,128 block groups, the network's RMSE is $49,005
-  group 3 of 5: 4,128 block groups, the network's RMSE is $51,819
-  group 4 of 5: 4,128 block groups, the network's RMSE is $52,079
-  group 5 of 5: 4,128 block groups, the network's RMSE is $49,122
+  group 1 of 5: 4,128 block groups, the network's RMSE is $52,389; income weight 0.03
+  group 2 of 5: 4,128 block groups, the network's RMSE is $49,005; income weight 0.1
+  group 3 of 5: 4,128 block groups, the network's RMSE is $51,819; income weight 0.03
+  group 4 of 5: 4,128 block groups, the network's RMSE is $52,079; income weight 0.1
+  group 5 of 5: 4,128 block groups, the network's RMSE is $49,122; income weight 0.1
                           RMSE        MAE      R^2
   training mean        $115,397   $ 91,174   -0.0001
   least-squares line   $ 72,699   $ 53,163   0.6031
+  line with products   $ 61,048   $ 42,976   0.7201
   five nearest         $ 51,701   $ 32,914   0.7993
+  ten, place + income  $ 46,880   $ 29,662   0.8349
   network              $ 50,905   $ 33,992   0.8054
 
 Whole squares, side in degrees: 1
-  group 1 of 5: 4,128 block groups, the network's RMSE is $77,134
-  group 2 of 5: 4,128 block groups, the network's RMSE is $72,119
-  group 3 of 5: 4,128 block groups, the network's RMSE is $62,561
-  group 4 of 5: 4,128 block groups, the network's RMSE is $51,448
-  group 5 of 5: 4,128 block groups, the network's RMSE is $54,335
+  group 1 of 5: 4,128 block groups, the network's RMSE is $77,134; income weight 3
+  group 2 of 5: 4,128 block groups, the network's RMSE is $72,119; income weight 1
+  group 3 of 5: 4,128 block groups, the network's RMSE is $62,561; income weight 1
+  group 4 of 5: 4,128 block groups, the network's RMSE is $51,448; income weight 1
+  group 5 of 5: 4,128 block groups, the network's RMSE is $54,335; income weight 3
                           RMSE        MAE      R^2
   training mean        $117,518   $ 92,791   -0.0372
   least-squares line   $ 75,300   $ 55,041   0.5742
+  line with products   $ 65,532   $ 46,328   0.6775
   five nearest         $101,609   $ 74,213   0.2246
+  ten, place + income  $ 75,863   $ 52,257   0.5678
   network              $ 64,287   $ 44,283   0.6896
 ```
 
+- **The strongest rival among known neighbours.** "Ten, place + income" is the mean published value of the ten training block groups that are nearest when the squared distance is latitude, longitude times 0.8, and the income in standard deviations times a weight. In the usual test it beats the network by 4,025 dollars in RMSE and by 4,330 in MAE. A reviewer proposed it; up to version 1.1.0 the strongest rival here was the five nearest.
+- **How the weight is chosen.** For each of the five tests anew, from its four training groups alone: each of the four is predicted from the other three with the weights 0.03, 0.1, 0.3, 1 and 3 (degrees for one standard deviation), every fourth row is asked, and the weight with the smallest squared error is taken. The chosen weights stand in the output. In squares, the income counts far more than among neighbours. The number ten was fixed beforehand, from the review, and not chosen this way. The network's settings were not tuned either.
+- **The line with products.** A least-squares line with 44 columns and an intercept: the eight inputs, their eight squares and their 28 products, where rooms, bedrooms, population and people per household enter as logarithms. All scaling and the fit use the four training groups only, and nothing is tuned. The form was not found blindly: a reviewer tried several variants with the scored data in view, so its figures are a little too kind to it. The logarithms matter. Without them, a few huge values rule the fit, and the RMSE is 172,072 dollars in the usual test and between 149,126 and 596,746 in the six cuts below.
 - **The five nearest.** The mean published value of the five nearest training block groups, by latitude and longitude alone, has almost the network's RMSE in the usual test and a lower MAE. In the test fold of seed 0, 54.6 percent of the block groups have a training block group with the same coordinates, which the file gives to two decimals, and 76.9 percent have one within a kilometre.
-- **In whole squares** the network's RMSE grows by 26 percent, that of the five nearest by 97 percent, and the line's by 4 percent.
-- **Smaller squares.** With `--side 0.1`, about ten kilometres, the RMSE is 54,035 dollars for the network, 76,094 for the five nearest, 73,221 for the line and 115,642 for the mean.
+- **In whole squares** the network's RMSE grows by 26 percent, that of the ten with place and income by 62 percent, that of the five nearest by 97 percent, the line's by 4 percent, and that of the line with products by 7 percent. The network is 1,245 dollars ahead of the line with products there, which is less than another start of its weights can change: two gave 66,676 and 65,780.
+- **Smaller squares.** With `--side 0.1`, about ten kilometres, the RMSE is 54,035 dollars for the network, 76,094 for the five nearest, 57,182 for the ten with place and income, 73,221 for the line, 62,128 for the line with products and 115,642 for the mean. In such small squares the network is ahead of all five.
 - **Edges.** A tested block group at the edge of a square can still have a close neighbour in the training part, so even this test is somewhat kind.
 - **Another cut of the map.** The option `--shift` moves the borders of the squares to the north and to the east. RMSE in dollars, one start of the weights (seed 0):
 
-| Shift, in degrees | Network | Line | Five nearest | Training mean | Block groups in the largest group |
-|---|---|---|---|---|---|
-| 0, 0 | 64,287 | 75,300 | 101,609 | 117,518 | 4,128 |
-| 0.5, 0 | 61,134 | 74,593 | 110,477 | 117,689 | 5,553 |
-| 0, 0.5 | 67,212 | 74,560 | 103,241 | 118,826 | 4,128 |
-| 0.25, 0.25 | 68,747 | 75,826 | 108,724 | 121,707 | 6,750 |
-| 0.75, 0.75 | 64,448 | 75,156 | 121,411 | 116,796 | 4,473 |
-| 0.5, 0.5 | 80,702 | 74,319 | 154,604 | 119,446 | 7,239 |
+| Shift, in degrees | Network | Line with products | Line | Ten, place + income | Five nearest | Training mean | Block groups in the largest group |
+|---|---|---|---|---|---|---|---|
+| 0, 0 | 64,287 | 65,532 | 75,300 | 75,863 | 101,609 | 117,518 | 4,128 |
+| 0.5, 0 | 61,134 | 64,662 | 74,593 | 77,323 | 110,477 | 117,689 | 5,553 |
+| 0, 0.5 | 67,212 | 65,215 | 74,560 | 73,300 | 103,241 | 118,826 | 4,128 |
+| 0.25, 0.25 | 68,747 | 68,241 | 75,826 | 78,719 | 108,724 | 121,707 | 6,750 |
+| 0.75, 0.75 | 64,448 | 64,294 | 75,156 | 82,452 | 121,411 | 116,796 | 4,473 |
+| 0.5, 0.5 | 80,702 | 66,261 | 74,319 | 78,487 | 154,604 | 119,446 | 7,239 |
+| Mean of the six | 67,755 | 65,701 | 74,959 | 77,691 | 116,678 | 118,664 | |
 
-In the last row the network loses to the line, and it did so from another start too (78,094). One group accounts for it, with an RMSE of 139,621. It holds the area around San Diego, 1,608 block groups between 32.54 and 33.49 degrees north, while only 97 block groups south of 33 degrees remain in training. There the mean published value is 197,056 dollars, and the network predicts 336,919 on average (RMSE 186,369), the line 213,421 (RMSE 70,290). The network extrapolates. The largest single error is a prediction of 738,411 for 187,500, and leaving out the five largest errors changes the total by less than 400 dollars, so it is not a matter of a few rows. With the page's cut, two other starts gave 66,676 and 65,780.
+The network's figures in this table come from runs with one thread. In two cuts the number of threads changes them: 64,502 dollars with 2 threads and 64,837 with 12 at 0.75, 0.75, and 80,700 with 2 or 12 at 0.5, 0.5. A rounding in the last digit grows during the training there. In the page's own cut, 1, 2 and 12 threads gave the same RMSE.
+
+Over the six cuts, the network is ahead of the line with products twice and behind it four times. In the last row it loses to the plain line as well, and it did so from another start too (78,094). One group accounts for it, with an RMSE of 139,621. It holds the area around San Diego, 1,608 block groups between 32.54 and 33.49 degrees north, while only 97 block groups south of 33 degrees remain in training. There the mean published value is 197,056 dollars, and the network predicts 336,919 on average (RMSE 186,369), the line 213,421 (RMSE 70,290), and the line with products 231,123 (RMSE 71,583). The network extrapolates. The largest single error is a prediction of 738,411 for 187,500, and leaving out the five largest errors changes the total by less than 400 dollars, so it is not a matter of a few rows.
 
 ## Limits of the claim
 
@@ -264,7 +274,8 @@ In the last row the network loses to the line, and it did so from another start 
 - **The errors are not uniform.** An RMSE of 49,222 dollars is 23.8 percent of the mean value. For a block group worth 100,000 dollars the same absolute error is a much larger fraction; see the price bands.
 - **The network is off on average too,** by +6,794 dollars on the test fold and +4,408 dollars on the training fold in the documented run, and by between -11,597 and +8,962 dollars on the test folds of the other nine seeds. A least-squares fit has zero mean error on its training data by construction; this network, stopped after 200 epochs of mini-batch steps, does not.
 - **No validation set was held out.** The settings were fixed before this evaluation and were not tuned as part of it; the run trains on the whole training fold, and the test fold is used only to report. The figure is not evidence that these settings are the best ones. Anyone who changes a setting and compares test figures is tuning on the test fold.
-- **A random split ignores geography.** Neighbouring block groups resemble each other, and latitude and longitude are features, so a test row usually has near neighbours in the training fold. For a region the network has not seen, use the figures under New places.
+- **It is not shown that this table needs a network.** Against the five rivals measured here, the network loses among known neighbours, and in whole squares of a degree a line with 44 columns does about as well. Other rules, and other settings of the network, may do better than either.
+- **A random split ignores geography.** Neighbouring block groups resemble each other, and latitude and longitude are features, so a test row usually has near neighbours in the training fold. For a region the network has not seen, use the figures under New places. For gaps between known block groups, the rule of place and income is more accurate than the network.
 - **The data is the 1990 census.** The dollar figures are 1990 dollars, and the model is not a valuation tool for any later year.
 - **Bit-identity is local.** It was shown on one processor. The split uses NumPy's `default_rng`, whose stream is not promised to stay the same across NumPy versions, and the matrix products go through the linear algebra library in the wheel, so the version is pinned.
 - **The training time is a wall-clock reading** on a laptop that was running other work at the same time. The five 200-epoch runs made that day with this package printed 20.9, 17.7, 17.7, 19.0 and 17.9 s, so read it as "about 20 seconds".

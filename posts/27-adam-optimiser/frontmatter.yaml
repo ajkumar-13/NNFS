@@ -3,7 +3,7 @@ slug: 27-adam-optimiser
 title: "27 - Adam"
 summary: "Adam keeps a moving average of the gradient and one of its square, and corrects both for their zero start. We build the class, measure what the correction does, and run all six optimisers of Part VI over five seeds."
 date: 2026-05-29
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate

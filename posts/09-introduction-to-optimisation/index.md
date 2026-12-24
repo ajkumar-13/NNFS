@@ -319,7 +319,6 @@ It sees the way down, and that is easily taken for more than it is.
 - **It is not free.** Every step needs a backward pass. That costs about as much as the forward pass, and not 21 or 387 times as much, which is why the method is affordable at all. Still, 10,000 iterations of gradient descent are more work than 10,000 of the walk.
 - **It is not a descent on every step.** The name describes the direction, and not the outcome. With $\alpha = 1$, the loss rose on more than four steps in ten on both networks.
 - **It cannot follow the accuracy.** The rule needs a loss that changes smoothly with the parameters. Accuracy stays flat and then jumps, so its slope is zero almost everywhere. That is why post 08 built the cross-entropy. And a low training loss is still no promise for new data, which is the subject of [post 28](nn-028).
-- **It is not the final version.** Here every step uses all 300 points. Using a random part of them, the mini-batch of [post 32](nn-032), is what the word *stochastic* in stochastic gradient descent refers to. Momentum and Adam change how the step is made, and they start from the same gradient.
 
 > **Find the mistake.** A colleague prints the 21 slopes and finds that one of them is exactly 0. "So the loss does not depend on this weight," says the colleague. "I can set it to whatever I like." What is wrong with that?
 

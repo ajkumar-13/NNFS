@@ -243,13 +243,7 @@ There is a second saving. The products for all four parameter arrays begin with 
 
 ## 7. The pattern, in three steps
 
-The three steps of [Section 4](#4-a-polynomial-example) work for a network too:
-
-1. **Split it.** Read off the architecture: which functions, in which order.
-2. **Differentiate each one alone.** Posts 12 to 19 do this.
-3. **Multiply.** Posts [20](nn-020) and [21](nn-021) assemble the backward pass.
-
-Step 2 is why a backward pass needs a forward pass first, which keeps its values: the local derivatives are taken there.
+The three steps of [Section 4](#4-a-polynomial-example) work for a network too: posts 12 to 19 differentiate each part alone, and posts [20](nn-020) and [21](nn-021) multiply. The local derivatives are taken at the values of the forward pass, so that pass has to run first and keep them.
 
 ## 8. Make it run: the chain rule against finite differences
 

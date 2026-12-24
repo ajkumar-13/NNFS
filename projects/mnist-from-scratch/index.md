@@ -4,7 +4,7 @@
 
 ![A drawn digit 9 of 28 by 28 pixels on the left. An arrow leads through three boxes: a first layer from 784 values to 128 with 100,480 parameters, a second from 128 to 128 with 16,512, and an output layer from 128 to 10 with 1,290. On the right, ten bars for the digits 0 to 9, of which only the bar of the 9 is long.](diagrams/01-from-pixels-to-a-digit.svg)
 
-*The whole network. The digit is one that we drew ourselves, and the bars are the network's real answer.*
+*The whole network. The digit is one that we drew ourselves, and the bars are the network's real answer. (On a light page, we draw light pixels dark. In the data, the digit is light and the background is black.)*
 
 <details>
 <summary>In a hurry? The whole project in one minute</summary>
@@ -117,55 +117,51 @@ The total is steadier than its parts. We trained the network from ten seeds:
 
 The mean is 9,799, so our 98.00 percent was neither lucky nor unlucky. But look at the last row: five different digits take turns at being the hardest.
 
-> **Tip.** For a test set of 10,000 pictures and an accuracy near 98 percent, chance alone moves the result by about 14 pictures up or down. The difference between two networks moves even more. If it is only a few dozen pictures, compare several seeds before you write that one is better.
+> **Tip.** For a test set of 10,000 pictures and an accuracy near 98 percent, chance alone moves the result by about 14 pictures up or down. The difference between two networks moves by about as much. If it is only a few dozen pictures, compare several seeds before you write that one is better.
 
 ## 4. One seed, two computers
 
 Ten seeds, ten networks. But one seed should give one network, always. This is what a seed is for.
 
-We went to some trouble for that. The seed is set once, before the first layer draws its weights. The three layers, the shuffles and the dropout masks then draw from the same source in a fixed order. NumPy is pinned to one version. The four data files are compared with their recorded checksums before every run, down to the last byte.
+We went to some trouble for that. The seed is set once, and the first weights, the shuffles and the dropout masks draw from it in a fixed order. NumPy is pinned to one version, and the four data files are checked down to the last byte. Then we ran the training twice, in two fresh installations. All 118,282 weights came out the same, to the last bit. So we wrote into our manual that the result "repeats bit for bit".
 
-And to see whether two networks are really the same, the program prints a **fingerprint**: a checksum of all 118,282 parameters. A single changed bit in a single weight gives a completely different one. Here is the function, from [`model.py`](codebox):
-
-```python
-def fingerprint(self) -> str:
-    digest = hashlib.sha256()
-    for array in self.weights().values():
-        digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
-    return digest.hexdigest()
-```
-
-We ran the training twice, in two fresh installations, and got the same fingerprint both times. So we wrote into our manual that the result "repeats bit for bit".
-
-> **Predict first.** Now the same training runs once more, on the same computer. Seed, code, data and NumPy version stay as they are. Only this time NumPy may use 4 threads of the processor, and not 12. What comes out?
+> **Predict first.** Now the same training runs once more, on the same computer. Seed, code, data and NumPy version stay as they are. Only this time, NumPy shares the work among 4 threads (workers that compute side by side), and not among 12. What comes out?
 >
-> - **A.** The same fingerprint. Threads divide the work, and they do not change the arithmetic.
-> - **B.** Another fingerprint, but the same answer to every one of the 10,000 test pictures.
-> - **C.** Another fingerprint and another accuracy, because small errors grow over 9,380 updates.
+> - **A.** The same weights. Threads divide the work, and they do not change the arithmetic.
+> - **B.** Other weights, but the same answer to every one of the 10,000 test pictures.
+> - **C.** Other weights and another accuracy, because small errors grow over 9,380 updates.
 
 <details>
 <summary>Check your prediction</summary>
 
-**B.** A matrix product consists of long sums. With 12 threads, the library gives each thread a smaller share of the rows than with 4. We looked closer, and only the last rows of some shares had changed: there the library computes in slightly different steps. On paper the steps do not matter. But a computer rounds after every addition, so the last binary digit of a sum may come out differently. A would be right for whole numbers. C sounds plausible, and our own notes said the same. But we had never measured it. At the end of the training, no weight differed by more than 0.00000000000003.
+**B.** A matrix product consists of long sums. With 12 threads, the library gives each thread a smaller share of the rows than with 4. In the last rows of a share, it computes in slightly different steps. On paper the steps do not matter. But a computer rounds after every addition, so the last binary digit of a sum may come out differently. A would be right for whole numbers. C sounds plausible, and our own notes said the same. But we had never measured it. At the end of the training, no weight differed by more than about 0.00000000000003.
 
 </details>
 
-So the fingerprint raised the alarm, and nothing was burning. We wanted to know whether this was luck, and trained with seed 0 again and again: with 1, 4, 6, 8 and 12 threads, and twice with NumPy told to calculate as on an older processor. That made seven runs and six different fingerprints. And all seven networks gave the same 10,000 answers, with the same 200 mistakes.
+Was this luck? We trained with seed 0 again: with 1, 4, 6, 8 and 12 threads, and twice with NumPy told to calculate as on an older processor. The seven runs ended with six different sets of weights. And all seven networks gave the same 10,000 answers, with the same 200 mistakes.
 
 ![A chart over a scale of correct test pictures. In the upper row, the dots of seven runs with seed 0 on different settings of the computer all stand at 9,800. In the lower row, the dots of ten seeds are spread from 9,786 to 9,814.](diagrams/02-what-moves-the-result.svg)
 
 *Seven ways to compute the same seed, and ten different seeds.*
 
-What was wrong, then, was not the network but our promise, and the tool that was to check it. A checksum can say "equal" or "different", and nothing in between. For a file that you download, this is right. For numbers that have been rounded billions of times, it is too strict.
-
-The repair is small. The program now prints a second fingerprint, for which each weight is first rounded to 8 decimal places:
+So the network was sound, and our promise was not. Our tool for checking it was too strict as well. To compare networks, the program prints a **fingerprint**, a checksum of all the weights. Here it is, from [`model.py`](codebox), with a second one that we added:
 
 ```python
+def _digest(arrays: Iterable[np.ndarray]) -> str:
+    digest = hashlib.sha256()
+    for array in arrays:
+        digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
+    return digest.hexdigest()
+
+# two methods of the network
+def fingerprint(self) -> str:
+    return _digest(self.weights().values())
+
 def rounded_fingerprint(self) -> str:
     return _digest(np.round(a, ROUNDED_DECIMALS) + 0.0 for a in self.weights().values())
 ```
 
-All seven runs agree on this one, and another seed gives another one. It could still fail by bad luck, if a weight lies so close to a rounding border that a tiny difference pushes it across. (The `+ 0.0` turns −0.0 into 0.0. The two are equal, but their bytes are not.)
+`_digest` makes one checksum out of all the arrays. If a single bit changes in a single weight, `fingerprint` is completely different. That is right for a file that you download, and too strict for numbers that have been rounded billions of times. So `rounded_fingerprint` first rounds each weight to 8 decimal places. (The `+ 0.0` turns −0.0 into 0.0. The two are equal, but their bytes are not.) All seven runs agree on this one, and another seed gives another one. It could still fail by bad luck, if a weight lies so close to a rounding border that a tiny difference pushes it across.
 
 > **Watch out.** "It is reproducible, I have tried it twice" usually means: twice on the same computer. That is the easiest test there is. Try another one, or at least another number of threads.
 
@@ -234,7 +230,7 @@ So we did something simple. We took the test digits and moved each of them a lit
 
 ![A line chart. The share of digits read correctly falls from 98 percent without a shift to 96, 84, 60, 36, 21 and 14 percent at one to six pixels. Below the line, the same drawn 9 is shown moved to the left by 0, 2, 3 and 4 pixels. The network reads 9, 9, 9 and 8, and at 3 pixels it is only 40 percent sure.](diagrams/03-how-far-may-a-digit-move.svg)
 
-*Above, all 10,000 test digits. Below, one of our own.*
+*Above, all 10,000 test digits. Below, one of our own, drawn as in the first figure.*
 
 This is no fault in the code. It is what this kind of network can do, and the reason why the next series begins with a different kind of layer: [why pictures need convolutions](cnn-001).
 
@@ -255,7 +251,7 @@ So for digits of your own, a good network is the smaller half of the work. The l
 
 ## 7. Run it on your computer
 
-You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.0](download), unpack it, and open a terminal in the folder `mnist-from-scratch`. Then:
+You need [uv](https://docs.astral.sh/uv/), which brings Python along if you do not have it. [Download version 1.1.1](download), unpack it, and open a terminal in the folder `mnist-from-scratch`. Then:
 
 ```bash
 uv sync --frozen --no-dev
@@ -282,10 +278,12 @@ Compare the last two lines with yours:
 | less than 97.5 percent after 20 epochs | something is different that should not be; compare the printed settings with ours |
 | `error:` and a sentence | the command did not finish, and the sentence says what to do |
 
+> **Watch out.** Without `--weights`, every training writes to `mnist_weights.npz` and replaces what was there, without asking. So give each experiment a name of its own. Otherwise the documented network is gone, and you have to train it again.
+
 Now make it yours. Three things you can try without opening the code:
 
 - **Another seed:** `--seed 7 --weights seed7.npz`. Do your hardest digits agree with ours?
-- **Another batch size:** `--batch-size 32`. Think first: how many updates will that be, and will an epoch take longer?
+- **Another batch size:** `--batch-size 32 --weights batch32.npz`. Think first: how many updates will that be, and will an epoch take longer?
 - **Your own network against ours:** train it on the same 60,000 pictures, test it once on the same 10,000, and compare several seeds of yours with the table in [Section 3](#3-how-much-is-one-run-worth).
 
 To see the moved digits of [Section 6](#6-what-98-percent-does-not-say) with your own network, run this:
@@ -300,7 +298,7 @@ We tried these commands on Windows 10. We have not tried them on Linux or on a M
 
 ### How we tested it
 
-The download includes 195 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, replay a tiny training that was recorded before the code was rebuilt, and hand the loader damaged, wrong and dangerous files. They do not train the full network. They could not have found the matter with the threads either, because we always ran them with the same number.
+The download includes 228 tests, and they run without a network connection. They compare the backward pass of every class with measured slopes, replay a tiny training that was recorded before the code was rebuilt, and hand the loader damaged, wrong and dangerous files. They do not train the full network. They could not have found the matter with the threads either, because we always ran them with the same number.
 
 ## 8. What it does not do
 

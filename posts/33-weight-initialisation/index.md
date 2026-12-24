@@ -24,7 +24,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 
 > **Before you start.**
 >
-> **Prerequisites:** [Post 04 - The Dense layer class and spiral data](nn-004), [Post 06 - Activation functions: ReLU and Softmax](nn-006).
+> **Prerequisites:** [Post 04 - The Dense layer class and spiral data](nn-004), [Post 06 - Activation functions: ReLU and Softmax](nn-006), [Post 16 - Coding backpropagation](nn-016).
 >
 > **Safe to skip?** Yes, if you can derive the weight variances $2/(n_\text{in} + n_\text{out})$ and $2/n_\text{in}$, and can tell a vanished forward pass from an exploded one by the first losses of a run.
 >
@@ -52,7 +52,7 @@ $$z_k = \sum_{j=1}^{n_\text{in}} w_{kj} \, x_j$$
 
 Two assumptions hold for a layer that has just been created:
 
-1. The weights are drawn independently from one distribution that is symmetric about 0. So their mean is 0, and we call their variance $\text{Var}(W)$.
+1. The weights are drawn independently from one distribution that is symmetric about 0. So their mean is 0, and their variance $\text{Var}(W)$ is simply the mean of their squares.
 2. The weights are independent of the inputs $x_j$.
 
 Hold the inputs fixed, and average over the draw of the weights. For the mean square of $z_k$, we multiply the sum by itself:
@@ -477,4 +477,4 @@ A last look at the traps, each of which you have now met:
 ## What to read next
 
 - **[Post 34 - Sigmoid and binary cross-entropy](nn-034):** the output layer and the loss for two classes.
-- **[Post 27 - Adam optimiser](nn-027):** why dividing by the size of the gradient lets a small scale survive a few more layers.
+- **[Post 27 - Adam](nn-027):** why dividing by the size of the gradient lets a small scale survive a few more layers.

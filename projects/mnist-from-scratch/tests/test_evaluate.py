@@ -266,3 +266,26 @@ def test_main_reports_missing_data_with_the_download_command(tmp_path, capsys):
     path = saved_untrained_network(tmp_path)
     assert main(["--weights", str(path), "--data-dir", str(tmp_path / "no-data")]) == 1
     assert "uv run --no-dev python scripts/download_mnist.py" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("layer", "place", "value"),
+    [
+        ("dense1", np.s_[:], 1e308),
+        ("dense1", np.s_[:], -1e308),  # ReLU makes 0 of what overflows
+        ("dense3", np.s_[:, 1], -1e308),  # softmax makes 0 of it
+    ],
+)
+def test_main_refuses_weights_too_large_to_compute_with(
+    as_mnist, tmp_path, capsys, layer, place, value
+):
+    network = Network()
+    network.dense1.weights = np.abs(network.dense1.weights) * 100
+    network.dense2.weights = np.abs(network.dense2.weights) * 100
+    getattr(network, layer).weights[place] = value
+    path = tmp_path / "huge.npz"
+    network.save(path)
+    assert main(["--data-dir", str(as_mnist), "--weights", str(path)]) == 1
+    captured = capsys.readouterr()
+    assert captured.err == f"error: the weights in {path} are too large to compute with\n"
+    assert "accuracy" not in captured.out

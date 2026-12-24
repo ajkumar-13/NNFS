@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-01-run-and-board-title" aria-describedby="nn-01-run-and-board-desc">
+<title id="nn-01-run-and-board-title">From the mountain to the board</title>
+<desc id="nn-01-run-and-board-desc">On the left the toboggan run: it starts at the hut at the top, where the board stands, and winds down to the village. Instruments stand beside the run. On the right, an arrow leads from the instruments, with six readings every ten minutes, to the network, which learned from last winter's notes, and from there to the board with four lamps: ice, fog, wind and deer.</desc>
+<style>
+  :root {
+    --nn-bg: #FAFAF7;
+    --nn-surface: #FFFFFF;
+    --nn-ink: #1A1A1A;
+    --nn-ink-muted: #5C5C5C;
+    --nn-ink-subtle: #9A9A9A;
+    --nn-border: #D9D9D4;
+    --nn-primary: #5B7FBF;
+    --nn-accent: #D98E5F;
+    --nn-success: #5C9E78;
+    --nn-warn: #B8895A;
+    --nn-alert: #C66B5E;
+    --nn-neutral-1: #EAEAE4;
+    --nn-neutral-2: #CFCFC8;
+    --nn-neutral-3: #8E8E88;
+    --nn-on-fill: #FFFDF9;
+    --nn-on-accent: #1A1A1A;
+    --nn-grid: rgba(26, 26, 26, 0.06);
+    --nn-contour: rgba(91, 127, 191, 0.10);
+    --nn-contour-line: rgba(91, 127, 191, 0.35);
+    --nn-rule: #8E8E88;
+    --nn-arrow: #6E6E68;
+    --nn-neutral-soft: #F2F2EE;
+    --nn-blue: #0072B2;
+    --nn-blue-ink: #005A8C;
+    --nn-blue-soft: #E3F0F8;
+    --nn-blue-line: #9CC6E0;
+    --nn-orange: #C98500;
+    --nn-orange-ink: #8A5B00;
+    --nn-orange-soft: #FBF0D9;
+    --nn-orange-line: #E5C27A;
+    --nn-green: #008F68;
+    --nn-green-ink: #006B4E;
+    --nn-green-soft: #DFF3EC;
+    --nn-green-line: #8FCDB8;
+    --nn-red: #A8322A;
+    --nn-red-ink: #8F2A23;
+    --nn-red-soft: #F8E3E1;
+    --nn-red-line: #DDA49F;
+    --nn-purple: #A14D8C;
+    --nn-purple-ink: #833E72;
+    --nn-purple-soft: #F4E4EF;
+    --nn-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --nn-bg: #0E0F12;
+      --nn-surface: #16181C;
+      --nn-ink: #F2F2EE;
+      --nn-ink-muted: #B4B4AE;
+      --nn-ink-subtle: #6E6E68;
+      --nn-border: #2A2D33;
+      --nn-primary: #8BA8E0;
+      --nn-accent: #E8B088;
+      --nn-success: #7FBF9B;
+      --nn-warn: #D4B58A;
+      --nn-alert: #D88880;
+      --nn-neutral-1: #1F2229;
+      --nn-neutral-2: #2C3038;
+      --nn-neutral-3: #6E6E68;
+      --nn-on-fill: #14161A;
+      --nn-on-accent: #1A1A1A;
+      --nn-grid: rgba(241, 238, 232, 0.08);
+      --nn-contour: rgba(139, 168, 224, 0.10);
+      --nn-contour-line: rgba(139, 168, 224, 0.35);
+      --nn-rule: #6A6D74;
+      --nn-arrow: #9A9A94;
+      --nn-neutral-soft: #1C1E23;
+      --nn-blue: #5AA8E0;
+      --nn-blue-ink: #7DBBE8;
+      --nn-blue-soft: #14283A;
+      --nn-blue-line: #2E5878;
+      --nn-orange: #E8B040;
+      --nn-orange-ink: #F0C060;
+      --nn-orange-soft: #33260F;
+      --nn-orange-line: #6E5222;
+      --nn-green: #3CC497;
+      --nn-green-ink: #62D1AC;
+      --nn-green-soft: #10302A;
+      --nn-green-line: #2A6A55;
+      --nn-red: #E8796E;
+      --nn-red-ink: #F09A90;
+      --nn-red-soft: #3A1A18;
+      --nn-red-line: #7A3A34;
+      --nn-purple: #D58CC4;
+      --nn-purple-ink: #E2A6D3;
+      --nn-purple-soft: #331F2E;
+      --nn-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--nn-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--nn-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--nn-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--nn-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--nn-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--nn-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--nn-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--nn-surface); stroke: var(--nn-rule); stroke-width: 1; }
+  .card { fill: var(--nn-neutral-soft); stroke: var(--nn-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--nn-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--nn-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--nn-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--nn-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--nn-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--nn-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue-soft { fill: var(--nn-blue-soft); }
+  .f-green { fill: var(--nn-green); }
+  .f-green-soft { fill: var(--nn-green-soft); }
+  .f-orange { fill: var(--nn-orange); }
+  .f-orange-soft { fill: var(--nn-orange-soft); }
+  .f-purple { fill: var(--nn-purple); }
+  .f-purple-soft { fill: var(--nn-purple-soft); }
+  .s-blue-line { stroke: var(--nn-blue-line); }
+  .s-green-line { stroke: var(--nn-green-line); }
+  .s-orange-line { stroke: var(--nn-orange-line); }
+  .s-purple-line { stroke: var(--nn-purple-line); }
+  .s-surface { stroke: var(--nn-surface); }
+</style>
+<defs>
+<marker id="nn-01-run-and-board-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
+<text x="40" y="48" class="t-title" data-w="389">From the mountain to the board</text>
+<text x="40" y="76" class="t-subtitle" data-w="417">The board stands at the start. What does it tell the riders?</text>
+<rect x="40" y="120" width="400" height="344" class="f-blue-soft"/>
+<g data-grid="skip">
+<path d="M128.89,182.59 L128.88,183.15 L128.79,182.93 L129.2,183.43 L130.33,184.45 L132.2,185.78 L134.78,187.3 L138,188.94 L141.83,190.64 L146.21,192.39 L151.09,194.17 L156.44,195.98 L162.21,197.79 L168.35,199.62 L174.83,201.46 L181.59,203.31 L188.6,205.16 L195.81,207.01 L203.17,208.87 L210.64,210.73 L218.16,212.6 L225.7,214.47 L233.21,216.34 L240.63,218.21 L247.94,220.09 L255.07,221.97 L261.99,223.86 L268.67,225.76 L275.06,227.66 L281.14,229.58 L286.86,231.51 L292.21,233.46 L297.16,235.44 L301.71,237.47 L305.85,239.57 L309.58,241.78 L312.93,244.18 L315.9,246.9 L318.43,250.13 L320.28,254.08 L321,258.67 L320.28,263.25 L318.43,267.2 L315.9,270.44 L312.93,273.15 L309.58,275.55 L305.85,277.77 L301.71,279.86 L297.16,281.89 L292.21,283.88 L286.86,285.83 L281.14,287.76 L275.06,289.67 L268.67,291.58 L261.99,293.47 L255.07,295.36 L247.94,297.24 L240.63,299.12 L233.21,301 L225.7,302.87 L218.16,304.74 L210.64,306.6 L203.17,308.46 L195.81,310.32 L188.6,312.18 L181.59,314.03 L174.83,315.87 L168.35,317.71 L162.21,319.54 L156.44,321.36 L151.09,323.16 L146.21,324.94 L141.83,326.69 L138,328.4 L134.78,330.03 L132.2,331.55 L130.33,332.89 L129.2,333.9 L128.79,334.4 L128.88,334.18 L129,333.33 L128.88,332.48 L128.79,332.26 L129.2,332.76 L130.33,333.78 L132.2,335.11 L134.78,336.63 L138,338.27 L141.83,339.97 L146.21,341.72 L151.09,343.51 L156.44,345.31 L162.21,347.13 L168.35,348.96 L174.83,350.8 L181.59,352.64 L188.6,354.49 L195.81,356.35 L203.17,358.2 L210.64,360.07 L218.16,361.93 L225.7,363.8 L233.21,365.67 L240.63,367.55 L247.94,369.42 L255.07,371.31 L261.99,373.2 L268.67,375.09 L275.06,376.99 L281.14,378.91 L286.86,380.84 L292.21,382.79 L297.16,384.77 L301.71,386.8 L305.85,388.9 L309.58,391.11 L312.93,393.51 L315.9,396.23 L318.43,399.46 L320.28,403.42 L320.89,406.59 L303.11,409.41 L303.12,408.85 L303.21,409.07 L302.8,408.57 L301.67,407.55 L299.8,406.22 L297.22,404.7 L294,403.06 L290.17,401.36 L285.79,399.61 L280.91,397.83 L275.56,396.02 L269.79,394.21 L263.65,392.38 L257.17,390.54 L250.41,388.69 L243.4,386.84 L236.19,384.99 L228.83,383.13 L221.36,381.27 L213.84,379.4 L206.3,377.53 L198.79,375.66 L191.37,373.79 L184.06,371.91 L176.93,370.03 L170.01,368.14 L163.33,366.24 L156.94,364.34 L150.86,362.42 L145.14,360.49 L139.79,358.54 L134.84,356.56 L130.29,354.53 L126.15,352.43 L122.42,350.22 L119.07,347.82 L116.1,345.1 L113.57,341.87 L111.72,337.92 L111,333.33 L111.72,328.75 L113.57,324.8 L116.1,321.56 L119.07,318.85 L122.42,316.45 L126.15,314.23 L130.29,312.14 L134.84,310.11 L139.79,308.12 L145.14,306.17 L150.86,304.24 L156.94,302.33 L163.33,300.42 L170.01,298.53 L176.93,296.64 L184.06,294.76 L191.37,292.88 L198.79,291 L206.3,289.13 L213.84,287.26 L221.36,285.4 L228.83,283.54 L236.19,281.68 L243.4,279.82 L250.41,277.97 L257.17,276.13 L263.65,274.29 L269.79,272.46 L275.56,270.64 L280.91,268.84 L285.79,267.06 L290.17,265.31 L294,263.6 L297.22,261.97 L299.8,260.45 L301.67,259.11 L302.8,258.1 L303.21,257.6 L303.12,257.82 L303,258.67 L303.12,259.52 L303.21,259.74 L302.8,259.24 L301.67,258.22 L299.8,256.89 L297.22,255.37 L294,253.73 L290.17,252.03 L285.79,250.28 L280.91,248.49 L275.56,246.69 L269.79,244.87 L263.65,243.04 L257.17,241.2 L250.41,239.36 L243.4,237.51 L236.19,235.65 L228.83,233.8 L221.36,231.93 L213.84,230.07 L206.3,228.2 L198.79,226.33 L191.37,224.45 L184.06,222.58 L176.93,220.69 L170.01,218.8 L163.33,216.91 L156.94,215.01 L150.86,213.09 L145.14,211.16 L139.79,209.21 L134.84,207.23 L130.29,205.2 L126.15,203.1 L122.42,200.89 L119.07,198.49 L116.1,195.77 L113.57,192.54 L111.72,188.58 L111.11,185.41 Z" class="f-green-soft s-green-line w1"/>
+<path d="M111,175 H129 V193 H111 Z" class="f-orange s-surface w1"/>
+<path d="M303,399 H321 V417 H303 Z" class="f-green s-surface w1"/>
+<circle cx="376" cy="232" r="8" class="f-purple s-surface w1"/>
+</g>
+<text x="120" y="160" text-anchor="middle" class="t-note" data-w="95">hut and board</text>
+<text x="312" y="440" text-anchor="middle" class="t-note" data-w="44">village</text>
+<text x="376" y="264" text-anchor="middle" class="t-note" data-w="80">instruments</text>
+<rect x="520" y="120" width="400" height="88" rx="8" class="f-purple-soft s-purple-line w1"/>
+<text x="536" y="152" class="t-head" data-w="100">Instruments</text>
+<text x="536" y="184" class="t-note" data-w="208">six readings, every ten minutes</text>
+<rect x="520" y="248" width="400" height="88" rx="8" class="f-blue-soft s-blue-line w1"/>
+<text x="536" y="280" class="t-head" data-w="69">Network</text>
+<text x="536" y="312" class="t-note" data-w="211">learned from last winter's notes</text>
+<rect x="520" y="376" width="400" height="88" rx="8" class="f-orange-soft s-orange-line w1"/>
+<text x="536" y="408" class="t-head" data-w="49">Board</text>
+<text x="536" y="440" class="t-note" data-w="207">four lamps: ice, fog, wind, deer</text>
+<path d="M720,208 L720,245" class="flow" marker-end="url(#nn-01-run-and-board-arrow)"/>
+<path d="M720,336 L720,373" class="flow" marker-end="url(#nn-01-run-and-board-arrow)"/>
+<text x="40" y="504" class="t-note" data-w="468">Riders look at the board before they set off. If no lamp burns, they go.</text>
+</svg>

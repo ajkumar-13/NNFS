@@ -179,6 +179,27 @@ def test_draw_command_refuses_other_endings_and_missing_files(tmp_path, capsys):
     assert capsys.readouterr().err.startswith("error: no weights file")
 
 
+@pytest.mark.parametrize(
+    "content", [b"", b"<svg></svg>", b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">']
+)
+def test_draw_command_keeps_a_file_that_it_did_not_write(tiny_run, tmp_path, capsys, content):
+    out = tmp_path / "logo.svg"
+    out.write_bytes(content)
+    with pytest.raises(SystemExit) as exit_info:
+        draw_boundary.main(["--weights", str(tiny_run.weights_path), "--out", str(out)])
+    assert exit_info.value.code == 2
+    assert "is not a picture of this script" in capsys.readouterr().err
+    assert out.read_bytes() == content
+
+
+def test_draw_command_refuses_a_directory(tmp_path, capsys):
+    (tmp_path / "folder.svg").mkdir()
+    with pytest.raises(SystemExit) as exit_info:
+        draw_boundary.main(["--out", str(tmp_path / "folder.svg")])
+    assert exit_info.value.code == 2
+    assert "is a directory" in capsys.readouterr().err
+
+
 # --- the sweep -----------------------------------------------------------------------------------
 
 

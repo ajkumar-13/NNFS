@@ -3,7 +3,7 @@ slug: 26-rmsprop
 title: "26 - RMSProp"
 summary: "RMSProp turns AdaGrad's sum of squared gradients into a moving average, so that the cache can shrink again. The post builds it, works out how long its steps are, and compares it with AdaGrad on ten seeds."
 date: 2026-05-29
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VI - Optimisers"
 level: intermediate

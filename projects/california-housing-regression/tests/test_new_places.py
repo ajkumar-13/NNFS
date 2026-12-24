@@ -6,7 +6,16 @@ import pytest
 import new_places
 from california_housing_regression.data import COLUMNS
 from helpers import fixture_table
-from new_places import ask_the_neighbours, deal_singly, deal_squares, predict_without_own_group
+from new_places import (
+    INCOME_WEIGHTS,
+    ask_the_neighbours,
+    choose_income_weight,
+    deal_singly,
+    deal_squares,
+    line_with_products,
+    more_columns,
+    predict_without_own_group,
+)
 
 
 def test_deal_singly_gives_equal_groups_and_repeats():
@@ -55,6 +64,64 @@ def test_ask_the_neighbours_takes_the_mean_of_the_nearest():
     assert ask_the_neighbours(places, values, asked, k=2).tolist() == [15.0, 40.0]
 
 
+@pytest.mark.parametrize(("by_income", "expected"), [(True, max), (False, min)])
+def test_the_income_weight_follows_what_the_training_rows_show(by_income, expected):
+    rng = np.random.default_rng(1)
+    places, income = rng.uniform(0, 1, (2000, 2)), rng.normal(size=2000)
+    values = income if by_income else places[:, 0]
+    weight = choose_income_weight(places, income, values, deal_singly(2000))
+    assert weight == expected(INCOME_WEIGHTS)
+
+
+def test_the_income_weight_is_chosen_without_the_tested_rows(monkeypatch):
+    table = fixture_table()
+    group = deal_singly(len(table))
+    seen = []
+
+    def record(places, income, values, groups):
+        seen.append((len(values), set(groups.tolist())))
+        return 0.1
+
+    monkeypatch.setattr(new_places, "choose_income_weight", record)
+    predict_without_own_group(table, group, 1, lambda _: None)
+    assert seen == [(32, set(range(5)) - {number}) for number in range(5)]
+
+
+def inputs(rows=400):
+    rng = np.random.default_rng(2)
+    X = np.column_stack([rng.normal(size=(rows, 8))])
+    X[:, 2:6] = np.exp(X[:, 2:6])
+    return X
+
+
+def test_the_longer_line_has_logarithms_squares_and_products():
+    X, train = inputs(), np.arange(400) < 300
+    columns = more_columns(X, train)
+    assert columns.shape == (400, 44)
+    plain = X.copy()
+    plain[:, 2:6] = np.log(plain[:, 2:6])
+    plain = (plain - plain[:300].mean(axis=0)) / plain[:300].std(axis=0)
+    assert np.allclose(columns[:, :8], plain)
+    assert np.allclose(columns[:, 8], plain[:, 0] ** 2)
+    assert np.allclose(columns[:, 9], plain[:, 0] * plain[:, 1])
+    assert np.allclose(columns[:, -1], plain[:, 7] ** 2)
+
+
+def test_the_longer_line_finds_a_product_and_a_logarithm():
+    X, train = inputs(), np.arange(400) < 300
+    value = 5.0 + 2.0 * X[:, 0] * X[:, 7] - 3.0 * np.log(X[:, 4]) + X[:, 1] ** 2
+    assert np.allclose(line_with_products(X, value, train), value)
+
+
+def test_the_longer_line_learns_nothing_from_the_tested_rows():
+    X, train = inputs(), np.arange(400) < 300
+    value = X[:, 0]
+    before = line_with_products(X, value, train)
+    X[399], value[399] = 50.0, 1e9
+    after = line_with_products(X, value, train)
+    assert np.array_equal(before[:399], after[:399])
+
+
 def test_no_row_is_predicted_by_a_model_that_saw_it():
     table = fixture_table()
     group = deal_singly(len(table))
@@ -75,6 +142,8 @@ def test_main_prints_both_tests(as_housing, monkeypatch, capsys):
     assert "Every block group dealt by itself" in output
     assert "Whole squares, side in degrees: 0.5" in output
     assert output.count("five nearest") == 2
+    assert output.count("line with products") == 2
+    assert output.count("ten, place + income") == 2
     assert output.count("8 block groups, the network's RMSE is $") == 10
 
 

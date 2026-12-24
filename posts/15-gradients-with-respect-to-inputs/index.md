@@ -14,7 +14,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **The input gradient is the one that leaves the layer.** Passed back through the activation in between, it becomes the upstream gradient of the layer before.
 - **It is a sum over neurons.** An input feeds every neuron, and each adds a term: its upstream value times its weight. The terms can cancel.
 - **All the sums together are one matrix product,** $(\partial L / \partial \mathbf{Z}) \, \mathbf{W}^\top$, in code `np.dot(dvalues, self.weights.T)`.
-- **It agrees with the measurement.** On our layer it gives 64.80, 77.76, 90.72 and 103.68, within $10^{-8}$ of a central difference.
+- **It agrees with the measurement.** On our layer it gives 64.80, 77.76, 90.72 and 103.68, equal to a central difference to about $10^{-8}$.
 - **A batch keeps one row per sample.** Weights and biases are shared by all samples, and inputs are not.
 - **A square layer hides a missing transpose.** The shape is right and the numbers are wrong.
 

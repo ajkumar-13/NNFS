@@ -33,7 +33,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 > - Implement a two-layer forward pass in NumPy by feeding the first layer's output into the second.
 > - Predict the shape of every intermediate array in a stack of dense layers before running the code.
 > - Pick the weight-matrix shape of each layer from the sizes of the layers around it.
-> - Explain in one sentence why dense layers stacked without activations are no more powerful than a single layer.
+> - Explain in one sentence what dense layers stacked without activations can and cannot do.
 
 ---
 
@@ -444,5 +444,5 @@ A last look at the traps, each of which you have now met:
 
 ## What to read next
 
-- **[Post 04 - The Dense layer class and spiral data](nn-004):** puts the call of this post into a `Layer_Dense` class that keeps a layer's weights, biases and output together, and introduces the spiral dataset that we train on until [post 31](nn-031).
+- **[Post 04 - The Dense layer class and spiral data](nn-004):** puts the call of this post into a `Layer_Dense` class that keeps a layer's weights, biases and output together, and introduces the spiral dataset that we train on until [post 33](nn-033).
 - **[Post 06 - Activation functions: ReLU and Softmax](nn-006):** adds what has to stand between two layers so that the second one is worth its salary.

@@ -81,9 +81,9 @@ Why a logarithm? Read a row of the output as a probability distribution over the
 
 $$\log \prod_{i} \hat{y}_{i,c_i} = \sum_{i} \log \hat{y}_{i,c_i} = -N L$$
 
-The logarithm grows whenever its argument grows. So making the observed labels as likely as possible is the same as making $L$ as small as possible. The minus sign is there because an optimiser minimises. The loss is therefore also called the **negative log-likelihood**, here averaged over the batch.
+The logarithm grows whenever its argument grows. So making the observed labels as likely as possible is the same as making $L$ as small as possible. The minus sign is there because training makes a number smaller, and not larger. The loss is therefore also called the **negative log-likelihood**, here averaged over the batch.
 
-The sum has a practical advantage too. For 300 samples with a probability of $1/3$ each, the product is $7.3 \times 10^{-144}$. The type `float32`, which our scripts use, stores that as 0. The sum of the logarithms is a harmless $-329.58$ ([`neg_log_curve.py`](codebox)).
+The sum has a practical advantage too. For 300 samples with a probability of $1/3$ each, the product is $7.3 \times 10^{-144}$. The type `float32`, in which our networks store their numbers, rounds that to 0. The sum of the logarithms is a harmless $-329.58$ ([`neg_log_curve.py`](codebox)).
 
 > **Good to know.** The name comes from information theory. Shannon's entropy of a distribution $p$ (1948) is $-\sum_k p_k \log p_k$. The *cross*-entropy puts a second distribution $q$ inside the logarithm: $-\sum_k p_k \log q_k$. With the one-hot label as $p$ and the prediction as $q$, that is our formula. *Categorical* says that the label is one of $K$ categories.
 
@@ -91,9 +91,8 @@ Softmax and this loss are the default pair for classification into several class
 
 ### 2.2. What this loss is *not*
 
-- **It is not for regression.** It needs probabilities and class labels. For real-valued targets, the usual choice is the mean squared error, which this series trains with in its [California housing project](nn-p04). [Post 12](nn-012) uses the squared error of a single neuron as an example.
+- **It is not for regression.** It needs probabilities and class labels. For real-valued targets, the usual choice is the mean squared error, as in our [California housing project](nn-p04).
 - **It is not the usual choice for two classes.** It works, with two softmax outputs. *Binary* cross-entropy ([post 34](nn-034)) needs only one output.
-- **It does not compute a gradient yet.** The class of this post only measures. [Post 18](nn-018) adds the `backward` method, and the optimisers from [post 22](nn-022) on use it.
 
 ## 3. The intuition of the `-log` curve
 
@@ -364,7 +363,7 @@ A new network with small random weights should start close to this number. If it
 
 </details>
 
-You can also turn a loss back into a typical probability on the true class, $e^{-L}$ (the geometric mean over the batch). For the untrained network, $e^{-1.0986} = 1/3$. For the worked batch, $e^{-0.385} = 0.680$. For Q it is about 0.30, three times a guess.
+You can also turn a loss back into a typical probability on the true class, $e^{-L}$. If every sample had this same probability, the likelihood of the batch would be unchanged. For the untrained network, $e^{-1.0986} = 1/3$. For the worked batch, $e^{-0.385} = 0.680$. For Q it is about 0.30, three times a guess.
 
 A loss *above* the baseline is harder to read. Nine predictions with 0.9 on the true class and one with $10^{-6}$ have a loss of 1.476. That is worse than a uniform guess over three classes, with nine of ten answers right. The one confident mistake costs 13.8 on its own.
 

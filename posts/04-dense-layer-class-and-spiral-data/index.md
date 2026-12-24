@@ -1,6 +1,6 @@
 # 04 - The Dense layer class and spiral data
 
-> **TL;DR.** Our layers have been loose arrays so far, and loose arrays get lost. In this post we pack a layer into a small class of six lines, `Layer_Dense`, and meet the data that the series works on up to [post 31](nn-031): three spiral arms that defeat every straight line. On the way we ask what a harmless-looking 0.01 in the code is for. The answer depends on how many layers you stack.
+> **TL;DR.** Our layers have been loose arrays so far, and loose arrays get lost. In this post we pack a layer into a small class of six lines, `Layer_Dense`, and meet the data that the series works on up to [post 33](nn-033): three spiral arms that defeat every straight line. On the way we ask what a harmless-looking 0.01 in the code is for. The answer depends on how many layers you stack.
 
 ![Scatter plot of all 300 spiral points, first feature across and second feature up, both from minus 1 to 1. Class 0 is drawn as blue circles, class 1 as orange squares and class 2 as green triangles, 100 points each. Each class is one arm that winds out from the origin, and the three arms wrap around one another. A side panel gives the arrays: X, shape (300, 2), float32, and y, shape (300,), uint8.](diagrams/01-spiral-data.svg)
 
@@ -89,7 +89,7 @@ The rows are sorted. Rows 0 to 99 are class 0, rows 100 to 199 class 1, and rows
 `nnfs.init()` does three things, so that you get the same numbers as we do:
 
 - It sets the seed of NumPy's random generator to 0, so every run draws the same numbers.
-- It makes `np.zeros`, `np.random.randn` and `np.eye` return `float32`, the usual precision in deep learning, in place of NumPy's `float64`. Arrays made in other ways, for example with `np.array` or `np.ones`, stay `float64`.
+- It makes `np.zeros`, `np.random.randn` and `np.eye` return `float32`, numbers stored in 32 bits, as is usual in deep learning, in place of NumPy's 64-bit `float64`. Arrays made in other ways, for example with `np.array` or `np.ones`, stay `float64`.
 - It replaces `np.dot` with a version that computes in `float64` and returns `float32`, to keep results consistent from one machine to the next.
 
 > **Watch out.** Call `nnfs.init()` at the top, before you create any array. If you add it to an older script, `np.dot` on plain lists, as in [post 01](nn-001), stops working: the new `np.dot` answers with `AttributeError: 'list' object has no attribute 'astype'`, and `np.array` around each list cures that. If you leave it out and set the seed yourself, you get `float64` arrays. The layer output of Section 6 then differs from ours by at most $1.6 \times 10^{-9}$.

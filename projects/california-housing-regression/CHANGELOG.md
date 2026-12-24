@@ -2,6 +2,32 @@
 
 All notable changes to this project are recorded here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semantic versioning: a change that alters the weights of the documented seed 0 run is a major version.
 
+## [1.1.1] - 2026-12-24
+
+Corrections after an independent review. The model, the weights and all figures of the network are the same. The conclusion is not.
+
+### Changed
+
+- **The project no longer says that the network is the best model.** `scripts/new_places.py` has two more rivals. The mean of the ten block groups nearest in place and income, with the weight of the income chosen on the training groups alone, has an RMSE of 46,880 dollars among known neighbours, against 50,905 for the network. A least-squares line with logarithms, squares and products of the inputs has 65,532 in whole squares of the map, against 64,287, and the smaller error in four of six cuts. The page, the evaluation, the README and the third figure say that these eight columns do not show the need for a network. Until now they called the five nearest on the map the best simple rule, and the network the best in new places.
+- `evaluate --predictions` replaces an existing file only if it is a predictions file. Before, it destroyed the weights of another run without a word.
+
+### Fixed
+
+- A weights file whose header names an empty type ended in a traceback. Whatever goes wrong while a header is parsed is now one error with a sentence.
+- Weights that are finite and too large to compute with ended `evaluate` in a traceback. Large negative ones could even give a normal report, because ReLU turns minus infinity into 0. The output of every dense layer is now checked, also in `how_wrong.py`, and such weights are refused with a sentence.
+- A weights file with a header from Python 2, or with a damaged directory, made NumPy or Python print a warning with a path of the source. The warnings are gone.
+- If the weights could not be written, or the disk was full, this was noticed after the training. The file is now opened before it and filled with the untrained weights, which take the space, and names that Windows reserves are refused.
+- Two runs that saved to one name at the same moment could fail and leave a temporary file. The temporary name now holds the process id, and a target that is in use is tried again for ten seconds. If it stays in use, or the user stops the wait with Ctrl+C, the complete file is kept and named.
+- With redirected output, a file name in letters that the output cannot hold ended the command with a traceback. Such letters are printed as escapes.
+
+### Security
+
+- The download refuses a redirect to an address that is not `https`. `SECURITY.md` had promised this, but a redirect to `http` was followed. The checksum protected the content.
+
+### Added
+
+- `files.py`, which holds the writing and the safe printing, and 51 more tests, 346 in all.
+
 ## [1.1.0] - 2026-12-24
 
 The first version with a page and a download for readers. The model and the weights of the documented run are the same.

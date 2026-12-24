@@ -243,5 +243,5 @@
 <text x="272" y="472" class="t-label" data-w="97">training points</text>
 <path d="M424,462 L430,468 L424,474 L418,468 Z" class="nofill s-blue w15"/>
 <text x="448" y="472" class="t-label" data-w="195">300 new points, forward-only</text>
-<text x="40" y="504" class="t-note" data-w="566">Each width is tested on its own 300 points, whose standard error is about 2.2 points.</text>
+<text x="40" y="504" class="t-note" data-w="582">Each width is tested on its own 300 points, with a standard error of about 2 to 3 points.</text>
 </svg>

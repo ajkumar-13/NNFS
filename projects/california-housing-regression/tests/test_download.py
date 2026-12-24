@@ -1,10 +1,12 @@
 """The downloader, against a stand-in for the network: nothing here opens a connection."""
 
+import email.message
 import http.client
 import io
 import ssl
 import urllib.error
 import urllib.request
+import urllib.response
 
 import pytest
 
@@ -234,13 +236,48 @@ def test_download_accepts_https_only(tmp_path, url):
     assert not (tmp_path / "cache").exists()
 
 
-def test_download_defaults_to_the_real_record_and_urlopen(tmp_path, monkeypatch):
+def test_download_defaults_to_the_real_record_and_open_https(tmp_path, monkeypatch):
     server = FakeServer()
     monkeypatch.setattr(data, "ARCHIVE", FIXTURE_ARCHIVE)
-    monkeypatch.setattr(urllib.request, "urlopen", server)
+    monkeypatch.setattr(download_module, "open_https", server)
     download(tmp_path, log=lambda _: None)
     assert server.requests[0][0] == ARCHIVE_URL
     assert names(tmp_path) == ["cal_housing.tgz"]
+
+
+class RedirectingSite(urllib.request.HTTPSHandler):
+    """Answers every https request with a redirect to ``target``."""
+
+    target = ""
+
+    def https_open(self, request):
+        headers = email.message.Message()
+        headers["Location"] = self.target
+        answer = urllib.response.addinfourl(io.BytesIO(b""), headers, request.full_url, 302)
+        answer.msg = "Found"
+        return answer
+
+
+@pytest.mark.parametrize("target", ["http://example.invalid/a.tgz", "ftp://example.invalid/a.tgz"])
+def test_a_redirect_to_another_scheme_is_refused(tmp_path, monkeypatch, target):
+    monkeypatch.undo()  # the real opener is needed, and it meets only the site above
+    monkeypatch.setattr(RedirectingSite, "target", target)
+    build = urllib.request.build_opener
+    monkeypatch.setattr(
+        urllib.request, "build_opener", lambda *handlers: build(*handlers, RedirectingSite)
+    )
+    with pytest.raises(DownloadError, match="which is not https; stopped"):
+        download(tmp_path, URL, FIXTURE_ARCHIVE, log=lambda _: None)
+    assert names(tmp_path) == []
+
+
+def test_a_redirect_to_another_https_address_is_followed():
+    request = urllib.request.Request(URL)
+    other = "https://storage.invalid/a.tgz"
+    followed = download_module._HttpsRedirects().redirect_request(
+        request, io.BytesIO(), 302, "Found", {}, other
+    )
+    assert followed.full_url == other
 
 
 def test_the_default_address_is_https():
@@ -249,7 +286,7 @@ def test_the_default_address_is_https():
 
 def test_main_downloads_and_reports_success(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(data, "ARCHIVE", FIXTURE_ARCHIVE)
-    monkeypatch.setattr(urllib.request, "urlopen", FakeServer())
+    monkeypatch.setattr(download_module, "open_https", FakeServer())
     assert download_module.main(["--data-dir", str(tmp_path / "cache")]) == 0
     output = capsys.readouterr().out
     assert f"California housing into {tmp_path / 'cache'}" in output
@@ -260,14 +297,16 @@ def test_main_downloads_and_reports_success(tmp_path, monkeypatch, capsys):
 def test_main_passes_the_address_through(tmp_path, monkeypatch):
     server = FakeServer()
     monkeypatch.setattr(data, "ARCHIVE", FIXTURE_ARCHIVE)
-    monkeypatch.setattr(urllib.request, "urlopen", server)
+    monkeypatch.setattr(download_module, "open_https", server)
     assert download_module.main(["--data-dir", str(tmp_path), "--url", URL]) == 0
     assert server.requests[0][0] == URL
 
 
 def test_main_reports_a_failure_on_stderr_with_status_one(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(data, "ARCHIVE", FIXTURE_ARCHIVE)
-    monkeypatch.setattr(urllib.request, "urlopen", FakeServer(failure=TimeoutError("timed out")))
+    monkeypatch.setattr(
+        download_module, "open_https", FakeServer(failure=TimeoutError("timed out"))
+    )
     assert download_module.main(["--data-dir", str(tmp_path)]) == 1
     captured = capsys.readouterr()
     assert captured.err.startswith("error: could not fetch https://")

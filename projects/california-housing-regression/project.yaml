@@ -9,7 +9,7 @@ after_post: nn-032
 uses: [nn-016, nn-027, nn-029, nn-030, nn-032]
 problem: "Every post in the series classifies, so nothing shows the forward and backward machinery surviving a change of loss, and the rule of the validation post against data leakage is stated but never run. This project swaps the softmax and cross-entropy for a linear output and mean squared error in an 8-64-64-1 network, predicts the median house value of a California block group from eight features, and keeps the test fold out of every statistic used in training, with tests that fail if it gets in."
 users: "Readers who have finished the post on mini-batching (nn-032) and want to see a regression built from the classes they wrote, and readers of the validation post (nn-029) who want its no-leakage rule as running code and as tests."
-impact: "Trained from seed 0 with the documented command, the 4,801-parameter network reaches an R squared of 0.8231 on the 4,128 block groups of the test fold, with an RMSE of 49,222 dollars and an MAE of 33,708 dollars measured against the published values. docs/EVALUATION.md records the run, and the eval command exits with an error if a rerun scores an R squared below 0.77, which leaves room for other seeds. In squares of the map that the network has not seen, the RMSE grew from 50,905 to between 61,134 and 80,702 dollars, depending on the cut."
+impact: "Trained from seed 0 with the documented command, the 4,801-parameter network reaches an R squared of 0.8231 on the 4,128 block groups of the test fold, with an RMSE of 49,222 dollars and an MAE of 33,708 dollars measured against the published values. docs/EVALUATION.md records the run, and the eval command exits with an error if a rerun scores an R squared below 0.77, which leaves room for other seeds. In five-fold cross-validation the network is off by 50,905 dollars, and the mean of the ten block groups nearest in place and income by 46,880, so for gaps between known block groups that rule is better. In squares of the map that the network has not seen, its RMSE was between 61,134 and 80,702 dollars in six cuts, with a mean of 67,755; a least-squares line with logarithms, squares and products of the inputs had a mean of 65,701. So on this table the project does not show that a network is needed."
 stack:
   language: python
   frameworks: [numpy]
@@ -35,7 +35,7 @@ security:
   threat_notes: docs/SECURITY.md
   audited: 2026-12-24
 release:
-  version: "1.1.0"
+  version: "1.1.1"
   license: MIT
   registry: null
 maintenance:

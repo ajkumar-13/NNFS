@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
+from fashion_mnist import make_output_safe
 from fashion_mnist.data import CLASS_NAMES, DEFAULT_DATA_DIR, DataError, load_test_set
 from fashion_mnist.model import Network, WeightsError
 from fashion_mnist.train import DEFAULT_WEIGHTS
@@ -178,7 +179,10 @@ def evaluate(
             f"{X_test.shape[1]}"
         )
 
-    report = score(network, X_test, y_test)
+    with np.errstate(over="ignore", invalid="ignore"):
+        report = score(network, X_test, y_test)
+    if network.overflowed():
+        raise WeightsError(f"the weights in {weights_path} are too large to compute with")
     log(format_report(report))
     return report
 
@@ -218,6 +222,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    make_output_safe()
     args = build_parser().parse_args(argv)
     try:
         report = evaluate(data_dir=args.data_dir, weights_path=args.weights)

@@ -251,7 +251,7 @@ One seed is one draw of the points and of the first weights. Here are seeds 0 to
 
 *Read the dots alone, and Adam wins. Then read the bands.*
 
-**Adam is the best of the six on seed 0 and on no other seed.** It comes second on two seeds and third on two. Against momentum, it is ahead on four of the five.
+**Adam is the best of the six on seed 0 and on no other seed.** It comes second on two seeds and third on two. Against momentum, it is ahead on four of the five. All these are readings of the last epoch. The means over the last 1,000 epochs keep Adam and RMSProp in the same order: 88.5 and 90.3 percent.
 
 **On these seeds, it is quicker and steadier than RMSProp.** After 1,000 epochs, its loss is the lower one on all five seeds. In the last 1,000, its accuracy never falls more than 4.7 points below the final value, while RMSProp's drops to 70 percent or less on every seed.
 

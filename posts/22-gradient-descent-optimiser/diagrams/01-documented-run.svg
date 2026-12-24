@@ -296,5 +296,5 @@
 <text x="592" y="120" class="t-label" data-w="82">every epoch</text>
 <circle cx="712" cy="116" r="5" class="f-ink s-surface w1"/>
 <text x="736" y="120" class="t-label" data-w="130">the 11 printed rows</text>
-<text x="40" y="684" class="t-note" data-w="599">Eleven printed rows read as a steady descent; the loss rose on nearly half of the updates.</text>
+<text x="40" y="684" class="t-note" data-w="657">Eleven printed rows read as an almost steady descent; the loss rose on nearly half of the updates.</text>
 </svg>

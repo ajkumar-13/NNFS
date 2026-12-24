@@ -1,7 +1,9 @@
 """The two commands: exit codes, messages, and one run of each as a real process."""
 
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -72,6 +74,46 @@ def test_train_command_rejects_bad_arguments(tmp_path, monkeypatch, capsys, argu
     assert list(tmp_path.iterdir()) == []
 
 
+def test_train_command_opens_the_weights_file_before_it_trains(tmp_path, monkeypatch, capsys):
+    def protected(*arguments):
+        raise PermissionError("access denied")
+
+    monkeypatch.setattr("builtins.open", protected)
+    with pytest.raises(SystemExit) as exit_info:
+        train_module.main([*SMALL, "--weights", str(tmp_path / "w.npz")])
+    monkeypatch.undo()
+    assert exit_info.value.code == 2
+    captured = capsys.readouterr()
+    assert "could not write the weights file" in captured.err
+    assert captured.out == ""
+
+
+@pytest.mark.skipif(os.name != "nt", reason="a rule of Windows")
+@pytest.mark.parametrize("name", ["con.npz", "a?b.npz"])
+def test_train_command_refuses_names_that_windows_reserves(tmp_path, capsys, name):
+    with pytest.raises(SystemExit) as exit_info:
+        train_module.main([*SMALL, "--weights", str(tmp_path / name)])
+    assert exit_info.value.code == 2
+    assert "Windows does not allow" in capsys.readouterr().err
+
+
+def test_a_name_in_other_letters_does_not_stop_a_redirected_run(tmp_path):
+    script = Path(__file__).parents[1] / "scripts" / "draw_boundary.py"
+    for command in (
+        ["-m", "binary_classifier.train", *SMALL, "--weights", "\u043c.npz"],
+        [str(script), "--weights", "\u043c.npz", "--out", "\u043a.svg"],
+    ):
+        done = subprocess.run(
+            [sys.executable, *command],
+            capture_output=True,
+            cwd=tmp_path,
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            timeout=60,
+        )
+        assert done.returncode == 0, done.stderr
+        assert b"\\u043" in done.stdout
+
+
 def test_train_command_says_when_the_memory_is_too_small(monkeypatch, capsys):
     def no_room(**options):
         raise MemoryError
@@ -89,6 +131,21 @@ def test_evaluate_command_does_not_replace_the_weights_by_the_grid(tiny_run, cap
     assert evaluate_module.main(["--weights", str(path), "--grid", str(path)]) == 1
     assert "would replace the weights file" in capsys.readouterr().err
     assert path.read_bytes() == before
+
+
+def test_evaluate_command_replaces_a_grid_and_nothing_else(tiny_run, tmp_path, capsys):
+    arguments = ["--weights", str(tiny_run.weights_path), "--grid"]
+    other = tmp_path / "other.npz"
+    other.write_bytes(tiny_run.weights_path.read_bytes())
+    before = other.read_bytes()
+    assert evaluate_module.main([*arguments, str(other)]) == 1
+    assert "exists and is not a decision grid" in capsys.readouterr().err
+    assert other.read_bytes() == before
+    other.write_bytes(b"no archive")
+    assert evaluate_module.main([*arguments, str(other)]) == 1
+    grid = str(tmp_path / "grid.npz")
+    assert evaluate_module.main([*arguments, grid]) == 0
+    assert evaluate_module.main([*arguments, grid]) == 0
 
 
 def test_evaluate_command_scores_a_weights_file(tiny_run, tmp_path, capsys):

@@ -114,5 +114,5 @@ KY = 120
 fig.legend(560, KY, [dict(color="error", label="every epoch", mark="line"),
                      dict(color="ink", label="the 11 printed rows", mark="circle")], direction="row")
 
-fig.caption("Eleven printed rows read as a steady descent; the loss rose on nearly half of the updates.")
+fig.caption("Eleven printed rows read as an almost steady descent; the loss rose on nearly half of the updates.")
 fig.write()

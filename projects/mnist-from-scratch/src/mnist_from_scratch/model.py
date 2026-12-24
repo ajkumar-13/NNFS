@@ -14,11 +14,14 @@ from __future__ import annotations
 import hashlib
 import os
 import struct
-import tokenize
+import time
+import warnings
 import zipfile
 import zlib
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 from numpy.lib import format as npy_format
@@ -40,6 +43,8 @@ ROUNDED_DECIMALS = 8
 # Limits for one array in a weights file: the widest floating-point type NumPy has, and a header.
 MAX_BYTES_PER_VALUE = 16
 MAX_HEADER_BYTES = 16_384
+# How long a finished file waits for a reader or another run to let go of its place.
+REPLACE_SECONDS = 10.0
 # What Python's archive reader and NumPy raise on a damaged or crafted file.
 UNREADABLE = (
     zipfile.BadZipFile,
@@ -63,7 +68,7 @@ WEIGHT_KEYS = (
 
 
 class WeightsError(Exception):
-    """The weights file is missing, unreadable, or does not fit this network."""
+    """The weights file is missing, unreadable, unfit for this network, or cannot be written."""
 
 
 class Network:
@@ -148,6 +153,15 @@ class Network:
         """The predicted class of every row of the last forward pass."""
         return np.argmax(self.loss_activation.output, axis=1)
 
+    def overflowed(self) -> bool:
+        """Whether the last forward pass met numbers too large for a 64-bit float.
+
+        Weights can be finite and still so large that their products are not. Every dense layer is
+        checked and not only the probabilities, because ReLU and softmax turn minus infinity into 0.
+        """
+        outputs = [layer.output for layer in self.dense_layers] + [self.loss_activation.output]
+        return not all(np.isfinite(output).all() for output in outputs)
+
     def weights(self) -> dict[str, np.ndarray]:
         """The six parameter arrays under the names used in the weights file."""
         arrays = {}
@@ -176,11 +190,19 @@ class Network:
 
     def save(self, path: str | Path) -> None:
         """Write the six arrays to an ``.npz`` archive, replacing ``path`` only once it is whole."""
-        path = Path(path)
-        partial = path.with_name(path.name + ".part")
-        with open(partial, "wb") as handle:
-            np.savez(handle, **self.weights())
-        os.replace(partial, path)
+        with replacing(path) as out:
+            self.write(out)
+
+    def write(self, out: BinaryIO) -> None:
+        """Write the six arrays as an ``.npz`` archive to an open file, over what it holds.
+
+        The file is cut to its length after the writing and not before, so the space that an
+        earlier call has taken on the disk is used again and never given back in between.
+        """
+        out.seek(0)
+        np.savez(out, **self.weights())
+        out.truncate()
+        out.flush()
 
     def load(self, path: str | Path) -> None:
         """Replace the parameters with those in ``path`` after checking that they fit.
@@ -241,7 +263,62 @@ class Network:
             layer.biases = loaded[f"dense{index}_biases"]
 
 
+@contextmanager
+def replacing(path: str | Path) -> Iterator[BinaryIO]:
+    """Open a temporary file that takes the place of ``path`` when the block has ended well.
+
+    The file is created before the block runs, so a folder that cannot be written to is noticed
+    before the work and not after it. Its name holds the process number, so two programs that save
+    to one name never write into the same file. If the block fails, the file is removed. Only a
+    complete file that cannot be moved into place is kept, and the error names it.
+    """
+    path = Path(path)
+    partial = path.with_name(f"{path.name}.{os.getpid()}.part")
+    try:
+        handle = open(partial, "wb")  # noqa: SIM115
+    except OSError as error:
+        raise WeightsError(f"cannot write to the folder {path.parent}: {error.strerror}") from error
+    complete = False
+    try:
+        with handle:
+            yield handle
+        complete = True
+    finally:
+        if not complete:
+            partial.unlink(missing_ok=True)
+    try:
+        _move_into_place(partial, path)
+    except OSError as error:
+        raise WeightsError(
+            f"cannot replace {path}: {error.strerror}. The finished weights are in {partial}; "
+            "rename that file so that it ends in .npz"
+        ) from error
+    except KeyboardInterrupt as interrupt:
+        if partial.exists():
+            interrupt.add_note(
+                f"The finished weights are in {partial}; rename that file so that it ends in .npz"
+            )
+        raise
+
+
+def _move_into_place(partial: Path, path: Path) -> None:
+    """Rename, and try again for a while if another program has ``path`` open.
+
+    Windows refuses to replace a file while somebody reads it or replaces it too.
+    """
+    deadline = time.monotonic() + REPLACE_SECONDS
+    while True:
+        try:
+            os.replace(partial, path)
+            return
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
+
+
 def _digest(arrays: Iterable[np.ndarray]) -> str:
+    """SHA-256 over the bytes of the arrays, one after the other."""
     digest = hashlib.sha256()
     for array in arrays:
         digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
@@ -264,7 +341,9 @@ def _read_array(archive: zipfile.ZipFile, member: str) -> np.ndarray:
     ``numpy.load`` is not used, because it decides by the first bytes of the file what the file is.
     Something placed in front of the archive would make it read that, and not what was checked.
     """
-    with archive.open(member) as handle:
+    # NumPy warns about a header written by Python 2, which is harmless.
+    with archive.open(member) as handle, warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         return npy_format.read_array(handle, allow_pickle=False)
 
 
@@ -279,11 +358,14 @@ def _array_header(archive: zipfile.ZipFile, member: str) -> tuple[tuple[int, ...
             if version == (1, 0)
             else npy_format.read_array_header_2_0
         )
+        # NumPy parses the header as Python text. A crafted one makes it fail in many ways besides
+        # ValueError (TypeError, IndexError, RecursionError, SyntaxError and more), or warn about
+        # the text. No list of them would be sure to be complete, so any failure counts.
         try:
-            shape, _, dtype = read(handle)
-        # NumPy parses the header as Python text, and a crafted one makes the parser fail in
-        # ways that NumPy does not turn into a ValueError.
-        except (TypeError, RecursionError, MemoryError, SyntaxError, tokenize.TokenError) as error:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                shape, _, dtype = read(handle)
+        except Exception as error:
             raise ValueError(f"{member} has an unreadable header") from error
     # True and False count as whole numbers in Python, and so pass NumPy's own check.
     if any(type(length) is not int for length in shape):

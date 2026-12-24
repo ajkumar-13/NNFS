@@ -3,7 +3,7 @@ slug: 30-l1-and-l2-regularisation
 title: "30 - L1 and L2 regularisation"
 summary: "A penalty on weight size adds one term to the loss and one to each weight gradient. The post derives both penalties, adds them to the dense layer, checks the gradients, and measures their effect on the spiral over five seeds."
 date: 2026-05-29
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VII - Generalisation and regularisation"
 level: intermediate

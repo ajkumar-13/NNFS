@@ -116,7 +116,7 @@ Take a hedge that shelters nothing: a weight whose only gradient is the penalty.
 
 Then why is L1 said to produce **sparsity**, many weights of zero? Because the *minimum* of an L1-penalised loss can lie at exactly zero. Suppose that the data would like a weight to be $a$, and the total loss is $\frac{1}{2}(w - a)^2 + \lambda |w|$. If $|a| \le \lambda$, it is smallest at $w = 0$: there the data pulls with the force $|a|$, and the tax can hold against it with up to $\lambda$. Under L2, the minimum lies at $a / (1 + 2 \lambda)$, closer to zero but not there.
 
-Tibshirani's lasso (1996) uses this to select the variables of a linear regression. But the method has to treat the corner of the V specially. Plain gradient steps do not. They jump over it, and leave such a weight within $2 \alpha \lambda$ of zero.
+Tibshirani's lasso (1996) uses this to select the variables of a linear regression. But the method has to treat the corner of the V specially. Plain gradient steps do not. They jump over it. The penalty and the data together move the weight by at most $2 \alpha \lambda$ per step, so it stays within that distance of zero.
 
 <details>
 <summary>Show the script's output</summary>

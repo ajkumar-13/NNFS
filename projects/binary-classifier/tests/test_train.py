@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from binary_classifier.model import WeightsError, load_weights
+from binary_classifier.model import Network, WeightsError, load_weights
 from binary_classifier.train import train
 
 
@@ -109,6 +109,30 @@ def test_no_weights_is_written_when_none_is_asked_for(tmp_path, capsys, monkeypa
 def test_bad_arguments_are_refused(capsys, kwargs, error, message):
     with pytest.raises(error, match=message):
         train(**{"epochs": 1, "n_samples": 20, "weights_path": None, **kwargs})
+
+
+def test_the_space_for_the_weights_is_taken_before_the_training(tmp_path, monkeypatch):
+    sizes, real = [], Network.backward
+
+    def spy(self, y):
+        (part,) = tmp_path.glob("w.npz.*.part")
+        sizes.append(part.stat().st_size)
+        real(self, y)
+
+    monkeypatch.setattr(Network, "backward", spy)
+    train(epochs=2, n_samples=20, weights_path=tmp_path / "w.npz")
+    assert sizes == [(tmp_path / "w.npz").stat().st_size] * 2
+
+
+def test_a_full_disk_is_reported_before_the_training(tmp_path, monkeypatch):
+    def full(*arrays, **named):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(np, "savez", full)
+    monkeypatch.setattr(Network, "backward", lambda *_: pytest.fail("it must not train"))
+    with pytest.raises(WeightsError, match="No space left on device"):
+        train(epochs=2, n_samples=20, weights_path=tmp_path / "w.npz")
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_a_bad_weights_path_is_refused_before_any_training(tmp_path, capsys):

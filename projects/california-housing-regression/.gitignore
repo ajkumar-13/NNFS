@@ -14,6 +14,7 @@ cal_housing_cache/
 
 # Weights and predictions written by the commands, and pickle checkpoints from before 1.0.0
 *.npz
+*.npz.*.part
 *.pkl
 
 # scripts/make_test_fixture.py writes the test data here when it is run by hand

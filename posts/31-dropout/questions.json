@@ -66,36 +66,36 @@
         "convention"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "A layer is created with `Layer_Dropout(0.2)`, using the class of this post. What does its attribute `rate` hold afterwards?",
+      "updated": "2026-12-24",
+      "prompt": "A layer is created with `Layer_Dropout(0.35)`, using the class of this post. What does its attribute `rate` hold afterwards?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "0.2",
+          "text": "0.35",
           "correct": false,
-          "feedback": "0.2 is the argument, the drop probability. The constructor stores `1 - rate`, the keep probability."
+          "feedback": "0.35 is the argument, the drop probability. The constructor stores `1 - rate`, the keep probability."
         },
         {
           "key": "b",
-          "text": "0.8",
+          "text": "0.65",
           "correct": true,
-          "feedback": "Right: the constructor stores the keep probability, $1 - 0.2$, because the draw and the division both need it."
+          "feedback": "Right: the constructor stores the keep probability, $1 - 0.35$, because the draw and the division both need it."
         },
         {
           "key": "c",
-          "text": "1.25",
+          "text": "1.54",
           "correct": false,
-          "feedback": "1.25 is $1 / 0.8$, the value of the kept entries of the mask. The attribute holds the keep probability itself."
+          "feedback": "1.54 is $1 / 0.65$, rounded, the value of the kept entries of the mask. The attribute holds the keep probability itself."
         },
         {
           "key": "d",
-          "text": "0.25",
+          "text": "0.54",
           "correct": false,
-          "feedback": "0.25 is $p / (1 - p)$, the factor in the variance of a scaled activation. It is not stored anywhere."
+          "feedback": "0.54 is $p / (1 - p)$, rounded, the factor in the variance of a scaled activation. It is not stored anywhere."
         }
       ],
-      "explanation": "Section 5: the argument is the drop probability $p$ and the attribute is the keep probability $1 - p$, here 0.8. The mask is drawn with probability `self.rate` of a 1 and divided by `self.rate`.",
+      "explanation": "Section 5: the argument is the drop probability $p$ and the attribute is the keep probability $1 - p$, here 0.65. The mask is drawn with probability `self.rate` of a 1 and divided by `self.rate`.",
       "hints": [
         "The argument and the attribute are two different probabilities that sum to 1."
       ]
@@ -341,15 +341,15 @@
         "inverted-dropout"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "An activation $a = 2$ passes through inverted dropout with drop rate $p = 0.2$. Over the random mask, what is the variance of the layer's output for this activation?",
+      "updated": "2026-12-24",
+      "prompt": "An activation $a = 3$ passes through inverted dropout with drop rate $p = 0.25$. Over the random mask, what is the variance of the layer's output for this activation?",
       "answer": {
-        "value": 1.0,
-        "tolerance": 0.02,
+        "value": 3.0,
+        "tolerance": 0.05,
         "unit": ""
       },
-      "precision_note": "Closed form of section 4, a^2 * p / (1 - p) = 4 * 0.2 / 0.8; snippets/layer_dropout.py prints 1.0002 for this entry over 200,000 masks.",
-      "explanation": "Section 4: the output is $a / (1 - p) = 2.5$ with probability 0.8 and 0 otherwise. Its mean is 2 and its second moment is $0.8 \\cdot 2.5^2 = 5$, so the variance is $5 - 4 = 1$, which is $a^2 p / (1 - p)$. The variance of the bare mask times $a$, $a^2 p (1 - p) = 0.64$, leaves out the division.",
+      "precision_note": "Closed form of section 4, a^2 * p / (1 - p) = 9 * 0.25 / 0.75 = 3, exact.",
+      "explanation": "Section 4: the output is $a / (1 - p) = 4$ with probability 0.75 and 0 otherwise. Its mean is 3 and its second moment is $0.75 \\cdot 4^2 = 12$, so the variance is $12 - 9 = 3$, which is $a^2 p / (1 - p)$. The variance of the bare mask times $a$, $a^2 p (1 - p) \\approx 1.69$, leaves out the division.",
       "hints": [
         "The output takes two values. Write down each value and its probability.",
         "Variance is the mean of the square minus the square of the mean; the mean is the activation itself."
@@ -398,18 +398,18 @@
         "probability"
       ],
       "status": "reviewed",
-      "updated": "2026-10-06",
-      "prompt": "A dropout layer with drop rate $p = 0.1$ acts on a hidden layer of 64 neurons, and each entry of the mask is drawn independently. What is the probability that a given sample keeps all 64 of its activations on one training pass? Give the probability as a decimal.",
+      "updated": "2026-12-24",
+      "prompt": "A dropout layer with drop rate $p = 0.1$ acts on a hidden layer of 32 neurons, and each entry of the mask is drawn independently. What is the probability that a given sample keeps all 32 of its activations on one training pass? Give the probability as a decimal.",
       "answer": {
-        "value": 0.00118,
-        "tolerance": 5e-05,
+        "value": 0.0343,
+        "tolerance": 0.0005,
         "unit": ""
       },
-      "precision_note": "Closed form (1 - p)^64 = 0.9^64 = 0.001179; snippets/layer_dropout.py prints 1.18e-03 in the table of section 3.",
-      "explanation": "Section 3: each entry is kept with probability 0.9, independently, so all 64 are kept with probability $0.9^{64} \\approx 0.00118$, about one sample in 850. Even a small rate leaves almost no sample that passes through the whole layer.",
+      "precision_note": "Closed form (1 - p)^32 = 0.9^32 = 0.034337.",
+      "explanation": "Section 3: each entry is kept with probability 0.9, independently, so all 32 are kept with probability $0.9^{32} \\approx 0.0343$, about one sample in 29. Even a small rate leaves few samples that passes through the whole layer.",
       "hints": [
         "Independent events: the probabilities multiply.",
-        "The probability that one entry is kept is $1 - p$; there are 64 entries."
+        "The probability that one entry is kept is $1 - p$; there are 32 entries."
       ]
     },
     {

@@ -17,7 +17,7 @@ Weights are written with `numpy.savez` to one `.npz` archive of ten arrays: `den
 
 The folds are not stored. The evaluation loads the dataset, splits it, and recomputes the scaler; the stored scaler is what it compares the result against (record 0005).
 
-The file is written under a `.part` name and renamed, so an interrupted run never leaves a truncated file under the real name.
+The file is opened under a `.part` name before the training starts and renamed when it is complete, so an interrupted run never leaves a truncated file under the real name.
 
 ## Consequences
 

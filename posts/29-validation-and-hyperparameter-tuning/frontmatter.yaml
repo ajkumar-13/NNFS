@@ -3,7 +3,7 @@ slug: 29-validation-and-hyperparameter-tuning
 title: "29 - Validation and hyperparameter tuning"
 summary: "How to choose a learning rate or a width without fooling yourself: the three-way split, k-fold cross-validation and grid search, with measurements of what a reused test set, a missing shuffle and a leak do to the score."
 date: 2026-05-29
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part VII - Generalisation and regularisation"
 level: intermediate

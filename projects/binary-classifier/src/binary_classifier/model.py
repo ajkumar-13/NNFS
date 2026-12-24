@@ -8,9 +8,8 @@ switched off, so reading a weights file never runs code from the file.
 
 import hashlib
 import math
-import os
 import struct
-import tokenize
+import warnings
 import zipfile
 import zlib
 from pathlib import Path
@@ -18,6 +17,7 @@ from pathlib import Path
 import numpy as np
 from numpy.lib import format as npy_format
 
+from binary_classifier.files import replacing, target_problem
 from binary_classifier.nn import (
     Activation_ReLU,
     Activation_Sigmoid,
@@ -32,6 +32,9 @@ INIT_CHOICES = ("he", "xavier", "small")
 FORMAT_VERSION = 1
 DEFAULT_WEIGHTS = "moons_weights.npz"
 ROUNDED_DECIMALS = 8
+# The largest coordinate that a point can have: the noise is at most 1,000, and ten times that
+# never happens.
+MAX_COORDINATE = 10_000.0
 
 _WEIGHT_SHAPES = {
     "dense1_weights": (2, 16),
@@ -180,6 +183,9 @@ def output_path(path, what="weights"):
             f"the directory {path.parent} does not exist; create it or choose another path "
             f"for the {what}"
         )
+    problem = target_problem(path)
+    if problem:
+        raise WeightsError(f"could not write the {what} file: {problem}")
     return path
 
 
@@ -190,6 +196,21 @@ def save_weights(path, model, split, config):
     keys noise, n_samples, seed, and epochs.
     """
     path = output_path(path)
+    try:
+        with replacing(path) as handle:
+            write_weights(handle, model, split, config)
+    except OSError as err:
+        raise WeightsError(f"could not write the weights file {path}: {err}") from err
+    return path
+
+
+def write_weights(handle, model, split, config):
+    """Write what save_weights writes to a binary file that is already open.
+
+    A second call replaces the first archive in its place. So a call before the
+    training reserves the space on the disk, and the trained weights, which need
+    as much, will fit.
+    """
     if not all(np.isfinite(array).all() for array in model.weights().values()):
         raise WeightsError("the training did not end in finite weights; nothing was written")
     X_train, y_train, X_test, y_test = split
@@ -206,16 +227,10 @@ def save_weights(path, model, split, config):
         "seed": np.array(config["seed"], dtype=np.int64),
         "epochs": np.array(config["epochs"], dtype=np.int64),
     }
-    # The file gets its name only once it is whole.
-    partial = path.with_name(path.name + ".part")
-    try:
-        with open(partial, "wb") as handle:
-            np.savez(handle, **arrays)
-        os.replace(partial, path)
-    except OSError as err:
-        partial.unlink(missing_ok=True)
-        raise WeightsError(f"could not write the weights file {path}: {err}") from err
-    return path
+    handle.seek(0)
+    np.savez(handle, **arrays)
+    handle.truncate()
+    handle.flush()
 
 
 def _read_arrays(path):
@@ -227,7 +242,9 @@ def _read_arrays(path):
     """
     wanted = (*_WEIGHT_SHAPES, *_SPLIT_KEYS, *_CONFIG_KEYS)
     try:
-        with zipfile.ZipFile(path) as archive:
+        # Python warns about some kinds of damage before it raises the error for them.
+        with warnings.catch_warnings(), zipfile.ZipFile(path) as archive:
+            warnings.simplefilter("ignore")
             names = archive.namelist()
             missing = [key for key in wanted if f"{key}.npy" not in names]
             if missing:
@@ -265,11 +282,16 @@ def _read_array(archive, member):
         version = npy_format.read_magic(handle)
         if version != (1, 0):
             raise ValueError(f"{member} uses the unsupported .npy format version {version}")
-        # NumPy parses the header as Python text, and a crafted one makes the
-        # parser fail in ways that NumPy does not turn into a ValueError.
         try:
-            shape, _, dtype = npy_format.read_array_header_1_0(handle)
-        except (TypeError, RecursionError, MemoryError, SyntaxError, tokenize.TokenError) as err:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                shape, _, dtype = npy_format.read_array_header_1_0(handle)
+        except ValueError:
+            raise
+        # NumPy parses the header as Python text, and a crafted one makes it fail
+        # with nearly any exception: IndexError for an empty type, RecursionError
+        # for a thousand brackets. Whatever it is, the header cannot be read.
+        except Exception as err:
             raise ValueError(f"{member} has an unreadable header") from err
         # True and False count as whole numbers in Python, and so pass NumPy's own check.
         if any(type(length) is not int or length < 0 for length in shape):
@@ -282,7 +304,9 @@ def _read_array(archive, member):
             or handle.tell() + math.prod(shape) * dtype.itemsize != info.file_size
         ):
             raise ValueError(f"{member} does not have the size that its header declares")
-    with archive.open(member) as handle:
+    with archive.open(member) as handle, warnings.catch_warnings():
+        # A header that Python 2 wrote makes NumPy warn; it reads the array all the same.
+        warnings.simplefilter("ignore")
         return npy_format.read_array(handle, allow_pickle=False)
 
 
@@ -299,6 +323,20 @@ def _check_points(path, name, X, y):
         )
     if len(X) == 0:
         raise WeightsError(f"{path}: the {name} set is empty")
+
+
+def _too_large(model, coordinate):
+    """True if some point with coordinates up to this size could overflow the network.
+
+    The largest value that a layer can put out is at most what it gives when all
+    its weights, biases and inputs are positive. The square is taken because the
+    evaluation squares the logits.
+    """
+    with np.errstate(over="ignore", invalid="ignore"):
+        largest = np.full((1, 2), coordinate)
+        for layer in model.dense_layers:
+            largest = largest @ np.abs(layer.weights) + np.abs(layer.biases)
+        return not np.isfinite(np.sum(np.square(largest)) * 1e9)
 
 
 def load_weights(path):
@@ -360,4 +398,7 @@ def load_weights(path):
         layer.weights = arrays[f"dense{index}_weights"].astype(np.float64)
         layer.biases = arrays[f"dense{index}_biases"].astype(np.float64)
     split = (arrays["X_train"], arrays["y_train"], arrays["X_test"], arrays["y_test"])
+    coordinate = max(MAX_COORDINATE, *(float(np.abs(X).max()) for X in (split[0], split[2])))
+    if _too_large(model, coordinate):
+        raise WeightsError(f"the weights in {path} are too large to compute with")
     return model, split, config

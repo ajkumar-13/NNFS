@@ -16,7 +16,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **For a partial derivative, freeze every other variable.** A frozen variable counts as a constant, but its value still matters.
 - **The gradient collects all partial derivatives.** It points in the direction of steepest ascent, so training steps the opposite way.
 - **You can measure a slope with two function values.** A point on each side of $x$ gives a far smaller error than $x$ and one neighbour.
-- **A smaller step is not always better.** In float64, the best step in our test is $10^{-5}$. At $10^{-16}$ the computer reports a slope of 0.
+- **A smaller step is not always better.** In float64, the best step of the central difference in our test is $10^{-5}$. At $10^{-16}$ the computer reports a slope of 0.
 
 **Have ten minutes?** Read [Section 4](#4-the-gradient) for the gradient, and [Section 6.1](#61-forward-against-central-and-the-sweep-over-the-step-size) for the trap.
 
@@ -263,7 +263,6 @@ The same nudge does more than thirteen times as much in $x$ as in $y$.
 
 ### 4.3. What the gradient is *not*
 
-- **It is not the value of the function.** From $\nabla L$ alone you cannot tell how large the loss is, only how it reacts to small moves.
 - **It does not point to the lowest point.** $-\nabla f$ is the steepest way down *from here*. The bowl $f(x, y) = x^2 + 10y^2$ has its only minimum at the origin. From $(1, 1)$, the way there is $(-1, -1)$, but the negative gradient is $(-2, -20)$, and points almost straight along $y$.
 - **It depends on how you write the parameters.** Take $L = (w - 1)^2$ at $w = 2$. The slope is 2. Now write the same loss with a new parameter $u$, where $w = 2u$. At the same point, the slope with respect to $u$ is 4, because each unit of $u$ moves $w$ by two. The loss is the same, and gradient descent will take different steps.
 - **It is not free.** The backward pass of posts 12 to 21 costs about as much as a forward pass, up to a small constant factor.
