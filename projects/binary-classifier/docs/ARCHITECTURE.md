@@ -4,9 +4,9 @@ The project is one Python package, `binary_classifier`, with two commands. Train
 
 ## The network
 
-![A two-panel schematic: on the left two interleaved half-moons of points with a curve passing between them, on the right the chain of layers from 2 inputs through two 16-unit ReLU layers to one sigmoid output, with the loss formula below it](diagrams/01-decision-boundary.svg)
+![Two charts with the same 200 test points in two interleaved half-circles. On the left the network's border is a straight, almost level line that cuts through both, and 26 points are ringed as wrong. On the right the border winds between them and no point is ringed.](diagrams/02-two-borders.svg)
 
-*The model and the shape of its task. The figure is a schematic drawn before the measured run: its points and its curve are illustrative, and the noise level and the two accuracies printed in it are not the measured ones. The measured figures are in [EVALUATION.md](EVALUATION.md).*
+*What two networks of this architecture answer after training, drawn from the runs of [EVALUATION.md](EVALUATION.md): on the left with `--init small`, on the right the documented run.*
 
 The input is a point in the plane. Two dense layers of 16 units with ReLU follow, then a dense layer with one output, the logit $z$. The sigmoid turns the logit into the probability of class 1, $\hat{y} = \sigma(z) = 1/(1 + e^{-z})$, and the prediction is class 1 where $\hat{y} \ge 0.5$.
 
@@ -33,14 +33,14 @@ The gradient of the first term with respect to the logits is $(\hat{y}_i - y_i)/
 | `train.py` | `train`, the full-batch loop, and the command `python -m binary_classifier.train`. |
 | `evaluate.py` | `score`, `confusion_matrix`, `unit_activity`, `logit_linearity`, `decision_grid`, and the command `python -m binary_classifier.evaluate`. |
 
-`scripts/seed_sweep.py` is a driver, not part of the package: it calls `train` and `score` for ten seeds and three initialisations and prints one row each. The tests under `tests/` cover every module of the package and no script.
+Three scripts are not part of the package. `scripts/seed_sweep.py` calls `train` and `score` for ten seeds and three initialisations and prints one row each. `scripts/how_good.py` compares a weights file with a logistic regression and with the best possible rule. `scripts/draw_boundary.py` writes a picture of its decision. The tests under `tests/` cover every module of the package, and the functions of the three scripts.
 
 ## Data flow
 
 1. **Check.** `train` checks its arguments and the weights path before any work is done.
 2. **Generate.** `make_moons(n_samples, noise, seed)` draws the points: `n_samples // 2` on the upper half of the unit circle about the origin (class 0), the rest on the lower half of the unit circle about $(1, 0.5)$ (class 1), each coordinate with Gaussian noise added, then shuffled. The points are `float32` and the labels `int64`. `train_test_split` takes a seeded random 20 percent as the test set.
-3. **Train.** `train` seeds the generator and builds `Network(init)`. Each epoch runs the forward pass on the whole training set, adds the penalty to the data loss, backpropagates, and takes one Adam step (learning rate 0.01, no decay) on each dense layer. At the end the weights, the split, and the configuration of the run go to `moons_weights.npz`.
-4. **Evaluate.** `evaluate` reads the archive with pickling switched off and checks every array's shape, type, and values before a network is built from it. It scores the stored training and test sets, describes the hidden layers over the training set with `unit_activity` and `logit_linearity`, samples the probability on a $200 \times 200$ grid, and writes the grid beside the weights file. The exit status is 0, or 1 when `--min-accuracy` is given and not met.
+3. **Train.** `train` seeds the generator and builds `Network(init)`. Each epoch runs the forward pass on the whole training set, adds the penalty to the data loss, backpropagates, and takes one Adam step (learning rate 0.01, no decay) on each dense layer. At the end it prints the two fingerprints of the weights, and the weights, the split, and the configuration of the run go to `moons_weights.npz`.
+4. **Evaluate.** `evaluate` reads the archive with pickling switched off. It checks that every array has the size its header declares before reading it, and every shape, type, and value before a network is built from them. It scores the stored training and test sets, describes the hidden layers over the training set with `unit_activity` and `logit_linearity`, samples the probability on a $200 \times 200$ grid, and writes the grid beside the weights file. The exit status is 0, or 1 when `--min-accuracy` is given and not met.
 
 ## Reproducibility
 
@@ -80,13 +80,13 @@ The commands take options and read nothing else: no environment variables, no co
 | Option | Command | Default | Checked for |
 |---|---|---|---|
 | `--epochs` | train | 2,000 | a whole number, at least 1 |
-| `--noise` | train | 0.1 | a finite number, not negative |
+| `--noise` | train | 0.1 | a finite number from 0 to 1,000 |
 | `--n-samples` | train | 1,000 | a whole number that leaves at least one training and one test point |
 | `--init` | train | `he` | one of `he`, `xavier`, `small` |
 | `--seed` | train | 0 | a whole number from 0 to 4,294,967,295 |
 | `--log-every` | train | 200 | a whole number, at least 1 |
 | `--weights` | train, evaluate | `moons_weights.npz` | ends in `.npz`; for train, the directory exists; for evaluate, the content fits the network |
-| `--grid` | evaluate | `decision_grid.npz` beside the weights file | ends in `.npz`; the directory exists |
+| `--grid` | evaluate | `decision_grid.npz` beside the weights file | ends in `.npz`; the directory exists; not the weights file |
 | `--min-accuracy` | evaluate | none | a fraction from 0 to 1 |
 
 The layer sizes, ReLU, the sigmoid output and its loss, Adam with learning rate 0.01 and its default $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-7}$, the L2 penalty, full-batch updates, the 20 percent test fraction, and the grid's range and resolution are constants in the code, not options (record 0001).
@@ -97,7 +97,7 @@ The layer sizes, ReLU, the sigmoid output and its loss, Adam with learning rate 
 |---|---|
 | An option of `train` has an impossible value, or its weights path cannot be written | A usage message with the reason; exit status 2; nothing is trained. |
 | `--min-accuracy` is not a fraction | A usage message; exit status 2. |
-| The weights file is missing | `error:` naming the file and the command `uv run python -m binary_classifier.train`; exit status 1. |
+| The weights file is missing | `error:` naming the file and the command `uv run --no-dev python -m binary_classifier.train`; exit status 1. |
 | The weights file is a pickle, is damaged, or does not hold what this project writes | `error:` saying which check failed; exit status 1. |
 | The grid path does not end in `.npz`, or its directory is missing | `error:` saying so, before anything is printed; exit status 1. |
 | `--min-accuracy` is not met | The full report, then `error:` with the measured and required accuracy; exit status 1. |

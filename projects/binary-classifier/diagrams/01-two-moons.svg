@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="nn-01-two-moons-title" aria-describedby="nn-01-two-moons-desc">
+<title id="nn-01-two-moons-title">Where does one moon end?</title>
+<desc id="nn-01-two-moons-desc">A chart of 200 points in the plane. 106 circles form an arch, 94 squares form a bowl, and each reaches into the opening of the other without touching it.</desc>
+<style>
+  :root {
+    --nn-bg: #FAFAF7;
+    --nn-surface: #FFFFFF;
+    --nn-ink: #1A1A1A;
+    --nn-ink-muted: #5C5C5C;
+    --nn-ink-subtle: #9A9A9A;
+    --nn-border: #D9D9D4;
+    --nn-primary: #5B7FBF;
+    --nn-accent: #D98E5F;
+    --nn-success: #5C9E78;
+    --nn-warn: #B8895A;
+    --nn-alert: #C66B5E;
+    --nn-neutral-1: #EAEAE4;
+    --nn-neutral-2: #CFCFC8;
+    --nn-neutral-3: #8E8E88;
+    --nn-on-fill: #FFFDF9;
+    --nn-on-accent: #1A1A1A;
+    --nn-grid: rgba(26, 26, 26, 0.06);
+    --nn-contour: rgba(91, 127, 191, 0.10);
+    --nn-contour-line: rgba(91, 127, 191, 0.35);
+    --nn-rule: #8E8E88;
+    --nn-arrow: #6E6E68;
+    --nn-neutral-soft: #F2F2EE;
+    --nn-blue: #0072B2;
+    --nn-blue-ink: #005A8C;
+    --nn-blue-soft: #E3F0F8;
+    --nn-blue-line: #9CC6E0;
+    --nn-orange: #C98500;
+    --nn-orange-ink: #8A5B00;
+    --nn-orange-soft: #FBF0D9;
+    --nn-orange-line: #E5C27A;
+    --nn-green: #008F68;
+    --nn-green-ink: #006B4E;
+    --nn-green-soft: #DFF3EC;
+    --nn-green-line: #8FCDB8;
+    --nn-red: #A8322A;
+    --nn-red-ink: #8F2A23;
+    --nn-red-soft: #F8E3E1;
+    --nn-red-line: #DDA49F;
+    --nn-purple: #A14D8C;
+    --nn-purple-ink: #833E72;
+    --nn-purple-soft: #F4E4EF;
+    --nn-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --nn-bg: #0E0F12;
+      --nn-surface: #16181C;
+      --nn-ink: #F2F2EE;
+      --nn-ink-muted: #B4B4AE;
+      --nn-ink-subtle: #6E6E68;
+      --nn-border: #2A2D33;
+      --nn-primary: #8BA8E0;
+      --nn-accent: #E8B088;
+      --nn-success: #7FBF9B;
+      --nn-warn: #D4B58A;
+      --nn-alert: #D88880;
+      --nn-neutral-1: #1F2229;
+      --nn-neutral-2: #2C3038;
+      --nn-neutral-3: #6E6E68;
+      --nn-on-fill: #14161A;
+      --nn-on-accent: #1A1A1A;
+      --nn-grid: rgba(241, 238, 232, 0.08);
+      --nn-contour: rgba(139, 168, 224, 0.10);
+      --nn-contour-line: rgba(139, 168, 224, 0.35);
+      --nn-rule: #6A6D74;
+      --nn-arrow: #9A9A94;
+      --nn-neutral-soft: #1C1E23;
+      --nn-blue: #5AA8E0;
+      --nn-blue-ink: #7DBBE8;
+      --nn-blue-soft: #14283A;
+      --nn-blue-line: #2E5878;
+      --nn-orange: #E8B040;
+      --nn-orange-ink: #F0C060;
+      --nn-orange-soft: #33260F;
+      --nn-orange-line: #6E5222;
+      --nn-green: #3CC497;
+      --nn-green-ink: #62D1AC;
+      --nn-green-soft: #10302A;
+      --nn-green-line: #2A6A55;
+      --nn-red: #E8796E;
+      --nn-red-ink: #F09A90;
+      --nn-red-soft: #3A1A18;
+      --nn-red-line: #7A3A34;
+      --nn-purple: #D58CC4;
+      --nn-purple-ink: #E2A6D3;
+      --nn-purple-soft: #331F2E;
+      --nn-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--nn-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--nn-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--nn-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--nn-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--nn-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--nn-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--nn-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--nn-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--nn-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--nn-surface); stroke: var(--nn-rule); stroke-width: 1; }
+  .card { fill: var(--nn-neutral-soft); stroke: var(--nn-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--nn-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--nn-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--nn-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--nn-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--nn-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--nn-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--nn-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue { fill: var(--nn-blue); }
+  .f-orange { fill: var(--nn-orange); }
+</style>
+<defs>
+<marker id="nn-01-two-moons-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
+<text x="40" y="48" class="t-title">Where does one moon end?</text>
+<text x="40" y="76" class="t-subtitle">The 200 points of the test. A network gets the position of a point and says: circle or square?</text>
+<g data-grid="skip">
+<path d="M210,104V484" class="gridline"/>
+<text x="210" y="504" text-anchor="middle" class="t-tick">−1</text>
+<path d="M390,104V484" class="gridline"/>
+<text x="390" y="504" text-anchor="middle" class="t-tick">0</text>
+<path d="M570,104V484" class="gridline"/>
+<text x="570" y="504" text-anchor="middle" class="t-tick">1</text>
+<path d="M750,104V484" class="gridline"/>
+<text x="750" y="504" text-anchor="middle" class="t-tick">2</text>
+<path d="M120,339H840" class="gridline"/>
+<text x="112" y="343" text-anchor="end" class="t-tick">0</text>
+<path d="M120,159H840" class="gridline"/>
+<text x="112" y="163" text-anchor="end" class="t-tick">1</text>
+<path d="M221.5 288.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM453.0 167.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM447.7 169.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM189.0 301.9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM428.9 163.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM220.9 257.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM230.2 186.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM436.5 140.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM488.9 227.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM361.5 152.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM232.3 247.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM366.7 133.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM308.1 162.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM365.4 171.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM251.1 222.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM431.3 198.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM430.1 181.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM312.2 194.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM526.4 214.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM522.2 216.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM543.7 239.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM496.7 175.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM228.0 274.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM540.1 255.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM292.1 162.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM552.6 273.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM204.4 334.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM380.8 180.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM272.9 191.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM195.3 312.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM216.9 321.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM345.4 154.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM264.8 258.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM553.9 326.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM271.5 218.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM224.4 253.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM427.9 219.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM522.1 260.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM485.1 202.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM477.6 216.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM154.5 320.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM507.2 246.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM359.0 164.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM439.9 153.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM206.1 325.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM578.5 309.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM561.2 311.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM228.5 268.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM330.9 177.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM382.9 147.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM202.2 320.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM223.9 263.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM572.3 340.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM276.6 192.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM320.2 158.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM193.0 343.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM328.1 170.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM568.0 319.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM460.3 180.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM206.5 352.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM559.7 296.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM443.4 159.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM408.4 193.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM404.1 175.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM301.3 185.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM326.2 169.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM385.9 157.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM512.2 217.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM210.0 346.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM255.0 250.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM255.0 211.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM588.4 318.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM372.0 153.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM265.8 250.9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM549.0 284.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM530.5 227.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM315.5 204.9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM238.2 292.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM231.1 250.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM379.5 165.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM266.0 235.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM532.6 255.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM212.5 262.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM216.3 231.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM567.3 307.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM209.5 251.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM323.5 127.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM464.9 205.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM431.7 143.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM213.2 286.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM555.3 330.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM469.9 159.4a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM236.4 217.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM440.8 179.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM228.0 283.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM481.1 198.3a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM212.6 270.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM426.7 162.8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM209.3 275.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM240.6 226.6a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM254.0 266.1a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM275.5 177.9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM230.5 240.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM277.6 194.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM404.3 153.7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM257.6 204.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z" class="f-orange"/>
+<path d="M572.1 429.4h9v9h-9zM688.0 421.1h9v9h-9zM647.8 403.9h9v9h-9zM376.5 320.6h9v9h-9zM433.8 338.2h9v9h-9zM629.1 365.3h9v9h-9zM707.4 389.7h9v9h-9zM385.0 263.0h9v9h-9zM401.1 293.6h9v9h-9zM397.2 280.1h9v9h-9zM515.1 439.2h9v9h-9zM503.8 415.4h9v9h-9zM380.0 288.3h9v9h-9zM408.0 390.2h9v9h-9zM729.1 237.9h9v9h-9zM417.0 348.6h9v9h-9zM622.1 413.4h9v9h-9zM392.2 254.5h9v9h-9zM758.6 253.6h9v9h-9zM462.8 384.3h9v9h-9zM619.0 366.0h9v9h-9zM704.8 298.0h9v9h-9zM704.2 286.7h9v9h-9zM669.8 414.1h9v9h-9zM723.9 352.6h9v9h-9zM646.2 388.4h9v9h-9zM396.6 334.7h9v9h-9zM649.6 391.3h9v9h-9zM664.1 426.4h9v9h-9zM514.2 414.7h9v9h-9zM744.1 299.8h9v9h-9zM721.6 332.4h9v9h-9zM525.6 406.3h9v9h-9zM722.7 301.3h9v9h-9zM499.0 391.2h9v9h-9zM444.6 256.8h9v9h-9zM496.4 433.7h9v9h-9zM586.3 416.3h9v9h-9zM715.1 261.2h9v9h-9zM714.5 332.1h9v9h-9zM504.9 412.1h9v9h-9zM372.0 260.9h9v9h-9zM694.2 361.2h9v9h-9zM540.5 428.7h9v9h-9zM423.8 305.9h9v9h-9zM671.3 429.7h9v9h-9zM710.9 325.1h9v9h-9zM529.6 416.0h9v9h-9zM593.9 422.7h9v9h-9zM560.1 424.0h9v9h-9zM405.0 246.8h9v9h-9zM623.1 393.5h9v9h-9zM347.5 278.1h9v9h-9zM695.0 407.9h9v9h-9zM750.3 287.6h9v9h-9zM625.3 426.7h9v9h-9zM485.0 374.5h9v9h-9zM423.2 359.1h9v9h-9zM736.6 250.5h9v9h-9zM398.5 379.9h9v9h-9zM434.0 344.8h9v9h-9zM687.8 368.6h9v9h-9zM663.6 412.7h9v9h-9zM680.7 382.2h9v9h-9zM693.9 377.5h9v9h-9zM741.4 339.2h9v9h-9zM617.2 450.6h9v9h-9zM675.2 383.6h9v9h-9zM499.5 415.3h9v9h-9zM698.8 283.5h9v9h-9zM681.8 359.5h9v9h-9zM506.9 379.4h9v9h-9zM710.4 254.8h9v9h-9zM614.5 409.4h9v9h-9zM551.0 418.4h9v9h-9zM603.5 424.7h9v9h-9zM604.6 424.7h9v9h-9zM736.4 283.3h9v9h-9zM702.0 259.6h9v9h-9zM768.0 233.3h9v9h-9zM716.0 366.6h9v9h-9zM451.1 396.0h9v9h-9zM691.4 285.5h9v9h-9zM366.6 263.0h9v9h-9zM401.2 277.3h9v9h-9zM406.8 239.0h9v9h-9zM664.9 373.8h9v9h-9zM554.7 427.5h9v9h-9zM587.7 435.1h9v9h-9zM695.8 406.2h9v9h-9zM598.1 401.6h9v9h-9zM567.9 439.3h9v9h-9zM412.4 363.7h9v9h-9zM531.7 412.4h9v9h-9z" class="f-blue"/>
+</g>
+</svg>

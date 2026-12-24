@@ -63,7 +63,9 @@ def test_output_names_the_run(capsys):
     )
     assert lines[3].startswith("epoch     1 | loss ")
     assert lines[5].startswith("trained 2 epochs in ")
-    assert len(lines) == 6
+    assert lines[6].startswith("weights sha256 ")
+    assert lines[7].startswith("rounded sha256 ")
+    assert len(lines) == 8
 
 
 def test_one_epoch_is_reported_in_the_singular(capsys):

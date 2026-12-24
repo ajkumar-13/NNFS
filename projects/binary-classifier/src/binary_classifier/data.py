@@ -12,6 +12,9 @@ import math
 
 import numpy as np
 
+# The moons are about 3 units wide. Far larger noise only leads to overflow.
+MAX_NOISE = 1000.0
+
 
 def _check_seed(seed):
     if isinstance(seed, bool) or not isinstance(seed, (int, np.integer)):
@@ -36,6 +39,8 @@ def make_moons(n_samples=1000, noise=0.10, seed=0):
         raise ValueError(f"n_samples must be at least 2 (one point per class), got {n_samples}")
     if not math.isfinite(noise) or noise < 0:
         raise ValueError(f"noise must be a finite number that is not negative, got {noise}")
+    if noise > MAX_NOISE:
+        raise ValueError(f"noise must be at most {MAX_NOISE:g}, got {noise}")
     _check_seed(seed)
 
     rng = np.random.default_rng(seed)

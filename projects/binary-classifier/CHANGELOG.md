@@ -2,6 +2,35 @@
 
 All notable changes to this project are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-24
+
+The first version with a page and a download for readers. The model and the weights of the documented run are the same.
+
+### Added
+
+- `scripts/how_good.py`, which places a trained network between a logistic regression and the best rule that is possible for this data, on the training points, the test points and 100,000 new ones, and counts the hidden units that bend anything.
+- `scripts/draw_boundary.py`, which draws the network's decision and the test points as an SVG file.
+- `weights sha256` and `rounded sha256`, two fingerprints of the weights, printed by both commands. The second is taken after rounding to 8 decimals.
+- The page (`index.md`, `frontmatter.yaml`, `diagrams/`) and the download (`download/`).
+- 56 more tests, 211 in all.
+
+### Changed
+
+- The documented check asks for an accuracy of 0.97 and no longer for 1.0, which two of ten seeds miss although nothing is wrong with them.
+- The weights file is written under a temporary name first, so an interrupted run leaves the old file as it was.
+- The noise may be at most 1,000, and weights that are not finite are not written. Before, a very large noise replaced a good weights file by a useless one.
+- `evaluate` refuses to write the grid over the weights file, and a weights file with an impossible seed, noise or number of epochs.
+- Messages name commands with `--no-dev`, as the download uses them.
+
+### Removed
+
+- `docs/diagrams/01-decision-boundary.svg`, a schematic whose points, curve and accuracies were not measured. `docs/diagrams/02-two-borders.svg`, drawn from two real runs, takes its place.
+- The matplotlib snippet of the README. `scripts/draw_boundary.py` needs no further package.
+
+### Fixed
+
+- A small crafted weights file could make the loader reserve any amount of memory, and some crafted headers ended in a traceback. Both are refused with a sentence, before any data is read. Bytes in front of the archive no longer decide what is read, and a name with letters that do not exist no longer ends in a traceback.
+
 ## [1.0.0] - 2026-10-05
 
 The first released version. The model and its training configuration are those of the project as it stood before: the restructured code produces the same six weight arrays, bit for bit, as the scripts it replaces, from the same command-line defaults.

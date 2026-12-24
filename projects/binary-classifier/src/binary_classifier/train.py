@@ -1,8 +1,8 @@
 """Train the 2-16-16-1 classifier on two moons and write a weights file.
 
-    uv run python -m binary_classifier.train                  the documented run
-    uv run python -m binary_classifier.train --init small     the initialisation that underfits
-    uv run python -m binary_classifier.train --noise 0.2      a harder dataset
+    uv run --no-dev python -m binary_classifier.train                  the documented run
+    uv run --no-dev python -m binary_classifier.train --init small     too small first weights
+    uv run --no-dev python -m binary_classifier.train --noise 0.2      a harder dataset
 
 The documented run: 1,000 points at noise 0.1, split 800 to 200, He
 initialisation, Adam at learning rate 0.01 with no decay, an L2 penalty of
@@ -125,6 +125,9 @@ def train(
     seconds = time.perf_counter() - started
     print(f"trained {epochs:,} {'epoch' if epochs == 1 else 'epochs'} in {seconds:.2f} s")
 
+    print(f"weights sha256 {model.fingerprint()}")
+    print(f"rounded sha256 {model.rounded_fingerprint()}")
+
     config = {
         "init": init,
         "noise": float(noise),
@@ -203,6 +206,8 @@ def main(argv=None):
         )
     except (ValueError, WeightsError) as err:
         parser.error(str(err))
+    except MemoryError:
+        parser.error("there is not enough memory for this many points")
     return 0
 
 

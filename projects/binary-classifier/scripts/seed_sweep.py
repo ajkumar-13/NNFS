@@ -1,7 +1,7 @@
 """Train and score the model for several seeds and every initialisation.
 
-    uv run python scripts/seed_sweep.py
-    uv run python scripts/seed_sweep.py --seeds 3 --noise 0.2
+    uv run --no-dev python scripts/seed_sweep.py
+    uv run --no-dev python scripts/seed_sweep.py --seeds 3 --noise 0.2
 
 A seed fixes the data, the split, and the initial weights together, so each
 row is a different dataset as well as a different starting point. Every run is

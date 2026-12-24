@@ -1,0 +1,29 @@
+# What a reader gets, file by file. Built by series-standard/tools/readerzip.py, which refuses names, email addresses,
+# computer paths, keys and notes about our own work. The design notes, the evaluation report and the changelog stay in
+# the repository. The weights are never included.
+files:
+  - README.md: download/README.md
+  - LICENSE
+  - pyproject.toml
+  - uv.lock
+  - .gitignore
+  - .python-version
+  - src/binary_classifier/__init__.py
+  - src/binary_classifier/data.py
+  - src/binary_classifier/evaluate.py
+  - src/binary_classifier/model.py
+  - src/binary_classifier/nn.py
+  - src/binary_classifier/train.py
+  - scripts/how_good.py
+  - scripts/draw_boundary.py
+  - scripts/seed_sweep.py
+  - tests/conftest.py
+  - tests/fixtures/moons_n8_noise01_seed0.json
+  - tests/test_cli.py
+  - tests/test_data.py
+  - tests/test_evaluate.py
+  - tests/test_model.py
+  - tests/test_nn.py
+  - tests/test_scripts.py
+  - tests/test_train.py
+  - tests/test_weights.py

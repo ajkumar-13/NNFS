@@ -1,10 +1,13 @@
 """Weights files: the round trip, and every way a file can fail to be one."""
 
+import io
 import os
 import pickle
+import zipfile
 
 import numpy as np
 import pytest
+from numpy.lib import format as npy_format
 
 from binary_classifier.model import (
     Network,
@@ -87,7 +90,7 @@ def test_missing_file_says_how_to_train_one(tmp_path):
     with pytest.raises(
         WeightsError,
         match=r"no weights file at .*absent.npz.* Train one with: "
-        "uv run python -m binary_classifier.train",
+        "uv run --no-dev python -m binary_classifier.train",
     ):
         load_weights(tmp_path / "absent.npz")
 
@@ -179,7 +182,7 @@ def test_a_single_array_file_is_refused(tmp_path):
     single = tmp_path / "single.npz"
     with single.open("wb") as handle:
         np.save(handle, np.zeros((2, 16)))
-    with pytest.raises(WeightsError, match=r"holds a single array, not a weights archive"):
+    with pytest.raises(WeightsError, match=r"cannot be read as a .npz weights file"):
         load_weights(single)
 
 
@@ -219,12 +222,16 @@ def test_a_missing_array_is_named(saved):
             {"X_test": np.zeros((0, 2), dtype=np.float32), "y_test": np.zeros(0, dtype=np.int64)},
             "the test set is empty",
         ),
-        ({"format_version": np.array(2)}, "has weights format 2; this version reads format 1"),
-        ({"format_version": np.array([1, 1])}, "has weights format"),
-        ({"init": np.array("lecun")}, "init must be one of he, xavier, small; found 'lecun'"),
+        ({"format_version": np.array(2)}, "does not have the weights format 1"),
+        ({"format_version": np.array([1, 1])}, "does not have the weights format 1"),
+        ({"init": np.array("lecun")}, "init must be one of he, xavier, small"),
         ({"init": np.array(3)}, "init must be one of"),
         ({"noise": np.array([0.1, 0.2])}, "noise must be a single number"),
         ({"epochs": np.array(2.5)}, "epochs must be a single number"),
+        ({"epochs": np.array(0)}, "epochs is 0, but must be at least 1"),
+        ({"seed": np.array(-4)}, "seed is -4, but must be at least 0"),
+        ({"noise": np.array(np.nan)}, "noise is nan"),
+        ({"noise": np.array(np.inf)}, "noise is inf"),
     ],
 )
 def test_wrong_contents_are_refused_with_the_reason(saved, changes, message):
@@ -232,3 +239,174 @@ def test_wrong_contents_are_refused_with_the_reason(saved, changes, message):
     rewrite(path, **changes)
     with pytest.raises(WeightsError, match=message):
         load_weights(path)
+
+
+# --- crafted files --------------------------------------------------------------------------------
+
+
+def members(path):
+    """The raw bytes of every member of an archive, by name."""
+    with zipfile.ZipFile(path) as archive:
+        return {name: archive.read(name) for name in archive.namelist()}
+
+
+def write_members(path, contents, compression=zipfile.ZIP_STORED):
+    with zipfile.ZipFile(path, "w", compression) as archive:
+        for name, data in contents.items():
+            archive.writestr(name, data)
+
+
+def npy_with_header(header, data=b""):
+    """A .npy member whose header is the given text."""
+    text = header.encode("latin1") + b"\n"
+    return b"\x93NUMPY\x01\x00" + len(text).to_bytes(2, "little") + text + data
+
+
+def test_an_extra_array_is_refused(saved):
+    path, _ = saved
+    rewrite(path, passenger=np.zeros(3))
+    with pytest.raises(WeightsError, match="it holds 17 arrays, not 16"):
+        load_weights(path)
+
+
+def test_a_compressed_archive_is_refused(saved):
+    path, _ = saved
+    write_members(path, members(path), zipfile.ZIP_DEFLATED)
+    with pytest.raises(WeightsError, match="is compressed"):
+        load_weights(path)
+
+
+def test_an_encrypted_member_is_refused(saved):
+    path, _ = saved
+    data = bytearray(path.read_bytes())
+    entry = data.rindex(b"PK\x01\x02")
+    data[entry + 8] |= 1
+    path.write_bytes(data)
+    with pytest.raises(WeightsError, match="is encrypted"):
+        load_weights(path)
+
+
+def test_two_different_sizes_are_refused(saved):
+    path, _ = saved
+    data = bytearray(path.read_bytes())
+    entry = data.rindex(b"PK\x01\x02")
+    data[entry + 24 : entry + 28] = (2**31).to_bytes(4, "little")
+    path.write_bytes(data)
+    with pytest.raises(WeightsError, match="has two different sizes"):
+        load_weights(path)
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        # 10 ** 12 rows, of which the file holds none.
+        "{'descr': '<f4', 'fortran_order': False, 'shape': (1000000000000, 2), }",
+        "{'descr': '<f4', 'fortran_order': False, 'shape': (-1, 2), }",
+        "{'descr': '<f4', 'fortran_order': False, 'shape': (True, 2), }",
+        "{'descr': '|O', 'fortran_order': False, 'shape': (1, 2), }",
+        "{'descr': '<f4', 'fortran_order': False, 'shape': (1, 2)",
+        "(" * 5_000,
+        "not a header",
+    ],
+)
+def test_a_crafted_header_is_refused_before_any_data_is_read(saved, monkeypatch, header):
+    path, _ = saved
+    contents = members(path)
+    contents["X_train.npy"] = npy_with_header(header, bytes(8))
+
+    def read_array(handle, **kwargs):
+        pytest.fail("the data must not be read") if "X_train" in handle.name else None
+        return original(handle, **kwargs)
+
+    original = npy_format.read_array
+    monkeypatch.setattr(npy_format, "read_array", read_array)
+    write_members(path, contents)
+    with pytest.raises(WeightsError, match=r"cannot be read as a .npz weights file"):
+        load_weights(path)
+
+
+@pytest.mark.parametrize("name", ["format_version", "init", "noise"])
+@pytest.mark.parametrize("descr", ["<U0", "|S0", "|V0"])
+def test_elements_without_bytes_are_refused(saved, name, descr):
+    # 2 ** 62 of them fit into a file of any size, and a list of them into no memory.
+    path, _ = saved
+    contents = members(path)
+    contents[f"{name}.npy"] = npy_with_header(
+        f"{{'descr': '{descr}', 'fortran_order': False, 'shape': ({2**62},), }}"
+    )
+    write_members(path, contents)
+    with pytest.raises(WeightsError, match="cannot be read as a"):
+        load_weights(path)
+
+
+def test_letters_that_do_not_exist_are_refused(saved):
+    path, _ = saved
+    contents = members(path)
+    contents["init.npy"] = npy_with_header(
+        "{'descr': '<U1', 'fortran_order': False, 'shape': (), }", b"\xff" * 4
+    )
+    write_members(path, contents)
+    with pytest.raises(WeightsError, match="init must be one of"):
+        load_weights(path)
+
+
+def test_weights_that_are_not_finite_are_not_written(tmp_path):
+    model = Network()
+    model.dense2.weights[3, 3] = np.nan
+    with pytest.raises(WeightsError, match="did not end in finite weights"):
+        save_weights(tmp_path / "w.npz", model, make_split(), CONFIG)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_another_format_version_of_an_array_is_refused(saved):
+    path, _ = saved
+    contents = members(path)
+    buffer = io.BytesIO()
+    npy_format.write_array(buffer, np.zeros((1, 1)), version=(2, 0))
+    contents["dense3_biases.npy"] = buffer.getvalue()
+    write_members(path, contents)
+    with pytest.raises(WeightsError, match="unsupported"):
+        load_weights(path)
+
+
+def test_bytes_in_front_of_the_archive_do_not_change_what_is_read(saved, tmp_path):
+    # numpy.load would look at the first bytes and read the array placed there.
+    path, model = saved
+    buffer = io.BytesIO()
+    np.save(buffer, np.ones(3))
+    longer = tmp_path / "longer.npz"
+    longer.write_bytes(buffer.getvalue() + path.read_bytes())
+    loaded, _, _ = load_weights(longer)
+    assert loaded.fingerprint() == model.fingerprint()
+
+
+def test_a_failed_write_keeps_the_old_file(saved, monkeypatch):
+    path, model = saved
+    before = path.read_bytes()
+
+    def full_disk(handle, **arrays):
+        handle.write(b"half")
+        raise OSError("no space left")
+
+    monkeypatch.setattr(np, "savez", full_disk)
+    with pytest.raises(WeightsError, match="no space left"):
+        save_weights(path, model, make_split(), CONFIG)
+    assert path.read_bytes() == before
+    assert [p.name for p in path.parent.iterdir()] == [path.name]
+
+
+# --- fingerprints ---------------------------------------------------------------------------------
+
+
+def test_fingerprints_see_a_change_and_the_rounded_one_ignores_the_last_digits(saved):
+    path, model = saved
+    exact, rounded = model.fingerprint(), model.rounded_fingerprint()
+    loaded, _, _ = load_weights(path)
+    assert (loaded.fingerprint(), loaded.rounded_fingerprint()) == (exact, rounded)
+
+    # Biases start at zero, so this is far from a rounding border.
+    loaded.dense1.biases[0, 0] = -1e-12
+    assert loaded.fingerprint() != exact
+    assert loaded.rounded_fingerprint() == rounded
+    loaded.dense1.biases[0, 0] = 1e-6
+    assert loaded.rounded_fingerprint() != rounded

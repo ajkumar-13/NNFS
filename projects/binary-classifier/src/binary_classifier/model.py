@@ -6,11 +6,17 @@ NumPy .npz archive of plain numeric arrays, which is loaded with pickling
 switched off, so reading a weights file never runs code from the file.
 """
 
+import hashlib
+import math
+import os
+import struct
+import tokenize
 import zipfile
 import zlib
 from pathlib import Path
 
 import numpy as np
+from numpy.lib import format as npy_format
 
 from binary_classifier.nn import (
     Activation_ReLU,
@@ -25,6 +31,7 @@ L2_LAMBDA = 1e-4
 INIT_CHOICES = ("he", "xavier", "small")
 FORMAT_VERSION = 1
 DEFAULT_WEIGHTS = "moons_weights.npz"
+ROUNDED_DECIMALS = 8
 
 _WEIGHT_SHAPES = {
     "dense1_weights": (2, 16),
@@ -36,8 +43,8 @@ _WEIGHT_SHAPES = {
 }
 _SPLIT_KEYS = ("X_train", "y_train", "X_test", "y_test")
 _CONFIG_KEYS = ("format_version", "init", "noise", "n_samples", "seed", "epochs")
-_TRAIN_HINT = "Train one with: uv run python -m binary_classifier.train"
-# What NumPy and zipfile raise on a file that is not a readable archive of numeric arrays.
+_TRAIN_HINT = "Train one with: uv run --no-dev python -m binary_classifier.train"
+# What NumPy and Python's archive reader raise on a damaged or crafted file.
 _UNREADABLE = (
     OSError,
     ValueError,
@@ -45,6 +52,7 @@ _UNREADABLE = (
     MemoryError,
     NotImplementedError,
     RuntimeError,
+    struct.error,
     zipfile.BadZipFile,
     zlib.error,
 )
@@ -79,6 +87,28 @@ class Network:
 
     def parameter_count(self):
         return sum(layer.weights.size + layer.biases.size for layer in self.dense_layers)
+
+    def weights(self):
+        """The six parameter arrays under the names used in the weights file."""
+        arrays = {}
+        for index, layer in enumerate(self.dense_layers, start=1):
+            arrays[f"dense{index}_weights"] = layer.weights
+            arrays[f"dense{index}_biases"] = layer.biases
+        return arrays
+
+    def fingerprint(self):
+        """SHA-256 of the six arrays as 64-bit floats: equal exactly when all parameters are."""
+        return _digest(self.weights().values())
+
+    def rounded_fingerprint(self):
+        """The same after rounding every parameter to ROUNDED_DECIMALS decimals.
+
+        Another processor or another number of threads can change the last binary
+        digits of the weights. This fingerprint ignores such differences, so it
+        can be compared between computers.
+        """
+        # Adding zero turns -0.0 into 0.0, which are equal numbers with different bytes.
+        return _digest(np.round(a, ROUNDED_DECIMALS) + 0.0 for a in self.weights().values())
 
     def forward(self, X):
         """Run the network on X of shape (N, 2); return the logits, shape (N, 1)."""
@@ -120,6 +150,13 @@ class Network:
         return (self.predict_proba(X) >= 0.5).astype(np.int64)
 
 
+def _digest(arrays):
+    digest = hashlib.sha256()
+    for array in arrays:
+        digest.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
+    return digest.hexdigest()
+
+
 def npz_path(path, what="weights"):
     """Return path as a Path if its name can be a .npz file of this project; else raise."""
     path = Path(path)
@@ -128,7 +165,7 @@ def npz_path(path, what="weights"):
             f"{path} is a pickle file, the weights format this project used before version "
             "1.0.0. Pickle files are no longer read or written, because loading one can run "
             "code. Use a name ending in .npz, and replace an old file by training again: "
-            "uv run python -m binary_classifier.train"
+            "uv run --no-dev python -m binary_classifier.train"
         )
     if path.suffix != ".npz":
         raise WeightsError(f"the {what} name must end in .npz, got {path}")
@@ -153,14 +190,11 @@ def save_weights(path, model, split, config):
     keys noise, n_samples, seed, and epochs.
     """
     path = output_path(path)
+    if not all(np.isfinite(array).all() for array in model.weights().values()):
+        raise WeightsError("the training did not end in finite weights; nothing was written")
     X_train, y_train, X_test, y_test = split
     arrays = {
-        "dense1_weights": model.dense1.weights,
-        "dense1_biases": model.dense1.biases,
-        "dense2_weights": model.dense2.weights,
-        "dense2_biases": model.dense2.biases,
-        "dense3_weights": model.dense3.weights,
-        "dense3_biases": model.dense3.biases,
+        **model.weights(),
         "X_train": X_train,
         "y_train": y_train,
         "X_test": X_test,
@@ -172,39 +206,84 @@ def save_weights(path, model, split, config):
         "seed": np.array(config["seed"], dtype=np.int64),
         "epochs": np.array(config["epochs"], dtype=np.int64),
     }
+    # The file gets its name only once it is whole.
+    partial = path.with_name(path.name + ".part")
     try:
-        np.savez(path, **arrays)
+        with open(partial, "wb") as handle:
+            np.savez(handle, **arrays)
+        os.replace(partial, path)
     except OSError as err:
+        partial.unlink(missing_ok=True)
         raise WeightsError(f"could not write the weights file {path}: {err}") from err
     return path
 
 
 def _read_arrays(path):
-    # allow_pickle=False is the point of the format: NumPy then refuses object
-    # arrays, the only part of an .npz archive that is unpickled on load.
+    """The sixteen arrays of a weights file, each checked against its size before it is read.
+
+    numpy.load is not used, because it decides by the first bytes of the file
+    what the file is. Something placed in front of the archive would make it
+    read that, and not what was checked here.
+    """
     wanted = (*_WEIGHT_SHAPES, *_SPLIT_KEYS, *_CONFIG_KEYS)
     try:
-        # The file is opened here, not by np.load, so that it is closed even when
-        # NumPy gives up half-way through a damaged archive.
-        with open(path, "rb") as handle:
-            archive = np.load(handle, allow_pickle=False)
-            if not isinstance(archive, np.lib.npyio.NpzFile):
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            missing = [key for key in wanted if f"{key}.npy" not in names]
+            if missing:
                 raise WeightsError(
-                    f"{path} holds a single array, not a weights archive. {_TRAIN_HINT}"
+                    f"{path} is not a weights file of this project: it lacks "
+                    f"{', '.join(missing)}. {_TRAIN_HINT}"
                 )
-            with archive:
-                missing = [key for key in wanted if key not in archive.files]
-                if missing:
-                    raise WeightsError(
-                        f"{path} is not a weights file of this project: it lacks "
-                        f"{', '.join(missing)}. {_TRAIN_HINT}"
-                    )
-                return {key: archive[key] for key in wanted}
+            if len(names) != len(wanted):
+                raise WeightsError(
+                    f"{path} is not a weights file of this project: it holds {len(names)} "
+                    f"arrays, not {len(wanted)}. {_TRAIN_HINT}"
+                )
+            return {key: _read_array(archive, f"{key}.npy") for key in wanted}
     except _UNREADABLE as err:
         raise WeightsError(
             f"{path} cannot be read as a .npz weights file ({type(err).__name__}: {err}). "
             f"{_TRAIN_HINT}"
         ) from err
+
+
+def _read_array(archive, member):
+    """One array of the archive, refused if it claims more data than the file has.
+
+    numpy.savez writes its arrays uncompressed. Demanding that means that no
+    array can be larger in memory than the file is on disk.
+    """
+    info = archive.getinfo(member)
+    if info.flag_bits & 0x1:
+        raise ValueError(f"{member} is encrypted")
+    if info.compress_type != zipfile.ZIP_STORED:
+        raise ValueError(f"{member} is compressed, which this project never writes")
+    if info.file_size != info.compress_size:
+        raise ValueError(f"{member} has two different sizes")
+    with archive.open(member) as handle:
+        version = npy_format.read_magic(handle)
+        if version != (1, 0):
+            raise ValueError(f"{member} uses the unsupported .npy format version {version}")
+        # NumPy parses the header as Python text, and a crafted one makes the
+        # parser fail in ways that NumPy does not turn into a ValueError.
+        try:
+            shape, _, dtype = npy_format.read_array_header_1_0(handle)
+        except (TypeError, RecursionError, MemoryError, SyntaxError, tokenize.TokenError) as err:
+            raise ValueError(f"{member} has an unreadable header") from err
+        # True and False count as whole numbers in Python, and so pass NumPy's own check.
+        if any(type(length) is not int or length < 0 for length in shape):
+            raise ValueError(f"{member} has an unreadable header")
+        if dtype.hasobject:
+            raise ValueError(f"{member} holds Python objects, which could run code")
+        # Elements of zero bytes would let a header promise any number of them.
+        if (
+            dtype.itemsize == 0
+            or handle.tell() + math.prod(shape) * dtype.itemsize != info.file_size
+        ):
+            raise ValueError(f"{member} does not have the size that its header declares")
+    with archive.open(member) as handle:
+        return npy_format.read_array(handle, allow_pickle=False)
 
 
 def _check_points(path, name, X, y):
@@ -239,8 +318,8 @@ def load_weights(path):
     version = arrays["format_version"]
     if version.shape != () or version.dtype.kind not in "iu" or int(version) != FORMAT_VERSION:
         raise WeightsError(
-            f"{path} has weights format {version.tolist()!r}; this version reads "
-            f"format {FORMAT_VERSION}. {_TRAIN_HINT}"
+            f"{path} does not have the weights format {FORMAT_VERSION}, which this version "
+            f"reads. {_TRAIN_HINT}"
         )
     for key, shape in _WEIGHT_SHAPES.items():
         value = arrays[key]
@@ -253,16 +332,23 @@ def load_weights(path):
     _check_points(path, "test", arrays["X_test"], arrays["y_test"])
 
     init = arrays["init"]
-    if init.shape != () or init.dtype.kind != "U" or str(init) not in INIT_CHOICES:
-        raise WeightsError(
-            f"{path}: init must be one of {', '.join(INIT_CHOICES)}; found {init.tolist()!r}"
-        )
-    kinds = {"noise": "f", "n_samples": "iu", "seed": "iu", "epochs": "iu"}
-    for key, kind in kinds.items():
-        if arrays[key].shape != () or arrays[key].dtype.kind not in kind:
+    try:
+        # Letters that no text can hold make NumPy raise a SystemError.
+        name = str(init) if init.shape == () and init.dtype.kind == "U" else None
+    except (SystemError, ValueError):
+        name = None
+    if name not in INIT_CHOICES:
+        raise WeightsError(f"{path}: init must be one of {', '.join(INIT_CHOICES)}")
+    lowest = {"noise": 0.0, "n_samples": 2, "seed": 0, "epochs": 1}
+    for key, least in lowest.items():
+        value = arrays[key]
+        kinds = "f" if key == "noise" else "iu"
+        if value.shape != () or value.dtype.kind not in kinds:
             raise WeightsError(f"{path}: {key} must be a single number")
+        if not least <= value < np.inf:
+            raise WeightsError(f"{path}: {key} is {value}, but must be at least {least:g}")
     config = {
-        "init": str(init),
+        "init": name,
         "noise": float(arrays["noise"]),
         "n_samples": int(arrays["n_samples"]),
         "seed": int(arrays["seed"]),

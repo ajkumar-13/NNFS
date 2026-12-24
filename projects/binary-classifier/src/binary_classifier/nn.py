@@ -1,26 +1,25 @@
-"""The series' classes, as this project uses them.
+"""The classes of Neural Networks from Scratch, as this project uses them.
 
-Every class here is the one a post of the series builds, copied with its names
-and its arithmetic unchanged so that the code can be read beside the post:
+Every class here is the one that the series builds, copied with its names and
+its arithmetic unchanged, so that the code can be read beside the posts:
 
-    Layer_Dense                                 nn-016 (forward, backward),
-                                                nn-030 (L1 and L2 terms),
-                                                nn-033 (the init argument)
-    Activation_ReLU                             nn-016
-    Activation_Sigmoid                          the stable sigmoid of nn-034
-                                                and its derivative, as a class
-    Activation_Sigmoid_Loss_BinaryCrossentropy  nn-034, after the softmax
-                                                shortcut of nn-019
-    Optimizer_Adam                              nn-027
-    regularization_loss                         nn-030, as a function
+    Layer_Dense                                 a dense layer with its backward
+                                                pass, L1 and L2 terms, and a
+                                                choice of first weights
+    Activation_ReLU                             the ReLU
+    Activation_Sigmoid                          the sigmoid, computed so that it
+                                                cannot overflow
+    Activation_Sigmoid_Loss_BinaryCrossentropy  the sigmoid and the loss in one
+    Optimizer_Adam                              Adam with bias correction
+    regularization_loss                         the penalty of one layer
 
-The combined sigmoid and binary cross-entropy class exists for the reason the
-combined softmax class of nn-019 does: the gradient with respect to the logits
-reduces to (prediction - target) / N, with no division by the sigmoid output.
+The sigmoid and the loss are one class because the gradient with respect to
+the logits then reduces to (prediction - target) / N, with no division by the
+output of the sigmoid.
 
-Layer_Dense draws its weights from NumPy's global legacy generator
-(np.random.randn), as the posts do. Seed it with np.random.seed before
-building layers; binary_classifier.train does.
+Layer_Dense draws its weights from NumPy's global generator (np.random.randn),
+as the posts do. Seed it with np.random.seed before building layers, as
+binary_classifier.train does.
 """
 
 import numpy as np
@@ -37,9 +36,9 @@ class Layer_Dense:
         bias_regularizer_l1=0.0,
         bias_regularizer_l2=0.0,
     ):
-        # nn-033: the standard deviation of the initial weights. "he" keeps the
-        # variance of ReLU activations constant from layer to layer; "small" is
-        # the 0.01 the early posts use, which starves a layer with two inputs.
+        # The standard deviation of the first weights. "he" keeps the size of
+        # the signal about the same from one ReLU layer to the next; "small" is
+        # the fixed 0.01 of the first posts, far too small for this network.
         if init == "he":
             scale = np.sqrt(2.0 / n_inputs)
         elif init == "xavier" or init == "glorot":

@@ -26,7 +26,6 @@ code_files:
   - src/california_housing_regression/model.py
   - src/california_housing_regression/data.py
   - src/california_housing_regression/train.py
-  - src/california_housing_regression/evaluate.py
   - scripts/how_wrong.py
   - scripts/new_places.py
 # The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py

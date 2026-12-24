@@ -12,6 +12,5 @@ htmlcov/
 *.npz
 *.pkl
 
-# The plotting snippet of the README and the picture it saves
-/plot.py
-/decision_boundary.png
+# Pictures written by scripts/draw_boundary.py
+/*.svg

@@ -1,0 +1,37 @@
+id: nn-p02
+slug: binary-classifier
+title: "Project: binary-classifier"
+summary: "The same small network trained twice, once with 174 and once with 200 of 200 answers right. How a straight line unmasks a network that does not use its neurons, and how to find out how good a result can get at all."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+level: intermediate
+reading_time: 16
+tags: [neural-networks, project, binary-classification, two-moons, evaluation]
+hero: diagrams/01-two-moons.svg
+prerequisites: [nn-033, nn-034]
+after_post: nn-034
+outcomes:
+  - id: o1
+    text: "Unmask a network that does no more than a much simpler rule."
+  - id: o2
+    text: "Explain how too small first weights can turn the neurons of a network into copies."
+  - id: o3
+    text: "Judge a result by how much was possible."
+  - id: o4
+    text: "Recognise a training score that is too good."
+# The files that the code panel shows, read-only. A link ](codebox) with one of these names opens it.
+code_files:
+  - src/binary_classifier/nn.py
+  - src/binary_classifier/model.py
+  - src/binary_classifier/data.py
+  - src/binary_classifier/train.py
+  - scripts/how_good.py
+  - scripts/draw_boundary.py
+# The archive behind the link ](download). The website serves this file as it is. series-standard/tools/readerzip.py
+# builds it from download/files.yaml and writes the lines below.
+download:
+  version: "1.1.0"
+  file: download/binary-classifier-1.1.0.zip
+  bytes: 65299
+  sha256: "b3ef2aa48853b9b654e1aa8bebb9c6b9a9a65097a32e508b5a687c2dd602e8c3"

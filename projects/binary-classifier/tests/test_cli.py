@@ -51,6 +51,7 @@ def test_train_command_passes_every_option_through(tmp_path, capsys):
         (["--epochs", "many"], "invalid int value: 'many'"),
         (["--noise", "-0.5"], "noise must be a finite number that is not negative, got -0.5"),
         (["--noise", "nan"], "noise must be a finite number"),
+        (["--noise", "1e39"], "noise must be at most 1000"),
         (["--n-samples", "2"], "both sets need at least one row"),
         (["--n-samples", "1"], "n_samples must be at least 2"),
         (["--seed", "-1"], "seed must be between 0 and 4294967295, got -1"),
@@ -71,6 +72,25 @@ def test_train_command_rejects_bad_arguments(tmp_path, monkeypatch, capsys, argu
     assert list(tmp_path.iterdir()) == []
 
 
+def test_train_command_says_when_the_memory_is_too_small(monkeypatch, capsys):
+    def no_room(**options):
+        raise MemoryError
+
+    monkeypatch.setattr(train_module, "train", no_room)
+    with pytest.raises(SystemExit) as exit_info:
+        train_module.main([])
+    assert exit_info.value.code == 2
+    assert "not enough memory" in capsys.readouterr().err
+
+
+def test_evaluate_command_does_not_replace_the_weights_by_the_grid(tiny_run, capsys):
+    path = tiny_run.weights_path
+    before = path.read_bytes()
+    assert evaluate_module.main(["--weights", str(path), "--grid", str(path)]) == 1
+    assert "would replace the weights file" in capsys.readouterr().err
+    assert path.read_bytes() == before
+
+
 def test_evaluate_command_scores_a_weights_file(tiny_run, tmp_path, capsys):
     grid = tmp_path / "g.npz"
     code = evaluate_module.main(["--weights", str(tiny_run.weights_path), "--grid", str(grid)])
@@ -84,7 +104,7 @@ def test_evaluate_command_without_a_weights_file_says_what_to_do(tmp_path, monke
     assert evaluate_module.main([]) == 1
     captured = capsys.readouterr()
     assert captured.err.startswith("error: no weights file at moons_weights.npz")
-    assert "Train one with: uv run python -m binary_classifier.train" in captured.err
+    assert "Train one with: uv run --no-dev python -m binary_classifier.train" in captured.err
     assert captured.out == ""
 
 

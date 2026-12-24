@@ -1,7 +1,7 @@
 # 0003. Pin NumPy exactly, and treat the order of random draws as part of the result
 
 - Status: accepted
-- Date: 2026-10-05
+- Date: 2026-10-05, amended 2026-12-24
 
 ## Context
 
@@ -16,7 +16,7 @@ For this project the second effect was measured and did not appear: on 2026-10-0
 1. `pyproject.toml` requires `numpy==2.3.5`, not a range, and `uv.lock` records the wheel hashes. `.python-version` selects Python 3.13. This is the environment of every project of the series: a reader sets up one toolchain, and a figure of one project is never measured on a different NumPy from a figure of another.
 2. The code is a package, `binary_classifier`, under `src/`, built with hatchling and installed into the project's environment by `uv sync --frozen`, which installs the locked versions or fails. `requirements.txt` is removed.
 3. The order of the random draws is a contract. `make_moons` and `train_test_split` each use their own `default_rng(seed)`; then `np.random.seed(seed)` is called once and the three layers draw their weights in the order dense1, dense2, dense3. Nothing else draws during a run, and evaluation uses no random numbers for its figures.
-4. Training prints `data sha256`, the fingerprint of the generated points and labels, so that anyone can tell whether their data are the documented ones.
+4. Training prints `data sha256`, the fingerprint of the generated points and labels, so that anyone can tell whether their data are the documented ones. Since version 1.1.0 it also prints `weights sha256` and `rounded sha256`, the fingerprints of the six weight arrays, exact and after rounding to 8 decimals. The documented run gave both alike with 1, 4 and 12 threads; the second is for processors that round differently.
 
 ## Consequences
 

@@ -1,19 +1,19 @@
 # Evaluation
 
-Measured: 2026-10-05. Every figure on this page was printed by the commands shown, run from this directory in a freshly created environment, or is arithmetic on such figures (a count turned into a percentage, a difference of two counts). The code that prints them is `src/binary_classifier/train.py`, `src/binary_classifier/evaluate.py`, and `scripts/seed_sweep.py`.
+Measured: 2026-10-05, and on 2026-12-24 for version 1.1.0: the fingerprints, the section "How good can it get?", and the sweep at noise 0.2. The outputs of 2026-10-05 were checked again on that day and are the same, apart from the two fingerprint lines, which are new. Every figure on this page was printed by the commands shown, run from this directory, or is arithmetic on such figures (a count turned into a percentage, a difference of two counts), unless it is marked otherwise. The code that prints them is `src/binary_classifier/train.py`, `src/binary_classifier/evaluate.py`, `scripts/seed_sweep.py`, and `scripts/how_good.py`.
 
 ## The claim
 
 Trained from seed 0 with the documented command, the 337-parameter network classifies all 200 held-out points correctly at noise 0.1; the same command with `--init small` stops at 174 of 200; and over seeds 0 to 9 the He runs score at least 197 of 200 while the small-initialisation runs score at most 181.
 
-The first part is false if the commands below, run in the locked environment, print a lower accuracy. The last command makes that a check: it exits with status 1 when the test accuracy is under 1.
+The first part is false if the commands below, run in the locked environment, print a lower accuracy. The last command is a looser check that also suits other seeds: it exits with status 1 when the test accuracy is under 0.97. Until version 1.1.0 it asked for 1.0, which two of the ten seeds below miss although nothing is wrong with them.
 
 ## How to reproduce it
 
 ```bash
 uv sync --frozen
 uv run python -m binary_classifier.train
-uv run python -m binary_classifier.evaluate --min-accuracy 1.0
+uv run python -m binary_classifier.evaluate --min-accuracy 0.97
 ```
 
 | Item | Value |
@@ -55,6 +55,8 @@ epoch  1600 | loss 0.0041 | train_acc 1.0000
 epoch  1800 | loss 0.0038 | train_acc 1.0000
 epoch  2000 | loss 0.0035 | train_acc 1.0000
 trained 2,000 epochs in 2.56 s
+weights sha256 45aa16ad4bd6e9d5aad2f01673e0c185cfdf446481e073d8dd81cffcbd6e33dc
+rounded sha256 ea0952810787ea0f53aef045eaf1fc7a218f5292643f070ebf30dedee38d39e4
 wrote weights to moons_weights.npz
 ```
 
@@ -63,6 +65,8 @@ wrote weights to moons_weights.npz
 ```text
 weights: moons_weights.npz (init he, noise 0.1, 1,000 points, seed 0, 2,000 epochs)
 parameters: 337
+weights sha256 45aa16ad4bd6e9d5aad2f01673e0c185cfdf446481e073d8dd81cffcbd6e33dc
+rounded sha256 ea0952810787ea0f53aef045eaf1fc7a218f5292643f070ebf30dedee38d39e4
 
 [train] loss 0.0006 | accuracy 1.0000 (800/800)
             predicted 0   predicted 1
@@ -116,12 +120,16 @@ epoch  1600 | loss 0.2473 | train_acc 0.8838
 epoch  1800 | loss 0.2472 | train_acc 0.8838
 epoch  2000 | loss 0.2472 | train_acc 0.8838
 trained 2,000 epochs in 2.85 s
+weights sha256 76a05d93a1fc2318bf72028bd56498204557c51dbae80f2db58af431d5c4c005
+rounded sha256 dd0234b3455097edd638408f9b635d96e5ccbf3fbbf1c43b15488d845b4089fd
 wrote weights to moons_small.npz
 ```
 
 ```text
 weights: moons_small.npz (init small, noise 0.1, 1,000 points, seed 0, 2,000 epochs)
 parameters: 337
+weights sha256 76a05d93a1fc2318bf72028bd56498204557c51dbae80f2db58af431d5c4c005
+rounded sha256 dd0234b3455097edd638408f9b635d96e5ccbf3fbbf1c43b15488d845b4089fd
 
 [train] loss 0.2467 | accuracy 0.8838 (707/800)
             predicted 0   predicted 1
@@ -146,7 +154,7 @@ decision grid: 200 x 200 points, x from -1.5 to 2.5, y from -1 to 1.5
 wrote decision grid to grid_small.npz
 ```
 
-The second part of the claim holds: 174 of 200, which is 87.0 percent, with 707 of 800, 88.4 percent, on the training set. With `--min-accuracy 1.0` added, the evaluation of this file ends with `error: test accuracy 0.8700 is below the required 1.0000` and exit status 1.
+The second part of the claim holds: 174 of 200, which is 87.0 percent, with 707 of 800, 88.4 percent, on the training set. With `--min-accuracy 0.97` added, the evaluation of this file ends with `error: test accuracy 0.8700 is below the required 0.9700` and exit status 1.
 
 The output also says what went wrong. The data are the same as in the first run, as the two `data sha256` lines show, and so are the standard normal draws behind the weights, which differ only by a positive factor per layer. With zero biases such a factor rescales the logit and leaves its sign alone, which is why both runs start at the same training accuracy, 0.7100. What the factor changes is the size of the logits. The small initialisation starts at a loss of 0.6931, which is $\ln 2$, the loss of answering one half for every point; its standard deviation of 0.01 is 100 times smaller than He's for the first layer ($\sqrt{2/2} = 1$) and 35 times smaller for the other two ($\sqrt{2/16} = 0.354$). From there the loss falls to 0.2480 by epoch 200 and is still 0.2472 at epoch 2,000.
 
@@ -179,9 +187,88 @@ uv run python -m binary_classifier.evaluate --weights moons_small_noise02.npz --
 
 With He the test loss, 0.1846, is about five times the training loss, 0.0377. A gap of that size is what a validation set (`nn-029`) exists to watch; the project has none and trains for a fixed number of epochs.
 
+## How good can it get?
+
+```bash
+uv run python scripts/how_good.py
+uv run python scripts/how_good.py --weights moons_small.npz
+uv run python scripts/how_good.py --weights moons_noise02.npz
+```
+
+The script puts the network between two marks. The lower one is a logistic regression, a straight line with three parameters, fitted to the same training points. The upper one is the best possible rule: for each point it computes from which of the two half-circles, blurred by the noise, it is the likelier to have come. This rule uses the recipe of the generator, so on average no other can beat it; on a single small set of points another rule can, by luck or because it was fitted to those points. All three are also scored on 100,000 new points from the same generator, with a seed that training does not use.
+
+```text
+moons_weights.npz: init he, noise 0.1, seed 0
+correct answers     points       straight line             network           best rule
+training               800       707 (88.38 %)      800 (100.00 %)      800 (100.00 %)
+test                   200       174 (87.00 %)      200 (100.00 %)      200 (100.00 %)
+new                100,000    88,201 (88.20 %)    99,907 (99.91 %)    99,943 (99.94 %)
+
+network and line give the same answer on 88,270 of 100,000 new points
+a unit that is on, or off, for more than 99 % of the training points bends nothing:
+  hidden layer 1: 12 units bend something,  4 on,  0 off
+  hidden layer 2: 12 units bend something,  3 on,  1 off
+```
+
+```text
+moons_small.npz: init small, noise 0.1, seed 0
+correct answers     points       straight line             network           best rule
+training               800       707 (88.38 %)       707 (88.38 %)      800 (100.00 %)
+test                   200       174 (87.00 %)       174 (87.00 %)      200 (100.00 %)
+new                100,000    88,201 (88.20 %)    88,200 (88.20 %)    99,943 (99.94 %)
+
+network and line give the same answer on 99,973 of 100,000 new points
+a unit that is on, or off, for more than 99 % of the training points bends nothing:
+  hidden layer 1:  0 units bend something,  9 on,  7 off
+  hidden layer 2:  0 units bend something, 11 on,  5 off
+```
+
+With the small initialisation the network is the straight line. It gives the same answer on 99,973 of 100,000 new points, is wrong on the same 26 test points, and its training loss, 0.24674, is that of the logistic regression to five decimals (the last two were compared in a separate run, not by the script). In this run no unit of the first hidden layer switches between on and off among the training points: seven are off on all of them, nine are on. The nine have settled in two groups of near-copies, six and three, whose weight and bias vectors agree within each group to a cosine above 0.99. The kinks of the first group lie above all the points, those of the second below. In the second layer eleven units do switch, but only at the outermost points: each is off on at most 5 of 800.
+
+At noise 0.2:
+
+```text
+moons_noise02.npz: init he, noise 0.2, seed 0
+correct answers     points       straight line             network           best rule
+training               800       702 (87.75 %)       788 (98.50 %)       780 (97.50 %)
+test                   200       170 (85.00 %)       192 (96.00 %)       194 (97.00 %)
+new                100,000    86,974 (86.97 %)    96,627 (96.63 %)    97,152 (97.15 %)
+
+network and line give the same answer on 87,645 of 100,000 new points
+a unit that is on, or off, for more than 99 % of the training points bends nothing:
+  hidden layer 1: 13 units bend something,  3 on,  0 off
+  hidden layer 2: 12 units bend something,  3 on,  1 off
+```
+
+The network is within 0.6 percentage points of the ceiling on new points, and above it on the training points. That excess is not skill: it can only come from fitting the noise of those 800 points. It appeared on every one of ten seeds (network 781 to 790 of 800, best rule 771 to 784, the network ahead by 4 to 10), while on 20,000 new points the network was below the best rule on every one of them (96.03 to 96.88 against 96.98 percent).
+
+How the copies arise (seed 0, noise 0.1, measured by stopping the training early, in a separate run): size is the median length of (weights, bias) over the active neurons of the first layer, and kinds are groups whose vectors agree to a cosine above 0.99.
+
+| After epoch | Small: size | Small: kinds | Small: like the line, of 20,000 new points | He: size | He: kinds |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.02 | 12 of 13 | 50.2 % | 1.37 | 11 of 16 |
+| 10 | 0.16 | 3 of 9 | 79.5 % | 1.37 | 13 of 16 |
+| 20 | 0.34 | 2 of 9 | 91.4 % | 1.38 | 15 of 16 |
+| 50 | 0.69 | 2 of 9 | 98.2 % | 1.34 | 16 of 16 |
+| 100 | 0.71 | 2 of 9 | 99.9 % | 1.40 | 15 of 16 |
+| 2,000 | 0.76 | 2 of 9 | 100.0 % | 1.19 | 11 of 16 |
+
+At epoch 100 the small network already answers like the line although five units of the first layer and six of the second still switch for more than 1 percent of the points. So a count of zero shows a line, but a count above zero does not rule one out. The learning rate matters less than one may think. With 0.001 (5,000 epochs, seeds 0 and 1) the copies form as well: seed 0 ends with 174 of 200 and seed 1 with 186. With 0.0001 (10,000 epochs, seeds 0 to 2) the network agrees with the line on more than 99.9 percent of new points. With 0.1, four of five seeds escape (199 or 200 of 200), and the fifth gives one answer to every point. These learning rates are not options of the command.
+
+More data closes the gap from both sides (seed 0, noise 0.2, `--n-samples` 300, 1,000, 3,000 and 10,000):
+
+| Training points | Network, training | Network, new points | Best rule, new points |
+|---:|---:|---:|---:|
+| 240 | 100.00 % | 95.83 % | 97.15 % |
+| 800 | 98.50 % | 96.63 % | 97.15 % |
+| 2,400 | 97.62 % | 97.01 % | 97.15 % |
+| 8,000 | 97.21 % | 97.06 % | 97.15 % |
+
+The rows with few points change with the seed: 240 points gave 94.52 to 96.76 percent on new points over seeds 0 to 3. With 8,000 points, seeds 0 to 4 gave 97.02 to 97.21 percent in training and 97.06 to 97.14 on new points.
+
 ## Repeatability
 
-Every command on this page was run at least twice on 2026-10-05, in separately created environments, and printed the same output apart from the timing line: on this machine, with the locked packages, the result repeats bit for bit. The same six weight arrays, the same split, and the same decision grid also came out of the project's scripts as they stood before version 1.0.0, so restructuring the code into a package changed nothing in the model. They came out, too, of an environment with Python 3.12.12 and NumPy 2.5.3, the one other NumPy tried (record [0003](adr/0003-pin-numpy-for-bit-reproducibility.md)).
+Every command on this page was run at least twice on 2026-10-05, in separately created environments, and printed the same output apart from the timing line: on this machine, with the locked packages, the result repeats bit for bit. The same six weight arrays, the same split, and the same decision grid also came out of the project's scripts as they stood before version 1.0.0, so restructuring the code into a package changed nothing in the model. On 2026-12-24 the documented run gave the same weights with 1, 4 and 12 processor threads. They came out, too, of an environment with Python 3.12.12 and NumPy 2.5.3, the one other NumPy tried (record [0003](adr/0003-pin-numpy-for-bit-reproducibility.md)).
 
 ## Other seeds
 
@@ -231,20 +318,31 @@ xavier   lowest 197   highest 200   mean 199.5
 small    lowest 173   highest 181   mean 176.1
 ```
 
+At noise 0.2 (`--noise 0.2`) the same sweep ends with:
+
+```text
+test points correct, of 200, over the 10 seeds
+he       lowest 190   highest 196   mean 193.0
+xavier   lowest 190   highest 197   mean 193.4
+small    lowest 170   highest 184   mean 176.2
+```
+
+There, some of the small runs bend their boundary a little: on four of the ten seeds they give another answer than the line on 5 to 6 percent of new points.
+
 The third part of the claim holds. With He initialisation every seed fits all 800 training points and scores between 197 and 200 on the test set, 200 on eight seeds of ten. With the small initialisation no seed exceeds 181 of 200, 90.5 percent, and on every seed the network is a linear classifier to at least $R^2 = 0.9999$. The gap between the worst He run and the best small run is 16 test points.
 
 Xavier initialisation, which `nn-033` derives for tanh hidden layers, does as well as He here: its lowest score is also 197 and its mean 199.5 against 199.6. Its standard deviations for the three layers are $\sqrt{2/18} = 0.33$, $\sqrt{2/32} = 0.25$, and $\sqrt{2/17} = 0.34$, within a factor of three of He's and at least 25 times the small one. The failure belongs to the scale 0.01, not to the choice between the two principled schemes.
 
 ## What the tests establish
 
-The numbers above are only as good as the code that produced them. `uv run pytest --cov=src --cov-fail-under=95` ran 155 tests on the day of these runs and covered every line and branch of `src/`. Among them: the backward pass of every layer, and of the assembled network with its L2 terms, agrees with central-difference gradients; the dense layer, the sigmoid, the loss, the first two Adam steps, the confusion matrix, and the plane fit reproduce values worked out by hand; the generator reproduces a committed eight-point fixture; a training set of 48 points is fitted exactly in 300 epochs; and a pickle disguised as a weights file is refused without being executed.
+The numbers above are only as good as the code that produced them. `uv run pytest --cov=src --cov-fail-under=95` ran 211 tests on 2026-12-24 and covered every line and branch of `src/`. Among them: the backward pass of every layer, and of the assembled network with its L2 terms, agrees with central-difference gradients; the dense layer, the sigmoid, the loss, the first two Adam steps, the confusion matrix, and the plane fit reproduce values worked out by hand; the generator reproduces a committed eight-point fixture; a training set of 48 points is fitted exactly in 300 epochs; a pickle disguised as a weights file is refused without being executed; and the best possible rule is symmetric between the moons and loses when it is moved in any of four directions.
 
 ## Limits of the claim
 
-- **It is one run on a small test set.** The 100.0 percent is one seed, one dataset of 1,000 points, and a test set of 200, where one point is half a percentage point. The seed sweep puts the same configuration between 98.5 and 100.0 percent over ten seeds.
+- **It is one run on a small test set.** The 100.0 percent is one seed, one dataset of 1,000 points, and a test set of 200, where one point is half a percentage point. The seed sweep puts the same configuration between 98.5 and 100.0 percent over ten seeds. On 100,000 new points the documented network is wrong 93 times, and the best possible rule 57 times.
 - **The task is easy and the test set is not independent data.** The test points come from the generator that drew the training points, and at noise 0.1 the two noiseless half-circles are 0.5 apart at their closest, five times the standard deviation of the noise. The score says that the network interpolates this distribution. It says nothing about other data.
 - **No validation set was held out,** and the configuration was settled with the test score in view: the noise level and the initialisation were both changed on 2026-06-10, after the first configuration, noise 0.2 with the small initialisation, scored the 85 percent of the table above. Seeds 1 to 9, which the configuration was not chosen on, are the check.
-- **The comparison of initialisations is narrow.** It holds for this network, this optimiser setting, and budgets up to 20,000 epochs for seed 0. It is not a statement that the small initialisation can never be trained: a different learning rate or a different optimiser was not tried here.
+- **The comparison of initialisations is narrow.** It holds for this network, this optimiser setting, and budgets up to 20,000 epochs for seed 0. It is not a statement that the small initialisation can never be trained: with a learning rate of 0.1, four of five seeds escape from it, as the section "How good can it get?" says.
 - **Bit-identity is local.** It was shown on one processor, under the locked NumPy 2.3.5 and under NumPy 2.5.3. On another processor the last printed digits of the losses may differ, and with them, in principle, a point that sits on the boundary. The `data sha256` line does not depend on the linear algebra library: if yours differs from the one above, the data themselves differ.
 - **The training time is a wall-clock reading** on a laptop that was running other work at the same time. Read it as "one to three seconds", not more; the sweep of 30 runs took between 36 and 59 s.
 

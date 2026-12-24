@@ -4,7 +4,7 @@ A dense network with a single sigmoid output, written in NumPy alone, that learn
 
 ## Who this is for
 
-Readers of the series who have reached [post 34](nn-034) and want to see the combined sigmoid and cross-entropy gradient train a model on a problem that can be drawn on one chart. It also serves anyone who wants a small, exactly reproducible case of an initialisation deciding whether a network learns: one option turns a model that classifies every test point correctly into one that draws a straight line through both moons and gets 26 of 200 test points wrong.
+Readers of the series who have reached [post 34](nn-034) and want to see the combined sigmoid and cross-entropy gradient train a model on a problem that can be drawn on one chart. It also serves anyone who wants a small, exactly reproducible case of an initialisation deciding whether a network learns: one option turns a model that classifies every test point correctly into one that draws a straight line through both moons and gets 26 of 200 test points wrong. A script says how good that is, by placing a network between a plain straight line and the best rule that can exist.
 
 ## Quickstart
 
@@ -35,7 +35,10 @@ These are the commands in `project.yaml`, and they were last run from a clean en
 - Scores the trained network on both sets: loss, accuracy, confusion matrix, and the count of each class classified correctly.
 - Samples the predicted probability on a $200 \times 200$ grid, so that the boundary, the curve where the probability is 0.5, can be drawn by any plotting program.
 - Offers the initialisation as an option (`--init he`, `xavier`, or `small`), so that the failure [post 33](nn-033) describes can be produced and measured with the same command.
-- Turns the headline into a check: `uv run python -m binary_classifier.evaluate --min-accuracy 1.0` exits with status 1 if a test point is misclassified.
+- Compares a trained network with a straight line and with the best possible rule, on the training points, the test points and 100,000 new ones: `uv run python scripts/how_good.py`.
+- Draws the network's decision with the test points as an SVG file: `uv run python scripts/draw_boundary.py`.
+- Turns the headline into a check: `uv run python -m binary_classifier.evaluate --min-accuracy 0.97` exits with status 1 if the test accuracy is lower. The limit leaves room for other seeds.
+- Prints two fingerprints of the weights, an exact one and one of the rounded weights, which can be compared between computers.
 - Stores weights as plain arrays in an `.npz` file, so loading weights never runs code from the file.
 
 `--epochs`, `--noise`, `--n-samples`, `--init`, `--seed` and `--weights` change a run; `--help` on either command lists them. The layer sizes, the learning rate and the L2 strength are fixed in the code, because they are the documented baseline.
@@ -58,20 +61,21 @@ Training takes between one and three seconds on that laptop. With the small init
 
 The result is not an accident of seed 0. `uv run python scripts/seed_sweep.py` repeats the run for seeds 0 to 9, each of which draws a different dataset, split, and set of initial weights. With He initialisation the test score lies between 197 and 200 of 200 and is 200 on eight of the ten seeds; with the small initialisation it lies between 173 and 181.
 
+## How good can it get?
+
+On 100,000 new points of the same kind, which the generator makes for free (`scripts/how_good.py`, seed 0):
+
+| Run | Straight line | Network | Best possible rule |
+|---|---|---|---|
+| Documented run | 88.20 percent | 99.91 percent | 99.94 percent |
+| `--init small` | 88.20 percent | 88.20 percent | 99.94 percent |
+| `--noise 0.2` | 86.97 percent | 96.63 percent | 97.15 percent |
+
+So 192 of 200 at noise 0.2 is close to what can be had, and 174 of 200 is what a line gets.
+
 ## Drawing the boundary
 
-`decision_grid.npz` holds the arrays `XX`, `YY`, and `probs`, each $200 \times 200$, covering $x$ from $-1.5$ to $2.5$ and $y$ from $-1$ to $1.5$, together with the training and test points (`X_train`, `y_train`, `X_test`, `y_test`). The boundary is the contour of `probs` at 0.5. matplotlib is not a dependency of this project; to draw the grid with it, save the lines below as `plot.py` beside the grid and run `uv run --with matplotlib python plot.py`.
-
-```python
-import matplotlib.pyplot as plt
-import numpy as np
-
-grid = np.load("decision_grid.npz")
-plt.contourf(grid["XX"], grid["YY"], grid["probs"], levels=20, cmap="RdBu_r", alpha=0.5)
-plt.contour(grid["XX"], grid["YY"], grid["probs"], levels=[0.5], colors="black", linewidths=2)
-plt.scatter(*grid["X_test"].T, c=grid["y_test"], cmap="RdBu_r", edgecolors="black")
-plt.savefig("decision_boundary.png", dpi=150)
-```
+`uv run python scripts/draw_boundary.py` writes `boundary.svg`: the test points on a background that shows the network's answer, with a ring around every mistake. For other uses, `evaluate` writes `decision_grid.npz` with the arrays `XX`, `YY`, and `probs`, each $200 \times 200$, covering $x$ from $-1.5$ to $2.5$ and $y$ from $-1$ to $1.5$, together with the training and test points. The boundary is the contour of `probs` at 0.5.
 
 ## Limits
 

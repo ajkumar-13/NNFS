@@ -1,8 +1,8 @@
 """Score trained weights and sample their decision boundary.
 
-    uv run python -m binary_classifier.evaluate
-    uv run python -m binary_classifier.evaluate --weights small.npz --grid small_grid.npz
-    uv run python -m binary_classifier.evaluate --min-accuracy 1.0
+    uv run --no-dev python -m binary_classifier.evaluate
+    uv run --no-dev python -m binary_classifier.evaluate --weights small.npz --grid small_grid.npz
+    uv run --no-dev python -m binary_classifier.evaluate --min-accuracy 0.97
 
 Prints, for the training set and the test set stored in the weights file, the
 mean binary cross-entropy (without the L2 term), the accuracy, the confusion
@@ -158,6 +158,8 @@ def evaluate(weights_path=DEFAULT_WEIGHTS, grid=None):
     grid = output_path(
         weights_path.with_name(GRID_NAME) if grid is None else grid, what="decision grid"
     )
+    if grid.resolve() == weights_path.resolve():
+        raise WeightsError(f"the decision grid would replace the weights file {weights_path}")
     X_train, y_train, X_test, y_test = split
 
     print(
@@ -166,6 +168,8 @@ def evaluate(weights_path=DEFAULT_WEIGHTS, grid=None):
         f"{config['epochs']:,} epochs)"
     )
     print(f"parameters: {model.parameter_count():,}")
+    print(f"weights sha256 {model.fingerprint()}")
+    print(f"rounded sha256 {model.rounded_fingerprint()}")
 
     train_metrics = score(model, X_train, y_train)
     _report("train", train_metrics)
